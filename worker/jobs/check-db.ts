@@ -1,0 +1,52 @@
+// Kiểm cơ sở dữ liệu đã chạy đủ migration và khoá quyền đúng chưa. Chỉ đọc, chỉ dùng khoá công khai.
+// Chạy: SUPABASE_URL=... SUPABASE_ANON_KEY=... npm run check:db
+import { createClient } from "@supabase/supabase-js";
+
+const url = process.env.SUPABASE_URL;
+const key = process.env.SUPABASE_ANON_KEY;
+if (!url || !key) throw new Error("Thiếu SUPABASE_URL hoặc SUPABASE_ANON_KEY");
+const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+
+/** Mỗi migration để lại ít nhất một thứ người đọc thấy được. */
+const READABLE: [migration: string, table: string, columns: string][] = [
+  ["0001", "categories", "slug"],
+  ["0001", "posts", "slug"],
+  ["0002", "matches", "id"],
+  ["0003", "questions", "id"],
+  ["0003", "predictions", "id"],
+  ["0004", "data_sources", "key,may_display"],
+  ["0005", "indicators", "slug_vi,transform"],
+  ["0005", "current_observations", "period"],
+];
+const PRIVATE = ["job_runs", "raw_payloads", "provider_ids", "settings", "match_reports", "entity_review_queue", "market_policies"];
+const DENIED = "42501"; // Postgres: không đủ quyền
+
+let failed = 0;
+function report(ok: boolean, line: string) {
+  if (!ok) failed++;
+  console.log(`${ok ? "đạt " : "LỖI "} ${line}`);
+}
+
+for (const [migration, table, columns] of READABLE) {
+  const { data, error } = await db.from(table).select(columns).limit(1000);
+  report(!error, `${migration} ${table}: ${error ? `${error.code ?? ""} ${error.message}` : `đọc được, ${data.length} dòng`}`);
+}
+for (const table of PRIVATE) {
+  const { error } = await db.from(table).select("*").limit(1);
+  report(error?.code === DENIED, `kín ${table}: ${error ? (error.code === DENIED ? "người ngoài bị từ chối" : `${error.code ?? ""} ${error.message}`) : "NGƯỜI NGOÀI ĐỌC ĐƯỢC"}`);
+}
+{
+  const { error } = await db.from("model_versions").select("params").limit(1);
+  report(error?.code === DENIED, `kín model_versions.params: ${error?.code === DENIED ? "người ngoài bị từ chối" : (error?.message ?? "NGƯỜI NGOÀI ĐỌC ĐƯỢC")}`);
+}
+{
+  const { error } = await db.rpc("ingest_observations", { p_source: "ecb", p_key: "khong-co", p_rows: [] });
+  report(error?.code === DENIED, `kín ingest_observations(): ${error?.code === DENIED ? "người ngoài bị từ chối" : (error?.message ?? "NGƯỜI NGOÀI GỌI ĐƯỢC")}`);
+}
+{
+  const { data } = await db.from("data_sources").select("key").eq("may_display", true).order("key");
+  const shown = (data ?? []).map((s) => s.key).join(", ");
+  report(shown === "bls, ecb, nyfed", `0006 nguồn được hiện: ${shown || "chưa có"}`);
+}
+console.log(failed === 0 ? "Tất cả đạt" : `${failed} mục lỗi`);
+if (failed > 0) process.exitCode = 1;
