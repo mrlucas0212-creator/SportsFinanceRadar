@@ -1,0 +1,71 @@
+import { rankTeams, type LeagueRules, type TableRow } from "../packages/engine/rules/league.ts";
+import { DEFAULT_LOCALE, LOCALES, type Locale } from "./i18n.ts";
+
+export type Team = { id: number; slug: string; name: string; short_name: string };
+export type Match = {
+  id: number;
+  round: string | null;
+  kickoff_at: string;
+  status: "scheduled" | "live" | "halftime" | "finished" | "postponed" | "cancelled";
+  home_team_id: number;
+  away_team_id: number;
+  home_score: number | null;
+  away_score: number | null;
+};
+export type Result = "win" | "draw" | "loss";
+export type Standing = TableRow & { rank: number; form: Result[] };
+
+const LEAGUE: Record<Locale, string> = { vi: "/vi/ngoai-hang-anh", en: "/en/premier-league" };
+const TEAMS: Record<Locale, string> = { vi: "/vi/doi-bong", en: "/en/teams" };
+export const leaguePath = (locale: Locale) => LEAGUE[locale];
+export const teamPath = (locale: Locale, slug: string) => `${TEAMS[locale]}/${slug}`;
+export const alternatesOf = (locale: Locale, path: (l: Locale) => string) => ({
+  canonical: path(locale),
+  languages: { ...Object.fromEntries(LOCALES.map((l) => [l, path(l)])), "x-default": path(DEFAULT_LOCALE) },
+});
+
+/**
+ * Điểm, hiệu số, bàn thắng: ba tiêu chí đầu của Ngoại hạng Anh. Điểm trừ chưa có nguồn nạp tự động,
+ * nên trang phải ghi rõ bảng do Lucas Sport tính.
+ */
+const RULES: LeagueRules = { points: { win: 3, draw: 1, loss: 0 }, tiebreakers: ["goal_diff", "goals_for"], deductions: [], slots: [] };
+
+type Played = Match & { home_score: number; away_score: number };
+const isPlayed = (m: Match): m is Played => m.status === "finished" && m.home_score !== null && m.away_score !== null;
+const byTime = (a: Match, b: Match) => a.kickoff_at.localeCompare(b.kickoff_at) || a.id - b.id;
+
+export function resultFor(teamId: number, m: Match): Result | null {
+  if (!isPlayed(m)) return null;
+  const gap = (m.home_score - m.away_score) * (m.home_team_id === teamId ? 1 : -1);
+  return gap > 0 ? "win" : gap < 0 ? "loss" : "draw";
+}
+
+/** Kết quả năm trận gần nhất, cũ trước mới sau. */
+export const formOf = (teamId: number, matches: Match[]): Result[] =>
+  matches
+    .filter((m) => m.home_team_id === teamId || m.away_team_id === teamId)
+    .sort(byTime)
+    .flatMap((m) => resultFor(teamId, m) ?? [])
+    .slice(-5);
+
+/** Đội bằng nhau ở mọi tiêu chí thì cùng hạng. */
+export function standings(teams: Team[], matches: Match[]): Standing[] {
+  let rank = 1;
+  return rankTeams(teams.map((t) => t.id), matches.filter(isPlayed), RULES).flatMap((group) => {
+    const at = rank;
+    rank += group.length;
+    return group.map((row) => ({ ...row, rank: at, form: formOf(row.team_id, matches) }));
+  });
+}
+
+/** Đã tới giờ bóng lăn mà nguồn chưa báo gì thêm: không được hiện như trận chưa đá. */
+export const isAwaiting = (m: Match, now: number) => m.status === "scheduled" && Date.parse(m.kickoff_at) <= now;
+
+/** Trận chưa xong từ sớm tới muộn, và trận đã xong từ mới tới cũ. Trận hoãn hay huỷ không có giờ chắc chắn nên không nằm ở "sắp tới". */
+export function schedule(matches: Match[], teamId?: number) {
+  const mine = matches.filter((m) => teamId === undefined || m.home_team_id === teamId || m.away_team_id === teamId).sort(byTime);
+  return {
+    upcoming: mine.filter((m) => m.status === "scheduled" || m.status === "live" || m.status === "halftime"),
+    results: mine.filter(isPlayed).reverse(),
+  };
+}

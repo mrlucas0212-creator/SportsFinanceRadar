@@ -165,7 +165,7 @@ function Match({ match, chart, locale }: { match: FanMatch; chart: FanChart; loc
   return (
     <li className="py-3">
       <p>
-        <Link href={athletePath(locale, match.athlete)} className="font-bold hover:underline">
+        <Link href={athletePath(locale, athleteSlug(match.athlete))} className="font-bold hover:underline">
           {match.athlete.name}
         </Link>
         , {text.sports[match.athlete.sport]}

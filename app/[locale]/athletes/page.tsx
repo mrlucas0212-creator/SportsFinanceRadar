@@ -9,7 +9,7 @@ export function generateStaticParams() {
   return [{ locale: "en" }];
 }
 
-export function generateMetadata(): Metadata {
+export function generateMetadata(): Promise<Metadata> {
   return athleteMetadata("en");
 }
 

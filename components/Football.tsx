@@ -1,0 +1,252 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
+import { LocalTime, ZoneNote } from "@/components/LocalTime";
+import { athletePath } from "@/lib/athlete-text";
+import { getLeague, getSquad, type League, type SquadPlayer } from "@/lib/football";
+import { footballText } from "@/lib/football-text";
+import { alternatesOf, isAwaiting, leaguePath, resultFor, schedule, standings, teamPath, type Match, type Result, type Standing } from "@/lib/football-view";
+import type { Locale } from "@/lib/i18n";
+import { parseDate } from "@/packages/mystic/sports/athletes";
+import { ageOn, vietnamToday } from "@/packages/mystic/sports/day-reading";
+
+const SHOWN = 10;
+const RESULT_STYLE: Record<Result, string> = { win: "bg-green-700 text-white", draw: "bg-neutral-200 text-neutral-900", loss: "bg-red-700 text-white" };
+
+export async function leagueMetadata(locale: Locale): Promise<Metadata> {
+  const text = footballText(locale);
+  const league = await getLeague();
+  return { title: text.league, description: league ? text.leagueIntro(league.season) : text.empty, alternates: alternatesOf(locale, leaguePath) };
+}
+
+export async function LeagueView({ locale }: { locale: Locale }) {
+  const text = footballText(locale);
+  const league = await getLeague();
+  if (!league) {
+    return (
+      <>
+        <h1 className="text-3xl font-bold">{text.league}</h1>
+        <p className="mt-6 text-lg">{text.empty}</p>
+      </>
+    );
+  }
+  const { upcoming, results } = schedule(league.matches);
+  return (
+    <>
+      <h1 className="text-3xl font-bold">{text.league}</h1>
+      <p className="mt-3 text-lg">{text.leagueIntro(league.season)}</p>
+      <div className="mt-10 grid gap-12 lg:grid-cols-2">
+        <Matches title={text.upcoming} matches={upcoming.slice(0, SHOWN)} league={league} locale={locale} />
+        <Matches title={text.results} matches={results.slice(0, SHOWN)} league={league} locale={locale} />
+      </div>
+      <section aria-labelledby="bang" className="mt-12">
+        <h2 id="bang" className="text-xl font-bold">
+          {text.table}
+        </h2>
+        <Table rows={standings(league.teams, league.matches)} league={league} locale={locale} />
+        <p className="mt-3 text-sm text-neutral-600">{text.tableNote}</p>
+      </section>
+      <Notes league={league} locale={locale} />
+    </>
+  );
+}
+
+function Notes({ league, locale }: { league: League; locale: Locale }) {
+  return (
+    <div className="mt-10 space-y-1 text-sm text-neutral-600">
+      <p>
+        <ZoneNote locale={locale} /> {footballText(locale).delayed}
+      </p>
+      <p lang="en">{league.attribution}.</p>
+    </div>
+  );
+}
+
+function Table({ rows, league, locale }: { rows: Standing[]; league: League; locale: Locale }) {
+  const { columns: c } = footballText(locale);
+  const wide = "hidden px-2 text-right sm:table-cell";
+  return (
+    <table className="mt-4 w-full tabular-nums">
+      <thead className="border-b-2 border-neutral-900 text-left text-sm">
+        <tr>
+          <th scope="col" className="py-2 pr-2">{c.rank}</th>
+          <th scope="col" className="w-full py-2">{c.team}</th>
+          <th scope="col" className="px-2 text-right">{c.played}</th>
+          <th scope="col" className={wide}>{c.won}</th>
+          <th scope="col" className={wide}>{c.drawn}</th>
+          <th scope="col" className={wide}>{c.lost}</th>
+          <th scope="col" className={wide}>{c.goals}</th>
+          <th scope="col" className="px-2 text-right whitespace-nowrap">{c.diff}</th>
+          <th scope="col" className="px-2 text-right">{c.points}</th>
+          <th scope="col" className="hidden pl-4 whitespace-nowrap md:table-cell">{c.form}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => {
+          const team = league.teams.find((t) => t.id === r.team_id)!;
+          const diff = r.gf - r.ga;
+          return (
+            <tr key={r.team_id} className="border-b border-neutral-200">
+              <td className="py-2 pr-2">{r.rank}</td>
+              <th scope="row" className="text-left font-semibold">
+                <Link href={teamPath(locale, team.slug)} className="inline-block py-2 hover:underline">
+                  {team.name}
+                </Link>
+              </th>
+              <td className="px-2 text-right">{r.played}</td>
+              <td className={wide}>{r.won}</td>
+              <td className={wide}>{r.drawn}</td>
+              <td className={wide}>{r.lost}</td>
+              <td className={`${wide} whitespace-nowrap`}>
+                {r.gf}–{r.ga}
+              </td>
+              <td className="px-2 text-right">{diff > 0 ? `+${diff}` : String(diff).replace("-", "−")}</td>
+              <td className="px-2 text-right font-bold">{r.points}</td>
+              <td className="hidden pl-4 md:table-cell">
+                <Form form={r.form} locale={locale} />
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}
+
+function Badge({ result, locale }: { result: Result; locale: Locale }) {
+  const { short, long } = footballText(locale).result[result];
+  return (
+    <span title={long} className={`inline-grid size-6 place-items-center rounded text-xs font-bold ${RESULT_STYLE[result]}`}>
+      <span aria-hidden>{short}</span>
+      <span className="sr-only">{long}</span>
+    </span>
+  );
+}
+
+function Form({ form, locale }: { form: Result[]; locale: Locale }) {
+  return (
+    <span className="flex gap-1">
+      {form.map((r, i) => (
+        <Badge key={i} result={r} locale={locale} />
+      ))}
+    </span>
+  );
+}
+
+function Matches({ title, matches, league, locale, teamId }: { title: string; matches: Match[]; league: League; locale: Locale; teamId?: number }) {
+  const text = footballText(locale);
+  const now = new Date().getTime();
+  const name = (id: number, align: string): ReactNode => {
+    const team = league.teams.find((t) => t.id === id)!;
+    return id === teamId ? (
+      <span className={`font-bold ${align}`}>{team.short_name}</span>
+    ) : (
+      <Link href={teamPath(locale, team.slug)} className={`hover:underline ${align}`}>
+        {team.short_name}
+      </Link>
+    );
+  };
+  return (
+    <section>
+      <h2 className="text-xl font-bold">{title}</h2>
+      {matches.length === 0 && <p className="mt-3">{text.none}</p>}
+      <ol className="mt-3 border-t border-neutral-200">
+        {matches.map((m) => {
+          const result = teamId === undefined ? null : resultFor(teamId, m);
+          return (
+            <li key={m.id} className="border-b border-neutral-200 py-3">
+              <p className="text-sm text-neutral-600">
+                <LocalTime iso={m.kickoff_at} locale={locale} time={m.status !== "finished"} />
+                {m.round && <> · {text.round(m.round)}</>}
+              </p>
+              <div className="mt-1 grid grid-cols-[1fr_auto_1fr_auto] items-center gap-x-3">
+                {name(m.home_team_id, "text-right")}
+                <span className="min-w-14 text-center font-bold tabular-nums">
+                  {m.home_score !== null ? `${m.home_score}–${m.away_score}` : isAwaiting(m, now) ? text.awaiting : m.status === "scheduled" ? "–" : text.live}
+                </span>
+                {name(m.away_team_id, "")}
+                {result ? <Badge result={result} locale={locale} /> : <span />}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
+const findTeam = async (slug: string) => {
+  const league = await getLeague();
+  const team = league?.teams.find((t) => t.slug === slug);
+  return league && team ? { league, team } : notFound();
+};
+
+export async function teamSlugs(locale: Locale) {
+  return ((await getLeague())?.teams ?? []).map((t) => ({ locale, slug: t.slug }));
+}
+
+export async function teamMetadata(locale: Locale, slug: string): Promise<Metadata> {
+  const { league, team } = await findTeam(slug);
+  return { title: team.name, description: footballText(locale).teamIntro(team.name, league.season), alternates: alternatesOf(locale, (l) => teamPath(l, slug)) };
+}
+
+export async function TeamView({ locale, slug }: { locale: Locale; slug: string }) {
+  const { league, team } = await findTeam(slug);
+  const text = footballText(locale);
+  const squad = await getSquad(league.season_id, team.id);
+  const row = standings(league.teams, league.matches).find((r) => r.team_id === team.id)!;
+  const { upcoming, results } = schedule(league.matches, team.id);
+  return (
+    <>
+      <p className="text-sm">
+        <Link href={leaguePath(locale)} className="font-semibold hover:underline">
+          {text.league}
+        </Link>
+      </p>
+      <h1 className="mt-1 text-4xl font-bold">{team.name}</h1>
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-lg">
+        <p>{text.position(row.rank, row.points, row.played)}</p>
+        <Form form={row.form} locale={locale} />
+      </div>
+      <div className="mt-10 grid gap-12 lg:grid-cols-2">
+        <Matches title={text.upcoming} matches={upcoming.slice(0, 5)} league={league} locale={locale} teamId={team.id} />
+        <Matches title={text.results} matches={results.slice(0, 5)} league={league} locale={locale} teamId={team.id} />
+      </div>
+      {squad.length > 0 && <Squad squad={squad} locale={locale} />}
+      <Notes league={league} locale={locale} />
+    </>
+  );
+}
+
+function Squad({ squad, locale }: { squad: SquadPlayer[]; locale: Locale }) {
+  const text = footballText(locale);
+  const today = vietnamToday();
+  const groups = (["goalkeeper", "defender", "midfielder", "forward", "unknown"] as const)
+    .map((key) => ({ key, players: squad.filter((p) => (p.position ?? "unknown") === key) }))
+    .filter((g) => g.players.length > 0);
+  return (
+    <section aria-labelledby="doi-hinh" className="mt-12">
+      <h2 id="doi-hinh" className="text-xl font-bold">
+        {text.squad}
+      </h2>
+      <div className="mt-4 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+        {groups.map((g) => (
+          <div key={g.key}>
+            <h3 className="border-b-2 border-neutral-900 pb-2 font-bold">{text.positions[g.key]}</h3>
+            <ul>
+              {g.players.map((p) => (
+                <li key={p.slug} className="flex justify-between gap-3 border-b border-neutral-200 py-2">
+                  <Link href={athletePath(locale, p.slug)} className="font-semibold hover:underline">
+                    {p.name}
+                  </Link>
+                  {p.born && <span className="shrink-0 text-neutral-600">{text.age(ageOn(parseDate(p.born), today))}</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}

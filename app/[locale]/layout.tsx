@@ -4,6 +4,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { athletePath, athleteText } from "@/lib/athlete-text";
 import { fanPath, fanText } from "@/lib/fan-text";
+import { footballText } from "@/lib/football-text";
+import { leaguePath } from "@/lib/football-view";
 import { DEFAULT_LOCALE, isLocale, LOCALES, t } from "@/lib/i18n";
 import { financePath } from "@/lib/indicator-view";
 import { getCategories, isIndexable, isSample } from "@/lib/posts";
@@ -59,6 +61,9 @@ export default async function RootLayout({ children, params }: Props) {
                   {c.name}
                 </Link>
               ))}
+              <Link href={leaguePath(locale)} className="py-1 font-semibold hover:text-red-700">
+                {footballText(locale).league}
+              </Link>
               <Link href={financePath(locale)} className="py-1 font-semibold hover:text-red-700">
                 {text.finance.title}
               </Link>
