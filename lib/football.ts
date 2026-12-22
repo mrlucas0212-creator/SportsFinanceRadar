@@ -5,6 +5,7 @@ import type { ModelReasons } from "@/packages/engine/match/predict";
 import type { MysticReasons } from "@/packages/mystic/sports/match-reading";
 import type { Match, Team } from "./football-view";
 import type { Stake } from "./stakes-view";
+import type { RankPoints, RatingPoint, Slot, TeamRanks } from "./summary-view";
 import { parseDate } from "@/packages/mystic/sports/athletes";
 import { ageOn, vietnamToday } from "@/packages/mystic/sports/day-reading";
 
@@ -214,4 +215,35 @@ export const getSeasonTrend = cache(async (seasonId: number, kind: "title" | "re
     .overrideTypes<{ as_of: string; created_at: string; probability: number; outcome: { team_id: number } }[], { merge: false }>();
   if (error) fail("xác suất theo thời gian", error.message);
   return data.toReversed().map((r) => ({ team_id: r.outcome.team_id, as_of: r.as_of, probability: Number(r.probability), backfilled: Date.parse(r.created_at) - Date.parse(r.as_of) > 86_400_000 }));
+});
+
+const missing = (code: string | undefined) => code === "PGRST205" || code === "42P01";
+
+export type SeasonSummary = { iterations: number; as_of: string; team_ranks: TeamRanks[]; rank_points: RankPoints[]; slots: Slot[] };
+
+/** Tóm tắt của lần mô phỏng mùa mới nhất (migration 0013). Chưa có bảng hoặc chưa có dòng nào thì trả null. */
+export const getSeasonSummary = cache(async (seasonId: number): Promise<SeasonSummary | null> => {
+  if (!db) return null;
+  const [summary, season] = await Promise.all([
+    db.from("simulation_summaries").select("team_ranks,rank_points,run:simulation_runs!inner(season_id,as_of,iterations)").eq("run.season_id", seasonId)
+      .order("simulation_run_id", { ascending: false }).limit(1)
+      .overrideTypes<{ team_ranks: TeamRanks[]; rank_points: RankPoints[]; run: { as_of: string; iterations: number } }[], { merge: false }>(),
+    db.from("seasons").select("rules").eq("id", seasonId).maybeSingle(),
+  ]);
+  if (summary.error) {
+    if (missing(summary.error.code)) return null;
+    fail("tóm tắt mô phỏng", summary.error.message);
+  }
+  if (season.error) fail("luật giải", season.error.message);
+  const row = summary.data[0];
+  const slots = (season.data?.rules as { slots?: Slot[] } | null)?.slots ?? [];
+  return row ? { iterations: Number(row.run.iterations), as_of: String(row.run.as_of), team_ranks: row.team_ranks, rank_points: row.rank_points, slots } : null;
+});
+
+/** Lịch sử Lucas Index của các đội, mới nhất trước khi cắt: quá 1.000 dòng thì mất phần cũ, không mất phần mới. */
+export const getRatings = cache(async (teamIds: readonly number[]): Promise<RatingPoint[]> => {
+  if (!db || teamIds.length === 0) return [];
+  const { data, error } = await db.from("ratings").select("team_id,as_of,rating,rank_in_competition").in("team_id", [...teamIds]).order("as_of", { ascending: false }).limit(1000);
+  if (error) fail("Lucas Index", error.message);
+  return data.toReversed().map((r) => ({ team_id: Number(r.team_id), as_of: String(r.as_of), rating: Number(r.rating), rank: r.rank_in_competition === null ? null : Number(r.rank_in_competition) }));
 });

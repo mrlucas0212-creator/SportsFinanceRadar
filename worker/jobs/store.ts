@@ -145,6 +145,29 @@ export function createPredictStore(url: string, serviceKey: string): PredictStor
       const { error } = await db.rpc("record_match_stakes", { p_season_id: seasonId, p_model_version_id: modelVersionId, p_inputs_hash: inputsHash, p_rows: rows });
       check("ghi độ quan trọng", error);
     },
+    async hasSummary(seasonId, modelVersionId, inputsHash) {
+      const run = await db.from("simulation_runs").select("id").eq("season_id", seasonId).eq("model_version_id", modelVersionId).eq("inputs_hash", inputsHash).order("as_of", { ascending: false }).limit(1);
+      check("đọc lần mô phỏng", run.error);
+      if (!run.data?.[0]) return false;
+      const { data, error } = await db.from("simulation_summaries").select("simulation_run_id").eq("simulation_run_id", run.data[0].id).limit(1);
+      check("đọc tóm tắt mô phỏng", error);
+      return (data ?? []).length > 0;
+    },
+    async recordSummary(seasonId, modelVersionId, inputsHash, summary) {
+      const { error } = await db.rpc("record_simulation_summary", { p_season_id: seasonId, p_model_version_id: modelVersionId, p_inputs_hash: inputsHash, p_team_ranks: summary.team_ranks, p_rank_points: summary.rank_points });
+      check("ghi tóm tắt mô phỏng", error);
+    },
+    async ratingDates(modelVersionId, teamIds) {
+      if (teamIds.length === 0) return [];
+      // Mọi đội được ghi cùng mốc, nên hỏi một đội là đủ.
+      const { data, error } = await db.from("ratings").select("as_of").eq("model_version_id", modelVersionId).eq("team_id", teamIds[0]!).order("as_of", { ascending: false }).limit(1000);
+      check("đọc các mốc Index", error);
+      return (data ?? []).map((r) => String(r.as_of));
+    },
+    async recordRatings(modelVersionId, asOf, rows) {
+      const { error } = await db.from("ratings").upsert(rows.map((r) => ({ ...r, model_version_id: modelVersionId, as_of: asOf })), { onConflict: "team_id,model_version_id,as_of", ignoreDuplicates: true });
+      check("ghi Index", error);
+    },
     async record(run) {
       const { error } = await db.rpc("record_season_forecast", {
         p_season_id: run.season_id, p_model_version_id: run.model_version_id, p_seed: run.seed, p_iterations: run.iterations, p_inputs_hash: run.inputs_hash, p_rows: run.rows, ...(run.as_of ? { p_as_of: run.as_of } : {}),

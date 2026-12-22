@@ -29,6 +29,9 @@ export type SeasonForecast = {
   mean_points: number;
 }[];
 
+/** Số điểm của đội đứng ở một thứ hạng khi mùa kết thúc, qua mọi lần mô phỏng: trung bình và ba mốc phân vị. */
+export type RankPoints = { rank: number; mean: number; p10: number; p50: number; p90: number };
+
 export type MatchOutcome = "home" | "draw" | "away";
 /**
  * Một trận sắp đá nhìn qua mô phỏng: trong những lần trận kết thúc với kết quả X, hai đội về đích ở đâu.
@@ -52,7 +55,7 @@ export function simulateSeason(input: SeasonInput): SeasonForecast {
  * Như `simulateSeason`, và đếm riêng theo kết quả của các trận trong `watch` (chỉ số trong `fixtures`).
  * Việc đếm không rút thêm số ngẫu nhiên, nên dự báo cả mùa giống hệt khi không theo dõi trận nào.
  */
-export function simulateSeasonStakes(input: SeasonInput, watch: number[]): { forecast: SeasonForecast; stakes: MatchStakes[] } {
+export function simulateSeasonStakes(input: SeasonInput, watch: number[]): { forecast: SeasonForecast; stakes: MatchStakes[]; rank_points: RankPoints[] } {
   const { team_ids, played, fixtures, rules, rho, uncertainty, seed, iterations } = input;
   if (watch.some((k) => !Number.isInteger(k) || k < 0 || k >= fixtures.length)) throw new Error("Trận cần theo dõi không có trong lịch còn lại");
   if (!Number.isInteger(iterations) || iterations < 1) throw new Error("Số lần mô phỏng phải là số nguyên dương");
@@ -87,6 +90,8 @@ export function simulateSeasonStakes(input: SeasonInput, watch: number[]): { for
   const OUTCOMES: MatchOutcome[] = ["home", "draw", "away"];
   const tally = watch.map(() => OUTCOMES.map(() => ({ n: 0, home: rules.slots.map(() => 0), away: rules.slots.map(() => 0) })));
   const rankOf = new Map<number, number>();
+  // Đếm số điểm ở từng thứ hạng: hist[hạng][điểm]. Một đội không thể có quá 3 điểm mỗi trận của mùa.
+  const hist = team_ids.map(() => new Array<number>(3 * season.length + 1).fill(0));
 
   for (let n = 0; n < iterations; n++) {
     if (uncertainty) team_ids.forEach((id, i) => shift.set(id, sds[i]! * normal(random)));
@@ -104,6 +109,7 @@ export function simulateSeasonStakes(input: SeasonInput, watch: number[]): { for
       for (const row of group) {
         const c = counts.get(row.team_id)!;
         rankOf.set(row.team_id, rank + 1);
+        hist[rank]![row.points]! += 1;
         c.ranks[rank++]! += 1;
         c.points += row.points;
       }
@@ -141,5 +147,16 @@ export function simulateSeasonStakes(input: SeasonInput, watch: number[]): { for
     }
     return { team_id, ranks, slots, mean_points: c.points / iterations };
   });
-  return { forecast, stakes };
+  const quantile = (h: number[], q: number) => {
+    let seen = 0;
+    for (let points = 0; points < h.length; points++) {
+      seen += h[points]!;
+      if (seen >= q * iterations) return points;
+    }
+    return h.length - 1;
+  };
+  const rank_points = hist.map((h, k) => ({
+    rank: k + 1, mean: h.reduce((sum, n, points) => sum + n * points, 0) / iterations, p10: quantile(h, 0.1), p50: quantile(h, 0.5), p90: quantile(h, 0.9),
+  }));
+  return { forecast, stakes, rank_points };
 }

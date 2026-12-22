@@ -2,7 +2,7 @@ import { hashInputs } from "../../packages/engine/core/result.ts";
 import { expectedGoals } from "../../packages/engine/index/lucas-index.ts";
 import { parseMatchModelParams, rateSeasons, type SeasonHistory } from "../../packages/engine/match/predict.ts";
 import { parseLeagueRules } from "../../packages/engine/rules/league.ts";
-import { simulateSeasonStakes, type MatchStakes } from "../../packages/engine/sim/season.ts";
+import { simulateSeasonStakes, type MatchStakes, type RankPoints } from "../../packages/engine/sim/season.ts";
 import type { Json } from "../../packages/engine/core/result.ts";
 import { ProviderBlocked } from "../ingest/api-football/client.ts";
 import { COMPETITIONS } from "./ingest-football.ts";
@@ -10,6 +10,8 @@ import { currentSeason, loadPast, type DbMatch, type PredictDeps, type PredictSt
 
 export type ForecastRow = { kind: string; team_id: number; probability: number; cause: Json };
 export type StakeRow = { match_id: number; team_id: number; kind: string; p_if_home: number | null; p_if_draw: number | null; p_if_away: number | null; n_home: number; n_draw: number; n_away: number };
+export type Summary = { team_ranks: { team_id: number; ranks: number[] }[]; rank_points: RankPoints[] };
+export type RatingRow = { team_id: number; rating: number; rating_sd: number; rank_in_competition: number };
 export type ForecastStore = Pick<PredictStore, "startJob" | "finishJob" | "seasonId" | "matches" | "teamKeys" | "primaryModel"> & {
   rules(seasonId: number): Promise<Json>;
   /** Mốc thời gian và mã băm đầu vào của các lần mô phỏng đã ghi cho mùa với phiên bản mô hình này. */
@@ -19,6 +21,12 @@ export type ForecastStore = Pick<PredictStore, "startJob" | "finishJob" | "seaso
   /** Các trận đã có độ quan trọng trong lần mô phỏng mới nhất mang mã băm này. Ném lỗi khi cơ sở dữ liệu chưa có migration 0011. */
   stakeMatches(seasonId: number, modelVersionId: number, inputsHash: string): Promise<number[]>;
   recordStakes(seasonId: number, modelVersionId: number, inputsHash: string, rows: StakeRow[]): Promise<void>;
+  /** Lần mô phỏng mới nhất mang mã băm này đã có tóm tắt chưa. Ném lỗi khi cơ sở dữ liệu chưa có migration 0013. */
+  hasSummary(seasonId: number, modelVersionId: number, inputsHash: string): Promise<boolean>;
+  recordSummary(seasonId: number, modelVersionId: number, inputsHash: string, summary: Summary): Promise<void>;
+  /** Các mốc thời gian đã có Lucas Index của những đội này với phiên bản mô hình này. */
+  ratingDates(modelVersionId: number, teamIds: number[]): Promise<string[]>;
+  recordRatings(modelVersionId: number, asOf: string, rows: RatingRow[]): Promise<void>;
 };
 export type ForecastDeps = {
   store: ForecastStore;
@@ -50,6 +58,8 @@ export function stakeRows(stakes: MatchStakes[], fixtures: { id: number; home_te
 }
 const clamp = (x: number) => Math.min(Math.max(x, 0.15), 6);
 const round6 = (x: number) => Math.round(x * 1e6) / 1e6;
+const round4 = (x: number) => Math.round(x * 1e4) / 1e4;
+const round1 = (x: number) => Math.round(x * 10) / 10;
 const done = (m: DbMatch): m is DbMatch & { home_score: number; away_score: number } => m.status === "finished" && m.home_score !== null && m.away_score !== null;
 
 /** Các mốc thứ Ba 00:00 UTC từ sau trận đầu mùa tới trước `now`; bỏ mốc không có kết quả mới so với mốc trước. */
@@ -82,17 +92,21 @@ export async function forecastSeasons(deps: ForecastDeps): Promise<{ failures: s
     if (rulesJson === null) continue; // chưa khai báo luật giải thì chưa mô phỏng
     const all = (await store.matches(seasonId)).filter((m) => m.status !== "cancelled");
     const earlier = await store.runs(seasonId, model.id);
+    const team_ids = [...new Set(all.flatMap((m) => [m.home_team_id, m.away_team_id]))];
+    const rated = new Set((await store.ratingDates(model.id, team_ids)).map((t) => Date.parse(t)));
 
     // Mỗi mốc là một cách nhìn mùa giải: trận đá từ mốc trở đi coi như chưa đá.
-    const views: { as_of: string | null; matches: DbMatch[] }[] = [];
+    // `simulated` = mốc này đã có lần mô phỏng; khi đó chỉ còn việc bù Lucas Index nếu thiếu.
+    const views: { as_of: string | null; matches: DbMatch[]; simulated: boolean }[] = [];
     if (backfill) {
       const have = new Set(earlier.map((r) => Date.parse(r.as_of)));
       for (const cut of weeklyCutoffs(all, now)) {
-        if (have.has(Date.parse(cut))) continue;
-        views.push({ as_of: cut, matches: all.map((m) => (Date.parse(m.kickoff_at) < Date.parse(cut) ? m : { ...m, status: "scheduled", home_score: null, away_score: null })) });
+        const simulated = have.has(Date.parse(cut));
+        if (simulated && rated.has(Date.parse(cut))) continue;
+        views.push({ as_of: cut, simulated, matches: all.map((m) => (Date.parse(m.kickoff_at) < Date.parse(cut) ? m : { ...m, status: "scheduled", home_score: null, away_score: null })) });
       }
     }
-    views.push({ as_of: null, matches: all });
+    views.push({ as_of: null, matches: all, simulated: false });
 
     let past: SeasonHistory[] | null = null;
     for (const view of views) {
@@ -121,7 +135,20 @@ export async function forecastSeasons(deps: ForecastDeps): Promise<{ failures: s
           missing = [];
         }
       }
-      if (unchanged && missing.length === 0) continue;
+      let needSummary = false;
+      if (unchanged) {
+        try {
+          needSummary = !(await store.hasSummary(seasonId, model.id, inputs_hash));
+        } catch (error) {
+          warnings.push(`summary:${c.code}: ${error instanceof Error ? error.message : String(error)}`);
+        }
+      }
+      // Index của hiện tại gắn với mốc của lần mô phỏng mới nhất: đầu vào không đổi thì Index cũng không đổi.
+      // Mốc của lần mô phỏng do cơ sở dữ liệu đóng dấu, lệch vài giây so với mốc Index ghi cùng lượt, nên so có dung sai.
+      const ratingAt = view.as_of ?? (unchanged ? latest!.as_of : now.toISOString());
+      const needRatings = view.as_of === null && unchanged ? ![...rated].some((t) => t >= Date.parse(ratingAt) - 600_000) : !rated.has(Date.parse(ratingAt));
+      const simulate = view.simulated ? false : !unchanged || missing.length > 0 || needSummary;
+      if (!simulate && !needRatings) continue;
 
       const job = await store.startJob(`forecast:${c.code}`);
       let records = 0;
@@ -132,9 +159,18 @@ export async function forecastSeasons(deps: ForecastDeps): Promise<{ failures: s
         past ??= await loadPast(store, provider, c);
         const strength = rateSeasons([...past, currentSeason(view.matches)], params);
         const rating = (id: number) => strength.ratings.get(id) ?? (() => { throw new Error(`Chưa có Index cho đội ${id}`); })();
-        const team_ids = [...new Set(all.flatMap((m) => [m.home_team_id, m.away_team_id]))];
+        if (needRatings) {
+          const order = [...team_ids].sort((a, b) => rating(b).rating - rating(a).rating);
+          await store.recordRatings(model.id, ratingAt, order.map((id, k) => ({ team_id: id, rating: round1(rating(id).rating), rating_sd: round1(rating(id).sd), rank_in_competition: k + 1 })));
+          rated.add(Date.parse(ratingAt));
+          records += team_ids.length;
+        }
+        if (!simulate) {
+          await store.finishJob(job, { records, error: null });
+          continue;
+        }
         const seed = parseInt(inputs_hash.slice(0, 8), 16);
-        const { forecast, stakes } = simulateSeasonStakes({
+        const { forecast, stakes, rank_points } = simulateSeasonStakes({
           team_ids, rules, rho: params.rho, seed, iterations,
           played: played.map(({ home_team_id, away_team_id, home_score, away_score }) => ({ home_team_id, away_team_id, home_score, away_score })),
           fixtures: left.map((m) => {
@@ -150,6 +186,18 @@ export async function forecastSeasons(deps: ForecastDeps): Promise<{ failures: s
           await store.record({ season_id: seasonId, model_version_id: model.id, seed, iterations, inputs_hash, rows, as_of: view.as_of });
           records = rows.length;
           earlier.push({ as_of: view.as_of ?? now.toISOString(), inputs_hash });
+        }
+        if (view.as_of === null && (!unchanged || needSummary)) {
+          // Thiếu migration 0013 thì dự báo mùa vẫn được ghi; chỉ cảnh báo.
+          try {
+            await store.recordSummary(seasonId, model.id, inputs_hash, {
+              team_ranks: forecast.map((f) => ({ team_id: f.team_id, ranks: f.ranks.map(round4) })),
+              rank_points: rank_points.map((r) => ({ ...r, mean: round1(r.mean) })),
+            });
+            records += 1;
+          } catch (error) {
+            warnings.push(`summary:${c.code}: ${error instanceof Error ? error.message : String(error)}`);
+          }
         }
         if (watch.length > 0) {
           // Thiếu migration 0011 thì dự báo mùa vẫn được ghi; chỉ cảnh báo.

@@ -6,6 +6,7 @@ import { methodPath, methodText } from "@/lib/method-text";
 import { RaceChart } from "@/components/RaceChart";
 import { TopStakes } from "@/components/Stakes";
 import { ByKickoff, LocalTime, ZoneNote } from "@/components/LocalTime";
+import { SeasonOutlook, TeamIndex } from "@/components/Outlook";
 import { ProbabilityBar } from "@/components/MatchPage";
 import { athletePath } from "@/lib/athlete-text";
 import { getLeague, getMatchStakes, getPredictions, getSeasonForecast, getSeasonTrend, getSquad, type SeasonForecast, type League, type SquadPlayer } from "@/lib/football";
@@ -51,6 +52,7 @@ export async function LeagueView({ locale }: { locale: Locale }) {
       </div>
       <TopStakes matches={open} stakes={stakes} teams={league.teams} locale={locale} />
       {forecast && <SeasonOddsTable forecast={forecast} league={league} locale={locale} />}
+      <SeasonOutlook league={league} locale={locale} />
       <section aria-labelledby="bang" className="mt-12">
         <h2 id="bang" className="text-xl font-bold">
           {text.table}
@@ -225,6 +227,7 @@ export async function TeamView({ locale, slug }: { locale: Locale; slug: string 
         <Matches title={text.upcoming} matches={upcoming.slice(0, 5)} league={league} locale={locale} teamId={team.id} />
         <Matches title={text.results} matches={results.slice(0, 5)} league={league} locale={locale} teamId={team.id} />
       </div>
+      <TeamIndex league={league} teamId={team.id} locale={locale} />
       {squad.length > 0 && <Squad squad={squad} locale={locale} />}
       <Notes league={league} locale={locale} />
     </>

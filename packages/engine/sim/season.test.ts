@@ -110,7 +110,7 @@ test("độ quan trọng của trận: đếm theo kết quả, không đổi d�
     played: [m(1, 3, 2, 0), m(2, 3, 2, 0), m(3, 1, 0, 1), m(3, 2, 0, 1), m(2, 1, 1, 1)],
     fixtures: [{ home_team_id: 1, away_team_id: 2, home_goals: 1.4, away_goals: 1.1 }] satisfies Fixture[],
   };
-  const { forecast, stakes } = simulateSeasonStakes(input, [0]);
+  const { forecast, stakes, rank_points } = simulateSeasonStakes(input, [0]);
   assert.deepEqual(forecast, simulateSeason(input), "theo dõi trận không làm đổi dự báo");
   const o = stakes[0]!.outcomes;
   assert.equal(o.home.n + o.draw.n + o.away.n, 4000);
@@ -123,4 +123,10 @@ test("độ quan trọng của trận: đếm theo kết quả, không đổi d�
   const title1 = forecast.find((f) => f.team_id === 1)!.slots.title!;
   near(title1, (o.home.n * o.home.home.title! + o.draw.n * o.draw.home.title! + o.away.n * o.away.home.title!) / 4000, 1e-9);
   assert.throws(() => simulateSeasonStakes(input, [1]));
+  // Số điểm theo thứ hạng: nhà vô địch có 10 điểm (thắng) hoặc 8 (hoà), đội cuối luôn 0.
+  assert.deepEqual(rank_points.map((r) => r.rank), [1, 2, 3]);
+  assert.deepEqual([rank_points[0]!.p90, rank_points[2]!.mean, rank_points[2]!.p90], [10, 0, 0]);
+  assert.ok([8, 10].includes(rank_points[0]!.p10) && [7, 8].includes(rank_points[1]!.p50));
+  near(rank_points[0]!.mean, 10 - 2 * (o.draw.n / 4000), 1e-9);
+  near(rank_points.reduce((a, r) => a + r.mean, 0), forecast.reduce((a, f) => a + f.mean_points, 0), 1e-9);
 });
