@@ -1,10 +1,12 @@
 # CLAUDE.md: sportlucas
 
-Trang tin tức và blog thể thao, tiếng Việt. Next.js App Router, TypeScript strict, Tailwind CSS 4, Supabase.
+Nền tảng thể thao song ngữ VI/EN: tin bài, số liệu và dự đoán bằng mô hình. Next.js App Router, TypeScript strict, Tailwind CSS 4, Supabase.
 
 ## Bố cục
 
-- `app/`: trang (`/`, `/chuyen-muc/[slug]`, `/bai-viet/[slug]`), RSS, sitemap, robots
+- `app/[locale]/`: trang `/vi`, `/en`; bài viết và chuyên mục hiện chỉ có `/vi`. `app/`: RSS, sitemap, robots
+- `lib/i18n.ts`: ngôn ngữ, chữ giao diện, hreflang
+- `packages/engine/core/`: phần chung của engine: kết quả có mã băm đầu vào, số ngẫu nhiên có hạt giống
 - `lib/posts.ts`: nơi duy nhất đọc Supabase; thiếu env thì trả bài mẫu của `lib/sample.ts`
 - `lib/text.ts`: xử lý chữ thuần, có test
 - `supabase/migrations/`: mỗi `NNNN_ten.sql` có `NNNN_ten.down.sql`, kiểm bằng `supabase/tests/run.sh`
@@ -16,4 +18,10 @@ Trang tin tức và blog thể thao, tiếng Việt. Next.js App Router, TypeScr
 - Thân bài hiện dạng chữ thuần. Muốn cho HTML thì phải có bộ lọc trước.
 - Không bịa tin, tỉ số, trích dẫn; bài mẫu phải ghi rõ là bài mẫu.
 - Lỗi Supabase thì ném lỗi, không hiện như "chưa có bài".
-- Trước khi đẩy: `npm run lint && npm run typecheck && npm test && npm run build`.
+- Engine là hàm thuần: không đọc DB, không gọi mạng, không dùng `Math.random()`; mô phỏng nhận `seed` và lưu lại.
+- Bảng chỉ-thêm (`raw_payloads`, `ratings`, `league_strengths`, `simulation_runs`, `predictions`, `probability_history`, `method_changelog`) không được sửa hay xoá dòng. Giờ khoá và mã băm của dự đoán do DB đóng dấu.
+- Mã web và lõi engine không được nhập `packages/engine/fit` hay `worker/` (ESLint chặn).
+- Mỗi ngôn ngữ viết riêng, không dịch máy.
+- Quảng cáo: hỏi `ad_allowed()`, không viết cứng luật trong code. Vị trí huyền học luôn cấm loại nhà cái.
+- Google index bị chặn cho tới khi đặt `SITE_INDEXABLE=true`.
+- Trước khi đẩy: `npm run lint && npm run typecheck && npm test && npm run build`; đổi SQL thì chạy thêm `./supabase/tests/run.sh`.

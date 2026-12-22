@@ -1,6 +1,6 @@
 # sportlucas
 
-Trang tin tức và blog thể thao: Next.js (App Router) + TypeScript + Tailwind CSS + Supabase.
+Nền tảng thể thao song ngữ VI/EN: Next.js (App Router) + TypeScript + Tailwind CSS + Supabase.
 
 ## Chạy trên máy
 
@@ -15,18 +15,18 @@ Mở http://localhost:3000. Chưa nối Supabase thì trang hiện bài mẫu v�
 
 ## Nối Supabase
 
-1. Tạo dự án trên Supabase, mở SQL Editor, chạy `supabase/migrations/0001_bai_viet.sql`.
+1. Tạo dự án trên Supabase, mở SQL Editor, chạy lần lượt các tệp trong `supabase/migrations/` theo số thứ tự (bỏ qua tệp `.down.sql`).
 2. Chép `.env.example` thành `.env.local`, điền `SUPABASE_URL` và `SUPABASE_ANON_KEY` (khoá công khai).
 3. Viết bài ở Table Editor, bảng `posts`. Bài hiện khi `status = published` và `published_at` đã qua; trang làm mới sau tối đa 5 phút.
 
 Thân bài (`body`) là chữ thuần: đoạn cách nhau một dòng trống, tiêu đề mục bắt đầu bằng `## `.
 Ảnh bìa (`cover_url`) phải nằm trong bucket công khai của Supabase Storage.
 
-Hoàn tác bằng `0001_bai_viet.down.sql`: lệnh này xoá toàn bộ bài viết.
+Mỗi tệp có bản hoàn tác `.down.sql`; chạy ngược thứ tự. Lệnh hoàn tác xoá toàn bộ dữ liệu của phần đó.
 
 ## Đưa lên mạng
 
-Nhập repo vào Vercel, đặt `NEXT_PUBLIC_SITE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`.
+Nhập repo vào Vercel, đặt `NEXT_PUBLIC_SITE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`. Google index bị chặn cho tới khi đặt thêm `SITE_INDEXABLE=true`.
 
 ## Kiểm tra
 
