@@ -8,7 +8,8 @@ const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 if (!url || !key) throw new Error("Thiếu SUPABASE_URL hoặc SUPABASE_SERVICE_ROLE_KEY");
 
 const acquire = createRateLimiter({ per_minute: 10, per_day: 20 });
-const { saved, failures } = await ingestFinance({ store: createFinanceStore(url, key), acquire, blsKey: process.env.BLS_API_KEY });
-console.log(`Xong: thêm ${saved} dòng, ${failures.length} lỗi`);
+const { saved, failures, warnings } = await ingestFinance({ store: createFinanceStore(url, key), acquire, blsKey: process.env.BLS_API_KEY });
+console.log(`Xong: thêm ${saved} dòng, ${failures.length} lỗi, ${warnings.length} lần lấy hụt`);
+for (const w of warnings) console.log(`::warning::${w}`);
 for (const f of failures) console.error(f);
 if (failures.length > 0) process.exitCode = 1; // GitHub Actions báo đỏ và gửi email
