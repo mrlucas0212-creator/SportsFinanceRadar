@@ -1,12 +1,11 @@
 import type { BranchRelation } from "../packages/mystic/fallback/can-chi.ts";
-import { athleteSlug, type Athlete } from "../packages/mystic/sports/athletes.ts";
 import { DEFAULT_LOCALE, LOCALES, type Locale } from "./i18n.ts";
 
 const BASE: Record<Locale, string> = { vi: "/vi/van-dong-vien", en: "/en/athletes" };
-export const athletePath = (locale: Locale, athlete?: Pick<Athlete, "name">) => (athlete ? `${BASE[locale]}/${athleteSlug(athlete)}` : BASE[locale]);
-export const athleteAlternates = (locale: Locale, athlete?: Pick<Athlete, "name">) => ({
-  canonical: athletePath(locale, athlete),
-  languages: { ...Object.fromEntries(LOCALES.map((l) => [l, athletePath(l, athlete)])), "x-default": athletePath(DEFAULT_LOCALE, athlete) },
+export const athletePath = (locale: Locale, slug?: string) => (slug ? `${BASE[locale]}/${slug}` : BASE[locale]);
+export const athleteAlternates = (locale: Locale, slug?: string) => ({
+  canonical: athletePath(locale, slug),
+  languages: { ...Object.fromEntries(LOCALES.map((l) => [l, athletePath(l, slug)])), "x-default": athletePath(DEFAULT_LOCALE, slug) },
 });
 
 const EN_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -16,7 +15,7 @@ type Day = { year: number; month: number; day: number };
 type AthleteText = {
   title: string;
   intro: string;
-  description: (name: string, sport: string, born: string) => string;
+  description: (name: string, sport: string, born: string | null) => string;
   date: (d: Day) => string;
   shortDate: (d: Day) => string;
   dataLayer: string;
@@ -25,6 +24,9 @@ type AthleteText = {
   sport: string;
   source: string;
   noStats: string;
+  unknownBirth: string;
+  noMystic: string;
+  minor: string;
   mysticLayer: string;
   mysticLabel: string;
   sign: string;
@@ -45,7 +47,7 @@ const TEXT: Record<Locale, AthleteText> = {
   vi: {
     title: "Vận động viên",
     intro: "Hồ sơ từng vận động viên: số liệu có nguồn ở trên, lớp huyền học để giải trí ở dưới, luôn tách riêng.",
-    description: (name, sport, born) => `${name}, ${sport}, sinh ${born}: tuổi, con giáp, số chủ đạo và các ngày hợp tuổi trong tuần.`,
+    description: (name, sport, born) => born ? `${name}, ${sport}, sinh ${born}: tuổi, con giáp, số chủ đạo và các ngày hợp tuổi trong tuần.` : `Hồ sơ ${name}, ${sport}.`,
     date: (d) => `${d.day}/${d.month}/${d.year}`,
     shortDate: (d) => `${d.day}/${d.month}`,
     dataLayer: "Số liệu",
@@ -53,7 +55,10 @@ const TEXT: Record<Locale, AthleteText> = {
     age: "Tuổi",
     sport: "Môn",
     source: "Nguồn ngày sinh",
-    noStats: "Chưa có số liệu thi đấu: Lucas Sport đang chờ nguồn dữ liệu được phép dùng.",
+    noStats: "Chưa có số liệu từng trận của vận động viên: Lucas Sport đang chờ nguồn dữ liệu được phép dùng.",
+    unknownBirth: "Chưa có nguồn",
+    minor: "Cầu thủ chưa đủ 18 tuổi: trang chỉ hiện tuổi, không hiện ngày sinh và không có lớp huyền học.",
+    noMystic: "Chưa có ngày sinh kèm nguồn nên trang không tính lớp huyền học.",
     mysticLayer: "Huyền học",
     mysticLabel: "Để giải trí. Không phải số liệu, không dự đoán phong độ hay kết quả.",
     sign: "Tuổi",
@@ -75,7 +80,7 @@ const TEXT: Record<Locale, AthleteText> = {
   en: {
     title: "Athletes",
     intro: "A profile for each athlete: sourced facts on top, a mystic layer for fun underneath, always kept apart.",
-    description: (name, sport, born) => `${name}, ${sport}, born ${born}: age, zodiac sign, life path number and this week's matching days.`,
+    description: (name, sport, born) => born ? `${name}, ${sport}, born ${born}: age, zodiac sign, life path number and this week's matching days.` : `Profile of ${name}, ${sport}.`,
     date: (d) => `${EN_MONTHS[d.month - 1]} ${d.day}, ${d.year}`,
     shortDate: (d) => `${EN_MONTHS[d.month - 1]} ${d.day}`,
     dataLayer: "Data",
@@ -83,7 +88,10 @@ const TEXT: Record<Locale, AthleteText> = {
     age: "Age",
     sport: "Sport",
     source: "Birth date source",
-    noStats: "No playing statistics yet: Lucas Sport is waiting on a data source it is allowed to use.",
+    noStats: "No per-match statistics yet: Lucas Sport is waiting on a data source it is allowed to use.",
+    unknownBirth: "No source yet",
+    minor: "This player is under 18, so the page shows only their age, with no birth date and no mystic layer.",
+    noMystic: "There is no sourced birth date, so this page leaves the mystic layer out.",
     mysticLayer: "Mystic layer",
     mysticLabel: "Just for fun. This is not data and does not predict form or results.",
     sign: "Zodiac sign",
