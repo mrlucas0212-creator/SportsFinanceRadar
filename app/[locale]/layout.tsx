@@ -3,6 +3,7 @@ import { Be_Vietnam_Pro } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { DEFAULT_LOCALE, isLocale, LOCALES, t } from "@/lib/i18n";
+import { financePath } from "@/lib/indicator-view";
 import { getCategories, isIndexable, isSample } from "@/lib/posts";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "../globals.css";
@@ -50,15 +51,16 @@ export default async function RootLayout({ children, params }: Props) {
             <Link href={`/${locale}`} className="text-2xl font-bold">
               {SITE_NAME}
             </Link>
-            {categories.length > 0 && (
-              <nav aria-label={text.categories} className="flex flex-wrap gap-x-5">
-                {categories.map((c) => (
-                  <Link key={c.slug} href={`/vi/chuyen-muc/${c.slug}`} className="py-1 font-semibold hover:text-red-700">
-                    {c.name}
-                  </Link>
-                ))}
-              </nav>
-            )}
+            <nav aria-label={text.categories} className="flex flex-wrap gap-x-5">
+              {categories.map((c) => (
+                <Link key={c.slug} href={`/vi/chuyen-muc/${c.slug}`} className="py-1 font-semibold hover:text-red-700">
+                  {c.name}
+                </Link>
+              ))}
+              <Link href={financePath(locale)} className="py-1 font-semibold hover:text-red-700">
+                {text.finance.title}
+              </Link>
+            </nav>
             <nav aria-label={text.language} className="ml-auto flex gap-x-3">
               {LOCALES.map((l) => (
                 <Link

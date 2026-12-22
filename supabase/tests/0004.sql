@@ -39,10 +39,11 @@ begin
   assert (select count(*) from public.matches where season_id = se) = 2, 'cách nhau lâu là trận khác';
 
   -- Tài chính.
-  insert into public.indicators (slug_vi, slug_en, name_vi, name_en, unit, frequency, source_key, provider_key)
-    values ('ti-gia-mau', 'sample-rate', 'Tỉ giá mẫu', 'Sample rate', 'USD', 'daily', 'ecb', 'K') returning id into ind;
+  insert into public.indicators (slug_vi, slug_en, name_vi, name_en, description_vi, description_en, unit, decimals, frequency, source_key, provider_key)
+    values ('ti-gia-mau', 'sample-rate', 'Tỉ giá mẫu', 'Sample rate', '-', '-', 'USD', 4, 'daily', 'ecb', 'K') returning id into ind;
   assert public.ingest_observations('ecb', 'K', '[{"period":"2027-01-04","value":1.1},{"period":"2027-01-05","value":1.2}]') = 2, 'ghi mới';
   assert public.ingest_observations('ecb', 'K', '[{"period":"2027-01-04","value":1.10},{"period":"2027-01-05","value":1.25}]') = 1, 'chỉ ghi giá trị đã đổi';
+  assert (select array_agg(value order by period) from public.current_observations where indicator_id = ind) = array[1.1, 1.25], 'giá trị hiện hành là dòng mới nhất';
   begin
     perform public.ingest_observations('ecb', 'la', '[]');
     raise exception 'chỉ số lạ phải bị từ chối' using errcode = 'P0001';
@@ -75,6 +76,7 @@ declare
   stmt text;
 begin
   assert (select count(*) from public.observations) = 0, 'nguồn chưa duyệt thì không hiện';
+  assert (select count(*) from public.current_observations) = 0, 'view không lách được quyền';
   foreach stmt in array array['select 1 from public.match_reports', 'select 1 from public.entity_review_queue',
     'select public.ingest_match(''ecb'', ''{}'')', 'select public.ingest_observations(''ecb'', ''K'', ''[]'')'] loop
     begin
@@ -87,6 +89,10 @@ end $$;
 reset role;
 update public.data_sources set may_display = true, terms_checked_at = '2027-01-01' where key = 'ecb';
 set local role anon;
-do $$ begin assert (select count(*) from public.observations) = 3, 'nguồn đã duyệt thì hiện'; end $$;
+do $$ begin
+  assert (select count(*) from public.observations) = 3, 'nguồn đã duyệt thì hiện';
+  assert (select count(*) from public.current_observations) = 2, 'người đọc xem được giá trị hiện hành';
+  assert (select array_agg(distinct source_key) from public.indicators) = array['ecb'], 'chỉ số của nguồn chưa duyệt vẫn ẩn';
+end $$;
 reset role;
 rollback;

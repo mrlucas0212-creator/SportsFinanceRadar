@@ -1,14 +1,8 @@
 import "server-only";
 import { cache } from "react";
-import { createClient } from "@supabase/supabase-js";
+import { db, fail } from "./db";
 import { SAMPLE_CATEGORIES, SAMPLE_POSTS } from "./sample";
 import type { Category, Post, PostSummary } from "./types";
-
-const url = process.env.SUPABASE_URL;
-const key = process.env.SUPABASE_ANON_KEY;
-if (Boolean(url) !== Boolean(key)) throw new Error("Cần đặt cả SUPABASE_URL và SUPABASE_ANON_KEY, hoặc bỏ trống cả hai.");
-
-const db = url && key ? createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } }) : null;
 
 /** true = đang chạy bằng bài mẫu (chưa nối Supabase). */
 export const isSample = db === null;
@@ -18,11 +12,6 @@ export const isIndexable = !isSample && process.env.SITE_INDEXABLE === "true";
 
 const SUMMARY =
   "slug,title,excerpt,cover_url,cover_alt,author,published_at,updated_at,category:categories!inner(slug,name,description)";
-
-function fail(what: string, message: string): never {
-  // Ném lỗi để trang trả 5xx (hoặc giữ bản cache cũ), không hiện nhầm "chưa có bài".
-  throw new Error(`Supabase: không đọc được ${what}: ${message}`);
-}
 
 export const getCategories = cache(async (): Promise<Category[]> => {
   if (!db) return SAMPLE_CATEGORIES;
