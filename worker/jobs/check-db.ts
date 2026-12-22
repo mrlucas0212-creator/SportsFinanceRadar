@@ -55,6 +55,18 @@ for (const table of PRIVATE) {
   report((data?.length ?? 0) > 0, `0008 luật giải có nguồn: ${data?.map((s) => s.rules_source_url).join(", ") || "chưa có"}`);
 }
 {
+  const { error } = await db.rpc("score_predictions");
+  report(error?.code === DENIED, `0010 kín score_predictions(): ${error?.code === DENIED ? "người ngoài bị từ chối" : (error?.message ?? "NGƯỜI NGOÀI GỌI ĐƯỢC")}`);
+  const totals = await db.from("prediction_score_totals").select("source").limit(1);
+  report(!totals.error, `0010 bảng điểm cộng dồn: ${totals.error?.message ?? "đọc được"}`);
+}
+{
+  const { error } = await db.rpc("record_match_stakes", { p_season_id: 0, p_model_version_id: 0, p_inputs_hash: "", p_rows: [] });
+  report(error?.code === DENIED, `0011 kín record_match_stakes(): ${error?.code === DENIED ? "người ngoài bị từ chối" : (error?.message ?? "NGƯỜI NGOÀI GỌI ĐƯỢC")}`);
+  const stakes = await db.from("match_stakes").select("match_id").limit(1);
+  report(!stakes.error, `0011 độ quan trọng của trận: ${stakes.error?.message ?? "đọc được"}`);
+}
+{
   const { data } = await db.from("data_sources").select("key").eq("may_display", true).order("key");
   const shown = (data ?? []).map((s) => s.key).join(", ");
   report(shown === "bls, ecb, football-data-org, nyfed", `0006–0007 nguồn được hiện: ${shown || "chưa có"}`);
