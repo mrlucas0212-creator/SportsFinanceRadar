@@ -11,7 +11,9 @@ import { getLeague, getMatchModel, getMatchStakes, getPredictions, type ModelPre
 import { footballText } from "@/lib/football-text";
 import { alternatesOf, isAwaiting, leaguePath, schedule, teamPath, type Match, type Team } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
+import { matchStory, storyLabels } from "@/lib/match-story";
 import { matchText, oneDecimal } from "@/lib/match-text";
+import { stakeLines } from "@/lib/stakes-view";
 import { before, brier, matchPath, meetings, outcomeOf, percents, shareOf, sideSummary, type Shares, type Side } from "@/lib/match-view";
 import { SITE_URL } from "@/lib/site";
 
@@ -79,6 +81,14 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
   const prior = before(league.matches, match);
   const outcome = outcomeOf(match);
   const started = new Date().getTime() >= Date.parse(match.kickoff_at);
+  const homeSide = sideSummary(league.teams, prior, home.id, true);
+  const awaySide = sideSummary(league.teams, prior, away.id, false);
+  const topStake = stakeLines(worth.stakes.get(match.id) ?? [], home.id)[0];
+  const story = matchStory(locale, {
+    names, home: homeSide, away: awaySide, forecast,
+    stake: topStake ? { team: topStake.team_id === home.id ? home.short_name : away.short_name, atHome: topStake.team_id === home.id, line: topStake } : null,
+    result: outcome && match.home_score !== null && match.away_score !== null ? { outcome, home_score: match.home_score, away_score: match.away_score } : null,
+  });
   const status =
     match.status === "finished" ? text.status.finished
     : match.status === "postponed" ? text.status.postponed
@@ -115,9 +125,19 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
         <LocalTime iso={match.kickoff_at} locale={locale} />
       </p>
 
+      {story.length > 0 && (
+        <section aria-labelledby="tom-tat" className="mx-auto mt-8 max-w-3xl border-l-4 border-neutral-900 pl-4">
+          <h2 id="tom-tat" className="text-sm font-bold uppercase">
+            {storyLabels(locale).label}
+          </h2>
+          <p className="mt-2 text-lg">{story.join(" ")}</p>
+          <p className="mt-2 text-sm text-neutral-600">{storyLabels(locale).note}</p>
+        </section>
+      )}
+
       <Layer id="so-lieu" title={text.layers.data}>
         <p className="mt-2 text-sm text-neutral-600">{text.dataNote}</p>
-        <DataTable home={sideSummary(league.teams, prior, home.id, true)} away={sideSummary(league.teams, prior, away.id, false)} names={names} locale={locale} />
+        <DataTable home={homeSide} away={awaySide} names={names} locale={locale} />
         <Meetings matches={meetings(prior, home.id, away.id)} teams={league.teams} locale={locale} />
       </Layer>
 
