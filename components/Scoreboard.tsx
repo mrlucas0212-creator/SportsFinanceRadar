@@ -5,6 +5,7 @@ import { getExpectations, getLeague, getScoreTotals } from "@/lib/football";
 import { teamPath } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
 import { matchPath } from "@/lib/match-view";
+import { glossaryPath, termById } from "@/lib/glossary";
 import { methodPath } from "@/lib/method-text";
 import { luckTable, retroScore, scoreboardAlternates, scoreboardText, upsets } from "@/lib/scoreboard-view";
 import { LEDGER_URL } from "@/lib/site";
@@ -63,7 +64,7 @@ export async function ScoreboardView({ locale }: { locale: Locale }) {
           </table>
         )}
         <p className="mt-3 max-w-3xl text-sm text-neutral-600">
-          {text.brierHelp}{" "}
+          <Link href={glossaryPath(locale, termById("brier"))} className="underline">{text.brier}</Link>: {text.brierHelp}{" "}
           <a href={LEDGER_URL} rel="noreferrer" className="underline">{text.ledger}</a>
           {" · "}
           <Link href={methodPath(locale)} className="underline">{summaryText(locale).method}</Link>
