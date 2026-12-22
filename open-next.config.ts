@@ -1,7 +1,10 @@
 import { defineCloudflareConfig } from "@opennextjs/cloudflare";
-import kvIncrementalCache from "@opennextjs/cloudflare/overrides/incremental-cache/kv-incremental-cache";
-import doQueue from "@opennextjs/cloudflare/overrides/queue/do-queue";
+import staticAssetsIncrementalCache from "@opennextjs/cloudflare/overrides/incremental-cache/static-assets-incremental-cache";
 
-// Trang dùng `revalidate` theo thời gian: bản dựng sẵn nằm trong KV, hàng đợi Durable Object làm mới khi hết hạn.
-// Cả hai đều có trong gói miễn phí của Cloudflare và không cần thẻ thanh toán (R2 thì cần).
-export default defineCloudflareConfig({ incrementalCache: kvIncrementalCache, queue: doQueue });
+// Trang dựng sẵn nằm trong tệp tĩnh của Worker và chỉ đọc: không dùng KV, R2 hay dịch vụ nào có thể tính tiền.
+// Trang không tự làm mới; thay vào đó workflow dat-trang dựng và triển khai lại sau mỗi lần nạp dữ liệu.
+export default defineCloudflareConfig({
+  incrementalCache: staticAssetsIncrementalCache,
+  // Kho đệm chỉ đọc nên yêu cầu làm mới là vô ích: bỏ qua thay vì dựng lại trang rồi vứt kết quả.
+  queue: () => ({ name: "khong-lam-moi", send: async () => {} }),
+});
