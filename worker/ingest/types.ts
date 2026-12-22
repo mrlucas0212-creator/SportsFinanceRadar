@@ -49,6 +49,6 @@ export interface FootballProvider {
 
 /** Danh sách cầu thủ một đội đăng ký trong mùa. `born` dạng YYYY-MM-DD; nguồn không có thì null, không đoán. */
 export type NormalizedSquad = {
-  team: ProviderRef;
+  team: ProviderRef & { short_name: string | null };
   players: { key: string; name: string; position: "goalkeeper" | "defender" | "midfielder" | "forward" | null; born: string | null; nationality: string | null }[];
 };
