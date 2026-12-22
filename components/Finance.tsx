@@ -1,0 +1,151 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { LineChart } from "@/components/LineChart";
+import { t, type Locale } from "@/lib/i18n";
+import {
+  financeAlternates, financePath, formatPeriod, formatValue, MAX_GAP_DAYS, pointYearAgo, withUnit, type Indicator,
+} from "@/lib/indicator-view";
+import { getIndicators, type IndicatorData } from "@/lib/indicators";
+
+const nameOf = (i: Indicator, locale: Locale) => (locale === "vi" ? i.name_vi : i.name_en);
+const describe = (i: Indicator, locale: Locale) => (locale === "vi" ? i.description_vi : i.description_en);
+
+function change(from: number, to: number, i: Indicator, locale: Locale) {
+  const text = t(locale).finance;
+  // Trừ hai số đã làm tròn để khớp với những gì người đọc thấy trên trang.
+  const delta = Number(to.toFixed(i.decimals)) - Number(from.toFixed(i.decimals));
+  const shown = formatValue(Math.abs(delta), i.decimals, locale);
+  if (Number(Math.abs(delta).toFixed(i.decimals)) === 0) return text.unchanged;
+  return `${delta > 0 ? "▲ +" : "▼ −"}${shown} ${i.unit === "%" ? text.points : i.unit}`;
+}
+
+function Notice({ mode, locale }: { mode: IndicatorData["mode"]; locale: Locale }) {
+  if (mode === "live") return null;
+  return <p className="mb-6 bg-amber-100 px-3 py-2 text-sm">{t(locale).finance[mode]}</p>;
+}
+
+export async function indicatorSlugs(locale: Locale) {
+  return (await getIndicators()).map(({ indicator: i }) => ({ locale, slug: locale === "vi" ? i.slug_vi : i.slug_en }));
+}
+
+async function find(locale: Locale, slug: string) {
+  return (await getIndicators()).find(({ indicator: i }) => slug === (locale === "vi" ? i.slug_vi : i.slug_en)) ?? notFound();
+}
+
+export function financeMetadata(locale: Locale): Metadata {
+  const text = t(locale).finance;
+  return { title: text.title, description: text.intro, alternates: financeAlternates(locale) };
+}
+
+export async function indicatorMetadata(locale: Locale, slug: string): Promise<Metadata> {
+  const { indicator: i } = await find(locale, slug);
+  return { title: nameOf(i, locale), description: describe(i, locale), alternates: financeAlternates(locale, i) };
+}
+
+export async function FinanceList({ locale }: { locale: Locale }) {
+  const text = t(locale).finance;
+  const items = await getIndicators();
+  return (
+    <>
+      <h1 className="text-3xl font-bold">{text.title}</h1>
+      <p className="mt-2 mb-8 text-neutral-700">{text.intro}</p>
+      {items.length === 0 && <p className="py-12 text-neutral-600">{text.empty}</p>}
+      {items[0] && <Notice mode={items[0].mode} locale={locale} />}
+      <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map(({ indicator: i, points }) => {
+          const last = points.at(-1)!;
+          return (
+            <li key={i.slug_vi} className="border-t-2 border-neutral-900 pt-4">
+              <h2 className="text-xl font-bold">
+                <Link href={financePath(locale, i)} className="hover:underline">
+                  {nameOf(i, locale)}
+                </Link>
+              </h2>
+              <p className="mt-2 text-4xl font-bold">{withUnit(last.value, i, locale)}</p>
+              <p className="mt-1 text-neutral-700">
+                {change(points.at(-2)!.value, last.value, i, locale)} {text.since} {formatPeriod(points.at(-2)!.period, i.frequency, locale)}
+              </p>
+              <p className="mt-2 text-sm text-neutral-600">
+                {formatPeriod(last.period, i.frequency, locale)} · {i.source.name}
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-10 text-sm text-neutral-600">{text.disclaimer}</p>
+    </>
+  );
+}
+
+export async function IndicatorView({ locale, slug }: { locale: Locale; slug: string }) {
+  const { indicator: i, points, fetched_at, mode } = await find(locale, slug);
+  const text = t(locale).finance;
+  const last = points.at(-1)!;
+  const before = points.at(-2)!;
+  const yearAgo = pointYearAgo(points, MAX_GAP_DAYS[i.frequency]);
+  const hasGap = points.some((p, k) => k > 0 && Date.parse(p.period) - Date.parse(points[k - 1]!.period) > MAX_GAP_DAYS[i.frequency] * 86_400_000);
+  const facts: [string, string][] = [before, ...(yearAgo && yearAgo !== before ? [yearAgo] : [])].map((p) => [
+    `${text.since} ${formatPeriod(p.period, i.frequency, locale)}`,
+    change(p.value, last.value, i, locale),
+  ]);
+  return (
+    <article className="mx-auto max-w-3xl">
+      <Notice mode={mode} locale={locale} />
+      <Link href={financePath(locale)} className="font-semibold text-red-700 hover:underline">
+        {text.title}
+      </Link>
+      <h1 className="mt-2 text-3xl leading-tight font-bold sm:text-4xl">{nameOf(i, locale)}</h1>
+      <p className="mt-3 text-lg text-neutral-700">{describe(i, locale)}</p>
+      <div className="mt-8 flex flex-wrap items-end gap-x-10 gap-y-4">
+        <p>
+          <span className="block text-5xl font-bold">{withUnit(last.value, i, locale)}</span>
+          <span className="mt-1 block text-neutral-600">{formatPeriod(last.period, i.frequency, locale)}</span>
+        </p>
+        {facts.map(([name, value]) => (
+          <p key={name}>
+            <span className="block text-xl font-semibold">{value}</span>
+            <span className="mt-1 block text-neutral-600">{name}</span>
+          </p>
+        ))}
+      </div>
+      <div className="mt-8">
+        <LineChart points={points} indicator={{ unit: i.unit, decimals: i.decimals, frequency: i.frequency }} locale={locale} label={nameOf(i, locale)} help={text.chartHelp} />
+        {hasGap && <p className="mt-2 text-sm text-neutral-600">{text.gap}</p>}
+      </div>
+      <details className="mt-6">
+        <summary className="cursor-pointer py-2 font-semibold">{text.table}</summary>
+        <div className="max-h-96 overflow-y-auto">
+          <table className="w-full text-left tabular-nums">
+            <thead className="sticky top-0 bg-white">
+              <tr>
+                <th scope="col" className="py-2">{text.period}</th>
+                <th scope="col" className="py-2 text-right">{text.value}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {points.toReversed().map((p) => (
+                <tr key={p.period} className="border-t border-neutral-200">
+                  <td className="py-1.5">{formatPeriod(p.period, i.frequency, locale)}</td>
+                  <td className="py-1.5 text-right">{withUnit(p.value, i, locale)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <footer className="mt-8 space-y-2 border-t border-neutral-200 pt-4 text-sm text-neutral-600">
+        <p>
+          {text.source}: {i.source.name} (<a href={i.source.terms_url} className="underline">{text.terms}</a>). {text.fetched}{" "}
+          <time dateTime={fetched_at}>
+            {new Intl.DateTimeFormat(locale, { dateStyle: "short", timeStyle: "short", timeZone: "UTC" }).format(new Date(fetched_at))} UTC
+          </time>
+          .
+        </p>
+        {i.transform === "yoy" && <p>{text.computed}</p>}
+        {i.source.attribution && <p lang="en">{i.source.attribution}</p>}
+        <p>{text.disclaimer}</p>
+      </footer>
+    </article>
+  );
+}
