@@ -29,6 +29,14 @@ export type SeasonForecast = {
   mean_points: number;
 }[];
 
+export type MatchOutcome = "home" | "draw" | "away";
+/**
+ * Một trận sắp đá nhìn qua mô phỏng: trong những lần trận kết thúc với kết quả X, hai đội về đích ở đâu.
+ * `n` = số lần mô phỏng có kết quả đó; `home`, `away` = xác suất từng suất của đội chủ nhà, đội khách trong những lần đó.
+ * `n` bằng 0 thì hai bảng xác suất rỗng.
+ */
+export type MatchStakes = { fixture: number; outcomes: Record<MatchOutcome, { n: number; home: Record<string, number>; away: Record<string, number> }> };
+
 const GAP_STEP = 10; // điểm Index; đủ mịn vì 10 điểm chỉ đổi số bàn kỳ vọng khoảng 2%
 
 function normal(random: () => number): number {
@@ -37,7 +45,16 @@ function normal(random: () => number): number {
 
 /** Mô phỏng phần còn lại của mùa. Đội bằng nhau ở mọi tiêu chí thì bốc thăm bằng chính bộ sinh số có hạt giống. */
 export function simulateSeason(input: SeasonInput): SeasonForecast {
+  return simulateSeasonStakes(input, []).forecast;
+}
+
+/**
+ * Như `simulateSeason`, và đếm riêng theo kết quả của các trận trong `watch` (chỉ số trong `fixtures`).
+ * Việc đếm không rút thêm số ngẫu nhiên, nên dự báo cả mùa giống hệt khi không theo dõi trận nào.
+ */
+export function simulateSeasonStakes(input: SeasonInput, watch: number[]): { forecast: SeasonForecast; stakes: MatchStakes[] } {
   const { team_ids, played, fixtures, rules, rho, uncertainty, seed, iterations } = input;
+  if (watch.some((k) => !Number.isInteger(k) || k < 0 || k >= fixtures.length)) throw new Error("Trận cần theo dõi không có trong lịch còn lại");
   if (!Number.isInteger(iterations) || iterations < 1) throw new Error("Số lần mô phỏng phải là số nguyên dương");
   if (new Set(team_ids).size !== team_ids.length) throw new Error("Danh sách đội bị lặp");
   if (rules.slots.some((s) => s.to_rank > team_ids.length)) throw new Error("Suất trong luật giải vượt quá số đội");
@@ -67,6 +84,10 @@ export function simulateSeason(input: SeasonInput): SeasonForecast {
     ...fixtures.map(({ home_team_id, away_team_id }) => ({ home_team_id, away_team_id, home_score: 0, away_score: 0 })),
   ];
 
+  const OUTCOMES: MatchOutcome[] = ["home", "draw", "away"];
+  const tally = watch.map(() => OUTCOMES.map(() => ({ n: 0, home: rules.slots.map(() => 0), away: rules.slots.map(() => 0) })));
+  const rankOf = new Map<number, number>();
+
   for (let n = 0; n < iterations; n++) {
     if (uncertainty) team_ids.forEach((id, i) => shift.set(id, sds[i]! * normal(random)));
     fixtures.forEach((f, k) => {
@@ -82,13 +103,35 @@ export function simulateSeason(input: SeasonInput): SeasonForecast {
       }
       for (const row of group) {
         const c = counts.get(row.team_id)!;
+        rankOf.set(row.team_id, rank + 1);
         c.ranks[rank++]! += 1;
         c.points += row.points;
       }
     }
+    watch.forEach((k, w) => {
+      const m = season[played.length + k]!;
+      const t = tally[w]![m.home_score > m.away_score ? 0 : m.home_score === m.away_score ? 1 : 2]!;
+      t.n += 1;
+      const home = rankOf.get(m.home_team_id)!;
+      const away = rankOf.get(m.away_team_id)!;
+      rules.slots.forEach((s, i) => {
+        if (home >= s.from_rank && home <= s.to_rank) t.home[i]! += 1;
+        if (away >= s.from_rank && away <= s.to_rank) t.away[i]! += 1;
+      });
+    });
   }
 
-  return team_ids.map((team_id) => {
+  const share = (hits: number[], n: number) => {
+    const out: Record<string, number> = {};
+    if (n > 0) rules.slots.forEach((s, i) => (out[s.label_key] = (out[s.label_key] ?? 0) + hits[i]! / n));
+    return out;
+  };
+  const stakes: MatchStakes[] = watch.map((fixture, w) => ({
+    fixture,
+    outcomes: Object.fromEntries(OUTCOMES.map((o, i) => [o, { n: tally[w]![i]!.n, home: share(tally[w]![i]!.home, tally[w]![i]!.n), away: share(tally[w]![i]!.away, tally[w]![i]!.n) }])) as MatchStakes["outcomes"],
+  }));
+
+  const forecast = team_ids.map((team_id) => {
     const c = counts.get(team_id)!;
     const ranks = c.ranks.map((x) => x / iterations);
     const slots: Record<string, number> = {};
@@ -98,4 +141,5 @@ export function simulateSeason(input: SeasonInput): SeasonForecast {
     }
     return { team_id, ranks, slots, mean_points: c.points / iterations };
   });
+  return { forecast, stakes };
 }

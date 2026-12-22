@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createFootballDataOrg } from "../ingest/football-data-org/client.ts";
-import { forecastSeasons, weeklyCutoffs, type ForecastRow, type ForecastStore } from "./forecast-season.ts";
+import { forecastSeasons, weeklyCutoffs, type ForecastRow, type ForecastStore, type StakeRow } from "./forecast-season.ts";
 import type { DbMatch } from "./predict-matches.ts";
 
 // Đội, tỉ số, tham số đều là giả.
@@ -16,13 +16,13 @@ const season = (year: number) => ({
 const RULES = { schema_version: 1, points: { win: 3, draw: 1, loss: 0 }, tiebreakers: ["points", "goal_diff", "goals_for"], deductions: [],
   slots: [{ label_key: "title", from_rank: 1, to_rank: 1 }, { label_key: "relegation", from_rank: 10, to_rank: 11 }] };
 
-function setup(fail = false) {
+function setup(fail = false, stakesTable = true) {
   let id = 0;
   const matches: DbMatch[] = TEAMS.flatMap((h) => TEAMS.filter((a) => a !== h).map((a) => {
     const done = ++id <= 40;
     return { id, home_team_id: h, away_team_id: a, kickoff_at: new Date(Date.UTC(2026, 7, 1) + id * 3_600_000 * 30).toISOString(), status: done ? "finished" : "scheduled", home_score: done ? (h < a ? 2 : 0) : null, away_score: done ? (h < a ? 0 : 2) : null };
   }));
-  const state = { runs: [] as { inputs_hash: string; seed: number; rows: ForecastRow[]; as_of: string | null }[], calls: 0, jobs: [] as string[] };
+  const state = { runs: [] as { inputs_hash: string; seed: number; rows: ForecastRow[]; as_of: string | null }[], calls: 0, jobs: [] as string[], stakes: [] as (StakeRow & { hash: string })[] };
   const store: ForecastStore = {
     startJob: async () => state.jobs.push("") - 1,
     finishJob: async (i, r) => void (state.jobs[i] = r.error ?? "ok"),
@@ -33,6 +33,14 @@ function setup(fail = false) {
     rules: async () => RULES,
     runs: async () => state.runs.map((r, i) => ({ as_of: r.as_of ?? new Date(Date.UTC(2026, 11, 1) + i * 1000).toISOString(), inputs_hash: r.inputs_hash })),
     record: async (run) => void state.runs.push(run),
+    stakeMatches: async (_s, _m, hash) => {
+      if (!stakesTable) throw new Error("chưa có bảng");
+      return [...new Set(state.stakes.filter((r) => r.hash === hash).map((r) => r.match_id))];
+    },
+    recordStakes: async (_s, _m, hash, rows) => {
+      if (!stakesTable) throw new Error("chưa có bảng");
+      state.stakes.push(...rows.map((r) => ({ ...r, hash })));
+    },
   };
   const fetcher = (async (u: string) => (state.calls++, fail ? new Response("", { status: 500 }) : new Response(JSON.stringify(season(Number(new URL(u).searchParams.get("season"))))))) as unknown as typeof fetch;
   const run = (backfill = false) => forecastSeasons({ store, backfill, now: new Date("2026-12-01T12:00:00Z"), iterations: 300, log: () => {}, provider: createFootballDataOrg({ api_key: "k", acquire: async () => {}, fetch: fetcher }) });
@@ -87,4 +95,41 @@ test("tính lại theo tuần: mỗi mốc chỉ thấy kết quả trước m�
   assert.equal(new Set(s.state.runs.map((r) => r.inputs_hash)).size, cuts.length);
   await s.run(true);
   assert.equal(s.state.runs.length, cuts.length);
+});
+
+test("độ quan trọng: ghi cho trận trong mười ngày tới, bù khi thiếu, không ghi trùng", async () => {
+  const s = setup();
+  await s.run();
+  const now = Date.parse("2026-12-01T12:00:00Z");
+  const soon = s.matches.filter((m) => m.status === "scheduled" && Date.parse(m.kickoff_at) > now && Date.parse(m.kickoff_at) <= now + 10 * 86_400_000);
+  assert.ok(soon.length >= 5);
+  assert.deepEqual([...new Set(s.state.stakes.map((r) => r.match_id))].sort((a, b) => a - b), soon.map((m) => m.id));
+  assert.equal(s.state.stakes.length, soon.length * 2 * 2, "hai đội, hai suất");
+  for (const r of s.state.stakes) {
+    assert.equal(r.n_home + r.n_draw + r.n_away, 300);
+    const m = soon.find((x) => x.id === r.match_id)!;
+    assert.ok(r.team_id === m.home_team_id || r.team_id === m.away_team_id);
+    assert.equal(r.p_if_home === null, r.n_home === 0);
+  }
+  const before = s.state.stakes.length;
+  await s.run();
+  assert.equal(s.state.stakes.length, before, "đã đủ thì không tính lại");
+  // Mất một phần (ví dụ migration chạy muộn): tính lại bằng cùng hạt giống, không ghi thêm lần mô phỏng.
+  const kept = s.state.stakes.filter((r) => r.match_id !== soon[0]!.id);
+  const lost = s.state.stakes.filter((r) => r.match_id === soon[0]!.id);
+  s.state.stakes.length = 0;
+  s.state.stakes.push(...kept);
+  await s.run();
+  assert.equal(s.state.runs.length, 1);
+  assert.deepEqual(s.state.stakes.filter((r) => r.match_id === soon[0]!.id && r.kind === lost[0]!.kind && r.team_id === lost[0]!.team_id)[0], lost[0], "tính lại cho đúng con số cũ");
+});
+
+test("chưa có bảng độ quan trọng thì dự báo mùa vẫn ghi, chỉ cảnh báo", async () => {
+  const s = setup(false, false);
+  const out = await s.run();
+  assert.equal(out.failures.length, 0);
+  assert.equal(out.warnings.length, 1);
+  assert.equal(s.state.runs.length, 1);
+  assert.equal((await s.run()).warnings.length, 1);
+  assert.equal(s.state.runs.length, 1);
 });

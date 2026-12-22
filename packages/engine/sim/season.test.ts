@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { outcomeProbabilities, scoreModel, topScorelines } from "../core/poisson.ts";
 import { parseLeagueRules, rankTeams, type PlayedMatch } from "../rules/league.ts";
-import { simulateSeason, type Fixture } from "./season.ts";
+import { simulateSeason, simulateSeasonStakes, type Fixture } from "./season.ts";
 
 // Mọi đội và kết quả ở đây là giả định, chỉ để kiểm thuật toán.
 const rules = (tiebreakers: string[], extra = {}) =>
@@ -100,4 +100,27 @@ test("tính cả độ bất định thì bớt tự tin, và vẫn lặp lại 
   const zero = simulateSeason({ ...base, uncertainty: { sd: { 1: 0, 2: 0, 3: 0, 4: 0 }, per_point: 0.002 } })[0]!.slots.champion!;
   near(zero, sure, 0.03);
   assert.throws(() => simulateSeason({ ...base, uncertainty: { sd: { 1: 50 }, per_point: 0.002 } }));
+});
+
+test("độ quan trọng của trận: đếm theo kết quả, không đổi dự báo cả mùa", () => {
+  // Hai đội 1 và 2 bằng điểm, còn đúng một trận đối đầu: ai thắng người đó vô địch.
+  const input = {
+    team_ids: [1, 2, 3], rho: 0, seed: 7, iterations: 4000,
+    rules: rules(["goal_diff"], { slots: [{ label_key: "title", from_rank: 1, to_rank: 1 }, { label_key: "relegation", from_rank: 3, to_rank: 3 }] }),
+    played: [m(1, 3, 2, 0), m(2, 3, 2, 0), m(3, 1, 0, 1), m(3, 2, 0, 1), m(2, 1, 1, 1)],
+    fixtures: [{ home_team_id: 1, away_team_id: 2, home_goals: 1.4, away_goals: 1.1 }] satisfies Fixture[],
+  };
+  const { forecast, stakes } = simulateSeasonStakes(input, [0]);
+  assert.deepEqual(forecast, simulateSeason(input), "theo dõi trận không làm đổi dự báo");
+  const o = stakes[0]!.outcomes;
+  assert.equal(o.home.n + o.draw.n + o.away.n, 4000);
+  assert.equal(o.home.home.title, 1);
+  assert.equal(o.home.away.title, 0);
+  assert.equal(o.away.away.title, 1);
+  near(o.draw.home.title! + o.draw.away.title!, 1, 1e-9); // hoà thì bốc thăm, nhưng luôn có đúng một nhà vô địch
+  assert.equal(o.home.home.relegation, 0);
+  // Xác suất chung phải bằng trung bình có trọng số của ba nhánh.
+  const title1 = forecast.find((f) => f.team_id === 1)!.slots.title!;
+  near(title1, (o.home.n * o.home.home.title! + o.draw.n * o.draw.home.title! + o.away.n * o.away.home.title!) / 4000, 1e-9);
+  assert.throws(() => simulateSeasonStakes(input, [1]));
 });
