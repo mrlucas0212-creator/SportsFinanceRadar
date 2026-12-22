@@ -11,6 +11,7 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 - `packages/engine/rules/`: luật giải và xếp hạng, đọc từ `seasons.rules`; `packages/engine/sim/`: mô phỏng mùa
 - `packages/engine/finance/`: xác suất một chỉ số vượt ngưỡng; chỉ nói mức dao động, không đoán chiều
 - `packages/mystic/fallback/`: thần số và can chi tự viết theo quy tắc phổ biến; chỉ tính, không diễn giải
+- `packages/mystic/sports/`: Lá số fan và danh sách vận động viên (ngày sinh từ Wikidata, mỗi người một ngày duy nhất có nguồn). Trang ở `la-so-fan` và `fan-chart`, chữ ở `lib/fan-text.ts`; tính trong trình duyệt, ngày sinh không được rời máy người xem, không đưa vào URL, log hay bộ nhớ trình duyệt
 - `worker/ingest/`: kiểu chuẩn hoá, giới hạn tốc độ, bộ chuyển đổi API-Football. Mọi lời gọi tới nhà cung cấp, kể cả gọi thử, phải đi qua bộ giới hạn; không gọi bằng `curl`
 - `worker/ingest/official/`: nguồn tài chính chính thức, đọc không cần khoá (ECB, Fed New York, BLS, World Bank)
 - `worker/jobs/`: việc chạy theo lịch. `npm run ingest:finance` nạp số tài chính, GitHub Actions gọi mỗi ngày (`nap-so-tai-chinh.yml`), khoá nằm trong secrets của repo
