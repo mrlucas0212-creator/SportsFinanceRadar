@@ -14,7 +14,8 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 - `worker/ingest/`: kiểu chuẩn hoá, giới hạn tốc độ, bộ chuyển đổi API-Football. Mọi lời gọi tới nhà cung cấp, kể cả gọi thử, phải đi qua bộ giới hạn; không gọi bằng `curl`
 - `worker/ingest/official/`: nguồn tài chính chính thức, đọc không cần khoá (ECB, Fed New York, BLS, World Bank)
 - `worker/pipeline/check-article.ts`: bộ kiểm bài tự sinh. Bài nào cũng phải qua trước khi tới người duyệt; sửa luật thì thêm test có lỗi cài sẵn
-- `lib/posts.ts`: nơi duy nhất đọc Supabase; thiếu env thì trả bài mẫu của `lib/sample.ts`
+- `app/[locale]/tai-chinh` và `app/[locale]/finance`: trang chỉ số, mỗi ngôn ngữ một đường dẫn, chung `components/Finance.tsx`
+- `lib/posts.ts`, `lib/indicators.ts`: nơi duy nhất đọc Supabase (qua `lib/db.ts`); thiếu env thì trả dữ liệu mẫu có nhãn. `lib/indicator-view.ts`: phép tính và cách viết số, có test
 - `lib/text.ts`: xử lý chữ thuần, có test
 - `supabase/migrations/`: mỗi `NNNN_ten.sql` có `NNNN_ten.down.sql`, kiểm bằng `supabase/tests/run.sh`
 
