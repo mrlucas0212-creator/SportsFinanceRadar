@@ -1,0 +1,26 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { fetchOfficial, type OfficialSource } from "./finance.ts";
+
+// Con số giả; chỉ hình dạng giống phản hồi thật.
+const read = (source: OfficialSource, key: string, body: string, status = 200) =>
+  fetchOfficial(source, key, { acquire: async () => {}, fetch: (async () => new Response(body, { status })) as unknown as typeof fetch });
+
+test("đọc bốn nguồn chính thức về cùng một dạng, xếp theo thời gian", async () => {
+  const ecb = await read("ecb", "K", "KEY,FREQ,TIME_PERIOD,OBS_VALUE\nK,D,2027-01-05,1.5\nK,D,2027-01-04,1.25\nK,D,2027-01-06,\n");
+  assert.deepEqual(ecb.data, [{ provider_key: "K", period: "2027-01-04", value: 1.25 }, { provider_key: "K", period: "2027-01-05", value: 1.5 }]);
+  const fed = await read("nyfed", "effr", JSON.stringify({ refRates: [{ effectiveDate: "2027-01-04", percentRate: 9.5 }] }));
+  assert.deepEqual(fed.data, [{ provider_key: "effr", period: "2027-01-04", value: 9.5 }]);
+  const bls = await read("bls", "S", JSON.stringify({ status: "REQUEST_SUCCEEDED", Results: { series: [{ data: [{ year: "2027", period: "M02", value: "11.0" }, { year: "2027", period: "M01", value: "-" }, { year: "2026", period: "M13", value: "9" }] }] } }));
+  assert.deepEqual(bls.data, [{ provider_key: "S", period: "2027-02-01", value: 11 }]);
+  const wb = await read("worldbank", "VN/X", JSON.stringify([{}, [{ date: "2026", value: null }, { date: "2025", value: 7 }]]));
+  assert.deepEqual(wb.data, [{ provider_key: "VN/X", period: "2025-01-01", value: 7 }]);
+  assert.match(wb.url, /country\/VN\/indicator\/X/);
+});
+
+test("nguồn lỗi hoặc đổi dạng thì báo, không trả dữ liệu rỗng", async () => {
+  await assert.rejects(read("ecb", "K", "", 503));
+  await assert.rejects(read("ecb", "K", "A,B\n1,2"));
+  await assert.rejects(read("bls", "S", JSON.stringify({ status: "REQUEST_NOT_PROCESSED", message: [] })));
+  await assert.rejects(read("nyfed", "effr", "{}"));
+});
