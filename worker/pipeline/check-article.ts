@@ -1,0 +1,291 @@
+import type { Json } from "../../packages/engine/core/result.ts";
+
+export type Lang = "vi" | "en";
+export type Layer = "data" | "model" | "mystic";
+
+/** `articles.body`: bài có cấu trúc, không có HTML tự do. */
+export type ArticleBody = {
+  answer_box: string;
+  sections: { layer: Layer; heading: string; paragraphs: string[] }[];
+  key_numbers: { label: string; value: string; fact_path: string }[];
+  faq: { q: string; a: string }[];
+};
+
+export type Rejection = {
+  rule: "number" | "name" | "banned_word" | "too_short" | "no_lucas_fact" | "duplicate" | "mystic_layer";
+  /** Ví dụ `sections[1].paragraphs[0]`. */
+  where: string;
+  detail: string;
+};
+
+export type CheckInput = {
+  title: string;
+  body: ArticleBody;
+  facts: { [key: string]: Json };
+  lang: Lang;
+  /** Từ điển tên riêng và thuật ngữ được phép dù không có trong gói dữ kiện. */
+  glossary: string[];
+  /** Toàn văn các bài đã đăng cùng ngôn ngữ, để so trùng. */
+  published: string[];
+  min_words: number;
+  /** Phần cụm 5 từ được phép trùng với một bài đã đăng, từ 0 đến 1. */
+  max_overlap: number;
+};
+
+const BANNED: Record<Lang, string[]> = {
+  vi: ["chắc thắng", "chắc chắn thắng", "kèo thơm", "nên vào", "vào tiền", "bao trúng", "ăn chắc"],
+  en: ["sure win", "sure bet", "guaranteed win", "can't lose", "lock of the day", "bet on", "free money"],
+};
+
+const MYSTIC_TERMS: Record<Lang, string[]> = {
+  vi: ["huyền học", "thần số", "số chủ đạo", "năm cá nhân", "can chi", "con giáp", "nạp âm", "ngũ hành", "bát tự", "tứ trụ", "kinh dịch", "quẻ", "tam hợp", "lục hợp", "tử vi", "vận hạn"],
+  en: ["numerology", "life path", "personal year", "zodiac", "horoscope", "five elements", "i ching", "hexagram", "four pillars", "bazi"],
+};
+
+const COMMON_NAMES: Record<Lang, string[]> = {
+  vi: ["Lucas", "Lucas Index", "Lucas Sport", "Index", "CLB", "HLV", "FC", "VAR"],
+  en: ["Lucas", "Lucas Index", "Lucas Sport", "Index", "FC", "VAR", "I", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+};
+
+const fold = (s: string) => s.normalize("NFC").toLowerCase().replace(/[’‘]/g, "'");
+const words = (s: string) => fold(s).match(/[\p{L}\p{N}]+(?:['.-][\p{L}\p{N}]+)*/gu) ?? [];
+
+function hasPhrase(text: string, phrase: string): boolean {
+  return ` ${words(text).join(" ")} `.includes(` ${words(phrase).join(" ")} `);
+}
+
+// --- Con số ---
+
+const NUMBER = /(\d+(?:[.,]\d+)*)(\s*(?:%|phần trăm\b|per ?cent\b))?/giu;
+
+/** "1.234" và "1,234" là hàng nghìn khi nhóm sau đủ ba chữ số; còn lại dấu phẩy hay chấm là phần thập phân. */
+function numberTokens(text: string): string[] {
+  return [...text.normalize("NFC").matchAll(NUMBER)].map(([, raw, percent]) => {
+    const grouped = /^[1-9]\d{0,2}([.,])\d{3}(\1\d{3})*$/.test(raw!);
+    const value = Number(grouped ? raw!.replace(/[.,]/g, "") : raw!.replace(",", "."));
+    // "19.45.10" hay "1.2.3" không phải một số: giữ nguyên để không khớp nhầm.
+    return (Number.isNaN(value) ? raw! : String(value)) + (percent ? "%" : "");
+  });
+}
+
+const isProbability = (path: string[]) => /^p(_|$)/.test(path.at(-1) ?? "");
+
+function numericForms(value: number, path: string[]): string[] {
+  if (isProbability(path)) return [0, 1].map((digits) => `${Number((value * 100).toFixed(digits))}%`);
+  return [0, 1, 2].map((digits) => String(Math.abs(Number(value.toFixed(digits)))));
+}
+
+const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+const MONTH = MONTHS.join("|");
+
+/** Các cách viết ngày giờ; mỗi mẫu trả về dạng chuẩn "19:15", "20/3" hoặc "20/3/2027". */
+const MOMENTS: [RegExp, (g: string[]) => string][] = [
+  [/\b(\d{4})-(\d{2})-(\d{2})\b/g, ([y, m, d]) => `${Number(d)}/${Number(m)}/${y}`],
+  [/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?\b/g, ([d, m, y]) => dayForm(d!, Number(m), y)],
+  [/(?<![\p{L}\p{N}])(\d{1,2}) tháng (\d{1,2})(?:,? năm (\d{4}))?/giu, ([d, m, y]) => dayForm(d!, Number(m), y)],
+  [new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)? (${MONTH})(?:,? (\\d{4}))?\\b`, "gi"), ([d, m, y]) => dayForm(d!, MONTHS.indexOf(m!.toLowerCase()) + 1, y)],
+  [new RegExp(`\\b(${MONTH}) (\\d{1,2})(?:st|nd|rd|th)?(?:,? (\\d{4}))?\\b`, "gi"), ([m, d, y]) => dayForm(d!, MONTHS.indexOf(m!.toLowerCase()) + 1, y)],
+  [/\b(\d{1,2})[:.](\d{2}) ?([ap])\.?m\b/gi, ([h, m, half]) => `${(Number(h) % 12) + (half!.toLowerCase() === "p" ? 12 : 0)}:${m}`],
+  [/(?<![\p{L}\p{N}])(\d{1,2})(?::| ?h| ?giờ )(\d{2})(?!\d)/giu, ([h, m]) => `${Number(h)}:${m}`],
+];
+const dayForm = (d: string, m: number, y?: string) => `${Number(d)}/${m}${y ? `/${y}` : ""}`;
+
+/** Tách ngày giờ ra khỏi văn bản, để số 7 trong "7 giờ tối" không làm "thắng 7 trận" thành hợp lệ. */
+function extractMoments(text: string): { rest: string; moments: string[] } {
+  const moments: string[] = [];
+  let rest = text.normalize("NFC");
+  for (const [pattern, form] of MOMENTS) {
+    rest = rest.replace(pattern, (...args) => {
+      moments.push(form(args.slice(1, 4) as string[]));
+      return " ";
+    });
+  }
+  return { rest, moments };
+}
+
+/** Thời điểm ISO được viết theo giờ Việt Nam hoặc UTC; ngày không kèm giờ thì giữ nguyên ngày. Năm đứng riêng cũng được. */
+function momentForms(iso: string): string[] {
+  const dateOnly = iso.length === 10;
+  return (dateOnly ? [0] : [0, 7 * 3_600_000]).flatMap((offset) => {
+    const d = new Date(Date.parse(iso) + offset);
+    const day = `${d.getUTCDate()}/${d.getUTCMonth() + 1}`;
+    const year = String(d.getUTCFullYear());
+    const time = `${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
+    return [day, `${day}/${year}`, year, ...(dateOnly ? [] : [time])];
+  });
+}
+
+function walk(value: Json, path: string[], visit: (leaf: string | number, path: string[]) => void): void {
+  if (typeof value === "string" || typeof value === "number") visit(value, path);
+  else if (Array.isArray(value)) value.forEach((v, i) => walk(v, [...path, String(i)], visit));
+  else if (value !== null && typeof value === "object") for (const [k, v] of Object.entries(value)) walk(v, [...path, k], visit);
+}
+
+/** Mã nội bộ và địa chỉ nguồn không phải dữ kiện để viết. */
+const isInternal = (path: string[]) => /^(id|.*_id|schema_version|source_url|text_key)$/.test(path.at(-1) ?? "");
+const isIso = (s: string) => /^\d{4}-\d{2}-\d{2}(T|$)/.test(s);
+
+function leafForms(leaf: string | number, path: string[]): string[] {
+  if (typeof leaf === "number") return numericForms(leaf, path);
+  return isIso(leaf) ? momentForms(leaf) : numberTokens(leaf);
+}
+
+function lookup(facts: Json, path: string): string | number | undefined {
+  let node: Json | undefined = facts;
+  for (const key of path.split(".")) {
+    if (node === null || typeof node !== "object" || !Object.hasOwn(node, key)) return undefined;
+    node = (node as { [key: string]: Json })[key];
+  }
+  return typeof node === "string" || typeof node === "number" ? node : undefined;
+}
+
+// --- Tên riêng ---
+
+/** Các chuỗi từ viết hoa liền nhau. `starts` = chuỗi mở đầu câu, nơi từ đầu viết hoa chỉ vì ngữ pháp. */
+function capitalisedRuns(text: string): { run: string[]; starts: boolean }[] {
+  const out: { run: string[]; starts: boolean }[] = [];
+  for (const sentence of text.normalize("NFC").split(/[.!?:;"“”()\n]+(?:\s+|$)|["“”()\n]/u)) {
+    let run: string[] = [];
+    let starts = false;
+    const flush = () => {
+      if (run.length) out.push({ run, starts });
+      run = [];
+    };
+    let first = true;
+    for (const piece of sentence.split(/\s+/)) {
+      const word = piece.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+      if (!word) {
+        flush();
+        continue;
+      }
+      if (/^\p{Lu}/u.test(word)) {
+        if (!run.length) starts = first;
+        run.push(word);
+      } else flush();
+      first = false;
+      if (/[,–—-]$/.test(piece)) flush();
+    }
+    flush();
+  }
+  return out;
+}
+
+function nameChecker(names: string[], glossary: string[]): (run: string[]) => boolean {
+  const pad = (s: string) => ` ${words(s).join(" ")} `;
+  const nameList = names.map(pad);
+  const terms = glossary.map((g) => words(g)).filter((w) => w.length);
+  const known = (run: string[]) => run.length === 0 || nameList.some((n) => n.includes(` ${run.join(" ")} `));
+  // Bỏ thuật ngữ ở hai đầu ("CLB Hà Nội" → "Hà Nội"); phần còn lại phải nằm trọn trong một tên có thật.
+  const covered = (run: string[]): boolean =>
+    known(run) || terms.some((t) => {
+      const key = t.join(" ");
+      return (
+        (run.slice(0, t.length).join(" ") === key && covered(run.slice(t.length))) ||
+        (run.slice(-t.length).join(" ") === key && covered(run.slice(0, -t.length)))
+      );
+    });
+  return (run) => covered(run.flatMap((w) => words(w)));
+}
+
+// --- Trùng lặp ---
+
+function shingles(text: string): Set<string> {
+  const w = words(text);
+  return new Set(w.slice(0, Math.max(w.length - 4, 0)).map((_, i) => w.slice(i, i + 5).join(" ")));
+}
+
+function overlap(mine: Set<string>, other: Set<string>): number {
+  if (mine.size === 0) return 0;
+  let shared = 0;
+  for (const s of mine) if (other.has(s)) shared += 1;
+  return shared / mine.size;
+}
+
+/** Dữ kiện chỉ Lucas có: Index, xác suất của mô hình, tình thế và sự kiện phái sinh. */
+const LUCAS_FACT = /^(model\.|stakes\.|derived_facts\.|teams\.(home|away)\.index(_rank)?$)/;
+
+/**
+ * Bộ kiểm tự động trước khi bài tới người duyệt. Danh sách rỗng nghĩa là qua.
+ * Không bắt được: số viết bằng chữ ("ba trận"), và con số có thật nhưng gán nhầm ý. Hai loại này thuộc phần người duyệt.
+ */
+export function checkArticle(input: CheckInput): Rejection[] {
+  const { title, body, facts, lang, glossary, published, min_words, max_overlap } = input;
+  const out: Rejection[] = [];
+  const reject = (rule: Rejection["rule"], where: string, detail: string) => out.push({ rule, where, detail });
+
+  const blocks: { where: string; text: string; layer: Layer | null }[] = [
+    { where: "title", text: title, layer: null },
+    { where: "answer_box", text: body.answer_box, layer: null },
+    ...body.sections.flatMap((s, i) => [
+      { where: `sections[${i}].heading`, text: s.heading, layer: s.layer },
+      ...s.paragraphs.map((text, j) => ({ where: `sections[${i}].paragraphs[${j}]`, text, layer: s.layer })),
+    ]),
+    ...body.key_numbers.map((k, i) => ({ where: `key_numbers[${i}].label`, text: k.label, layer: null })),
+    ...body.faq.flatMap((f, i) => [
+      { where: `faq[${i}].q`, text: f.q, layer: null },
+      { where: `faq[${i}].a`, text: f.a, layer: null },
+    ]),
+  ];
+
+  // 1. Số và tên riêng phải có trong gói dữ kiện. Số của lớp huyền học chỉ dùng được trong khối huyền học.
+  const allowed = new Set<string>();
+  const allowedMystic = new Set<string>();
+  const names: string[] = [];
+  walk(facts, [], (leaf, path) => {
+    if (isInternal(path)) return;
+    const target = path[0] === "mystic" ? allowedMystic : allowed;
+    leafForms(leaf, path).forEach((form) => target.add(form));
+    if (typeof leaf === "string" && !isIso(leaf)) names.push(leaf);
+  });
+  const isKnownName = nameChecker(names, [...COMMON_NAMES[lang], ...glossary]);
+  for (const { where, text, layer } of blocks) {
+    const { rest, moments } = extractMoments(text);
+    for (const n of [...moments, ...numberTokens(rest)]) {
+      if (!allowed.has(n) && !(layer === "mystic" && allowedMystic.has(n))) reject("number", where, n);
+    }
+    for (const { run, starts } of capitalisedRuns(text)) {
+      if (starts && (run.length === 1 || isKnownName(run.slice(1)))) continue;
+      if (!isKnownName(run)) reject("name", where, run.join(" "));
+    }
+  }
+  body.key_numbers.forEach((k, i) => {
+    const leaf = lookup(facts, k.fact_path);
+    const { rest, moments } = extractMoments(k.value);
+    const tokens = [...moments, ...numberTokens(rest)];
+    if (leaf === undefined) reject("number", `key_numbers[${i}]`, `không có ${k.fact_path}`);
+    else if (!tokens.length || !tokens.every((t) => leafForms(leaf, k.fact_path.split(".")).includes(t))) {
+      reject("number", `key_numbers[${i}]`, `${k.value} khác ${k.fact_path}`);
+    }
+  });
+
+  // 2. Từ cấm.
+  for (const { where, text } of blocks) {
+    for (const phrase of BANNED[lang]) if (hasPhrase(text, phrase)) reject("banned_word", where, phrase);
+  }
+
+  // 3. Đủ dài và có dữ kiện riêng của Lucas.
+  const full = blocks.map((b) => b.text).join("\n");
+  const count = words(full).length;
+  if (count < min_words) reject("too_short", "body", `${count}/${min_words} từ`);
+  if (!body.key_numbers.some((k) => LUCAS_FACT.test(k.fact_path) && lookup(facts, k.fact_path) !== undefined)) {
+    reject("no_lucas_fact", "key_numbers", "thiếu Index, xác suất hoặc sự kiện phái sinh");
+  }
+
+  // 4. Không trùng bài đã đăng.
+  const mine = shingles(full);
+  published.forEach((other, i) => {
+    const share = overlap(mine, shingles(other));
+    if (share > max_overlap) reject("duplicate", `published[${i}]`, `trùng ${Math.round(share * 100)}%`);
+  });
+
+  // 5. Huyền học chỉ nằm trong khối của nó, và chỉ khi gói dữ kiện có lớp này.
+  const hasMystic = Array.isArray(facts.mystic) && facts.mystic.length > 0;
+  for (const { where, text, layer } of blocks) {
+    if (layer === "mystic") {
+      if (!hasMystic) reject("mystic_layer", where, "gói dữ kiện không có lớp huyền học");
+      continue;
+    }
+    for (const term of MYSTIC_TERMS[lang]) if (hasPhrase(text, term)) reject("mystic_layer", where, term);
+  }
+  return out;
+}
