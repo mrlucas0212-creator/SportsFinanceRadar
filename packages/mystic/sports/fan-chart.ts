@@ -1,6 +1,6 @@
 import { birthSign, branchRelation, type BranchRelation, type YearSign } from "../fallback/can-chi.ts";
 import { lifePath, personalYear, type SolarDate } from "../fallback/numerology.ts";
-import type { Athlete } from "./athletes.ts";
+import { parseDate as parse, type Athlete } from "./athletes.ts";
 
 /** Điểm chung hoặc điểm lệch với một vận động viên. Chỉ là quan hệ theo tập quán, không phải điểm số. */
 export type FanMatch = { athlete: Athlete; sign: YearSign; same_number: number | null; relation: BranchRelation };
@@ -13,15 +13,12 @@ export type FanChart = {
   personal_year: number;
   in_step: FanMatch[];
   off_beat: FanMatch | null;
+  /** Vận động viên người xem chọn để so, dù có điểm chung hay không. */
+  focus: FanMatch | null;
 };
 
 const CLOSE: readonly BranchRelation[] = ["same", "tam_hop", "luc_hop"];
 const APART: readonly BranchRelation[] = ["xung", "hai"];
-
-const parse = (iso: string): SolarDate => {
-  const [year, month, day] = iso.split("-").map(Number);
-  return { year: year!, month: month!, day: day! };
-};
 
 /** Khoảng cách giữa hai ngày sinh nhật trong năm, dùng để chọn khi nhiều người có cùng số điểm chung. */
 function birthdayGap(a: SolarDate, b: SolarDate): number {
@@ -31,7 +28,7 @@ function birthdayGap(a: SolarDate, b: SolarDate): number {
 }
 
 /** Tính trọn trong trình duyệt: ngày sinh không cần gửi đi đâu. */
-export function fanChart(birth: SolarDate, year: number, athletes: readonly Athlete[]): FanChart {
+export function fanChart(birth: SolarDate, year: number, athletes: readonly Athlete[], focusId?: string): FanChart {
   const { by_part, all_digits } = lifePath(birth);
   const sign = birthSign(birth);
   const all = athletes
@@ -57,6 +54,7 @@ export function fanChart(birth: SolarDate, year: number, athletes: readonly Athl
       .filter((m) => links(m) > 0 && !APART.includes(m.relation))
       .sort((a, b) => links(b) - links(a))
       .slice(0, 3),
+    focus: all.find((x) => x.match.athlete.wikidata === focusId)?.match ?? null,
     off_beat: all.map((x) => x.match).find((m) => APART.includes(m.relation) && m.same_number === null) ?? null,
   };
 }

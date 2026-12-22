@@ -5,7 +5,9 @@ import { CARD, drawFanCard } from "@/components/FanCard";
 import { fanText } from "@/lib/fan-text";
 import type { Locale } from "@/lib/i18n";
 import { assertSolarDate } from "@/packages/mystic/fallback/numerology";
-import { ATHLETES } from "@/packages/mystic/sports/athletes";
+import Link from "next/link";
+import { athletePath } from "@/lib/athlete-text";
+import { ATHLETES, athleteSlug } from "@/packages/mystic/sports/athletes";
 import { chartYear, fanChart, type FanChart, type FanMatch } from "@/packages/mystic/sports/fan-chart";
 
 const FIRST_YEAR = 1920;
@@ -23,7 +25,9 @@ export function FanChartTool({ locale, lastYear }: { locale: Locale; lastYear: n
       assertSolarDate(birth);
       const today = new Date();
       if (new Date(birth.year, birth.month - 1, birth.day) > today) throw new Error("Ngày chưa tới");
-      setChart(fanChart(birth, chartYear(today), ATHLETES));
+      // ?vs= chỉ mang tên vận động viên đang so, không mang gì của người xem.
+      const vs = new URLSearchParams(window.location.search).get("vs");
+      setChart(fanChart(birth, chartYear(today), ATHLETES, ATHLETES.find((a) => athleteSlug(a) === vs)?.wikidata));
       setInvalid(false);
     } catch {
       setChart(null);
@@ -120,6 +124,14 @@ function Result({ chart, locale }: { chart: FanChart; locale: Locale }) {
           <p className="text-neutral-700">{text.personalYear(chart.year)}</p>
           <p className="mt-1 text-lg font-semibold">{text.years[chart.personal_year]}</p>
         </div>
+        {chart.focus && (
+          <div>
+            <h3 className="text-xl font-bold">{text.withAthlete(chart.focus.athlete.name)}</h3>
+            <ul className="mt-2">
+              <Match match={chart.focus} chart={chart} locale={locale} />
+            </ul>
+          </div>
+        )}
         <div>
           <h3 className="text-xl font-bold">{text.inStep}</h3>
           {chart.in_step.length === 0 && <p className="mt-2">{text.inStepNone}</p>}
@@ -153,9 +165,12 @@ function Match({ match, chart, locale }: { match: FanMatch; chart: FanChart; loc
   return (
     <li className="py-3">
       <p>
-        <span className="font-bold">{match.athlete.name}</span>, {text.sports[match.athlete.sport]}
+        <Link href={athletePath(locale, match.athlete)} className="font-bold hover:underline">
+          {match.athlete.name}
+        </Link>
+        , {text.sports[match.athlete.sport]}
       </p>
-      <p className="text-neutral-700 first-letter:uppercase">{reasons.join("; ")}</p>
+      <p className="text-neutral-700 first-letter:uppercase">{reasons.join("; ") || text.noLink}</p>
       <p className="text-sm text-neutral-600">
         <a href={`https://www.wikidata.org/wiki/${match.athlete.wikidata}`} rel="noreferrer" className="underline">
           {text.born(match.athlete.born)}

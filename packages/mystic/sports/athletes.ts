@@ -1,6 +1,15 @@
 /** Vận động viên dùng trong Lá số fan. `wikidata` là mã mục, xem ở https://www.wikidata.org/wiki/<mã>. */
 export type Athlete = { name: string; sport: "football" | "basketball" | "tennis" | "running"; born: string; wikidata: string };
 
+/** Phần cuối đường dẫn trang của vận động viên: chữ thường không dấu, nối bằng gạch. */
+export const athleteSlug = (a: Pick<Athlete, "name">) =>
+  a.name.replace(/[đĐ]/g, "d").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+export const parseDate = (iso: string) => {
+  const [year, month, day] = iso.split("-").map(Number);
+  return { year: year!, month: month!, day: day! };
+};
+
 /**
  * Ngày sinh lấy từ Wikidata (CC0) ngày 22/12/2026. Chỉ nhận mục có đúng một ngày sinh, chính xác tới ngày và có nguồn dẫn;
  * ai có hai ngày sinh mâu thuẫn thì không đưa vào (ví dụ Aryna Sabalenka). Coi chừng người trùng tên khi thêm.
