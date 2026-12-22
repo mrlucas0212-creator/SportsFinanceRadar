@@ -6,14 +6,15 @@ Nền tảng thể thao song ngữ VI/EN: tin bài, số liệu và dự đoán 
 
 - `app/[locale]/`: trang `/vi`, `/en`; bài viết và chuyên mục hiện chỉ có `/vi`. `app/`: RSS, sitemap, robots
 - `lib/i18n.ts`: ngôn ngữ, chữ giao diện, hreflang
-- `packages/engine/core/`: phần chung của engine: kết quả có mã băm đầu vào, số ngẫu nhiên có hạt giống
+- `packages/engine/core/`: phần chung của engine: kết quả có mã băm đầu vào, số ngẫu nhiên có hạt giống, phân phối tỉ số
+- `packages/engine/rules/`: luật giải và xếp hạng, đọc từ `seasons.rules`; `packages/engine/sim/`: mô phỏng mùa
 - `lib/posts.ts`: nơi duy nhất đọc Supabase; thiếu env thì trả bài mẫu của `lib/sample.ts`
 - `lib/text.ts`: xử lý chữ thuần, có test
 - `supabase/migrations/`: mỗi `NNNN_ten.sql` có `NNNN_ten.down.sql`, kiểm bằng `supabase/tests/run.sh`
 
 ## Quy tắc
 
-- Repo **công khai**: không commit khoá, `.env.local`, dữ liệu người dùng. Không dùng khoá `service_role` ở web.
+- Repo **công khai**: không commit khoá, `.env.local`, dữ liệu người dùng. Mã ước lượng tham số mô hình, tham số đã ước lượng và tài liệu kế hoạch cũng không để ở đây. Không dùng khoá `service_role` ở web.
 - Mọi bảng bật RLS và cấp quyền rõ ràng; người đọc chỉ thấy bài đã xuất bản và tới giờ đăng.
 - Thân bài hiện dạng chữ thuần. Muốn cho HTML thì phải có bộ lọc trước.
 - Không bịa tin, tỉ số, trích dẫn; bài mẫu phải ghi rõ là bài mẫu.

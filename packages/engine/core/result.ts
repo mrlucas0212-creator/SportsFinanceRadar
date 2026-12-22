@@ -27,3 +27,12 @@ export async function hashInputs(inputs: Json): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(canonicalJson(inputs)));
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
 }
+
+/** Đóng gói kết quả để lưu hoặc hiển thị. `computed_at` do nơi gọi đưa vào vì engine không tự đọc đồng hồ. */
+export async function sealResult<T>(
+  meta: { engine: string; version: string; seed: number | null; computed_at: string },
+  inputs: Json,
+  result: T,
+): Promise<EngineResult<T>> {
+  return { ...meta, inputs_hash: await hashInputs(inputs), result };
+}

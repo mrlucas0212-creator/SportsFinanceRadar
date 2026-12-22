@@ -1,0 +1,139 @@
+import type { Json } from "../core/result.ts";
+
+const TIEBREAKERS = [
+  "head_to_head_points",
+  "head_to_head_goal_diff",
+  "head_to_head_goals_for",
+  "goal_diff",
+  "goals_for",
+  "wins",
+] as const;
+export type Tiebreaker = (typeof TIEBREAKERS)[number];
+
+export type LeagueRules = {
+  points: { win: number; draw: number; loss: number };
+  /** Tiêu chí sau điểm số, đúng thứ tự trong điều lệ giải. */
+  tiebreakers: Tiebreaker[];
+  deductions: { team_id: number; points: number }[];
+  slots: { label_key: string; from_rank: number; to_rank: number }[];
+};
+
+export type PlayedMatch = { home_team_id: number; away_team_id: number; home_score: number; away_score: number };
+
+type Obj = { [key: string]: Json | undefined };
+const isObj = (v: Json | undefined): v is { [key: string]: Json } => typeof v === "object" && v !== null && !Array.isArray(v);
+
+/** Đọc `seasons.rules`. Luật lạ hoặc thiếu thì ném lỗi: xếp hạng sai còn tệ hơn không xếp hạng. */
+export function parseLeagueRules(json: Json): LeagueRules {
+  const bad = (what: string): never => {
+    throw new Error(`Luật giải không hợp lệ: ${what}`);
+  };
+  const num = (o: Obj, key: string): number => {
+    const v = o[key];
+    return typeof v === "number" && Number.isFinite(v) ? v : bad(key);
+  };
+  const list = (o: Obj, key: string): { [key: string]: Json }[] => {
+    const v = o[key] ?? [];
+    return Array.isArray(v) && v.every(isObj) ? (v as { [key: string]: Json }[]) : bad(key);
+  };
+
+  if (!isObj(json)) return bad("không phải object");
+  if (json.schema_version !== 1) bad("schema_version");
+  if (!isObj(json.points)) return bad("points");
+  const order = json.tiebreakers;
+  if (!Array.isArray(order) || order[0] !== "points") return bad("tiebreakers phải bắt đầu bằng points");
+  const tiebreakers = order.slice(1).map((v) => TIEBREAKERS.find((known) => known === v) ?? bad(`tiêu chí ${String(v)}`));
+  if (new Set(tiebreakers).size !== tiebreakers.length) bad("tiêu chí bị lặp");
+
+  return {
+    points: { win: num(json.points, "win"), draw: num(json.points, "draw"), loss: num(json.points, "loss") },
+    tiebreakers,
+    deductions: list(json, "deductions").map((d) => ({ team_id: num(d, "team_id"), points: num(d, "points") })),
+    slots: list(json, "slots").map((s) => {
+      const slot = { label_key: String(s.label_key ?? bad("label_key")), from_rank: num(s, "from_rank"), to_rank: num(s, "to_rank") };
+      return slot.from_rank >= 1 && slot.to_rank >= slot.from_rank ? slot : bad("slots");
+    }),
+  };
+}
+
+export type TableRow = {
+  team_id: number;
+  played: number;
+  won: number;
+  drawn: number;
+  lost: number;
+  gf: number;
+  ga: number;
+  points: number;
+};
+
+function buildRows(teamIds: Iterable<number>, matches: Iterable<PlayedMatch>, rules: LeagueRules): Map<number, TableRow> {
+  const rows = new Map<number, TableRow>();
+  for (const team_id of teamIds) rows.set(team_id, { team_id, played: 0, won: 0, drawn: 0, lost: 0, gf: 0, ga: 0, points: 0 });
+  const add = (row: TableRow, gf: number, ga: number) => {
+    row.played += 1;
+    row.gf += gf;
+    row.ga += ga;
+    if (gf > ga) {
+      row.won += 1;
+      row.points += rules.points.win;
+    } else if (gf === ga) {
+      row.drawn += 1;
+      row.points += rules.points.draw;
+    } else {
+      row.lost += 1;
+      row.points += rules.points.loss;
+    }
+  };
+  for (const m of matches) {
+    const home = rows.get(m.home_team_id);
+    const away = rows.get(m.away_team_id);
+    if (!home || !away) throw new Error(`Trận ${m.home_team_id}–${m.away_team_id} có đội ngoài giải`);
+    add(home, m.home_score, m.away_score);
+    add(away, m.away_score, m.home_score);
+  }
+  return rows;
+}
+
+function splitBy<T>(items: T[], value: (item: T) => number): T[][] {
+  const groups: { v: number; items: T[] }[] = [];
+  for (const item of [...items].sort((a, b) => value(b) - value(a))) {
+    const v = value(item);
+    const last = groups.at(-1);
+    if (last && last.v === v) last.items.push(item);
+    else groups.push({ v, items: [item] });
+  }
+  return groups.map((g) => g.items);
+}
+
+/**
+ * Xếp hạng. Mỗi nhóm trong kết quả là các đội bằng nhau ở mọi tiêu chí (thường chỉ một đội).
+ * Đối đầu tính trên các trận giữa những đội còn đang bằng nhau tại bước đó.
+ */
+export function rankTeams(teamIds: number[], matches: PlayedMatch[], rules: LeagueRules): TableRow[][] {
+  const rows = buildRows(teamIds, matches, rules);
+  for (const d of rules.deductions) {
+    const row = rows.get(d.team_id);
+    if (!row) throw new Error(`Điểm trừ cho đội ngoài giải: ${d.team_id}`);
+    row.points -= d.points;
+  }
+
+  const resolve = (group: TableRow[], step: number): TableRow[][] => {
+    const rule = rules.tiebreakers[step];
+    if (group.length === 1 || !rule) return [group];
+    let value: (row: TableRow) => number;
+    if (rule === "goal_diff") value = (r) => r.gf - r.ga;
+    else if (rule === "goals_for") value = (r) => r.gf;
+    else if (rule === "wins") value = (r) => r.won;
+    else {
+      const ids = new Set(group.map((r) => r.team_id));
+      const mini = buildRows(ids, matches.filter((m) => ids.has(m.home_team_id) && ids.has(m.away_team_id)), rules);
+      value = (r) => {
+        const h = mini.get(r.team_id)!;
+        return rule === "head_to_head_points" ? h.points : rule === "head_to_head_goal_diff" ? h.gf - h.ga : h.gf;
+      };
+    }
+    return splitBy(group, value).flatMap((g) => resolve(g, step + 1));
+  };
+  return splitBy([...rows.values()], (r) => r.points).flatMap((g) => resolve(g, 0));
+}

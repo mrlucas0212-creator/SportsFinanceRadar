@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { canonicalJson, hashInputs } from "./result.ts";
+import { canonicalJson, hashInputs, sealResult } from "./result.ts";
 import { createRng } from "./rng.ts";
 
 const take = (seed: number, n: number) => Array.from({ length: n }, createRng(seed));
@@ -29,4 +29,9 @@ test("mã băm đầu vào không phụ thuộc thứ tự khoá", async () => {
 
 test("từ chối số không hữu hạn", () => {
   assert.throws(() => canonicalJson({ a: NaN }));
+});
+
+test("kết quả đóng gói mang đủ phiên bản, hạt giống và mã băm", async () => {
+  const meta = { engine: "season_sim", version: "v1", seed: 7, computed_at: "2026-12-22T00:00:00Z" };
+  assert.deepEqual(await sealResult(meta, { x: 1 }, "kq"), { ...meta, inputs_hash: await hashInputs({ x: 1 }), result: "kq" });
 });
