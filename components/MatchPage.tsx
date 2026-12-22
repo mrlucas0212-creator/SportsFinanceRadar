@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Form, Notes } from "@/components/Football";
+import { methodPath, methodText } from "@/lib/method-text";
 import { LocalTime } from "@/components/LocalTime";
 import { athletePath, athleteText } from "@/lib/athlete-text";
 import { getLeague, getMatchModel, getPredictions, type ModelPrediction, type MysticPrediction } from "@/lib/football";
@@ -256,7 +257,14 @@ function Model({ forecast, names, locale, trust }: { forecast: ModelPrediction; 
         <li>{text.reasonScores(scores)}</li>
         <li>{text.reasonHistory(r.history.seasons, r.history.matches)}</li>
       </ul>
-      {trust && <p className="mt-4 max-w-3xl">{trust}</p>}
+      {trust && (
+        <p className="mt-4 max-w-3xl">
+          {trust}{" "}
+          <Link href={`${methodPath(locale)}#${methodText(locale).sections[2]!.id}`} className="underline">
+            {methodText(locale).link}
+          </Link>
+        </p>
+      )}
       <Locked at={forecast.locked_at} hash={forecast.content_hash} locale={locale} />
     </>
   );

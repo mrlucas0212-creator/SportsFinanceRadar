@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { methodPath, methodText } from "@/lib/method-text";
 import { LocalTime, ZoneNote } from "@/components/LocalTime";
 import { ProbabilityBar } from "@/components/MatchPage";
 import { athletePath } from "@/lib/athlete-text";
@@ -356,7 +357,10 @@ function SeasonOddsTable({ forecast, league, locale }: { forecast: SeasonForecas
         </tbody>
       </table>
       <p className="mt-3 max-w-3xl text-sm text-neutral-600">
-        {text.note} {text.updated}: <LocalTime iso={forecast.as_of} locale={locale} />.
+        {text.note} {text.updated}: <LocalTime iso={forecast.as_of} locale={locale} />.{" "}
+        <Link href={`${methodPath(locale)}#${methodText(locale).sections[3]!.id}`} className="underline">
+          {methodText(locale).link}
+        </Link>
       </p>
     </section>
   );
