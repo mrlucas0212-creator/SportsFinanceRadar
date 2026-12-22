@@ -27,6 +27,13 @@ type FootballText = {
   position_one: Record<Position, string>;
   team: string;
   role: string;
+  season: {
+    title: string;
+    intro: (iterations: string) => string;
+    columns: { expected: string; title: string; top4: string; relegation: string };
+    note: string;
+    updated: string;
+  };
 };
 
 const TEXT: Record<Locale, FootballText> = {
@@ -55,6 +62,13 @@ const TEXT: Record<Locale, FootballText> = {
     position_one: { goalkeeper: "Thủ môn", defender: "Hậu vệ", midfielder: "Tiền vệ", forward: "Tiền đạo" },
     team: "Đội",
     role: "Vị trí",
+    season: {
+      title: "Dự báo cả mùa",
+      intro: (n) => `Mô hình đá thử phần còn lại của mùa ${n} lần, mỗi lần rút tỉ số từng trận theo sức mạnh hai đội, rồi đếm xem mỗi đội về đích ở đâu.`,
+      columns: { expected: "Điểm dự kiến", title: "Vô địch", top4: "Top 4", relegation: "Xuống hạng" },
+      note: "Xác suất, không phải lời hứa: 20% nghĩa là cứ năm mùa như thế này thì xảy ra một lần. Cách mô phỏng mới được kiểm lại trên tám mùa giải nên còn phải theo dõi thêm. Không phải lời khuyên đặt cược.",
+      updated: "Cập nhật",
+    },
   },
   en: {
     league: "Premier League",
@@ -81,6 +95,13 @@ const TEXT: Record<Locale, FootballText> = {
     position_one: { goalkeeper: "Goalkeeper", defender: "Defender", midfielder: "Midfielder", forward: "Forward" },
     team: "Team",
     role: "Position",
+    season: {
+      title: "Season forecast",
+      intro: (n) => `The model plays out the rest of the season ${n} times, drawing each score from the two teams' strength, then counts where every team finishes.`,
+      columns: { expected: "Expected points", title: "Champions", top4: "Top 4", relegation: "Relegated" },
+      note: "These are probabilities, not promises: 20% means it happens in about one season out of five like this one. The simulation has only been checked against eight past seasons, so treat it with care. Not betting advice.",
+      updated: "Updated",
+    },
   },
 };
 

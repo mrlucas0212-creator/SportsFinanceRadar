@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import type { FootballStore } from "./ingest-football.ts";
 import type { FinanceIndicator, FinanceStore, JobStore } from "./ingest-finance.ts";
+import type { ForecastStore } from "./forecast-season.ts";
 import type { DbMatch, PredictStore } from "./predict-matches.ts";
 import type { Json } from "../../packages/engine/core/result.ts";
 
@@ -76,7 +77,7 @@ export function createFootballStore(url: string, serviceKey: string): FootballSt
   };
 }
 
-export function createPredictStore(url: string, serviceKey: string): PredictStore {
+export function createPredictStore(url: string, serviceKey: string): PredictStore & ForecastStore {
   const db = connect(url, serviceKey);
   return {
     ...jobStore(db),
@@ -116,6 +117,22 @@ export function createPredictStore(url: string, serviceKey: string): PredictStor
         .overrideTypes<{ team_id: number; player: { slug: string; full_name: string; birth_date: string } }[], { merge: false }>();
       check("đọc đội hình", error);
       return data!.map((r) => ({ team_id: r.team_id, slug: r.player.slug, name: r.player.full_name, born: r.player.birth_date }));
+    },
+    async rules(seasonId) {
+      const { data, error } = await db.from("seasons").select("rules").eq("id", seasonId).single();
+      check("đọc luật giải", error);
+      return data!.rules as Json;
+    },
+    async lastHash(seasonId, modelVersionId) {
+      const { data, error } = await db.from("simulation_runs").select("inputs_hash").eq("season_id", seasonId).eq("model_version_id", modelVersionId).order("as_of", { ascending: false }).limit(1);
+      check("đọc lần mô phỏng gần nhất", error);
+      return data?.[0] ? String(data[0].inputs_hash) : null;
+    },
+    async record(run) {
+      const { error } = await db.rpc("record_season_forecast", {
+        p_season_id: run.season_id, p_model_version_id: run.model_version_id, p_seed: run.seed, p_iterations: run.iterations, p_inputs_hash: run.inputs_hash, p_rows: run.rows,
+      });
+      check("ghi mô phỏng mùa", error);
     },
     async lock(rows) {
       // Ba cột cuối do trigger ghi đè; gửi giá trị giữ chỗ vì cột không cho rỗng.
