@@ -10,7 +10,7 @@ on:
         type: boolean
         default: false
 permissions:
-  contents: read
+  contents: write # chỉ để ghi nhánh so-cai (sổ cái dự đoán công khai)
 concurrency:
   group: nap-bong-da
 jobs:
@@ -43,3 +43,23 @@ jobs:
           FOOTBALL_DATA_ORG_KEY: ${{ secrets.FOOTBALL_DATA_ORG_KEY }}
           FORECAST_BACKFILL: ${{ inputs.backfill || false }}
         run: npm run ingest:football
+      # Chép mọi dự đoán đã khoá sang nhánh so-cai. Dấu thời gian của commit là bằng chứng độc lập rằng dự đoán có trước giờ bóng lăn.
+      - if: always() && steps.ready.outputs.ok == 'true'
+        name: Sổ cái công khai
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          if git fetch -q origin so-cai 2>/dev/null; then
+            git worktree add -q -B so-cai ../so-cai FETCH_HEAD
+          else
+            git worktree add -q --detach ../so-cai && git -C ../so-cai checkout -q --orphan so-cai && git -C ../so-cai rm -rfq .
+          fi
+          npm run -s export:ledger -- ../so-cai
+          cd ../so-cai
+          git add -A
+          if ! git diff --cached --quiet; then
+            n=$(($(wc -l < du-doan.csv) - 1))
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Sổ cái: $n dự đoán"
+            git push -q origin so-cai
+          fi

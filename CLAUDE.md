@@ -34,6 +34,12 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 - `lib/text.ts`: xử lý chữ thuần, có test
 - `supabase/migrations/`: mỗi `NNNN_ten.sql` có `NNNN_ten.down.sql`, kiểm bằng `supabase/tests/run.sh`
 
+## Sổ cái và điểm chấm
+
+- `worker/jobs/ledger.ts` dựng sổ cái dự đoán; workflow `nap-bong-da.yml` ghi nó vào nhánh `so-cai` (chỉ nối thêm). Công thức mã băm ở đây phải khớp hàm `lock_prediction()` trong migration 0003; đổi một bên thì đổi cả hai.
+- Dự đoán của mô hình chưa công khai (`shadow`) không vào sổ cái.
+- `score_predictions()` (migration 0010) chấm dự đoán khi trận kết thúc; `prediction_score_totals` là bảng cộng dồn theo nguồn.
+
 ## Quy tắc
 
 - Repo **công khai**: không commit khoá, `.env.local`, dữ liệu người dùng. Mã ước lượng tham số mô hình, tham số đã ước lượng và tài liệu kế hoạch cũng không để ở đây. Không dùng khoá `service_role` ở web.
