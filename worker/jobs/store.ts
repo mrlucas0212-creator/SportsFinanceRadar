@@ -1,6 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
 import type { FootballStore } from "./ingest-football.ts";
 import type { FinanceIndicator, FinanceStore, JobStore } from "./ingest-finance.ts";
+import type { DbMatch, PredictStore } from "./predict-matches.ts";
+import type { Json } from "../../packages/engine/core/result.ts";
 
 function check(what: string, error: { message: string } | null): void {
   if (error) throw new Error(`Supabase: ${what}: ${error.message}`);
@@ -70,6 +72,55 @@ export function createFootballStore(url: string, serviceKey: string): FootballSt
       const { data, error } = await db.rpc("ingest_matches", { p_source: source, p_rows: rows });
       check("ghi trận", error);
       return data as Awaited<ReturnType<FootballStore["ingestMatches"]>>;
+    },
+  };
+}
+
+export function createPredictStore(url: string, serviceKey: string): PredictStore {
+  const db = connect(url, serviceKey);
+  return {
+    ...jobStore(db),
+    async seasonId(source, seasonKey) {
+      const { data, error } = await db.from("provider_ids").select("entity_id").eq("provider", source).eq("entity_type", "season").eq("provider_key", seasonKey).maybeSingle();
+      check("đọc mùa", error);
+      return data ? Number(data.entity_id) : null;
+    },
+    async matches(seasonId) {
+      const { data, error } = await db.from("matches").select("id,kickoff_at,status,home_team_id,away_team_id,home_score,away_score").eq("season_id", seasonId).limit(1000);
+      check("đọc trận", error);
+      return data as DbMatch[];
+    },
+    async teamKeys(source) {
+      const { data, error } = await db.from("provider_ids").select("provider_key,entity_id").eq("provider", source).eq("entity_type", "team").limit(1000);
+      check("đọc mã đội", error);
+      return new Map(data!.map((r) => [String(r.provider_key), Number(r.entity_id)]));
+    },
+    async locked(matchIds) {
+      const { data, error } = await db.from("predictions").select("match_id,source").in("match_id", matchIds);
+      check("đọc dự đoán", error);
+      return data as { match_id: number; source: string }[];
+    },
+    async primaryModel(engine) {
+      const { data, error } = await db.from("model_versions").select("id,version,params").eq("engine", engine).eq("status", "primary").maybeSingle();
+      check("đọc phiên bản mô hình", error);
+      return data ? { id: Number(data.id), version: String(data.version), params: data.params as Json } : null;
+    },
+    async squads(seasonId) {
+      const { data, error } = await db
+        .from("season_squads")
+        .select("team_id,player:players!inner(slug,full_name,birth_date)")
+        .eq("season_id", seasonId)
+        .eq("is_current", true)
+        .not("player.birth_date", "is", null)
+        .limit(1000)
+        .overrideTypes<{ team_id: number; player: { slug: string; full_name: string; birth_date: string } }[], { merge: false }>();
+      check("đọc đội hình", error);
+      return data!.map((r) => ({ team_id: r.team_id, slug: r.player.slug, name: r.player.full_name, born: r.player.birth_date }));
+    },
+    async lock(rows) {
+      // Ba cột cuối do trigger ghi đè; gửi giá trị giữ chỗ vì cột không cho rỗng.
+      const { error } = await db.from("predictions").insert(rows.map((r) => ({ ...r, kickoff_at: "epoch", locked_at: "epoch", content_hash: "-" })));
+      check("khoá dự đoán", error);
     },
   };
 }

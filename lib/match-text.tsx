@@ -1,0 +1,161 @@
+import type { ReactNode } from "react";
+import type { Backtest } from "./football";
+import type { Locale } from "./i18n";
+import type { Outcome } from "./match-view";
+
+type Names = { home: string; away: string };
+type MatchText = {
+  title: (n: Names) => string;
+  description: (n: Names, date: string) => string;
+  status: { finished: string; live: string; postponed: string; cancelled: string; awaiting: string };
+  draw: string;
+  layers: { data: string; model: string; mystic: string; scoring: string };
+  dataNote: string;
+  rows: { rank: string; points: string; form: string; scored: string; conceded: string; homeRecord: string; awayRecord: string };
+  noRank: string;
+  record: (v: { won: number; drawn: number; lost: number }) => string;
+  perMatch: (goals: number, played: number) => string;
+  meetings: string;
+  noMeetings: string;
+  barLabel: (n: Names, p: number[]) => string;
+  why: string;
+  reasonIndex: (n: Names, home: { rating: number; sd: number }, away: { rating: number; sd: number }) => string;
+  reasonGoals: (n: Names, home: string, away: string) => string;
+  reasonScores: (list: string) => string;
+  reasonHistory: (seasons: number, matches: number) => string;
+  trust: (b: Backtest) => string;
+  notAdvice: string;
+  locked: (when: ReactNode, hash: string) => ReactNode;
+  modelPending: string;
+  modelMissed: string;
+  mysticLabel: string;
+  mysticPending: string;
+  mysticMissed: string;
+  matchDay: (day: string, zone: string) => string;
+  teamReading: (harmony: number, clash: number, counted: number) => string;
+  harmony: string;
+  clash: string;
+  lean: (team: string | null) => string;
+  conversion: (base: number[]) => string;
+  scoringNote: string;
+  sources: { model: string; mystic: string; baseline: string };
+  scoringColumns: { source: string; gave: (result: string) => string; brier: string };
+  result: (o: Outcome, n: Names) => string;
+  upcomingTitle: string;
+  allMatches: string;
+  modelTag: string;
+};
+
+const fixed = (x: number, locale: Locale) => x.toLocaleString(locale === "vi" ? "vi-VN" : "en-GB", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const whole = (x: number, locale: Locale) => x.toLocaleString(locale === "vi" ? "vi-VN" : "en-GB");
+const pct = (x: number, locale: Locale) => `${fixed(x * 100, locale)}%`;
+
+const TEXT: Record<Locale, MatchText> = {
+  vi: {
+    title: (n) => `${n.home} – ${n.away}`,
+    description: (n, date) => `${n.home} gặp ${n.away} ngày ${date}: số liệu trước trận, xác suất của mô hình kèm lý do, và bài đọc ngày cho vui.`,
+    status: { finished: "Kết thúc", live: "Đang đá", postponed: "Hoãn", cancelled: "Huỷ", awaiting: "Chờ kết quả" },
+    draw: "Hoà",
+    layers: { data: "Số liệu", model: "Mô hình", mystic: "Huyền học", scoring: "Chấm điểm sau trận" },
+    dataNote: "Tính từ các trận của mùa này đã xong trước giờ bóng lăn.",
+    rows: { rank: "Hạng", points: "Điểm", form: "5 trận gần nhất", scored: "Bàn thắng", conceded: "Bàn thua", homeRecord: "Trên sân nhà", awayRecord: "Trên sân khách" },
+    noRank: "Chưa đá",
+    record: (v) => `${v.won} thắng, ${v.drawn} hoà, ${v.lost} thua`,
+    perMatch: (goals, played) => (played === 0 ? "0" : `${goals} (${fixed(goals / played, "vi")} mỗi trận)`),
+    meetings: "Đã gặp nhau mùa này",
+    noMeetings: "Hai đội chưa gặp nhau mùa này.",
+    barLabel: (n, p) => `${n.home} thắng ${p[0]}%, hoà ${p[1]}%, ${n.away} thắng ${p[2]}%`,
+    why: "Vì sao ra con số này",
+    reasonIndex: (n, h, a) =>
+      `Lucas Index, thước đo sức mạnh tính từ kết quả các trận: ${n.home} ${whole(h.rating, "vi")} (±${h.sd}), ${n.away} ${whole(a.rating, "vi")} (±${a.sd}). ` +
+      (h.rating === a.rating ? "Hai đội ngang nhau" : `${h.rating > a.rating ? n.home : n.away} cao hơn ${whole(Math.abs(h.rating - a.rating), "vi")} điểm`) +
+      `; ${n.home} được cộng thêm lợi thế sân nhà.`,
+    reasonGoals: (n, h, a) => `Số bàn kỳ vọng: ${n.home} ${h}, ${n.away} ${a}.`,
+    reasonScores: (list) => `Ba tỉ số dễ xảy ra nhất: ${list}.`,
+    reasonHistory: (s, m) => `Tính từ ${whole(m, "vi")} trận của ${s} mùa gần nhất, gồm cả mùa này.`,
+    trust: (b) =>
+      `Độ tin cậy: trên ${whole(b.matches, "vi")} trận ${b.competition} của các mùa ${b.seasons}, mô hình chọn đúng kết quả ${pct(b.accuracy, "vi")} số trận, ` +
+      `so với ${pct(b.baseline_accuracy, "vi")} nếu lúc nào cũng chọn chủ nhà. Mô hình vẫn kém mức dự báo của thị trường.`,
+    notAdvice: "Đây là xác suất để hiểu trận đấu, không phải lời khuyên đặt cược.",
+    locked: (when, hash) => (
+      <>
+        Khoá lúc {when}, trước giờ bóng lăn, và không sửa được sau đó. Mã băm: <span className="font-mono">{hash}</span>
+      </>
+    ),
+    modelPending: "Mô hình khoá dự đoán khi còn khoảng 48 giờ tới giờ bóng lăn, để tính được những kết quả mới nhất.",
+    modelMissed: "Trận này không có dự đoán nào của mô hình được khoá trước giờ bóng lăn.",
+    mysticLabel: "Cho vui. Phần này không phải số liệu. Chưa có bằng chứng nào cho thấy huyền học đoán được kết quả; Lucas Sport chấm công khai để mọi người tự thấy.",
+    mysticPending: "Bài đọc ngày được khoá cùng lúc với mô hình, khoảng 48 giờ trước giờ bóng lăn.",
+    mysticMissed: "Trận này không có bài đọc ngày nào được khoá trước giờ bóng lăn.",
+    matchDay: (day, zone) => `Ngày đá: ${day}, tính theo ngày tại nơi thi đấu (múi giờ ${zone}).`,
+    teamReading: (h, c, n) => `${h} hợp ngày, ${c} xung ngày, trong ${n} cầu thủ có ngày sinh`,
+    harmony: "Hợp ngày (tam hợp, lục hợp)",
+    clash: "Xung ngày (lục xung, lục hại)",
+    lean: (team) => (team ? `Bài đọc nghiêng về ${team}.` : "Bài đọc không nghiêng về bên nào."),
+    conversion: (b) =>
+      `Cách đổi ra con số: lấy mốc tần suất các trận đã đá (chủ nhà thắng ${b[0]}%, hoà ${b[1]}%, khách thắng ${b[2]}%) rồi đẩy về phía đội có nhiều cầu thủ hợp ngày hơn. ` +
+      "Công thức do Lucas Sport đặt trước, không chỉnh theo kết quả. Cầu thủ chưa đủ 18 tuổi không được tính.",
+    scoringNote: "Điểm Brier từ 0 tới 2, thấp hơn là tốt hơn. Một trận không nói lên điều gì; phải nhìn nhiều trận mới biết nguồn nào đáng tin.",
+    sources: { model: "Mô hình", mystic: "Huyền học", baseline: "Mốc tần suất (không biết gì về hai đội)" },
+    scoringColumns: { source: "Nguồn", gave: (r) => `Đã cho "${r}"`, brier: "Điểm Brier" },
+    result: (o, n) => (o === "draw" ? "hoà" : `${o === "home" ? n.home : n.away} thắng`),
+    upcomingTitle: "Trận sắp tới",
+    allMatches: "Xem cả giải",
+    modelTag: "Mô hình",
+  },
+  en: {
+    title: (n) => `${n.home} v ${n.away}`,
+    description: (n, date) => `${n.home} v ${n.away} on ${date}: pre-match numbers, model probabilities with the reasons behind them, and a just-for-fun day reading.`,
+    status: { finished: "Full time", live: "In play", postponed: "Postponed", cancelled: "Cancelled", awaiting: "Awaiting result" },
+    draw: "Draw",
+    layers: { data: "Data", model: "Model", mystic: "Mystic layer", scoring: "Scored after the match" },
+    dataNote: "From this season's matches that finished before kick-off.",
+    rows: { rank: "Rank", points: "Points", form: "Last 5", scored: "Goals for", conceded: "Goals against", homeRecord: "At home", awayRecord: "Away" },
+    noRank: "Yet to play",
+    record: (v) => `${v.won} won, ${v.drawn} drawn, ${v.lost} lost`,
+    perMatch: (goals, played) => (played === 0 ? "0" : `${goals} (${fixed(goals / played, "en")} a match)`),
+    meetings: "Already met this season",
+    noMeetings: "The teams have not met this season.",
+    barLabel: (n, p) => `${n.home} win ${p[0]}%, draw ${p[1]}%, ${n.away} win ${p[2]}%`,
+    why: "Where the numbers come from",
+    reasonIndex: (n, h, a) =>
+      `Lucas Index, a strength rating built from match results: ${n.home} ${whole(h.rating, "en")} (±${h.sd}), ${n.away} ${whole(a.rating, "en")} (±${a.sd}). ` +
+      (h.rating === a.rating ? "The teams are level" : `${h.rating > a.rating ? n.home : n.away} are ${whole(Math.abs(h.rating - a.rating), "en")} points higher`) +
+      `; ${n.home} also get home advantage.`,
+    reasonGoals: (n, h, a) => `Expected goals: ${n.home} ${h}, ${n.away} ${a}.`,
+    reasonScores: (list) => `The three most likely scores: ${list}.`,
+    reasonHistory: (s, m) => `Built from ${whole(m, "en")} matches across the last ${s} seasons, this one included.`,
+    trust: (b) =>
+      `How far to trust it: over ${whole(b.matches, "en")} ${b.competition} matches in ${b.seasons}, the model picked the right result ${pct(b.accuracy, "en")} of the time, ` +
+      `against ${pct(b.baseline_accuracy, "en")} for always picking the home team. It is still less accurate than market forecasts.`,
+    notAdvice: "These probabilities are for understanding the match. They are not betting advice.",
+    locked: (when, hash) => (
+      <>
+        Locked at {when}, before kick-off, and cannot be edited afterwards. Hash: <span className="font-mono">{hash}</span>
+      </>
+    ),
+    modelPending: "The model locks its forecast about 48 hours before kick-off, so it can use the latest results.",
+    modelMissed: "No model forecast was locked before kick-off for this match.",
+    mysticLabel: "Just for fun. This is not data. There is no evidence that these traditions predict results; Lucas Sport scores them in public so you can see for yourself.",
+    mysticPending: "The day reading is locked together with the model, about 48 hours before kick-off.",
+    mysticMissed: "No day reading was locked before kick-off for this match.",
+    matchDay: (day, zone) => `Match day: ${day}, going by the date at the venue (${zone} time).`,
+    teamReading: (h, c, n) => `${h} in harmony, ${c} clashing, out of ${n} players with a birth date`,
+    harmony: "In harmony with the day",
+    clash: "Clashing with the day",
+    lean: (team) => (team ? `The reading leans towards ${team}.` : "The reading leans neither way."),
+    conversion: (b) =>
+      `How it becomes a number: start from how often each result has happened (home win ${b[0]}%, draw ${b[1]}%, away win ${b[2]}%), then push towards the side with more players in harmony with the day. ` +
+      "Lucas Sport fixed the formula in advance and does not tune it to results. Players under 18 are left out.",
+    scoringNote: "Brier scores run from 0 to 2 and lower is better. One match proves nothing; it takes many matches to see which source deserves trust.",
+    sources: { model: "Model", mystic: "Mystic layer", baseline: "Base rate (knowing nothing about the teams)" },
+    scoringColumns: { source: "Source", gave: (r) => `Gave "${r}"`, brier: "Brier score" },
+    result: (o, n) => (o === "draw" ? "draw" : `${o === "home" ? n.home : n.away} win`),
+    upcomingTitle: "Upcoming matches",
+    allMatches: "See the whole league",
+    modelTag: "Model",
+  },
+};
+
+export const matchText = (locale: Locale) => TEXT[locale];
+export const oneDecimal = fixed;

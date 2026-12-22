@@ -7,7 +7,8 @@ import type { NormalizedMatch, NormalizedSquad } from "../ingest/types.ts";
 import type { JobStore } from "./ingest-finance.ts";
 
 /** Mùa đang theo dõi. `key` là khoá mùa trong provider_ids; mùa mới cần khai báo bằng migration trước. */
-export const COMPETITIONS = [{ code: "PL", season: "2026", key: "2021:2026" }] as const;
+/** `history`: các mùa trước dùng để khởi động Lucas Index. `zone`: múi giờ nơi đá, để biết trận rơi vào ngày nào. */
+export const COMPETITIONS = [{ code: "PL", season: "2026", key: "2021:2026", history: ["2023", "2024", "2025"], zone: "Europe/London" }] as const;
 
 type SquadRow = { team: NormalizedSquad["team"] & { slug: string }; players: (NormalizedSquad["players"][number] & { slug: string })[] };
 export type FootballStore = JobStore & {
