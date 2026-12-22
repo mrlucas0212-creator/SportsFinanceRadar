@@ -1,0 +1,307 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
+import { Form, Notes } from "@/components/Football";
+import { LocalTime } from "@/components/LocalTime";
+import { athletePath, athleteText } from "@/lib/athlete-text";
+import { getLeague, getMatchModel, getPredictions, type ModelPrediction, type MysticPrediction } from "@/lib/football";
+import { footballText } from "@/lib/football-text";
+import { alternatesOf, isAwaiting, leaguePath, schedule, teamPath, type Match, type Team } from "@/lib/football-view";
+import type { Locale } from "@/lib/i18n";
+import { matchText, oneDecimal } from "@/lib/match-text";
+import { before, brier, matchPath, meetings, outcomeOf, percents, shareOf, sideSummary, type Shares, type Side } from "@/lib/match-view";
+import { SITE_URL } from "@/lib/site";
+
+type Names = { home: string; away: string };
+const TONES = {
+  model: ["bg-neutral-900", "bg-neutral-300", "bg-red-700"],
+  mystic: ["bg-amber-700", "bg-amber-200", "bg-amber-950"],
+} as const;
+
+/** Thanh ba phần: chủ nhà, hoà, khách. Số nằm ngoài thanh để phần hẹp vẫn đọc được. */
+export function ProbabilityBar({ p, names, locale, tone = "model" }: { p: Shares; names: Names; locale: Locale; tone?: keyof typeof TONES }) {
+  const text = matchText(locale);
+  const shares = percents([p.p_home, p.p_draw, p.p_away]);
+  const labels = [names.home, text.draw, names.away];
+  return (
+    <div role="img" aria-label={text.barLabel(names, shares)}>
+      <div className="flex justify-between gap-2 text-sm" aria-hidden>
+        {labels.map((label, i) => (
+          <span key={i} className={i === 1 ? "text-center" : i === 2 ? "text-right" : ""}>
+            <span className="block text-neutral-600">{label}</span>
+            <span className="text-lg font-bold tabular-nums">{shares[i]}%</span>
+          </span>
+        ))}
+      </div>
+      <div className="mt-1 flex h-3 gap-0.5 overflow-hidden rounded" aria-hidden>
+        {shares.map((share, i) => (
+          <span key={i} className={TONES[tone][i]} style={{ width: `${share}%` }} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+async function find(locale: Locale, slug: string) {
+  const league = await getLeague();
+  const match = league?.matches.find((m) => (locale === "vi" ? m.slug_vi : m.slug_en) === slug);
+  if (!league || !match) notFound();
+  const team = (id: number) => league.teams.find((t) => t.id === id)!;
+  return { league, match, home: team(match.home_team_id), away: team(match.away_team_id) };
+}
+
+/** Dựng sẵn các trận quanh hôm nay; trận khác dựng khi có người mở. */
+export async function matchSlugs(locale: Locale) {
+  const league = await getLeague();
+  if (!league) return [];
+  const { upcoming, results } = schedule(league.matches);
+  return [...upcoming.slice(0, 10), ...results.slice(0, 10)].map((m) => ({ locale, slug: locale === "vi" ? m.slug_vi : m.slug_en }));
+}
+
+export async function matchMetadata(locale: Locale, slug: string): Promise<Metadata> {
+  const { match, home, away } = await find(locale, slug);
+  const text = matchText(locale);
+  const names = { home: home.name, away: away.name };
+  const date = new Intl.DateTimeFormat(locale === "vi" ? "vi-VN" : "en-GB", { timeZone: "UTC", dateStyle: "long" }).format(new Date(match.kickoff_at));
+  return { title: text.title(names), description: text.description(names, date), alternates: alternatesOf(locale, (l) => matchPath(l, match)) };
+}
+
+export async function MatchView({ locale, slug }: { locale: Locale; slug: string }) {
+  const { league, match, home, away } = await find(locale, slug);
+  const text = matchText(locale);
+  const football = footballText(locale);
+  const [predictions, model] = await Promise.all([getPredictions([match.id]), getMatchModel()]);
+  const { model: forecast = null, mystic = null } = predictions.get(match.id) ?? {};
+  const names = { home: home.short_name, away: away.short_name };
+  const prior = before(league.matches, match);
+  const outcome = outcomeOf(match);
+  const started = new Date().getTime() >= Date.parse(match.kickoff_at);
+  const status =
+    match.status === "finished" ? text.status.finished
+    : match.status === "postponed" ? text.status.postponed
+    : match.status === "cancelled" ? text.status.cancelled
+    : isAwaiting(match, new Date().getTime()) ? text.status.awaiting
+    : match.status === "scheduled" ? null : text.status.live;
+  const event = {
+    "@context": "https://schema.org", "@type": "SportsEvent", name: text.title({ home: home.name, away: away.name }), startDate: match.kickoff_at,
+    url: `${SITE_URL}${matchPath(locale, match)}`,
+    eventStatus: `https://schema.org/${match.status === "postponed" ? "EventPostponed" : match.status === "cancelled" ? "EventCancelled" : "EventScheduled"}`,
+    homeTeam: { "@type": "SportsTeam", name: home.name }, awayTeam: { "@type": "SportsTeam", name: away.name },
+  };
+
+  return (
+    <article>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(event).replace(/</g, "\\u003c") }} />
+      <p className="text-sm">
+        <Link href={leaguePath(locale)} className="font-semibold hover:underline">
+          {football.league}
+        </Link>
+        {match.round && <> · {football.round(match.round)}</>}
+      </p>
+      <h1 className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-x-4 text-2xl font-bold sm:text-4xl">
+        <Link href={teamPath(locale, home.slug)} className="text-right hover:underline">
+          {home.name}
+        </Link>
+        <span className="tabular-nums">{match.home_score !== null ? `${match.home_score}–${match.away_score}` : "–"}</span>
+        <Link href={teamPath(locale, away.slug)} className="hover:underline">
+          {away.name}
+        </Link>
+      </h1>
+      <p className="mt-3 text-center text-neutral-600">
+        {status && <span className="font-semibold text-neutral-900">{status} · </span>}
+        <LocalTime iso={match.kickoff_at} locale={locale} />
+      </p>
+
+      <Layer id="so-lieu" title={text.layers.data}>
+        <p className="mt-2 text-sm text-neutral-600">{text.dataNote}</p>
+        <DataTable home={sideSummary(league.teams, prior, home.id, true)} away={sideSummary(league.teams, prior, away.id, false)} names={names} locale={locale} />
+        <Meetings matches={meetings(prior, home.id, away.id)} teams={league.teams} locale={locale} />
+      </Layer>
+
+      <Layer id="mo-hinh" title={text.layers.model}>
+        {forecast ? (
+          <Model forecast={forecast} names={names} locale={locale} trust={model?.backtest ? text.trust(model.backtest) : null} />
+        ) : (
+          <p className="mt-4">{started ? text.modelMissed : text.modelPending}</p>
+        )}
+      </Layer>
+
+      <Layer id="huyen-hoc" title={text.layers.mystic}>
+        <p className="mt-3 bg-amber-100 px-3 py-2 text-sm">{text.mysticLabel}</p>
+        {mystic ? <Mystic reading={mystic} names={names} locale={locale} /> : <p className="mt-4">{started ? text.mysticMissed : text.mysticPending}</p>}
+      </Layer>
+
+      {outcome && (forecast || mystic) && (
+        <Layer id="cham-diem" title={text.layers.scoring}>
+          <table className="mt-4 w-full max-w-2xl tabular-nums">
+            <thead className="border-b-2 border-neutral-900 text-left text-sm">
+              <tr>
+                <th scope="col" className="py-2">{text.scoringColumns.source}</th>
+                <th scope="col" className="px-2 text-right">{text.scoringColumns.gave(text.result(outcome, names))}</th>
+                <th scope="col" className="pl-2 text-right">{text.scoringColumns.brier}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(
+                [
+                  [text.sources.model, forecast],
+                  [text.sources.mystic, mystic],
+                  [text.sources.baseline, mystic && { p_home: mystic.reasons.base.home, p_draw: mystic.reasons.base.draw, p_away: mystic.reasons.base.away }],
+                ] as [string, Shares | null][]
+              ).map(([label, p]) => p && (
+                <tr key={label} className="border-b border-neutral-200">
+                  <th scope="row" className="py-2 text-left font-semibold">{label}</th>
+                  <td className="px-2 text-right">{Math.round(shareOf(p, outcome) * 100)}%</td>
+                  <td className="pl-2 text-right">{brier(p, outcome).toLocaleString(locale === "vi" ? "vi-VN" : "en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-3 max-w-2xl text-sm text-neutral-600">{text.scoringNote}</p>
+        </Layer>
+      )}
+
+      <p className="mt-12 text-sm text-neutral-600">{text.notAdvice}</p>
+      <Notes league={league} locale={locale} className="mt-1" />
+    </article>
+  );
+}
+
+function Layer({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section aria-labelledby={id} className="mt-12">
+      <h2 id={id} className="border-t-2 border-neutral-900 pt-3 text-xl font-bold">
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+function DataTable({ home, away, names, locale }: { home: Side; away: Side; names: Names; locale: Locale }) {
+  const text = matchText(locale);
+  const rows: [string, (s: Side, atHome: boolean) => ReactNode][] = [
+    [text.rows.rank, (s) => s.rank ?? text.noRank],
+    [text.rows.points, (s) => s.points],
+    [text.rows.form, (s) => (s.form.length > 0 ? <Form form={s.form} locale={locale} /> : "–")],
+    [text.rows.scored, (s) => text.perMatch(s.goals_for, s.played)],
+    [text.rows.conceded, (s) => text.perMatch(s.goals_against, s.played)],
+  ];
+  return (
+    <table className="mt-4 w-full max-w-3xl">
+      <thead className="border-b-2 border-neutral-900 text-sm">
+        <tr>
+          <td />
+          <th scope="col" className="w-2/5 py-2 text-left">{names.home}</th>
+          <th scope="col" className="w-2/5 py-2 text-left">{names.away}</th>
+        </tr>
+      </thead>
+      <tbody className="tabular-nums">
+        {rows.map(([label, cell]) => (
+          <tr key={label} className="border-b border-neutral-200">
+            <th scope="row" className="py-2 pr-3 text-left text-sm font-normal text-neutral-600">{label}</th>
+            <td className="py-2 pr-3">{cell(home, true)}</td>
+            <td className="py-2">{cell(away, false)}</td>
+          </tr>
+        ))}
+        <tr className="border-b border-neutral-200">
+          <th scope="row" className="py-2 pr-3 text-left text-sm font-normal text-neutral-600">
+            {text.rows.homeRecord} / {text.rows.awayRecord.toLowerCase()}
+          </th>
+          <td className="py-2 pr-3">{text.record(home.venue)}</td>
+          <td className="py-2">{text.record(away.venue)}</td>
+        </tr>
+      </tbody>
+    </table>
+  );
+}
+
+function Meetings({ matches, teams, locale }: { matches: Match[]; teams: Team[]; locale: Locale }) {
+  const text = matchText(locale);
+  if (matches.length === 0) return <p className="mt-4 text-sm text-neutral-600">{text.noMeetings}</p>;
+  const name = (id: number) => teams.find((t) => t.id === id)!.short_name;
+  return (
+    <p className="mt-4">
+      <span className="text-sm text-neutral-600">{text.meetings}: </span>
+      {matches.map((m, i) => (
+        <span key={m.id}>
+          {i > 0 && "; "}
+          <Link href={matchPath(locale, m)} className="font-semibold underline">
+            {name(m.home_team_id)} {m.home_score}–{m.away_score} {name(m.away_team_id)}
+          </Link>
+        </span>
+      ))}
+    </p>
+  );
+}
+
+function Locked({ at, hash, locale }: { at: string; hash: string; locale: Locale }) {
+  return <p className="mt-4 text-sm text-neutral-600">{matchText(locale).locked(<LocalTime iso={at} locale={locale} />, hash.slice(0, 12))}</p>;
+}
+
+function Model({ forecast, names, locale, trust }: { forecast: ModelPrediction; names: Names; locale: Locale; trust: string | null }) {
+  const text = matchText(locale);
+  const r = forecast.reasons;
+  const scores = forecast.scoreline.map((s) => `${s.home}–${s.away} (${Math.round(s.p * 100)}%)`).join(", ");
+  return (
+    <>
+      <div className="mt-4 max-w-2xl">
+        <ProbabilityBar p={forecast} names={names} locale={locale} />
+      </div>
+      <h3 className="mt-8 font-bold">{text.why}</h3>
+      <ul className="mt-2 max-w-3xl list-disc space-y-1 pl-5">
+        <li>{text.reasonIndex(names, r.home, r.away)}</li>
+        <li>{text.reasonGoals(names, oneDecimal(r.expected_goals.home, locale), oneDecimal(r.expected_goals.away, locale))}</li>
+        <li>{text.reasonScores(scores)}</li>
+        <li>{text.reasonHistory(r.history.seasons, r.history.matches)}</li>
+      </ul>
+      {trust && <p className="mt-4 max-w-3xl">{trust}</p>}
+      <Locked at={forecast.locked_at} hash={forecast.content_hash} locale={locale} />
+    </>
+  );
+}
+
+function Mystic({ reading, names, locale }: { reading: MysticPrediction; names: Names; locale: Locale }) {
+  const text = matchText(locale);
+  const r = reading.reasons;
+  const dayName = athleteText(locale).dayName(r.day.stem, r.day.branch, r.day.branch_index);
+  const people = (list: { slug: string; name: string }[]) =>
+    list.length === 0 ? "–" : list.map((p, i) => (
+      <span key={p.slug}>
+        {i > 0 && ", "}
+        <Link href={athletePath(locale, p.slug)} className="underline">
+          {p.name}
+        </Link>
+      </span>
+    ));
+  return (
+    <>
+      <p className="mt-4">{text.matchDay(dayName, r.zone.replaceAll("_", " "))}</p>
+      <div className="mt-4 grid gap-8 sm:grid-cols-2">
+        {([["home", names.home], ["away", names.away]] as const).map(([side, name]) => (
+          <div key={side}>
+            <h3 className="font-bold">{name}</h3>
+            <p className="text-sm text-neutral-600">{text.teamReading(r[side].harmony.length, r[side].clash.length, r[side].counted)}</p>
+            <dl className="mt-2 space-y-2 text-sm">
+              <div>
+                <dt className="font-semibold">{text.harmony}</dt>
+                <dd>{people(r[side].harmony)}</dd>
+              </div>
+              <div>
+                <dt className="font-semibold">{text.clash}</dt>
+                <dd>{people(r[side].clash)}</dd>
+              </div>
+            </dl>
+          </div>
+        ))}
+      </div>
+      <p className="mt-6 font-semibold">{text.lean(r.lean === 0 ? null : r.lean > 0 ? names.home : names.away)}</p>
+      <div className="mt-3 max-w-2xl">
+        <ProbabilityBar p={reading} names={names} locale={locale} tone="mystic" />
+      </div>
+      <p className="mt-4 max-w-3xl text-sm text-neutral-600">{text.conversion(percents([r.base.home, r.base.draw, r.base.away]))}</p>
+      <Locked at={reading.locked_at} hash={reading.content_hash} locale={locale} />
+    </>
+  );
+}

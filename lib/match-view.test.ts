@@ -1,0 +1,48 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { Match, Team } from "./football-view.ts";
+import { before, brier, matchPath, meetings, outcomeOf, percents, shareOf, sideSummary } from "./match-view.ts";
+
+// Đội và tỉ số giả.
+const teams: Team[] = [1, 2, 3].map((id) => ({ id, slug: `d${id}`, name: `Đội ${id}`, short_name: `D${id}` }));
+let id = 0;
+const game = (home: number, away: number, day: number, score?: [number, number]): Match => ({
+  id: ++id, round: "1", kickoff_at: `2027-01-${String(day).padStart(2, "0")}T15:00:00Z`, status: score ? "finished" : "scheduled", home_team_id: home, away_team_id: away,
+  home_score: score?.[0] ?? null, away_score: score?.[1] ?? null, slug_vi: `a-b-${day}`, slug_en: `a-vs-b-${day}`,
+});
+
+test("phần trăm luôn cộng đúng 100", () => {
+  assert.deepEqual(percents([1 / 3, 1 / 3, 1 / 3]), [34, 33, 33]);
+  assert.deepEqual(percents([0.555, 0.225, 0.22]), [56, 22, 22]);
+  assert.deepEqual(percents([0.006, 0.497, 0.497]), [0, 50, 50]);
+  assert.deepEqual(percents([1, 0, 0]), [100, 0, 0]);
+});
+
+test("điểm Brier: đoán chắc và đúng là 0, chắc và sai là 2", () => {
+  assert.equal(brier({ p_home: 1, p_draw: 0, p_away: 0 }, "home"), 0);
+  assert.equal(brier({ p_home: 1, p_draw: 0, p_away: 0 }, "away"), 2);
+  assert.ok(Math.abs(brier({ p_home: 0.5, p_draw: 0.3, p_away: 0.2 }, "draw") - 0.78) < 1e-12);
+  assert.equal(shareOf({ p_home: 0.5, p_draw: 0.3, p_away: 0.2 }, "away"), 0.2);
+});
+
+test("số liệu trước trận không được dùng kết quả của chính trận đó hay trận sau", () => {
+  const ms = [game(1, 2, 1, [2, 0]), game(2, 1, 3, [1, 1]), game(1, 3, 5, [0, 1]), game(1, 2, 7, [4, 4]), game(3, 1, 9, [0, 5])];
+  const target = ms[3]!;
+  const prior = before(ms, target);
+  assert.equal(prior.length, 3);
+  const home = sideSummary(teams, prior, 1, true);
+  assert.deepEqual([home.played, home.points, home.goals_for, home.goals_against], [3, 4, 3, 2]);
+  assert.deepEqual(home.venue, { won: 1, drawn: 0, lost: 1 });
+  assert.deepEqual(home.form, ["win", "draw", "loss"]);
+  assert.deepEqual(sideSummary(teams, prior, 2, false).venue, { won: 0, drawn: 0, lost: 1 });
+  assert.deepEqual(meetings(prior, 2, 1).map((m) => m.kickoff_at.slice(8, 10)), ["03", "01"]);
+  assert.equal(sideSummary(teams, [], 1, true).rank, null);
+});
+
+test("kết quả và đường dẫn theo ngôn ngữ", () => {
+  assert.equal(outcomeOf(game(1, 2, 1, [0, 0])), "draw");
+  assert.equal(outcomeOf(game(1, 2, 1, [0, 3])), "away");
+  assert.equal(outcomeOf(game(1, 2, 1)), null);
+  const m = game(1, 2, 4);
+  assert.deepEqual([matchPath("vi", m), matchPath("en", m)], ["/vi/tran-dau/a-b-4", "/en/matches/a-vs-b-4"]);
+});
