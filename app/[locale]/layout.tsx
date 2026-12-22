@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Be_Vietnam_Pro } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { fanPath, fanText } from "@/lib/fan-text";
 import { DEFAULT_LOCALE, isLocale, LOCALES, t } from "@/lib/i18n";
 import { financePath } from "@/lib/indicator-view";
 import { getCategories, isIndexable, isSample } from "@/lib/posts";
@@ -59,6 +60,9 @@ export default async function RootLayout({ children, params }: Props) {
               ))}
               <Link href={financePath(locale)} className="py-1 font-semibold hover:text-red-700">
                 {text.finance.title}
+              </Link>
+              <Link href={fanPath(locale)} className="py-1 font-semibold hover:text-red-700">
+                {fanText(locale).title}
               </Link>
             </nav>
             <nav aria-label={text.language} className="ml-auto flex gap-x-3">
