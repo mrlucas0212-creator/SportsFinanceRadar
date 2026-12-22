@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { LineChart } from "@/components/LineChart";
 import { t, type Locale } from "@/lib/i18n";
 import {
-  financeAlternates, financePath, formatPeriod, formatValue, MAX_GAP_DAYS, pointYearAgo, withUnit, type Indicator,
+  financeAlternates, financePath, formatPeriod, formatValue, linePath, MAX_GAP_DAYS, pointYearAgo, withUnit, type Indicator,
 } from "@/lib/indicator-view";
 import { getIndicators, type IndicatorData } from "@/lib/indicators";
 
@@ -23,6 +23,78 @@ function change(from: number, to: number, i: Indicator, locale: Locale) {
 function Notice({ mode, locale }: { mode: IndicatorData["mode"]; locale: Locale }) {
   if (mode === "live") return null;
   return <p className="mb-6 bg-amber-100 px-3 py-2 text-sm">{t(locale).finance[mode]}</p>;
+}
+
+/** Hình dáng biến động, không có trục: số chính xác nằm ở chữ bên trên và ở trang chỉ số. */
+function Sparkline({ points, indicator }: Pick<IndicatorData, "points" | "indicator">) {
+  const values = points.map((p) => p.value);
+  const { x, y, d } = linePath(points, indicator.frequency, Math.min(...values), Math.max(...values));
+  const last = points.length - 1;
+  return (
+    <div aria-hidden className="relative my-4 mr-1.5 h-14">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="h-full w-full overflow-visible">
+        <path d={d} fill="none" stroke="#257de0" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      </svg>
+      <div className="absolute size-2 -translate-1/2 rounded-full bg-[#257de0]" style={{ left: `${x(last)}%`, top: `${y(values[last]!)}%` }} />
+    </div>
+  );
+}
+
+function IndicatorCards({ items, locale }: { items: IndicatorData[]; locale: Locale }) {
+  const text = t(locale).finance;
+  const notices = new Set(items.flatMap(({ indicator: i }) => i.source.attribution ?? []));
+  return (
+    <>
+    <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+      {items.map(({ indicator: i, points }) => {
+        const last = points.at(-1)!;
+        return (
+          <li key={i.slug_vi} className="border-t-2 border-neutral-900 pt-4">
+            <h2 className="text-xl font-bold">
+              <Link href={financePath(locale, i)} className="hover:underline">
+                {nameOf(i, locale)}
+              </Link>
+            </h2>
+            <p className="mt-2 text-4xl font-bold">{withUnit(last.value, i, locale)}</p>
+            <p className="mt-1 text-neutral-700">
+              {change(points.at(-2)!.value, last.value, i, locale)} {text.since} {formatPeriod(points.at(-2)!.period, i.frequency, locale)}
+            </p>
+            <Sparkline points={points} indicator={i} />
+            <p className="mt-2 text-sm text-neutral-600">
+              {formatPeriod(points[0]!.period, i.frequency, locale)} – {formatPeriod(last.period, i.frequency, locale)} · {i.source.name}
+            </p>
+          </li>
+        );
+      })}
+    </ul>
+    {/* Fed New York bắt buộc có câu này ở mọi nơi hiện số của họ, nên nó đi liền với thẻ. */}
+    <div className="mt-8 space-y-1 text-sm text-neutral-600">
+      {items.length > 0 && <p>{text.disclaimer}</p>}
+      {[...notices].map((n) => (
+        <p key={n} lang="en">
+          {n}
+        </p>
+      ))}
+    </div>
+    </>
+  );
+}
+
+/** Khối trên trang chủ; chưa có chỉ số nào thì không chiếm chỗ. */
+export async function HomeIndicators({ locale }: { locale: Locale }) {
+  const items = await getIndicators();
+  if (!items[0]) return null;
+  return (
+    <section aria-labelledby="chi-so" className="mb-12">
+      <h2 id="chi-so" className="mb-6 text-2xl font-bold">
+        <Link href={financePath(locale)} className="hover:underline">
+          {t(locale).finance.title}
+        </Link>
+      </h2>
+      <Notice mode={items[0].mode} locale={locale} />
+      <IndicatorCards items={items.slice(0, 3)} locale={locale} />
+    </section>
+  );
 }
 
 export async function indicatorSlugs(locale: Locale) {
@@ -52,28 +124,7 @@ export async function FinanceList({ locale }: { locale: Locale }) {
       <p className="mt-2 mb-8 text-neutral-700">{text.intro}</p>
       {items.length === 0 && <p className="py-12 text-neutral-600">{text.empty}</p>}
       {items[0] && <Notice mode={items[0].mode} locale={locale} />}
-      <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map(({ indicator: i, points }) => {
-          const last = points.at(-1)!;
-          return (
-            <li key={i.slug_vi} className="border-t-2 border-neutral-900 pt-4">
-              <h2 className="text-xl font-bold">
-                <Link href={financePath(locale, i)} className="hover:underline">
-                  {nameOf(i, locale)}
-                </Link>
-              </h2>
-              <p className="mt-2 text-4xl font-bold">{withUnit(last.value, i, locale)}</p>
-              <p className="mt-1 text-neutral-700">
-                {change(points.at(-2)!.value, last.value, i, locale)} {text.since} {formatPeriod(points.at(-2)!.period, i.frequency, locale)}
-              </p>
-              <p className="mt-2 text-sm text-neutral-600">
-                {formatPeriod(last.period, i.frequency, locale)} · {i.source.name}
-              </p>
-            </li>
-          );
-        })}
-      </ul>
-      <p className="mt-10 text-sm text-neutral-600">{text.disclaimer}</p>
+      <IndicatorCards items={items} locale={locale} />
     </>
   );
 }
