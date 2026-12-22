@@ -1,0 +1,170 @@
+import { DEFAULT_LOCALE, LOCALES, type Locale } from "./i18n.ts";
+import { brier, outcomeOf, shareOf, type Outcome, type Shares } from "./match-view.ts";
+import type { Match } from "./football-view.ts";
+
+/** Trang Bảng điểm: chấm công khai các dự đoán. Hàm thuần, chữ theo từng ngôn ngữ. */
+const PATHS: Record<Locale, string> = { vi: "/vi/bang-diem", en: "/en/scoreboard" };
+export const scoreboardPath = (locale: Locale) => PATHS[locale];
+export const scoreboardAlternates = (locale: Locale) => ({
+  canonical: PATHS[locale],
+  languages: { ...Object.fromEntries(LOCALES.map((l) => [l, PATHS[l]])), "x-default": PATHS[DEFAULT_LOCALE] },
+});
+
+export type Expectation = Shares & { match_id: number };
+type Played = { match: Match; p: Shares; outcome: Outcome };
+
+const pair = (matches: Match[], expectations: Expectation[]): Played[] => {
+  const byId = new Map(expectations.map((e) => [e.match_id, e]));
+  return matches.flatMap((match) => {
+    const p = byId.get(match.id);
+    const outcome = outcomeOf(match);
+    return p && outcome ? [{ match, p, outcome }] : [];
+  });
+};
+const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
+
+export type Bin = { from: number; to: number; count: number; predicted: number; happened: number };
+export type RetroScore = { count: number; brier: number; baseline: number; hit_rate: number; bins: Bin[] };
+
+const MIN_MATCHES = 30;
+const MIN_BIN = 20;
+/**
+ * Chấm mô hình trên các trận đã đá. Mốc so sánh: luôn đoán theo tần suất thắng, hoà, thua của chính các trận này
+ * (mốc này được biết trước kết quả cả mùa, nên thắng được nó là thật).
+ * `bins`: gom mọi cặp (xác suất, có xảy ra không) theo khoảng 20 điểm phần trăm; khoảng có dưới 20 cặp thì bỏ.
+ */
+export function retroScore(matches: Match[], expectations: Expectation[]): RetroScore | null {
+  const played = pair(matches, expectations);
+  if (played.length < MIN_MATCHES) return null;
+  const share = (o: Outcome) => played.filter((x) => x.outcome === o).length / played.length;
+  const base: Shares = { p_home: share("home"), p_draw: share("draw"), p_away: share("away") };
+  const calls = played.flatMap(({ p, outcome }) => (["home", "draw", "away"] as const).map((o) => ({ p: shareOf(p, o), hit: o === outcome ? 1 : 0 })));
+  const bins = [0, 0.2, 0.4, 0.6, 0.8].flatMap((from) => {
+    const inside = calls.filter((c) => c.p >= from && (c.p < from + 0.2 || from === 0.8));
+    return inside.length >= MIN_BIN ? [{ from, to: from + 0.2, count: inside.length, predicted: mean(inside.map((c) => c.p)), happened: mean(inside.map((c) => c.hit)) }] : [];
+  });
+  return {
+    count: played.length, brier: mean(played.map((x) => brier(x.p, x.outcome))), baseline: mean(played.map((x) => brier(base, x.outcome))),
+    hit_rate: mean(played.map((x) => (shareOf(x.p, x.outcome) >= Math.max(x.p.p_home, x.p.p_draw, x.p.p_away) ? 1 : 0))), bins,
+  };
+}
+
+export type Upset = { match: Match; outcome: Outcome; p: number };
+/** Những kết quả mô hình cho xác suất thấp nhất mà vẫn xảy ra. */
+export function upsets(matches: Match[], expectations: Expectation[], count = 5): Upset[] {
+  return pair(matches, expectations).map((x) => ({ match: x.match, outcome: x.outcome, p: shareOf(x.p, x.outcome) }))
+    .sort((a, b) => a.p - b.p || Date.parse(b.match.kickoff_at) - Date.parse(a.match.kickoff_at)).slice(0, count);
+}
+
+export type LuckRow = { team_id: number; played: number; points: number; expected: number; diff: number };
+/**
+ * Điểm thật so với điểm kỳ vọng (3 × xác suất thắng + xác suất hoà, cộng qua các trận đã đá).
+ * Dương = được nhiều điểm hơn mức mô hình chờ đợi. Đó có thể là may, cũng có thể là mô hình đánh giá thấp đội.
+ */
+export function luckTable(matches: Match[], expectations: Expectation[]): LuckRow[] {
+  const rows = new Map<number, LuckRow>();
+  const add = (team_id: number, points: number, expected: number) => {
+    const r = rows.get(team_id) ?? { team_id, played: 0, points: 0, expected: 0, diff: 0 };
+    rows.set(team_id, { team_id, played: r.played + 1, points: r.points + points, expected: r.expected + expected, diff: 0 });
+  };
+  for (const { match, p, outcome } of pair(matches, expectations)) {
+    add(match.home_team_id, outcome === "home" ? 3 : outcome === "draw" ? 1 : 0, 3 * p.p_home + p.p_draw);
+    add(match.away_team_id, outcome === "away" ? 3 : outcome === "draw" ? 1 : 0, 3 * p.p_away + p.p_draw);
+  }
+  return [...rows.values()].map((r) => ({ ...r, diff: r.points - r.expected })).sort((a, b) => b.diff - a.diff || a.team_id - b.team_id);
+}
+
+export type Total = { source: string; scored: number; brier: number; hit_rate: number };
+
+type Words = {
+  title: string;
+  description: string;
+  intro: string;
+  officialTitle: string;
+  officialIntro: string;
+  officialEmpty: string;
+  sources: Record<"model" | "mystic", string>;
+  source: string; scored: string; brier: string; hitRate: string;
+  ledger: string;
+  retroTitle: string;
+  retroIntro: (n: number) => string;
+  retroVerdict: (brier: string, baseline: string, better: boolean) => string;
+  retroHit: (pct: number) => string;
+  retroCaveat: string;
+  calibrationTitle: string;
+  calibrationIntro: string;
+  binRange: (from: number, to: number) => string;
+  said: string; happened: string; calls: string;
+  upsetsTitle: string;
+  upsetsIntro: string;
+  upset: (winner: string | null, pct: string) => string;
+  luckTitle: string;
+  luckIntro: string;
+  team: string; played: string; points: string; expected: string; diff: string;
+  luckNote: string;
+  brierHelp: string;
+  none: string;
+};
+
+const WORDS: Record<Locale, Words> = {
+  vi: {
+    title: "Bảng điểm",
+    description: "Lucas Sport chấm công khai dự đoán của chính mình: mô hình đúng tới đâu, bài đọc huyền học đúng tới đâu, kết quả nào bất ngờ nhất.",
+    intro: "Mọi dự đoán trên Lucas Sport đều được chấm với kết quả thật. Trang này đăng cả khi con số không đẹp.",
+    officialTitle: "Dự đoán đã khoá",
+    officialIntro: "Chỉ tính những dự đoán được khoá trước giờ bóng lăn, có mã băm và nằm trong sổ cái công khai. Mô hình và bài đọc ngày được chấm riêng, bằng cùng một thước đo.",
+    officialEmpty: "Chưa có dự đoán đã khoá nào được chấm. Dự đoán được khoá 48 giờ trước giờ bóng lăn và chấm ngay khi trận kết thúc; bảng này sẽ tự có số sau vòng đấu tới.",
+    sources: { model: "Mô hình", mystic: "Bài đọc ngày (huyền học)" },
+    source: "Nguồn", scored: "Số trận đã chấm", brier: "Điểm Brier", hitRate: "Đoán đúng kết quả",
+    ledger: "Sổ cái công khai",
+    retroTitle: "Kiểm lại mô hình trên mùa này",
+    retroIntro: (n) => `Với ${n} trận đã đá, chúng tôi tính lại xác suất trước trận bằng mô hình hiện tại, mỗi trận chỉ dùng kết quả có trước ngày đá.`,
+    retroVerdict: (b, base, better) => `Điểm Brier của mô hình là ${b}; mốc "không biết gì về hai đội" là ${base}. ${better ? "Mô hình tốt hơn mốc này." : "Mô hình chưa tốt hơn mốc này."}`,
+    retroHit: (pct) => `Kết quả mô hình cho là dễ xảy ra nhất đã xảy ra ở ${pct}% số trận.`,
+    retroCaveat: "Đây là phép tính lại sau, không phải dự đoán đã khoá: tham số mô hình được chọn trên các mùa trước, nhưng không ai kiểm được chúng tôi đã không sửa gì. Vì vậy nó nằm ngoài bảng chính thức ở trên.",
+    calibrationTitle: "Nói 30% thì có xảy ra 30% không",
+    calibrationIntro: "Gom mọi xác suất mô hình đưa ra (thắng, hoà, thua của từng trận) theo từng khoảng, rồi so với tần suất thật. Hai cột càng gần nhau thì mô hình càng đáng tin.",
+    binRange: (from, to) => `${from}–${to}%`,
+    said: "Mô hình nói", happened: "Thực tế", calls: "Số lần",
+    upsetsTitle: "Kết quả bất ngờ nhất mùa",
+    upsetsIntro: "Những kết quả mô hình cho ít khả năng nhất mà vẫn xảy ra.",
+    upset: (winner, pct) => (winner ? `${winner} thắng: mô hình cho ${pct}` : `Hoà: mô hình cho ${pct}`),
+    luckTitle: "Điểm thật so với điểm kỳ vọng",
+    luckIntro: "Điểm kỳ vọng = 3 × xác suất thắng + xác suất hoà, cộng qua các trận đã đá. Chênh lệch dương nghĩa là đội có nhiều điểm hơn mức mô hình chờ đợi.",
+    team: "Đội", played: "Trận", points: "Điểm", expected: "Kỳ vọng", diff: "Chênh lệch",
+    luckNote: "Chênh lệch lớn có thể là may rủi, cũng có thể là mô hình đánh giá sai đội đó. Bảng này không phân biệt được hai điều ấy.",
+    brierHelp: "Điểm Brier đo khoảng cách giữa xác suất đã nói và kết quả thật: 0 là hoàn hảo, càng thấp càng tốt.",
+    none: "Chưa đủ trận để chấm.",
+  },
+  en: {
+    title: "Scoreboard",
+    description: "Lucas Sport scores its own forecasts in public: how well the model does, how well the mystic reading does, and which results were the biggest surprises.",
+    intro: "Every forecast on Lucas Sport is scored against the real result. This page is published even when the numbers are unflattering.",
+    officialTitle: "Locked forecasts",
+    officialIntro: "Only forecasts locked before kick-off, hashed and written to the public ledger count here. The model and the day reading are scored separately, by the same measure.",
+    officialEmpty: "No locked forecast has been scored yet. Forecasts are locked 48 hours before kick-off and scored as soon as the match ends; this table will fill in after the next round.",
+    sources: { model: "Model", mystic: "Day reading (mystic)" },
+    source: "Source", scored: "Matches scored", brier: "Brier score", hitRate: "Called the result",
+    ledger: "Public ledger",
+    retroTitle: "Checking the model on this season",
+    retroIntro: (n) => `For the ${n} matches played so far, we recalculated pre-match probabilities with the current model, each match using only results from before its match day.`,
+    retroVerdict: (b, base, better) => `The model's Brier score is ${b}; the "know nothing about the teams" baseline is ${base}. ${better ? "The model beats the baseline." : "The model does not beat the baseline yet."}`,
+    retroHit: (pct) => `The outcome the model rated likeliest happened in ${pct}% of matches.`,
+    retroCaveat: "This is a recalculation after the fact, not a locked forecast: the model's parameters were chosen on earlier seasons, but nobody can verify we changed nothing. That is why it sits outside the official table above.",
+    calibrationTitle: "When it says 30%, does it happen 30% of the time?",
+    calibrationIntro: "Every probability the model gave (home win, draw, away win for each match) grouped by range and compared with how often it happened. The closer the two columns, the more the model can be trusted.",
+    binRange: (from, to) => `${from}–${to}%`,
+    said: "Model said", happened: "Happened", calls: "Calls",
+    upsetsTitle: "Biggest surprises of the season",
+    upsetsIntro: "The results the model rated least likely that happened anyway.",
+    upset: (winner, pct) => (winner ? `${winner} won: the model gave ${pct}` : `Draw: the model gave ${pct}`),
+    luckTitle: "Actual points against expected points",
+    luckIntro: "Expected points = 3 × win probability + draw probability, summed over matches played. A positive gap means the team has more points than the model expected.",
+    team: "Team", played: "Played", points: "Points", expected: "Expected", diff: "Gap",
+    luckNote: "A large gap may be luck, or the model may simply be wrong about that team. This table cannot tell the two apart.",
+    brierHelp: "The Brier score measures the distance between the stated probabilities and what happened: 0 is perfect, lower is better.",
+    none: "Not enough matches to score yet.",
+  },
+};
+
+export const scoreboardText = (locale: Locale) => WORDS[locale];

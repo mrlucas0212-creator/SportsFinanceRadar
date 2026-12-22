@@ -1,0 +1,35 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { Match } from "./football-view.ts";
+import { luckTable, retroScore, scoreboardPath, upsets } from "./scoreboard-view.ts";
+
+// Trận và xác suất là giả.
+const m = (id: number, home: number, away: number, hs: number, as: number): Match => ({ id, round: "1", kickoff_at: new Date(Date.UTC(2026, 8, 1) + id * 86_400_000).toISOString(), status: "finished", home_team_id: home, away_team_id: away, home_score: hs, away_score: as, slug_vi: `t${id}`, slug_en: `t${id}` });
+const e = (match_id: number, p_home: number, p_draw: number) => ({ match_id, p_home, p_draw, p_away: 1 - p_home - p_draw });
+
+test("điểm kỳ vọng và chênh lệch: tổng chênh lệch của hai đội trong một trận không vượt quá phần điểm thật", () => {
+  const rows = luckTable([m(1, 1, 2, 2, 0), m(2, 2, 1, 1, 1), { ...m(3, 1, 2, 0, 0), status: "scheduled", home_score: null, away_score: null }], [e(1, 0.5, 0.3), e(2, 0.4, 0.2), e(3, 0.5, 0.3)]);
+  const one = rows.find((r) => r.team_id === 1)!;
+  assert.deepEqual([one.played, one.points], [2, 4]);
+  assert.ok(Math.abs(one.expected - (3 * 0.5 + 0.3 + 3 * 0.4 + 0.2)) < 1e-9);
+  assert.equal(rows[0]!.team_id, 1, "xếp từ chênh lệch dương lớn nhất");
+  assert.deepEqual(luckTable([m(1, 1, 2, 2, 0)], []), []);
+});
+
+test("kết quả bất ngờ: xác suất của điều đã xảy ra, thấp nhất trước", () => {
+  const u = upsets([m(1, 1, 2, 0, 1), m(2, 3, 4, 1, 1), m(3, 5, 6, 3, 0)], [e(1, 0.7, 0.2), e(2, 0.5, 0.25), e(3, 0.8, 0.1)], 2);
+  assert.deepEqual(u.map((x) => [x.match.id, x.outcome, Math.round(x.p * 100)]), [[1, "away", 10], [2, "draw", 25]]);
+});
+
+test("chấm lại mô hình: Brier, mốc tần suất, tỉ lệ đoán đúng, hiệu chuẩn; quá ít trận thì không chấm", () => {
+  // 40 trận: chủ nhà thắng 30, khách thắng 10; mô hình luôn nói 70/20/10.
+  const matches = Array.from({ length: 40 }, (_, k) => (k < 30 ? m(k + 1, 1, 2, 1, 0) : m(k + 1, 1, 2, 0, 1)));
+  const s = retroScore(matches, matches.map((x) => e(x.id, 0.7, 0.2)))!;
+  assert.equal(s.count, 40);
+  assert.ok(Math.abs(s.brier - (0.75 * (0.09 + 0.04 + 0.01) + 0.25 * (0.49 + 0.04 + 0.81))) < 1e-9);
+  assert.ok(Math.abs(s.baseline - (0.75 * (0.0625 + 0.0625) + 0.25 * (0.5625 + 0.5625))) < 1e-9);
+  assert.equal(s.hit_rate, 0.75);
+  assert.deepEqual(s.bins.map((b) => [b.from, b.count, Math.round(b.predicted * 100), Math.round(b.happened * 100)]), [[0, 40, 10, 25], [0.2, 40, 20, 0], [0.6, 40, 70, 75]]);
+  assert.equal(retroScore(matches.slice(0, 10), matches.map((x) => e(x.id, 0.7, 0.2))), null);
+  assert.equal(scoreboardPath("vi"), "/vi/bang-diem");
+});

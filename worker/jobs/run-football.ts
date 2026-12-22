@@ -2,6 +2,7 @@
 import { createFootballDataOrg, FREE_PLAN } from "../ingest/football-data-org/client.ts";
 import { createRateLimiter } from "../ingest/rate-limiter.ts";
 import { ingestFootball } from "./ingest-football.ts";
+import { fillExpectations } from "./expectations.ts";
 import { forecastSeasons } from "./forecast-season.ts";
 import { predictMatches } from "./predict-matches.ts";
 import { createFootballStore, createPredictStore } from "./store.ts";
@@ -16,7 +17,7 @@ const { failures, warnings } = await ingestFootball({ store: createFootballStore
 // Khoá dự đoán sau khi nạp, để mô hình thấy kết quả mới nhất.
 const window_hours = Number(process.env.PREDICT_WINDOW_HOURS) || undefined;
 const store = createPredictStore(url, key);
-for (const out of [await predictMatches({ store, provider, window_hours }), await forecastSeasons({ store, provider, backfill: process.env.FORECAST_BACKFILL === "true" })]) {
+for (const out of [await predictMatches({ store, provider, window_hours }), await forecastSeasons({ store, provider, backfill: process.env.FORECAST_BACKFILL === "true" }), await fillExpectations({ store, provider })]) {
   failures.push(...out.failures);
   warnings.push(...out.warnings);
 }

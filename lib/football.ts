@@ -4,6 +4,7 @@ import { db, fail } from "./db";
 import type { ModelReasons } from "@/packages/engine/match/predict";
 import type { MysticReasons } from "@/packages/mystic/sports/match-reading";
 import type { Match, Team } from "./football-view";
+import type { Expectation, Total } from "./scoreboard-view";
 import type { Stake } from "./stakes-view";
 import type { RankPoints, RatingPoint, Slot, TeamRanks } from "./summary-view";
 import { parseDate } from "@/packages/mystic/sports/athletes";
@@ -246,4 +247,26 @@ export const getRatings = cache(async (teamIds: readonly number[]): Promise<Rati
   const { data, error } = await db.from("ratings").select("team_id,as_of,rating,rank_in_competition").in("team_id", [...teamIds]).order("as_of", { ascending: false }).limit(1000);
   if (error) fail("Lucas Index", error.message);
   return data.toReversed().map((r) => ({ team_id: Number(r.team_id), as_of: String(r.as_of), rating: Number(r.rating), rank: r.rank_in_competition === null ? null : Number(r.rank_in_competition) }));
+});
+
+/** Xác suất "tính lại sau" của các trận đã đá trong mùa (migration 0014). Chưa có bảng thì trả rỗng. */
+export const getExpectations = cache(async (seasonId: number): Promise<Expectation[]> => {
+  if (!db) return [];
+  const { data, error } = await db.from("match_expectations").select("match_id,p_home,p_draw,p_away,match:matches!inner(season_id)").eq("match.season_id", seasonId).limit(1000);
+  if (error) {
+    if (missing(error.code)) return [];
+    fail("xác suất tính lại", error.message);
+  }
+  return data.map((r) => ({ match_id: Number(r.match_id), p_home: Number(r.p_home), p_draw: Number(r.p_draw), p_away: Number(r.p_away) }));
+});
+
+/** Bảng điểm cộng dồn của các dự đoán đã khoá, theo nguồn (migration 0010). */
+export const getScoreTotals = cache(async (): Promise<Total[]> => {
+  if (!db) return [];
+  const { data, error } = await db.from("prediction_score_totals").select("source,scored,brier,hit_rate");
+  if (error) {
+    if (missing(error.code)) return [];
+    fail("bảng điểm dự đoán", error.message);
+  }
+  return data.map((r) => ({ source: String(r.source), scored: Number(r.scored), brier: Number(r.brier), hit_rate: Number(r.hit_rate) }));
 });
