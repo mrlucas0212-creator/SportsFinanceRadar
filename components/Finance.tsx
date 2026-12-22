@@ -6,7 +6,9 @@ import { t, type Locale } from "@/lib/i18n";
 import {
   financeAlternates, financePath, formatPeriod, formatValue, linePath, MAX_GAP_DAYS, pointYearAgo, withUnit, type Indicator,
 } from "@/lib/indicator-view";
+import { LocalTime, ZoneNote } from "@/components/LocalTime";
 import { earlierPoints, indicatorContext } from "@/lib/indicator-stats";
+import { isFollower, releaseText, upcomingReleases } from "@/lib/release-calendar";
 import { getIndicators, type IndicatorData } from "@/lib/indicators";
 
 const nameOf = (i: Indicator, locale: Locale) => (locale === "vi" ? i.name_vi : i.name_en);
@@ -138,6 +140,8 @@ export async function IndicatorView({ locale, slug }: { locale: Locale; slug: st
   const yearAgo = pointYearAgo(points, MAX_GAP_DAYS[i.frequency]);
   const hasGap = points.some((p, k) => k > 0 && Date.parse(p.period) - Date.parse(points[k - 1]!.period) > MAX_GAP_DAYS[i.frequency] * 86_400_000);
   const context = indicatorContext(points, i, locale);
+  const releases = upcomingReleases(i.slug_en, new Date());
+  const release = releaseText(locale);
   const compare = [before, ...earlierPoints(points, i, MAX_GAP_DAYS[i.frequency]), ...(yearAgo ? [yearAgo] : [])].filter((p, k, all) => all.findIndex((x) => x.period === p.period) === k);
   const facts: [string, string][] = compare.map((p) => [
     `${text.since} ${formatPeriod(p.period, i.frequency, locale)}`,
@@ -167,6 +171,28 @@ export async function IndicatorView({ locale, slug }: { locale: Locale; slug: st
         <LineChart points={points} indicator={{ unit: i.unit, decimals: i.decimals, frequency: i.frequency }} locale={locale} label={nameOf(i, locale)} help={text.chartHelp} />
         {hasGap && <p className="mt-2 text-sm text-neutral-600">{text.gap}</p>}
       </div>
+      {releases.length > 0 && (
+        <section aria-labelledby="lich-cong-bo" className="mt-8">
+          <h2 id="lich-cong-bo" className="text-xl font-bold">
+            {release.title}
+          </h2>
+          <ul className="mt-2">
+            {releases.map((r) => (
+              <li key={r.at} className="flex flex-wrap justify-between gap-x-6 border-b border-neutral-200 py-2">
+                <span>{release.line(formatPeriod(`${r.reference}-01`, "monthly", locale))}</span>
+                <span className="font-semibold">
+                  <LocalTime iso={r.at} locale={locale} />
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-sm text-neutral-600">
+            {isFollower(i.slug_en) && `${release.derived} `}
+            {release.note(releases[0]!.source.name)}{" "}
+            <a href={releases[0]!.source.url} rel="noreferrer" className="underline">{release.schedule}</a>. <ZoneNote locale={locale} />
+          </p>
+        </section>
+      )}
       {context && (
         <section aria-labelledby="boi-canh" className="mt-8">
           <h2 id="boi-canh" className="text-xl font-bold">
