@@ -10,3 +10,6 @@ next-env.d.ts
 .vercel/
 .DS_Store
 *.log
+.open-next/
+.wrangler/
+.dev.vars
