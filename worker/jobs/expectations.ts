@@ -1,6 +1,6 @@
 import { forecastMatch, parseMatchModelParams, rateSeasons, type MatchModelParams, type SeasonHistory } from "../../packages/engine/match/predict.ts";
 import { ProviderBlocked } from "../ingest/api-football/client.ts";
-import { COMPETITIONS } from "./ingest-football.ts";
+import { COMPETITIONS, type Competition } from "./ingest-football.ts";
 import { currentSeason, loadPast, type DbMatch, type PredictDeps, type PredictStore } from "./predict-matches.ts";
 
 /**
@@ -37,11 +37,11 @@ export function walkForward(past: SeasonHistory[], all: DbMatch[], params: Match
 }
 
 /** Bù xác suất tính lại cho mọi trận đã đá mà chưa có. Thiếu bảng hoặc nguồn trục trặc thì chỉ cảnh báo: đây không phải việc gấp. */
-export async function fillExpectations(deps: { store: ExpectStore; provider: PredictDeps["provider"]; log?: (line: string) => void }): Promise<{ failures: string[]; warnings: string[] }> {
+export async function fillExpectations(deps: { store: ExpectStore; provider: PredictDeps["provider"]; competitions?: readonly Competition[]; log?: (line: string) => void }): Promise<{ failures: string[]; warnings: string[] }> {
   const { store, provider, log = console.log } = deps;
   const failures: string[] = [];
   const warnings: string[] = [];
-  for (const c of COMPETITIONS) {
+  for (const c of deps.competitions ?? COMPETITIONS) {
     const seasonId = await store.seasonId(provider.name, c.key);
     const model = await store.primaryModel("match");
     if (seasonId === null || !model) continue;

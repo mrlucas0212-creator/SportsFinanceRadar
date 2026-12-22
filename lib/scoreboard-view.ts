@@ -100,7 +100,7 @@ type Words = {
   upset: (winner: string | null, pct: string) => string;
   luckTitle: string;
   luckIntro: string;
-  team: string; played: string; points: string; expected: string; diff: string;
+  team: string; played: string; points: string; expected: string; diff: string; league: string; baseline: string;
   luckNote: string;
   brierHelp: string;
   none: string;
@@ -131,7 +131,7 @@ const WORDS: Record<Locale, Words> = {
     upset: (winner, pct) => (winner ? `${winner} thắng: mô hình cho ${pct}` : `Hoà: mô hình cho ${pct}`),
     luckTitle: "Điểm thật so với điểm kỳ vọng",
     luckIntro: "Điểm kỳ vọng = 3 × xác suất thắng + xác suất hoà, cộng qua các trận đã đá. Chênh lệch dương nghĩa là đội có nhiều điểm hơn mức mô hình chờ đợi.",
-    team: "Đội", played: "Trận", points: "Điểm", expected: "Kỳ vọng", diff: "Chênh lệch",
+    team: "Đội", played: "Trận", points: "Điểm", expected: "Kỳ vọng", diff: "Chênh lệch", league: "Giải", baseline: "Mốc",
     luckNote: "Chênh lệch lớn có thể là may rủi, cũng có thể là mô hình đánh giá sai đội đó. Bảng này không phân biệt được hai điều ấy.",
     brierHelp: "Điểm Brier đo khoảng cách giữa xác suất đã nói và kết quả thật: 0 là hoàn hảo, càng thấp càng tốt.",
     none: "Chưa đủ trận để chấm.",
@@ -160,7 +160,7 @@ const WORDS: Record<Locale, Words> = {
     upset: (winner, pct) => (winner ? `${winner} won: the model gave ${pct}` : `Draw: the model gave ${pct}`),
     luckTitle: "Actual points against expected points",
     luckIntro: "Expected points = 3 × win probability + draw probability, summed over matches played. A positive gap means the team has more points than the model expected.",
-    team: "Team", played: "Played", points: "Points", expected: "Expected", diff: "Gap",
+    team: "Team", played: "Played", points: "Points", expected: "Expected", diff: "Gap", league: "League", baseline: "Baseline",
     luckNote: "A large gap may be luck, or the model may simply be wrong about that team. This table cannot tell the two apart.",
     brierHelp: "The Brier score measures the distance between the stated probabilities and what happened: 0 is perfect, lower is better.",
     none: "Not enough matches to score yet.",

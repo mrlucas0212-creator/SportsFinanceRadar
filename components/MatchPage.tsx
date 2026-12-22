@@ -7,7 +7,8 @@ import { methodPath, methodText } from "@/lib/method-text";
 import { ByKickoff, LocalTime } from "@/components/LocalTime";
 import { MatchStakes } from "@/components/Stakes";
 import { athletePath, athleteText } from "@/lib/athlete-text";
-import { getLeague, getMatchModel, getMatchStakes, getPredictions, type ModelPrediction, type MysticPrediction } from "@/lib/football";
+import { leagueInfo } from "@/lib/leagues";
+import { getLeagues, getMatchModel, getMatchStakes, getPredictions, type ModelPrediction, type MysticPrediction } from "@/lib/football";
 import { footballText } from "@/lib/football-text";
 import { alternatesOf, leaguePath, schedule, teamPath, type Match, type Team } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
@@ -48,7 +49,8 @@ export function ProbabilityBar({ p, names, locale, tone = "model" }: { p: Shares
 }
 
 async function find(locale: Locale, slug: string) {
-  const league = await getLeague();
+  const leagues = await getLeagues();
+  const league = leagues.find((l) => l.matches.some((m) => (locale === "vi" ? m.slug_vi : m.slug_en) === slug));
   const match = league?.matches.find((m) => (locale === "vi" ? m.slug_vi : m.slug_en) === slug);
   if (!league || !match) notFound();
   const team = (id: number) => league.teams.find((t) => t.id === id)!;
@@ -57,10 +59,10 @@ async function find(locale: Locale, slug: string) {
 
 /** Dựng sẵn các trận quanh hôm nay; trận khác dựng khi có người mở. */
 export async function matchSlugs(locale: Locale) {
-  const league = await getLeague();
-  if (!league) return [];
-  const { upcoming, results } = schedule(league.matches);
-  return [...upcoming.slice(0, 10), ...results.slice(0, 10)].map((m) => ({ locale, slug: locale === "vi" ? m.slug_vi : m.slug_en }));
+  return (await getLeagues()).flatMap((league) => {
+    const { upcoming, results } = schedule(league.matches);
+    return [...upcoming.slice(0, 10), ...results.slice(0, 10)].map((m) => ({ locale, slug: locale === "vi" ? m.slug_vi : m.slug_en }));
+  });
 }
 
 export async function matchMetadata(locale: Locale, slug: string): Promise<Metadata> {
@@ -81,8 +83,8 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
   const names = { home: home.short_name, away: away.short_name };
   const prior = before(league.matches, match);
   const outcome = outcomeOf(match);
-  const homeSide = sideSummary(league.teams, prior, home.id, true);
-  const awaySide = sideSummary(league.teams, prior, away.id, false);
+  const homeSide = sideSummary(league.teams, prior, home.id, true, league.tiebreakers);
+  const awaySide = sideSummary(league.teams, prior, away.id, false, league.tiebreakers);
   const topStake = stakeLines(worth.stakes.get(match.id) ?? [], home.id)[0];
   const story = matchStory(locale, {
     names, home: homeSide, away: awaySide, forecast,
@@ -105,8 +107,8 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
     <article>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(event).replace(/</g, "\\u003c") }} />
       <p className="text-sm">
-        <Link href={leaguePath(locale)} className="font-semibold hover:underline">
-          {football.league}
+        <Link href={leaguePath(locale, league.key)} className="font-semibold hover:underline">
+          {leagueInfo(league.key).name[locale]}
         </Link>
         {match.round && <> · {football.round(match.round)}</>}
       </p>
