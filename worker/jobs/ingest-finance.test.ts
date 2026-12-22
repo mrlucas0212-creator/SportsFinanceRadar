@@ -29,7 +29,7 @@ function setup(indicators: FinanceIndicator[], answer: (url: string, call: numbe
   };
   const run = () =>
     ingestFinance({
-      store, acquire: async () => {}, now: () => NOW, log: () => {}, sleep: async (ms) => void waits.push(ms),
+      store, acquire: async () => {}, blsKey: "khoa-bi-mat", now: () => NOW, log: () => {}, sleep: async (ms) => void waits.push(ms),
       fetch: (async (u: string) => (urls.push(u), answer(u, urls.length))) as unknown as typeof fetch,
     });
   return { run, jobs, urls, waits, raws: () => raws };
@@ -37,16 +37,16 @@ function setup(indicators: FinanceIndicator[], answer: (url: string, call: numbe
 
 test("chạy lại không ghi thêm; lần sau chỉ xin từ 30 ngày trước số cuối", async () => {
   const s = setup([ecb], () => new Response("TIME_PERIOD,OBS_VALUE\n2027-01-07,1.5\n2027-01-08,1.6\n"));
-  assert.deepEqual(await s.run(), { saved: 2, failures: [] });
-  assert.deepEqual(await s.run(), { saved: 0, failures: [] });
+  assert.deepEqual(await s.run(), { saved: 2, failures: [], warnings: [] });
+  assert.deepEqual(await s.run(), { saved: 0, failures: [], warnings: [] });
   assert.match(s.urls[0]!, /startPeriod=2025-01-10/);
   assert.match(s.urls[1]!, /startPeriod=2026-12-09/);
-  assert.equal(s.raws(), 2);
+  assert.equal(s.raws(), 1, "không có gì mới thì không lưu phản hồi thô");
 });
 
 test("lỗi tạm thời thì thử lại có giãn cách rồi thành công", async () => {
   const s = setup([fed], (_, call) => (call < 3 ? new Response("", { status: 504 }) : new Response(fedBody())));
-  assert.deepEqual(await s.run(), { saved: 1, failures: [] });
+  assert.deepEqual(await s.run(), { saved: 1, failures: [], warnings: [] });
   assert.deepEqual(s.waits, [30_000, 120_000]);
 });
 
@@ -69,4 +69,23 @@ test("hết lượt thử, nguồn đổi dạng, hoặc ngừng cập nhật th
   const stale = await setup([fed], () => new Response(fedBody("2026-12-20"))).run();
   assert.equal(stale.saved, 1);
   assert.match(stale.failures[0]!, /21 ngày/);
+});
+
+test("lấy hụt khi số đang có còn mới thì chỉ cảnh báo; số cũ rồi thì báo lỗi", async () => {
+  for (const [day, expected] of [["2027-01-08", "warnings"], ["2027-01-02", "failures"]] as const) {
+    const s = setup([fed], (_, call) => (call === 1 ? new Response(fedBody(day)) : new Response("", { status: 403 })));
+    await s.run();
+    const second = await s.run();
+    assert.equal(second[expected].length, 1, day);
+    assert.equal(second.failures.length + second.warnings.length, 1);
+    assert.match(s.jobs[1]!.error!, /403/);
+  }
+});
+
+test("khoá BLS không lọt vào câu báo lỗi", async () => {
+  const bls: FinanceIndicator = { id: 3, source_key: "bls", provider_key: "S", frequency: "monthly" };
+  const s = setup([bls], () => new Response('{"status":"REQUEST_NOT_PROCESSED","message":["The key:khoa-bi-mat is invalid."]}'));
+  const { failures } = await s.run();
+  assert.match(failures[0]!, /\*\*\*/);
+  assert.ok(!(failures[0]! + s.jobs[0]!.error!).includes("khoa-bi-mat"));
 });
