@@ -1,0 +1,90 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getPost, getPosts } from "@/lib/posts";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { formatDate, jsonLd, parseBody } from "@/lib/text";
+
+export const revalidate = 300;
+type Props = { params: Promise<{ slug: string }> };
+
+async function find(props: Props) {
+  return (await getPost((await props.params).slug)) ?? notFound();
+}
+
+export async function generateStaticParams() {
+  return (await getPosts()).map(({ slug }) => ({ slug }));
+}
+
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const p = await find(props);
+  const path = `/bai-viet/${p.slug}`;
+  return {
+    title: p.title,
+    description: p.excerpt,
+    alternates: { canonical: path },
+    openGraph: {
+      type: "article",
+      siteName: SITE_NAME,
+      locale: "vi_VN",
+      url: path,
+      title: p.title,
+      description: p.excerpt,
+      publishedTime: p.published_at,
+      modifiedTime: p.updated_at,
+      images: p.cover_url ? [{ url: p.cover_url, alt: p.cover_alt ?? "" }] : undefined,
+    },
+  };
+}
+
+export default async function PostPage(props: Props) {
+  const p = await find(props);
+  const ld = {
+    "@context": "https://schema.org",
+    "@type": "NewsArticle",
+    headline: p.title,
+    description: p.excerpt,
+    datePublished: p.published_at,
+    dateModified: p.updated_at,
+    author: { "@type": "Person", name: p.author },
+    publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+    mainEntityOfPage: `${SITE_URL}/bai-viet/${p.slug}`,
+    image: p.cover_url ?? undefined,
+  };
+  return (
+    <article className="mx-auto max-w-2xl">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
+      <Link href={`/chuyen-muc/${p.category.slug}`} className="font-semibold text-red-700 hover:underline">
+        {p.category.name}
+      </Link>
+      <h1 className="mt-2 text-3xl leading-tight font-bold sm:text-4xl">{p.title}</h1>
+      <p className="mt-3 text-neutral-600">
+        {p.author} · <time dateTime={p.published_at}>{formatDate(p.published_at)}</time>
+      </p>
+      {p.cover_url && (
+        <Image
+          src={p.cover_url}
+          alt={p.cover_alt ?? ""}
+          width={1280}
+          height={720}
+          sizes="(min-width: 672px) 672px, 100vw"
+          priority
+          className="mt-6 aspect-video w-full object-cover"
+        />
+      )}
+      <p className="mt-6 text-xl leading-relaxed font-semibold">{p.excerpt}</p>
+      {parseBody(p.body).map((b, i) =>
+        b.type === "heading" ? (
+          <h2 key={i} className="mt-8 text-2xl font-bold">
+            {b.text}
+          </h2>
+        ) : (
+          <p key={i} className="mt-4 text-lg leading-relaxed whitespace-pre-line">
+            {b.text}
+          </p>
+        ),
+      )}
+    </article>
+  );
+}
