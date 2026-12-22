@@ -10,6 +10,7 @@ Nền tảng thể thao song ngữ VI/EN: tin bài, số liệu và dự đoán 
 - `packages/engine/index/`: Lucas Index (sức mạnh đội kèm độ bất định) và đổi Index ra bàn thắng kỳ vọng; tham số do nơi gọi đưa vào
 - `packages/engine/rules/`: luật giải và xếp hạng, đọc từ `seasons.rules`; `packages/engine/sim/`: mô phỏng mùa
 - `packages/mystic/fallback/`: thần số và can chi tự viết theo quy tắc phổ biến; chỉ tính, không diễn giải
+- `worker/pipeline/check-article.ts`: bộ kiểm bài tự sinh. Bài nào cũng phải qua trước khi tới người duyệt; sửa luật thì thêm test có lỗi cài sẵn
 - `lib/posts.ts`: nơi duy nhất đọc Supabase; thiếu env thì trả bài mẫu của `lib/sample.ts`
 - `lib/text.ts`: xử lý chữ thuần, có test
 - `supabase/migrations/`: mỗi `NNNN_ten.sql` có `NNNN_ten.down.sql`, kiểm bằng `supabase/tests/run.sh`
