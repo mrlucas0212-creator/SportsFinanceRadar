@@ -36,6 +36,14 @@ jobs:
       - if: steps.ready.outputs.ok == 'true'
         run: npm ci
       - if: steps.ready.outputs.ok == 'true'
+        name: Kho đệm trang (tạo ở lần đầu)
+        run: |
+          find_id() { npx wrangler kv namespace list | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const n=JSON.parse(s.slice(s.indexOf("["))).find(x=>x.title==="lucas-sport-cache");console.log(n?n.id:"")})'; }
+          id=$(find_id)
+          if [ -z "$id" ]; then npx wrangler kv namespace create lucas-sport-cache > /dev/null; id=$(find_id); fi
+          [ -n "$id" ] || { echo "Không tạo được kho đệm"; exit 1; }
+          node -e 'const fs=require("fs");const c=JSON.parse(fs.readFileSync("wrangler.json","utf8"));c.kv_namespaces[0].id=process.argv[1];fs.writeFileSync("wrangler.json",JSON.stringify(c,null,2))' "$id"
+      - if: steps.ready.outputs.ok == 'true'
         name: Dựng trang
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -44,14 +52,6 @@ jobs:
           NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL }}
           SITE_INDEXABLE: ${{ vars.SITE_INDEXABLE }}
         run: npx opennextjs-cloudflare build
-      - if: steps.ready.outputs.ok == 'true'
-        name: Kho đệm trang (tạo ở lần đầu)
-        run: |
-          find_id() { npx wrangler kv namespace list | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const n=JSON.parse(s.slice(s.indexOf("["))).find(x=>x.title==="lucas-sport-cache");console.log(n?n.id:"")})'; }
-          id=$(find_id)
-          if [ -z "$id" ]; then npx wrangler kv namespace create lucas-sport-cache > /dev/null; id=$(find_id); fi
-          [ -n "$id" ] || { echo "Không tạo được kho đệm"; exit 1; }
-          node -e 'const fs=require("fs");const c=JSON.parse(fs.readFileSync("wrangler.json","utf8"));c.kv_namespaces[0].id=process.argv[1];fs.writeFileSync("wrangler.json",JSON.stringify(c,null,2))' "$id"
       - if: steps.ready.outputs.ok == 'true'
         name: Triển khai
         env:
