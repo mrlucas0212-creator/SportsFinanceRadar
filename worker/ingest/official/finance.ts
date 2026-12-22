@@ -33,7 +33,7 @@ export const OFFICIAL_SOURCES: Record<OfficialSource, Reader> = {
   },
   /** Lãi suất liên ngân hàng của Fed New York. Khoá: "effr". */
   nyfed: {
-    url: (key) => `https://markets.newyorkfed.org/api/rates/unsecured/${key}/last/250.json`,
+    url: (key) => `https://markets.newyorkfed.org/api/rates/unsecured/${key}/last/300.json`,
     parse: (body, key) => list((JSON.parse(body) as Obj).refRates).map((r) => make(key, String(r.effectiveDate), Number(r.percentRate))),
   },
   /** Cục Thống kê Lao động Mỹ. Khoá: "CUUR0000SA0" (chỉ số giá tiêu dùng). */
