@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { HomeIndicators } from "@/components/Finance";
 import { PostList } from "@/components/PostList";
 import { isLocale, localizedAlternates, t } from "@/lib/i18n";
 import { getPosts } from "@/lib/posts";
@@ -27,7 +28,15 @@ export default async function HomePage(props: Props) {
   return (
     <>
       <h1 className="mb-8 text-3xl font-bold">{t(locale).homeTitle}</h1>
-      {locale === "vi" ? <PostList posts={await getPosts()} /> : <p className="text-lg">{t(locale).description}</p>}
+      <HomeIndicators locale={locale} />
+      {locale === "vi" && (
+        <section aria-labelledby="tin">
+          <h2 id="tin" className="mb-6 text-2xl font-bold">
+            {t(locale).latest}
+          </h2>
+          <PostList posts={await getPosts()} />
+        </section>
+      )}
     </>
   );
 }
