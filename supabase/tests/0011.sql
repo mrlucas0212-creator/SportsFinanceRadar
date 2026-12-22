@@ -1,0 +1,45 @@
+-- Độ quan trọng của trận. Đội, trận và con số là giả. Chạy trong một giao dịch rồi hoàn tác.
+begin;
+do $$
+declare
+  sport bigint := (select id from public.sports where slug = 'football');
+  season bigint := (select s.id from public.seasons s join public.competitions c on c.id = s.competition_id where c.slug_en = 'premier-league');
+  a bigint; b bigint; c bigint; m bigint; mv bigint; h text := repeat('a', 64); rows jsonb;
+begin
+  insert into public.teams (sport_id, slug_vi, slug_en, name_vi, name_en) values (sport, 'qt-a', 'qt-a', 'A', 'A') returning id into a;
+  insert into public.teams (sport_id, slug_vi, slug_en, name_vi, name_en) values (sport, 'qt-b', 'qt-b', 'B', 'B') returning id into b;
+  insert into public.teams (sport_id, slug_vi, slug_en, name_vi, name_en) values (sport, 'qt-c', 'qt-c', 'C', 'C') returning id into c;
+  insert into public.matches (season_id, home_team_id, away_team_id, kickoff_at, slug_vi, slug_en) values (season, a, b, now() + interval '1 day', 'qt-a-b', 'qt-a-b') returning id into m;
+  insert into public.model_versions (engine, version, status, backtest) values ('match', 'qt-thu', 'primary', '{}') returning id into mv;
+  rows := jsonb_build_array(jsonb_build_object('match_id', m, 'team_id', a, 'kind', 'title', 'p_if_home', 0.4, 'p_if_draw', 0.2, 'p_if_away', null, 'n_home', 500, 'n_draw', 300, 'n_away', 0));
+  begin
+    perform public.record_match_stakes(season, mv, h, rows);
+    raise exception 'phải có lần mô phỏng trước' using errcode = 'P0001';
+  exception when no_data_found then null;
+  end;
+  perform public.record_season_forecast(season, mv, 1, 800, h, jsonb_build_array(jsonb_build_object('kind', 'title', 'team_id', a, 'probability', 0.3, 'cause', null)));
+  assert public.record_match_stakes(season, mv, h, rows) = 1, 'ghi một dòng';
+  assert public.record_match_stakes(season, mv, h, rows) = 0, 'gọi lại không ghi trùng';
+  begin
+    perform public.record_match_stakes(season, mv, h, jsonb_set(rows, '{0,team_id}', to_jsonb(c)));
+    raise exception 'đội ngoài trận phải bị từ chối' using errcode = 'P0001';
+  exception when check_violation then null;
+  end;
+  begin
+    delete from public.match_stakes;
+    raise exception 'bảng phải là chỉ-thêm' using errcode = 'P0001';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+set local role anon;
+do $$
+begin
+  assert (select count(*) from public.match_stakes s join public.matches m on m.id = s.match_id where m.slug_en = 'qt-a-b') = 1, 'người ngoài đọc được';
+  begin
+    perform public.record_match_stakes(1, 1, 'x', '[]');
+    raise exception 'anon không được ghi';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+rollback;

@@ -4,6 +4,7 @@ import { db, fail } from "./db";
 import type { ModelReasons } from "@/packages/engine/match/predict";
 import type { MysticReasons } from "@/packages/mystic/sports/match-reading";
 import type { Match, Team } from "./football-view";
+import type { Stake } from "./stakes-view";
 
 const SOURCE = "football-data-org";
 const LEAGUE = "premier-league";
@@ -143,6 +144,34 @@ export const getSeasonForecast = cache(async (seasonId: number): Promise<SeasonF
     teams.set(id, entry);
   }
   return { as_of: String(run.data.as_of), iterations: Number(run.data.iterations), teams: [...teams.values()] };
+});
+
+/**
+ * Độ quan trọng của các trận, theo từng trận. Mỗi trận lấy từ lần mô phỏng mới nhất có tính nó, nên trận đã đá vẫn giữ con số cuối cùng trước giờ bóng lăn.
+ * Cơ sở dữ liệu chưa có bảng (migration 0011 chưa chạy) thì trả rỗng thay vì làm hỏng trang.
+ */
+export const getMatchStakes = cache(async (matchIds: readonly number[]): Promise<{ stakes: Map<number, Stake[]>; iterations: number | null }> => {
+  const out = new Map<number, Stake[]>();
+  if (!db || matchIds.length === 0) return { stakes: out, iterations: null };
+  const { data, error } = await db
+    .from("match_stakes")
+    .select("simulation_run_id,match_id,team_id,kind,p_if_home,p_if_draw,p_if_away,n_home,n_draw,n_away")
+    .in("match_id", [...matchIds])
+    .order("simulation_run_id", { ascending: false })
+    .limit(1000)
+    .overrideTypes<(Stake & { simulation_run_id: number })[], { merge: false }>();
+  if (error) {
+    if (error.code === "PGRST205" || error.code === "42P01") return { stakes: out, iterations: null };
+    fail("độ quan trọng của trận", error.message);
+  }
+  const latest = new Map<number, number>();
+  for (const r of data) {
+    if (!latest.has(r.match_id)) latest.set(r.match_id, r.simulation_run_id);
+    if (latest.get(r.match_id) !== r.simulation_run_id) continue;
+    out.set(r.match_id, [...(out.get(r.match_id) ?? []), r]);
+  }
+  const first = data[0];
+  return { stakes: out, iterations: first ? first.n_home + first.n_draw + first.n_away : null };
 });
 
 export type TrendPoint = { team_id: number; as_of: string; probability: number; backfilled: boolean };
