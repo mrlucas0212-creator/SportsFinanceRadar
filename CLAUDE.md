@@ -63,6 +63,11 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 - Trang Bảng điểm (`components/Scoreboard.tsx`, `lib/scoreboard-view.ts`): bảng chính thức chỉ gồm dự đoán đã khoá; phần kiểm lại, hiệu chuẩn, kết quả bất ngờ và điểm kỳ vọng dùng xác suất tính lại.
 - Mô hình và huyền học luôn chấm riêng, cùng thước đo. Không gộp, không "tối ưu" huyền học theo kết quả.
 
+## Thuật ngữ
+
+- `lib/glossary.ts` giữ toàn bộ thuật ngữ (hai ngôn ngữ viết riêng). Thêm thuật ngữ: thêm một mục vào `TERMS` với `related` trỏ tới mã có thật; bài thử kiểm trùng mã, trùng đường dẫn và liên kết chéo.
+- Khi trang nào dùng một khái niệm có trong thư viện, liên kết tới nó bằng `glossaryPath(locale, termById("…"))` thay vì giải thích lại.
+
 ## Hồ sơ đội và độ khó lịch
 
 - `lib/team-story.ts`: `schedules` (Index trung bình của đối thủ sắp tới, chưa tính sân nhà) và `teamStory` (đoạn hồ sơ ghép từ khuôn câu, như `matchStory`). Đoạn này cũng là thẻ mô tả của trang đội.

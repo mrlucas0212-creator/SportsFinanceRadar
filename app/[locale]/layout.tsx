@@ -6,6 +6,7 @@ import { athletePath, athleteText } from "@/lib/athlete-text";
 import { fanPath, fanText } from "@/lib/fan-text";
 import { footballText } from "@/lib/football-text";
 import { INFO_PAGES, infoPath, infoText } from "@/lib/info-text";
+import { glossaryPath, glossaryText } from "@/lib/glossary";
 import { methodPath, methodText } from "@/lib/method-text";
 import { scoreboardPath, scoreboardText } from "@/lib/scoreboard-view";
 import { leaguePath } from "@/lib/football-view";
@@ -102,6 +103,10 @@ export default async function RootLayout({ children, params }: Props) {
           {" · "}
           <Link href={scoreboardPath(locale)} className="hover:underline">
             {scoreboardText(locale).title}
+          </Link>
+          {" · "}
+          <Link href={glossaryPath(locale)} className="hover:underline">
+            {glossaryText(locale).title}
           </Link>
           {INFO_PAGES.map((page) => (
             <span key={page}>
