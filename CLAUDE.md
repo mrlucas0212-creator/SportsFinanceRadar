@@ -8,6 +8,7 @@ Nền tảng thể thao song ngữ VI/EN: tin bài, số liệu và dự đoán 
 - `lib/i18n.ts`: ngôn ngữ, chữ giao diện, hreflang
 - `packages/engine/core/`: phần chung của engine: kết quả có mã băm đầu vào, số ngẫu nhiên có hạt giống, phân phối tỉ số
 - `packages/engine/rules/`: luật giải và xếp hạng, đọc từ `seasons.rules`; `packages/engine/sim/`: mô phỏng mùa
+- `packages/mystic/fallback/`: thần số và can chi tự viết theo quy tắc phổ biến; chỉ tính, không diễn giải
 - `lib/posts.ts`: nơi duy nhất đọc Supabase; thiếu env thì trả bài mẫu của `lib/sample.ts`
 - `lib/text.ts`: xử lý chữ thuần, có test
 - `supabase/migrations/`: mỗi `NNNN_ten.sql` có `NNNN_ten.down.sql`, kiểm bằng `supabase/tests/run.sh`
