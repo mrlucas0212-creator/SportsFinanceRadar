@@ -11,6 +11,11 @@ export type SeasonInput = {
   fixtures: Fixture[];
   rules: LeagueRules;
   rho: number;
+  /**
+   * Độ bất định của sức mạnh từng đội (điểm Index). Mỗi lần mô phỏng rút một sức mạnh cho mỗi đội rồi giữ suốt mùa,
+   * vì nếu ta đánh giá sai một đội thì sai ở mọi trận của đội đó. Bỏ trống thì xác suất sẽ quá tự tin.
+   */
+  uncertainty?: { sd: Record<number, number>; per_point: number };
   seed: number;
   iterations: number;
 };
@@ -24,15 +29,38 @@ export type SeasonForecast = {
   mean_points: number;
 }[];
 
+const GAP_STEP = 10; // điểm Index; đủ mịn vì 10 điểm chỉ đổi số bàn kỳ vọng khoảng 2%
+
+function normal(random: () => number): number {
+  return Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random());
+}
+
 /** Mô phỏng phần còn lại của mùa. Đội bằng nhau ở mọi tiêu chí thì bốc thăm bằng chính bộ sinh số có hạt giống. */
 export function simulateSeason(input: SeasonInput): SeasonForecast {
-  const { team_ids, played, fixtures, rules, rho, seed, iterations } = input;
+  const { team_ids, played, fixtures, rules, rho, uncertainty, seed, iterations } = input;
   if (!Number.isInteger(iterations) || iterations < 1) throw new Error("Số lần mô phỏng phải là số nguyên dương");
   if (new Set(team_ids).size !== team_ids.length) throw new Error("Danh sách đội bị lặp");
   if (rules.slots.some((s) => s.to_rank > team_ids.length)) throw new Error("Suất trong luật giải vượt quá số đội");
 
   const random = createRng(seed);
-  const samplers = fixtures.map((f) => scoreSampler(scoreModel(f.home_goals, f.away_goals, rho)));
+  const sds = team_ids.map((id) => uncertainty?.sd[id] ?? 0);
+  if (sds.some((sd) => !(sd >= 0)) || (uncertainty && team_ids.some((id) => uncertainty.sd[id] === undefined))) {
+    throw new Error("Cần độ bất định không âm cho mọi đội");
+  }
+  const cache = fixtures.map(() => new Map<number, ReturnType<typeof scoreSampler>>());
+  const samplerAt = (k: number, gap: number) => {
+    const bucket = Math.round(gap / GAP_STEP);
+    const known = cache[k]!.get(bucket);
+    if (known) return known;
+    const f = fixtures[k]!;
+    const tilt = Math.exp((uncertainty?.per_point ?? 0) * bucket * GAP_STEP);
+    // Trần 8 bàn là giới hạn của mô hình tỉ số; chỉ chạm tới ở các lần rút rất hiếm.
+    const goals = (x: number) => (uncertainty ? Math.min(x, 8) : x);
+    const made = scoreSampler(scoreModel(goals(f.home_goals * tilt), goals(f.away_goals / tilt), rho));
+    cache[k]!.set(bucket, made);
+    return made;
+  };
+  const shift = new Map<number, number>(team_ids.map((id) => [id, 0]));
   const counts = new Map(team_ids.map((id) => [id, { ranks: new Array<number>(team_ids.length).fill(0), points: 0 }]));
   const season: PlayedMatch[] = [
     ...played,
@@ -40,9 +68,11 @@ export function simulateSeason(input: SeasonInput): SeasonForecast {
   ];
 
   for (let n = 0; n < iterations; n++) {
-    samplers.forEach((sample, k) => {
+    if (uncertainty) team_ids.forEach((id, i) => shift.set(id, sds[i]! * normal(random)));
+    fixtures.forEach((f, k) => {
       const match = season[played.length + k]!;
-      [match.home_score, match.away_score] = sample(random);
+      const gap = (shift.get(f.home_team_id) ?? 0) - (shift.get(f.away_team_id) ?? 0);
+      [match.home_score, match.away_score] = samplerAt(k, gap)(random);
     });
     let rank = 0;
     for (const group of rankTeams(team_ids, season, rules)) {

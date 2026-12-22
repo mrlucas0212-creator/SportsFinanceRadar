@@ -1,0 +1,75 @@
+import type { Json } from "../../../packages/engine/core/result.ts";
+
+/** Một giá trị của một chỉ số tài chính, kinh tế. `period` là ngày đầu kỳ, dạng YYYY-MM-DD. */
+export type Observation = { provider_key: string; period: string; value: number };
+
+/** Nguồn chính thức, đọc không cần khoá. Khoá của `data_sources`. */
+export type OfficialSource = "ecb" | "nyfed" | "bls" | "worldbank";
+
+type Reader = { url: (key: string, since?: string) => string; parse: (body: string, key: string) => Observation[] };
+type Obj = { [key: string]: Json };
+
+const list = (v: Json | undefined): Obj[] => {
+  if (!Array.isArray(v)) throw new Error("Dữ liệu không đúng dạng");
+  return v as Obj[];
+};
+const make = (provider_key: string, period: string, value: number): Observation => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(period) || !Number.isFinite(value)) throw new Error(`Giá trị không hợp lệ: ${provider_key} ${period}`);
+  return { provider_key, period, value };
+};
+
+export const OFFICIAL_SOURCES: Record<OfficialSource, Reader> = {
+  /** Tỉ giá tham chiếu ECB. Khoá ví dụ: "D.USD.EUR.SP00.A" (1 EUR bằng bao nhiêu USD). */
+  ecb: {
+    url: (key, since) => `https://data-api.ecb.europa.eu/service/data/EXR/${key}?format=csvdata${since ? `&startPeriod=${since}` : ""}`,
+    parse: (body, key) => {
+      const [head, ...rows] = body.trim().split(/\r?\n/).map((r) => r.split(","));
+      const at = head!.indexOf("TIME_PERIOD");
+      const value = head!.indexOf("OBS_VALUE");
+      if (at < 0 || value < 0) throw new Error("Tệp ECB thiếu cột");
+      // Ngày nghỉ có dòng nhưng để trống giá trị.
+      return rows.filter((r) => r[value] !== "" && r[value] !== "NaN").map((r) => make(key, r[at]!, Number(r[value])));
+    },
+  },
+  /** Lãi suất liên ngân hàng của Fed New York. Khoá: "effr". */
+  nyfed: {
+    url: (key) => `https://markets.newyorkfed.org/api/rates/unsecured/${key}/last/250.json`,
+    parse: (body, key) => list((JSON.parse(body) as Obj).refRates).map((r) => make(key, String(r.effectiveDate), Number(r.percentRate))),
+  },
+  /** Cục Thống kê Lao động Mỹ. Khoá: "CUUR0000SA0" (chỉ số giá tiêu dùng). */
+  bls: {
+    url: (key) => `https://api.bls.gov/publicAPI/v1/timeseries/data/${key}`,
+    parse: (body, key) => {
+      const root = JSON.parse(body) as Obj;
+      if (root.status !== "REQUEST_SUCCEEDED") throw new Error(`BLS từ chối: ${JSON.stringify(root.message)}`);
+      const series = list((root.Results as Obj).series)[0];
+      // M13 là trung bình năm; "-" là tháng không công bố.
+      return list(series?.data)
+        .filter((d) => /^M(0[1-9]|1[0-2])$/.test(String(d.period)) && d.value !== "-")
+        .map((d) => make(key, `${String(d.year)}-${String(d.period).slice(1)}-01`, Number(d.value)));
+    },
+  },
+  /** World Bank, theo năm. Khoá: "VN/FP.CPI.TOTL.ZG" (nước / chỉ số). */
+  worldbank: {
+    url: (key) => `https://api.worldbank.org/v2/country/${key.replace("/", "/indicator/")}?format=json&per_page=200`,
+    parse: (body, key) => {
+      const root = JSON.parse(body) as Json[];
+      return list(root[1]).filter((d) => d.value !== null).map((d) => make(key, `${String(d.date)}-01-01`, Number(d.value)));
+    },
+  },
+};
+
+/** `since` (YYYY-MM-DD) chỉ có tác dụng với ECB; máy chủ của họ có lúc mất hơn 20 giây, nên lần chạy hằng ngày chỉ xin vài tuần gần nhất. */
+export async function fetchOfficial(
+  source: OfficialSource,
+  key: string,
+  { acquire, since, fetch: doFetch = fetch }: { acquire: () => Promise<void>; since?: string; fetch?: typeof fetch },
+): Promise<{ url: string; raw: string; data: Observation[] }> {
+  const reader = OFFICIAL_SOURCES[source];
+  const url = reader.url(key, since);
+  await acquire();
+  const res = await doFetch(url, { signal: AbortSignal.timeout(90_000) });
+  if (!res.ok) throw new Error(`Nguồn ${source} trả ${res.status}`);
+  const raw = await res.text();
+  return { url, raw, data: reader.parse(raw, key).sort((a, b) => a.period.localeCompare(b.period)) };
+}

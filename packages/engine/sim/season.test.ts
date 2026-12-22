@@ -89,3 +89,15 @@ test("đội đã chắc suất có xác suất đúng bằng 1", () => {
   });
   assert.equal(first!.ranks[0], 1);
 });
+
+test("tính cả độ bất định thì bớt tự tin, và vẫn lặp lại được", () => {
+  const base = { team_ids: fourTeams, played: [], fixtures: roundRobin(1), rules: rules(["goal_diff", "goals_for"], slots), rho: 0, seed: 7, iterations: 4000 };
+  const uncertain = { ...base, uncertainty: { sd: { 1: 120, 2: 120, 3: 120, 4: 120 }, per_point: 0.002 } };
+  const sure = simulateSeason(base)[0]!.slots.champion!;
+  const unsure = simulateSeason(uncertain)[0]!.slots.champion!;
+  assert.ok(unsure < sure - 0.02, `${unsure} phải nhỏ hơn ${sure}`);
+  assert.deepEqual(simulateSeason(uncertain), simulateSeason(uncertain));
+  const zero = simulateSeason({ ...base, uncertainty: { sd: { 1: 0, 2: 0, 3: 0, 4: 0 }, per_point: 0.002 } })[0]!.slots.champion!;
+  near(zero, sure, 0.03);
+  assert.throws(() => simulateSeason({ ...base, uncertainty: { sd: { 1: 50 }, per_point: 0.002 } }));
+});

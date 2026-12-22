@@ -1,6 +1,6 @@
 # CLAUDE.md: sportlucas
 
-Nền tảng thể thao song ngữ VI/EN: tin bài, số liệu và dự đoán bằng mô hình. Next.js App Router, TypeScript strict, Tailwind CSS 4, Supabase.
+Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu và dự đoán bằng mô hình. Next.js App Router, TypeScript strict, Tailwind CSS 4, Supabase.
 
 ## Bố cục
 
@@ -9,8 +9,10 @@ Nền tảng thể thao song ngữ VI/EN: tin bài, số liệu và dự đoán 
 - `packages/engine/core/`: phần chung của engine: kết quả có mã băm đầu vào, số ngẫu nhiên có hạt giống, phân phối tỉ số
 - `packages/engine/index/`: Lucas Index (sức mạnh đội kèm độ bất định) và đổi Index ra bàn thắng kỳ vọng; tham số do nơi gọi đưa vào
 - `packages/engine/rules/`: luật giải và xếp hạng, đọc từ `seasons.rules`; `packages/engine/sim/`: mô phỏng mùa
+- `packages/engine/finance/`: xác suất một chỉ số vượt ngưỡng; chỉ nói mức dao động, không đoán chiều
 - `packages/mystic/fallback/`: thần số và can chi tự viết theo quy tắc phổ biến; chỉ tính, không diễn giải
 - `worker/ingest/`: kiểu chuẩn hoá, giới hạn tốc độ, bộ chuyển đổi API-Football. Mọi lời gọi tới nhà cung cấp, kể cả gọi thử, phải đi qua bộ giới hạn; không gọi bằng `curl`
+- `worker/ingest/official/`: nguồn tài chính chính thức, đọc không cần khoá (ECB, Fed New York, BLS, World Bank)
 - `worker/pipeline/check-article.ts`: bộ kiểm bài tự sinh. Bài nào cũng phải qua trước khi tới người duyệt; sửa luật thì thêm test có lỗi cài sẵn
 - `lib/posts.ts`: nơi duy nhất đọc Supabase; thiếu env thì trả bài mẫu của `lib/sample.ts`
 - `lib/text.ts`: xử lý chữ thuần, có test
@@ -24,7 +26,9 @@ Nền tảng thể thao song ngữ VI/EN: tin bài, số liệu và dự đoán 
 - Không bịa tin, tỉ số, trích dẫn; bài mẫu phải ghi rõ là bài mẫu.
 - Lỗi Supabase thì ném lỗi, không hiện như "chưa có bài".
 - Engine là hàm thuần: không đọc DB, không gọi mạng, không dùng `Math.random()`; mô phỏng nhận `seed` và lưu lại.
-- Bảng chỉ-thêm (`raw_payloads`, `ratings`, `league_strengths`, `simulation_runs`, `predictions`, `probability_history`, `method_changelog`) không được sửa hay xoá dòng. Giờ khoá và mã băm của dự đoán do DB đóng dấu.
+- Ghi trận qua `ingest_match()`, ghi chỉ số qua `ingest_observations()`; không ghi thẳng vào `matches` hay `observations`. Nguồn mới phải có dòng trong `data_sources`; chưa đọc điều khoản thì không bật `may_display`.
+- Không khuyến nghị đầu tư, không gắn huyền học với tài chính.
+- Bảng chỉ-thêm (`observations`, `raw_payloads`, `ratings`, `league_strengths`, `simulation_runs`, `predictions`, `probability_history`, `method_changelog`) không được sửa hay xoá dòng. Giờ khoá và mã băm của dự đoán do DB đóng dấu.
 - Mã web và lõi engine không được nhập `packages/engine/fit` hay `worker/` (ESLint chặn).
 - Mỗi ngôn ngữ viết riêng, không dịch máy.
 - Quảng cáo: hỏi `ad_allowed()`, không viết cứng luật trong code. Vị trí huyền học luôn cấm loại nhà cái.
