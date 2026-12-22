@@ -55,6 +55,12 @@ for (const table of PRIVATE) {
   report((data?.length ?? 0) > 0, `0008 luật giải có nguồn: ${data?.map((s) => s.rules_source_url).join(", ") || "chưa có"}`);
 }
 {
+  const { error } = await db.from("players").select("birth_date").limit(1);
+  report(error?.code === DENIED, `0012 kín players.birth_date: ${error?.code === DENIED ? "người ngoài bị từ chối" : (error?.message ?? "NGƯỜI NGOÀI ĐỌC ĐƯỢC")}`);
+  const minors = await db.from("player_births").select("player_id").not("minor_age", "is", null).not("birth_date", "is", null);
+  report(!minors.error && minors.data.length === 0, `0012 người chưa đủ 18 tuổi không lộ ngày sinh: ${minors.error?.message ?? `${minors.data?.length} dòng sai`}`);
+}
+{
   const { error } = await db.rpc("score_predictions");
   report(error?.code === DENIED, `0010 kín score_predictions(): ${error?.code === DENIED ? "người ngoài bị từ chối" : (error?.message ?? "NGƯỜI NGOÀI GỌI ĐƯỢC")}`);
   const totals = await db.from("prediction_score_totals").select("source").limit(1);
