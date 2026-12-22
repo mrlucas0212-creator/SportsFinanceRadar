@@ -56,6 +56,15 @@ export function sideSummary(teams: Team[], prior: Match[], teamId: number, atHom
   return { rank: row.played === 0 ? null : row.rank, played: row.played, points: row.points, form: row.form, goals_for: row.gf, goals_against: row.ga, venue };
 }
 
+/**
+ * Số ngày trọn từ trận gần nhất của đội ở giải này tới giờ bóng lăn. null khi đội chưa đá trận nào.
+ * Chỉ biết các trận của giải đang theo dõi: đội có thể đã đá cúp ở giữa.
+ */
+export function restDays(prior: Match[], teamId: number, kickoffAt: string): number | null {
+  const last = prior.filter((m) => m.home_team_id === teamId || m.away_team_id === teamId).map((m) => Date.parse(m.kickoff_at)).sort((a, b) => b - a)[0];
+  return last === undefined ? null : Math.floor((Date.parse(kickoffAt) - last) / 86_400_000);
+}
+
 /** Những lần hai đội đã gặp nhau trong mùa, mới nhất trước. */
 export const meetings = (prior: Match[], a: number, b: number) =>
   prior.filter((m) => (m.home_team_id === a && m.away_team_id === b) || (m.home_team_id === b && m.away_team_id === a)).sort((x, y) => y.kickoff_at.localeCompare(x.kickoff_at));

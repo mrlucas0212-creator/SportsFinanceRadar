@@ -6,6 +6,7 @@ import { t, type Locale } from "@/lib/i18n";
 import {
   financeAlternates, financePath, formatPeriod, formatValue, linePath, MAX_GAP_DAYS, pointYearAgo, withUnit, type Indicator,
 } from "@/lib/indicator-view";
+import { earlierPoints, indicatorContext } from "@/lib/indicator-stats";
 import { getIndicators, type IndicatorData } from "@/lib/indicators";
 
 const nameOf = (i: Indicator, locale: Locale) => (locale === "vi" ? i.name_vi : i.name_en);
@@ -136,7 +137,9 @@ export async function IndicatorView({ locale, slug }: { locale: Locale; slug: st
   const before = points.at(-2)!;
   const yearAgo = pointYearAgo(points, MAX_GAP_DAYS[i.frequency]);
   const hasGap = points.some((p, k) => k > 0 && Date.parse(p.period) - Date.parse(points[k - 1]!.period) > MAX_GAP_DAYS[i.frequency] * 86_400_000);
-  const facts: [string, string][] = [before, ...(yearAgo && yearAgo !== before ? [yearAgo] : [])].map((p) => [
+  const context = indicatorContext(points, i, locale);
+  const compare = [before, ...earlierPoints(points, i, MAX_GAP_DAYS[i.frequency]), ...(yearAgo ? [yearAgo] : [])].filter((p, k, all) => all.findIndex((x) => x.period === p.period) === k);
+  const facts: [string, string][] = compare.map((p) => [
     `${text.since} ${formatPeriod(p.period, i.frequency, locale)}`,
     change(p.value, last.value, i, locale),
   ]);
@@ -164,6 +167,19 @@ export async function IndicatorView({ locale, slug }: { locale: Locale; slug: st
         <LineChart points={points} indicator={{ unit: i.unit, decimals: i.decimals, frequency: i.frequency }} locale={locale} label={nameOf(i, locale)} help={text.chartHelp} />
         {hasGap && <p className="mt-2 text-sm text-neutral-600">{text.gap}</p>}
       </div>
+      {context && (
+        <section aria-labelledby="boi-canh" className="mt-8">
+          <h2 id="boi-canh" className="text-xl font-bold">
+            {context.title}
+          </h2>
+          {context.sentences.map((s) => (
+            <p key={s} className="mt-2">
+              {s}
+            </p>
+          ))}
+          <p className="mt-2 text-sm text-neutral-600">{context.note}</p>
+        </section>
+      )}
       <details className="mt-6">
         <summary className="cursor-pointer py-2 font-semibold">{text.table}</summary>
         <div className="max-h-96 overflow-y-auto">

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Match, Team } from "./football-view.ts";
-import { before, brier, matchPath, meetings, outcomeOf, percents, shareOf, sideSummary } from "./match-view.ts";
+import { before, brier, matchPath, meetings, outcomeOf, percents, restDays, shareOf, sideSummary } from "./match-view.ts";
 
 // Đội và tỉ số giả.
 const teams: Team[] = [1, 2, 3].map((id) => ({ id, slug: `d${id}`, name: `Đội ${id}`, short_name: `D${id}` }));
@@ -45,4 +45,12 @@ test("kết quả và đường dẫn theo ngôn ngữ", () => {
   assert.equal(outcomeOf(game(1, 2, 1)), null);
   const m = game(1, 2, 4);
   assert.deepEqual([matchPath("vi", m), matchPath("en", m)], ["/vi/tran-dau/a-b-4", "/en/matches/a-vs-b-4"]);
+});
+
+test("ngày nghỉ: số ngày trọn từ trận gần nhất của đội", () => {
+  const m = (id: number, home: number, away: number, at: string) => ({ id, round: null, kickoff_at: at, status: "finished" as const, home_team_id: home, away_team_id: away, home_score: 1, away_score: 0, slug_vi: `a${id}`, slug_en: `a${id}` });
+  const prior = [m(1, 1, 2, "2026-12-20T15:00:00Z"), m(2, 3, 1, "2026-12-23T20:00:00Z")];
+  assert.equal(restDays(prior, 1, "2026-12-26T15:00:00Z"), 2); // 2 ngày 19 giờ
+  assert.equal(restDays(prior, 2, "2026-12-26T15:00:00Z"), 6);
+  assert.equal(restDays(prior, 9, "2026-12-26T15:00:00Z"), null);
 });

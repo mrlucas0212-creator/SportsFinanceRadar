@@ -50,6 +50,11 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 
 - `lib/match-story.ts` ghép đoạn tóm tắt trang trận từ khuôn câu, chỉ điền số đã có trên trang (vị trí, phong độ, dự đoán đã khoá, độ quan trọng; sau trận: kết quả và mô hình đã nói gì). Không AI. Thiếu dữ kiện thì bỏ câu; không thêm nhận xét hay tính từ đánh giá.
 
+## Dữ liệu dẫn xuất
+
+- Con số tính thêm từ dữ liệu đã nạp phải dựng lại được và ghi rõ trên trang là do Lucas Sport tính. Tài chính: `packages/engine/finance/stats.ts` (vị trí trong giai đoạn, độ biến động) và `lib/indicator-stats.ts` (câu chữ). Bóng đá: `restDays` (chỉ biết trận của giải), `squadAges`.
+- Không trình bày tương quan giữa bóng đá, tài chính và huyền học như phát hiện.
+
 ## Quy tắc
 
 - Repo **công khai**: không commit khoá, `.env.local`, dữ liệu người dùng. Mã ước lượng tham số mô hình, tham số đã ước lượng và tài liệu kế hoạch cũng không để ở đây. Không dùng khoá `service_role` ở web.
