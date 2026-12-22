@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createFootballDataOrg } from "../ingest/football-data-org/client.ts";
-import { ingestFootball, type FootballStore } from "./ingest-football.ts";
+import { COMPETITIONS, declared, ingestFootball, type FootballStore } from "./ingest-football.ts";
+
+/** Các bài thử chạy với một giải; nhiều giải có bài riêng. */
+const ONE = COMPETITIONS.slice(0, 1);
 
 // Đội, cầu thủ, trận đều là giả.
 const HOUR = 3_600_000;
@@ -23,7 +26,7 @@ function setup(answer: (url: string) => Response = (u) => new Response(JSON.stri
     ingestMatches: async (_s, rows) => (state.batches.push(rows.length), { queued: state.queued, changed: state.changed }),
   };
   const run = () =>
-    ingestFootball({
+    ingestFootball({ competitions: ONE,
       store, now: () => state.now, log: () => {}, sleep: async () => void state.waits++,
       provider: createFootballDataOrg({ api_key: "k", acquire: async () => {}, fetch: (async (u: string) => (state.urls.push(u), answer(u))) as unknown as typeof fetch }),
     });
@@ -70,4 +73,12 @@ test("bị từ chối thì không thử lại; trận có đội lạ thì báo
   const odd = setup();
   odd.state.queued = 1;
   assert.match((await odd.run()).failures[0]!, /chờ duyệt/);
+});
+
+test("giải chưa khai báo trong cơ sở dữ liệu thì xếp vào danh sách chờ, không phải lỗi", async () => {
+  const known = new Map([["2021:2026", 7], ["2019:2026", 9]]);
+  const { ready, waiting } = await declared({ seasonId: async (_source, key) => known.get(key) ?? null }, "football-data-org");
+  assert.deepEqual(ready.map((c) => c.code), ["PL", "SA"]);
+  assert.deepEqual(waiting.map((c) => c.code), ["PD", "BL1", "FL1"]);
+  assert.equal(new Set(COMPETITIONS.map((c) => c.key)).size, COMPETITIONS.length);
 });

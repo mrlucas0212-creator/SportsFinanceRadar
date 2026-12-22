@@ -1,8 +1,12 @@
+import { COMPETITIONS } from "./ingest-football.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createFootballDataOrg } from "../ingest/football-data-org/client.ts";
 import { fillExpectations, walkForward, type ExpectationRow, type ExpectStore } from "./expectations.ts";
 import type { DbMatch } from "./predict-matches.ts";
+
+/** Các bài thử chạy với một giải; nhiều giải có bài riêng. */
+const ONE = COMPETITIONS.slice(0, 1);
 
 // Đội, tỉ số, tham số đều là giả.
 const TEAMS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
@@ -44,7 +48,7 @@ function setup(table = true) {
     competition: { id: 2021, name: "G" }, season: { startDate: `${year}-08-01` }, homeTeam: { id: m.home_team_id, name: "H" }, awayTeam: { id: m.away_team_id, name: "A" },
     score: { duration: "REGULAR", fullTime: { home: m.home_score, away: m.away_score } } })) });
   const fetcher = (async (u: string) => (state.calls++, new Response(JSON.stringify(season(Number(new URL(u).searchParams.get("season"))))))) as unknown as typeof fetch;
-  const run = () => fillExpectations({ store, log: () => {}, provider: createFootballDataOrg({ api_key: "k", acquire: async () => {}, fetch: fetcher }) });
+  const run = () => fillExpectations({ competitions: ONE, store, log: () => {}, provider: createFootballDataOrg({ api_key: "k", acquire: async () => {}, fetch: fetcher }) });
   return { run, state, matches };
 }
 

@@ -31,6 +31,7 @@ export type ForecastStore = Pick<PredictStore, "startJob" | "finishJob" | "seaso
 export type ForecastDeps = {
   store: ForecastStore;
   provider: PredictDeps["provider"];
+  competitions?: PredictDeps["competitions"];
   iterations?: number;
   /** Tính lại cho từng tuần từ đầu mùa, mỗi mốc chỉ dùng kết quả đã có tới lúc đó. Chạy một lần để biểu đồ có lịch sử. */
   backfill?: boolean;
@@ -84,7 +85,7 @@ export async function forecastSeasons(deps: ForecastDeps): Promise<{ failures: s
   const failures: string[] = [];
   const warnings: string[] = [];
 
-  for (const c of COMPETITIONS) {
+  for (const c of deps.competitions ?? COMPETITIONS) {
     const seasonId = await store.seasonId(provider.name, c.key);
     const model = await store.primaryModel("match");
     if (seasonId === null || !model) continue; // việc khoá dự đoán đã báo hai trường hợp này

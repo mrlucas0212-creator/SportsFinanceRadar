@@ -18,6 +18,27 @@ export type FootballDataOrgOptions = {
   fetch?: typeof fetch;
 };
 
+/**
+ * Trong một lượt chạy, mỗi (giải, mùa) chỉ hỏi nguồn một lần: ba việc (khoá dự đoán, dự báo mùa, xác suất tính lại)
+ * cùng cần các mùa trước, vốn không đổi. Lời gọi hỏng thì không giữ, để lần sau thử lại.
+ */
+export function rememberSeasons<P extends { matchesBySeason(competition: string, season: string): Promise<unknown> }>(provider: P): P {
+  const seen = new Map<string, Promise<unknown>>();
+  return {
+    ...provider,
+    matchesBySeason(competition: string, season: string) {
+      const key = `${competition}:${season}`;
+      let got = seen.get(key);
+      if (!got) {
+        got = provider.matchesBySeason(competition, season);
+        seen.set(key, got);
+        got.catch(() => seen.delete(key));
+      }
+      return got;
+    },
+  } as P;
+}
+
 export function createFootballDataOrg({ api_key, acquire, fetch: doFetch = fetch }: FootballDataOrgOptions) {
   if (!api_key) throw new Error("Thiếu khoá football-data.org");
   let blocked: ProviderBlocked | null = null;

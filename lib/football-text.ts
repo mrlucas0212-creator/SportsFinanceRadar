@@ -1,13 +1,17 @@
+import type { Tiebreaker } from "../packages/engine/rules/league.ts";
 import type { Position } from "./football";
 import type { Result } from "./football-view";
 import type { Locale } from "./i18n";
 
 type FootballText = {
-  league: string;
+  /** Tên gọi chung khi không nói về một giải cụ thể. */
+  football: string;
+  allLeagues: string;
+  tiebreakers: Record<Tiebreaker, string>;
   leagueIntro: (season: string) => string;
   empty: string;
   table: string;
-  tableNote: string;
+  tableNote: (order: string) => string;
   columns: { rank: string; team: string; played: string; won: string; drawn: string; lost: string; goals: string; diff: string; points: string; form: string };
   upcoming: string;
   results: string;
@@ -44,11 +48,13 @@ type FootballText = {
 
 const TEXT: Record<Locale, FootballText> = {
   vi: {
-    league: "Ngoại hạng Anh",
+    football: "Bóng đá",
+    allLeagues: "Các giải",
+    tiebreakers: { goal_diff: "hiệu số", goals_for: "bàn thắng", wins: "số trận thắng", head_to_head_points: "điểm đối đầu", head_to_head_goal_diff: "hiệu số đối đầu", head_to_head_goals_for: "bàn thắng đối đầu" },
     leagueIntro: (s) => `Mùa ${s}: bảng xếp hạng, trận sắp tới và kết quả mới nhất.`,
     empty: "Chưa có dữ liệu giải đấu.",
     table: "Bảng xếp hạng",
-    tableNote: "Lucas Sport tính từ kết quả các trận đã xong: điểm, rồi hiệu số, rồi bàn thắng. Chưa gồm điểm trừ do kỷ luật, nếu có.",
+    tableNote: (order) => `Lucas Sport tính từ kết quả các trận đã xong: điểm, rồi ${order}. Chưa gồm điểm trừ do kỷ luật, nếu có.`,
     columns: { rank: "Hạng", team: "Đội", played: "Trận", won: "Thắng", drawn: "Hoà", lost: "Thua", goals: "Bàn", diff: "Hiệu số", points: "Điểm", form: "5 trận gần nhất" },
     upcoming: "Sắp tới",
     results: "Kết quả",
@@ -83,11 +89,13 @@ const TEXT: Record<Locale, FootballText> = {
     },
   },
   en: {
-    league: "Premier League",
+    football: "Football",
+    allLeagues: "Leagues",
+    tiebreakers: { goal_diff: "goal difference", goals_for: "goals scored", wins: "wins", head_to_head_points: "head-to-head points", head_to_head_goal_diff: "head-to-head goal difference", head_to_head_goals_for: "head-to-head goals" },
     leagueIntro: (s) => `The ${s} season: table, upcoming matches and latest results.`,
     empty: "No competition data yet.",
     table: "Table",
-    tableNote: "Calculated by Lucas Sport from finished matches: points, then goal difference, then goals scored. Any disciplinary points deductions are not included.",
+    tableNote: (order) => `Calculated by Lucas Sport from finished matches: points, then ${order}. Any disciplinary points deductions are not included.`,
     columns: { rank: "Rank", team: "Team", played: "Played", won: "Won", drawn: "Drawn", lost: "Lost", goals: "Goals", diff: "GD", points: "Points", form: "Last 5" },
     upcoming: "Upcoming",
     results: "Results",
