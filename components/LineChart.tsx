@@ -2,32 +2,20 @@
 
 import { useState, type KeyboardEvent, type PointerEvent } from "react";
 import type { Locale } from "@/lib/i18n";
-import { formatPeriod, formatValue, MAX_GAP_DAYS, niceTicks, withUnit, type Indicator, type Point } from "@/lib/indicator-view";
-
-const DAY = 86_400_000;
+import { formatPeriod, formatValue, linePath, niceTicks, withUnit, type Indicator, type Point } from "@/lib/indicator-view";
 
 type Props = { points: Point[]; indicator: Pick<Indicator, "unit" | "decimals" | "frequency">; locale: Locale; label: string; help: string };
 
 /** Hình vẽ co giãn theo khung; chữ là HTML nên không bị thu nhỏ trên điện thoại. */
 export function LineChart({ points, indicator, locale, label, help }: Props) {
   const [active, setActive] = useState<number | null>(null);
-  const times = points.map((p) => Date.parse(p.period));
-  const start = times[0]!;
-  const range = times.at(-1)! - start || 1;
   const values = points.map((p) => p.value);
   const ticks = niceTicks(Math.min(...values), Math.max(...values));
   const low = ticks[0]!;
   const high = ticks.at(-1)!;
   const step = ticks[1]! - low;
   const tickDecimals = [0, 1, 2, 3, 4, 5, 6].find((d) => Math.abs(step - Number(step.toFixed(d))) < 1e-9) ?? 6;
-  const x = (i: number) => ((times[i]! - start) / range) * 100;
-  const y = (v: number) => (1 - (v - low) / (high - low)) * 100;
-
-  const maxGap = MAX_GAP_DAYS[indicator.frequency] * DAY;
-  const starts = (i: number) => i === 0 || times[i]! - times[i - 1]! > maxGap;
-  const path = points.map((p, i) => `${starts(i) ? "M" : "L"}${x(i).toFixed(3)} ${y(p.value).toFixed(3)}`).join("");
-  // Kỳ đứng lẻ giữa hai chỗ thiếu số không có đường nối, nên phải vẽ chấm.
-  const alone = points.flatMap((_, i) => (starts(i) && (i === points.length - 1 || starts(i + 1)) ? [i] : []));
+  const { x, y, d, alone } = linePath(points, indicator.frequency, low, high);
 
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
     const box = e.currentTarget.getBoundingClientRect();
@@ -70,7 +58,7 @@ export function LineChart({ points, indicator, locale, label, help }: Props) {
             <div key={t} className="absolute inset-x-0 h-px bg-neutral-200" style={{ top: `${y(t)}%` }} />
           ))}
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden className="absolute inset-0 h-full w-full overflow-visible">
-            <path d={path} fill="none" stroke="#257de0" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+            <path d={d} fill="none" stroke="#257de0" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
           </svg>
           {active !== null && <div className="absolute inset-y-0 w-px bg-neutral-400" style={{ left: `${x(shown)}%` }} />}
           {[...new Set([...alone, shown])].map((i) => (

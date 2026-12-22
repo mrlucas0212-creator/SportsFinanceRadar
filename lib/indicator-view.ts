@@ -75,3 +75,21 @@ export function formatPeriod(period: string, frequency: Indicator["frequency"], 
     timeZone: "UTC", year: "numeric", month: frequency === "monthly" ? "long" : "short", ...(frequency === "daily" && { day: "numeric" }),
   }).format(new Date(period));
 }
+
+/**
+ * Đường nối các kỳ trong khung 100×100. Đứt ở chỗ thiếu số; kỳ đứng lẻ giữa hai chỗ thiếu nằm trong `alone` để vẽ chấm.
+ */
+export function linePath(points: Point[], frequency: Indicator["frequency"], low: number, high: number) {
+  const times = points.map((p) => Date.parse(p.period));
+  const start = times[0]!;
+  const range = times.at(-1)! - start || 1;
+  const x = (i: number) => ((times[i]! - start) / range) * 100;
+  const y = (v: number) => (1 - (v - low) / (high - low || 1)) * 100;
+  const starts = (i: number) => i === 0 || times[i]! - times[i - 1]! > MAX_GAP_DAYS[frequency] * 86_400_000;
+  return {
+    x,
+    y,
+    d: points.map((p, i) => `${starts(i) ? "M" : "L"}${x(i).toFixed(3)} ${y(p.value).toFixed(3)}`).join(""),
+    alone: points.flatMap((_, i) => (starts(i) && (i === points.length - 1 || starts(i + 1)) ? [i] : [])),
+  };
+}
