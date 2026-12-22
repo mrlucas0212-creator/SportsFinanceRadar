@@ -87,7 +87,7 @@ export function createPredictStore(url: string, serviceKey: string): PredictStor
       return data ? Number(data.entity_id) : null;
     },
     async matches(seasonId) {
-      const { data, error } = await db.from("matches").select("id,kickoff_at,status,home_team_id,away_team_id,home_score,away_score").eq("season_id", seasonId).limit(1000);
+      const { data, error } = await db.from("matches").select("id,kickoff_at,status,home_team_id,away_team_id,home_score,away_score").eq("season_id", seasonId).order("kickoff_at").order("id").limit(1000); // thứ tự cố định: mã băm và hạt giống của mô phỏng phụ thuộc vào nó
       check("đọc trận", error);
       return data as DbMatch[];
     },

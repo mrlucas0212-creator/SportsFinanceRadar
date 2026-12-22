@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LocalTime } from "@/components/LocalTime";
+import { ByKickoff, LocalTime } from "@/components/LocalTime";
 import type { Match, Team } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
 import { matchPath } from "@/lib/match-view";
@@ -21,7 +21,8 @@ export function TopStakes({ matches, stakes, teams, locale }: { matches: Match[]
       <p className="mt-2 max-w-3xl text-sm text-neutral-600">{text.intro}</p>
       <ol className="mt-4 grid gap-4 lg:grid-cols-3">
         {ranked.map(({ match, lines }) => (
-          <li key={match.id} className="border border-neutral-300 p-4">
+          <ByKickoff key={match.id} iso={match.kickoff_at} after={null} before={
+          <li className="border border-neutral-300 p-4">
             <Link href={matchPath(locale, match)} className="font-bold hover:underline">
               {team(match.home_team_id).short_name} – {team(match.away_team_id).short_name}
             </Link>
@@ -34,6 +35,7 @@ export function TopStakes({ matches, stakes, teams, locale }: { matches: Match[]
               </p>
             ))}
           </li>
+          } />
         ))}
       </ol>
       <p className="mt-3 max-w-3xl text-sm text-neutral-600">{text.note}</p>

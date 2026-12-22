@@ -18,7 +18,7 @@ export const getLeague = cache(async (): Promise<League | null> => {
   if (!db) return null;
   const [source, season] = await Promise.all([
     db.from("data_sources").select("attribution").eq("key", SOURCE).eq("may_display", true).maybeSingle(),
-    db.from("seasons").select("id,label,competitions!inner(slug_en)").eq("competitions.slug_en", LEAGUE).order("start_date", { ascending: false }).limit(1).maybeSingle(),
+    db.from("seasons").select("id,label,competitions!inner(slug_en)").eq("competitions.slug_en", LEAGUE).lte("start_date", new Date().toISOString().slice(0, 10)).order("start_date", { ascending: false }).limit(1).maybeSingle(), // mùa đã bắt đầu gần nhất: khai báo trước mùa sau không làm trống trang
   ]);
   if (source.error) fail("nguồn dữ liệu", source.error.message);
   if (season.error) fail("mùa giải", season.error.message);
@@ -185,9 +185,9 @@ export const getSeasonTrend = cache(async (seasonId: number, kind: "title" | "re
     .eq("outcome.question.season_id", seasonId)
     .eq("outcome.question.kind", kind)
     .in("outcome.team_id", teamIds)
-    .order("as_of")
-    .limit(1000) // 5 đội thì đủ cho 200 lần mô phỏng, nhiều hơn một mùa
+    .order("as_of", { ascending: false })
+    .limit(1000) // lấy các điểm mới nhất: nếu vượt 1.000 dòng thì mất phần đầu mùa, không mất phần mới
     .overrideTypes<{ as_of: string; created_at: string; probability: number; outcome: { team_id: number } }[], { merge: false }>();
   if (error) fail("xác suất theo thời gian", error.message);
-  return data.map((r) => ({ team_id: r.outcome.team_id, as_of: r.as_of, probability: Number(r.probability), backfilled: Date.parse(r.created_at) - Date.parse(r.as_of) > 86_400_000 }));
+  return data.toReversed().map((r) => ({ team_id: r.outcome.team_id, as_of: r.as_of, probability: Number(r.probability), backfilled: Date.parse(r.created_at) - Date.parse(r.as_of) > 86_400_000 }));
 });

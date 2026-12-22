@@ -10,6 +10,11 @@ const dir = process.argv[2];
 if (!url || !key || !dir) throw new Error("Thiếu SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY hoặc thư mục đích");
 
 const db = createClient(url, key, { auth: { persistSession: false } });
+mkdirSync(dir, { recursive: true });
+const file = join(dir, "du-doan.csv");
+const previous = existsSync(file) ? readFileSync(file, "utf8") : null;
+// Dòng đã công bố thì tiếp tục xuất dù mô hình của nó về sau đổi trạng thái: sổ cái chỉ được dài thêm.
+const published = new Set((previous ?? "").split("\n").slice(1).filter((l) => l !== "").map((l) => Number(l.slice(0, l.indexOf(",")))));
 const rows: LedgerRow[] = [];
 for (let from = 0; ; from += 1000) {
   const { data, error } = await db
@@ -20,14 +25,12 @@ for (let from = 0; ; from += 1000) {
     .overrideTypes<(Omit<LedgerRow, "match"> & { match: { slug_en: string }; model: { status: string } | null })[], { merge: false }>();
   if (error) throw new Error(`Supabase: đọc dự đoán: ${error.message}`);
   // Chỉ công bố những gì trang cũng công bố: dự đoán của mô hình còn thử nghiệm thì chưa vào sổ.
-  const open = data.filter((r) => r.model === null || r.model.status === "primary" || r.model.status === "retired");
+  const open = data.filter((r) => published.has(r.id) || r.model === null || r.model.status === "primary" || r.model.status === "retired");
   rows.push(...open.map((r) => ({ id: r.id, match_id: r.match_id, source: r.source, model_version_id: r.model_version_id, kickoff_at: r.kickoff_at, locked_at: r.locked_at, content_hash: r.content_hash, p_home: Number(r.p_home), p_draw: r.p_draw === null ? null : Number(r.p_draw), p_away: Number(r.p_away), match: r.match.slug_en })));
   if (data.length < 1000) break;
 }
 
-mkdirSync(dir, { recursive: true });
-const file = join(dir, "du-doan.csv");
-const ledger = buildLedger(rows, existsSync(file) ? readFileSync(file, "utf8") : null);
+const ledger = buildLedger(rows, previous);
 writeFileSync(file, ledger);
 writeFileSync(join(dir, "README.md"), LEDGER_README);
 console.log(`Sổ cái: ${rows.length} dự đoán`);

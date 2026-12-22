@@ -5,12 +5,12 @@ import type { ReactNode } from "react";
 import { methodPath, methodText } from "@/lib/method-text";
 import { RaceChart } from "@/components/RaceChart";
 import { TopStakes } from "@/components/Stakes";
-import { LocalTime, ZoneNote } from "@/components/LocalTime";
+import { ByKickoff, LocalTime, ZoneNote } from "@/components/LocalTime";
 import { ProbabilityBar } from "@/components/MatchPage";
 import { athletePath } from "@/lib/athlete-text";
 import { getLeague, getMatchStakes, getPredictions, getSeasonForecast, getSeasonTrend, getSquad, type SeasonForecast, type League, type SquadPlayer } from "@/lib/football";
 import { footballText } from "@/lib/football-text";
-import { alternatesOf, buildRace, SERIES_COLORS, isAwaiting, leaguePath, resultFor, schedule, squadAges, standings, teamPath, type Match, type Result, type Standing } from "@/lib/football-view";
+import { alternatesOf, buildRace, SERIES_COLORS, leaguePath, resultFor, schedule, squadAges, standings, teamPath, type Match, type Result, type Standing } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
 import { matchText } from "@/lib/match-text";
 import { matchPath } from "@/lib/match-view";
@@ -147,7 +147,6 @@ export function Form({ form, locale }: { form: Result[]; locale: Locale }) {
 
 function Matches({ title, matches, league, locale, teamId }: { title: string; matches: Match[]; league: League; locale: Locale; teamId?: number }) {
   const text = footballText(locale);
-  const now = new Date().getTime();
   const teamName = (id: number) => league.teams.find((t) => t.id === id)!.name;
   const name = (id: number, align: string): ReactNode => {
     const team = league.teams.find((t) => t.id === id)!;
@@ -176,7 +175,7 @@ function Matches({ title, matches, league, locale, teamId }: { title: string; ma
                 {name(m.home_team_id, "text-right")}
                 <Link href={matchPath(locale, m)} aria-label={text.matchLink(teamName(m.home_team_id), teamName(m.away_team_id))}
                   className="min-w-14 rounded bg-neutral-100 px-2 py-1 text-center font-bold tabular-nums hover:bg-neutral-900 hover:text-white">
-                  {m.home_score !== null ? `${m.home_score}–${m.away_score}` : isAwaiting(m, now) ? text.awaiting : m.status === "scheduled" ? text.versus : text.live}
+                  {m.home_score !== null ? `${m.home_score}–${m.away_score}` : m.status === "scheduled" ? <ByKickoff iso={m.kickoff_at} before={text.versus} after={text.awaiting} /> : text.live}
                 </Link>
                 {name(m.away_team_id, "")}
                 {result ? <Badge result={result} locale={locale} /> : <span />}
