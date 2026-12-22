@@ -46,6 +46,10 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 - `lib/stakes-view.ts` đổi thành câu chữ; bỏ nhánh dưới 300 lần mô phỏng và chênh lệch dưới 3 điểm phần trăm.
 - Con số là xác suất có điều kiện (gồm cả tín hiệu về sức mạnh đội), không phải riêng tác động của ba điểm; lời chú thích trên trang phải giữ ý này.
 
+## Tóm tắt trận
+
+- `lib/match-story.ts` ghép đoạn tóm tắt trang trận từ khuôn câu, chỉ điền số đã có trên trang (vị trí, phong độ, dự đoán đã khoá, độ quan trọng; sau trận: kết quả và mô hình đã nói gì). Không AI. Thiếu dữ kiện thì bỏ câu; không thêm nhận xét hay tính từ đánh giá.
+
 ## Quy tắc
 
 - Repo **công khai**: không commit khoá, `.env.local`, dữ liệu người dùng. Mã ước lượng tham số mô hình, tham số đã ước lượng và tài liệu kế hoạch cũng không để ở đây. Không dùng khoá `service_role` ở web.
