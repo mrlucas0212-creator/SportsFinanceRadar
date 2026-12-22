@@ -6,7 +6,7 @@ import { methodPath, methodText } from "@/lib/method-text";
 import { RaceChart } from "@/components/RaceChart";
 import { TopStakes } from "@/components/Stakes";
 import { ByKickoff, LocalTime, ZoneNote } from "@/components/LocalTime";
-import { SeasonOutlook, TeamIndex } from "@/components/Outlook";
+import { SeasonOutlook, TeamIndex, TeamProfile, teamProfile } from "@/components/Outlook";
 import { ProbabilityBar } from "@/components/MatchPage";
 import { athletePath } from "@/lib/athlete-text";
 import { getLeague, getMatchStakes, getPredictions, getSeasonForecast, getSeasonTrend, getSquad, type SeasonForecast, type League, type SquadPlayer } from "@/lib/football";
@@ -202,7 +202,10 @@ export async function teamSlugs(locale: Locale) {
 
 export async function teamMetadata(locale: Locale, slug: string): Promise<Metadata> {
   const { league, team } = await findTeam(slug);
-  return { title: team.name, description: footballText(locale).teamIntro(team.name, league.season), alternates: alternatesOf(locale, (l) => teamPath(l, slug)) };
+  // Mô tả lấy từ hồ sơ nhanh khi đã có Index; chưa có thì dùng câu giới thiệu chung.
+  const { sentences } = await teamProfile(league, team.id, locale);
+  const description = sentences.length >= 2 ? sentences.slice(0, 2).join(" ") : footballText(locale).teamIntro(team.name, league.season);
+  return { title: team.name, description, alternates: alternatesOf(locale, (l) => teamPath(l, slug)) };
 }
 
 export async function TeamView({ locale, slug }: { locale: Locale; slug: string }) {
@@ -223,6 +226,7 @@ export async function TeamView({ locale, slug }: { locale: Locale; slug: string 
         <p>{text.position(row.rank, row.points, row.played)}</p>
         <Form form={row.form} locale={locale} />
       </div>
+      <TeamProfile league={league} teamId={team.id} locale={locale} />
       <div className="mt-10 grid gap-12 lg:grid-cols-2">
         <Matches title={text.upcoming} matches={upcoming.slice(0, 5)} league={league} locale={locale} teamId={team.id} />
         <Matches title={text.results} matches={results.slice(0, 5)} league={league} locale={locale} teamId={team.id} />
