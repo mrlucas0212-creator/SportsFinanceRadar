@@ -144,3 +144,21 @@ export const getSeasonForecast = cache(async (seasonId: number): Promise<SeasonF
   }
   return { as_of: String(run.data.as_of), iterations: Number(run.data.iterations), teams: [...teams.values()] };
 });
+
+export type TrendPoint = { team_id: number; as_of: string; probability: number; backfilled: boolean };
+
+/** Xác suất theo thời gian của vài đội cho một câu hỏi của mùa. Điểm ghi muộn hơn mốc của nó quá một ngày là điểm tính lại sau. */
+export const getSeasonTrend = cache(async (seasonId: number, kind: "title" | "relegation", teamIds: number[]): Promise<TrendPoint[]> => {
+  if (!db || teamIds.length === 0) return [];
+  const { data, error } = await db
+    .from("probability_history")
+    .select("as_of,created_at,probability,outcome:question_outcomes!inner(team_id,question:questions!inner(kind,season_id))")
+    .eq("outcome.question.season_id", seasonId)
+    .eq("outcome.question.kind", kind)
+    .in("outcome.team_id", teamIds)
+    .order("as_of")
+    .limit(1000) // 5 đội thì đủ cho 200 lần mô phỏng, nhiều hơn một mùa
+    .overrideTypes<{ as_of: string; created_at: string; probability: number; outcome: { team_id: number } }[], { merge: false }>();
+  if (error) fail("xác suất theo thời gian", error.message);
+  return data.map((r) => ({ team_id: r.outcome.team_id, as_of: r.as_of, probability: Number(r.probability), backfilled: Date.parse(r.created_at) - Date.parse(r.as_of) > 86_400_000 }));
+});

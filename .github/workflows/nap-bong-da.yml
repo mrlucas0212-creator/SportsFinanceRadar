@@ -4,6 +4,11 @@ on:
     # Mỗi 3 giờ: gói miễn phí của football-data.org có tỉ số trễ, gọi dày hơn không thêm gì.
     - cron: "23 */3 * * *"
   workflow_dispatch:
+    inputs:
+      backfill:
+        description: Tính lại dự báo cả mùa cho từng tuần từ đầu mùa (chạy một lần)
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -36,4 +41,5 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           FOOTBALL_DATA_ORG_KEY: ${{ secrets.FOOTBALL_DATA_ORG_KEY }}
+          FORECAST_BACKFILL: ${{ inputs.backfill || false }}
         run: npm run ingest:football
