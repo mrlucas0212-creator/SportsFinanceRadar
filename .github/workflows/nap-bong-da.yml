@@ -1,0 +1,36 @@
+name: Nạp bóng đá
+on:
+  schedule:
+    # Mỗi 3 giờ: gói miễn phí của football-data.org có tỉ số trễ, gọi dày hơn không thêm gì.
+    - cron: "23 */3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nap-bong-da
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - id: ready
+        env:
+          HAS_KEYS: ${{ secrets.SUPABASE_URL != '' && secrets.SUPABASE_SERVICE_ROLE_KEY != '' && secrets.FOOTBALL_DATA_ORG_KEY != '' }}
+        run: |
+          echo "ok=$HAS_KEYS" >> "$GITHUB_OUTPUT"
+          [ "$HAS_KEYS" = true ] || echo "::notice::Chưa đủ SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, FOOTBALL_DATA_ORG_KEY trong secrets của repo, bỏ qua."
+      - if: steps.ready.outputs.ok == 'true'
+        uses: actions/checkout@v4
+      - if: steps.ready.outputs.ok == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.ready.outputs.ok == 'true'
+        run: npm ci
+      - if: steps.ready.outputs.ok == 'true'
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          FOOTBALL_DATA_ORG_KEY: ${{ secrets.FOOTBALL_DATA_ORG_KEY }}
+        run: npm run ingest:football

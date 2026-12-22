@@ -1,11 +1,11 @@
 begin;
 insert into public.competitions (sport_id, slug_vi, slug_en, name_vi, name_en, format)
   select id, 'giai-thu', 'test-league', 'Giải thử', 'Test league', 'league' from public.sports where slug = 'football';
-insert into public.seasons (competition_id, label, start_date, end_date) select id, '2026', '2026-01-01', '2026-12-31' from public.competitions;
+insert into public.seasons (competition_id, label, start_date, end_date) select id, '2026', '2026-01-01', '2026-12-31' from public.competitions where slug_vi = 'giai-thu';
 insert into public.teams (sport_id, slug_vi, slug_en, name_vi, name_en)
   select s.id, v, v, v, v from public.sports s, unnest(array['doi-a', 'doi-b']) v where s.slug = 'football';
 insert into public.matches (season_id, home_team_id, away_team_id, kickoff_at, slug_vi, slug_en)
-  select (select id from public.seasons), a.id, b.id, now() + v.d, v.s, v.s
+  select (select id from public.seasons where label = '2026'), a.id, b.id, now() + v.d, v.s, v.s
   from public.teams a, public.teams b, (values ('sap-da', interval '1 day'), ('da-qua', interval '-1 hour')) v (s, d)
   where a.slug_vi = 'doi-a' and b.slug_vi = 'doi-b';
 insert into public.model_versions (engine, version, status, backtest, params) values

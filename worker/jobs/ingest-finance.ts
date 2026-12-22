@@ -4,13 +4,17 @@ import { fetchOfficial, OFFICIAL_SOURCES, SourceHttpError, type Observation, typ
 
 export type FinanceIndicator = { id: number; source_key: string; provider_key: string; frequency: "daily" | "monthly" | "yearly" };
 
-/** Những gì việc nạp cần ở cơ sở dữ liệu. */
-export type FinanceStore = {
-  indicators(): Promise<FinanceIndicator[]>;
-  lastPeriod(indicatorId: number): Promise<string | null>;
+/** Sổ chạy việc và dữ liệu thô, dùng chung cho mọi việc nạp. */
+export type JobStore = {
   startJob(job: string): Promise<number>;
   finishJob(id: number, result: { records: number; error: string | null }): Promise<void>;
   saveRaw(row: { provider: string; endpoint: string; params_hash: string; body: Json; job_run_id: number }): Promise<void>;
+};
+
+/** Những gì việc nạp cần ở cơ sở dữ liệu. */
+export type FinanceStore = JobStore & {
+  indicators(): Promise<FinanceIndicator[]>;
+  lastPeriod(indicatorId: number): Promise<string | null>;
   /** Trả số dòng mới hoặc đã đổi. */
   ingest(source: string, key: string, rows: Pick<Observation, "period" | "value">[]): Promise<number>;
 };
