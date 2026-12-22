@@ -1,0 +1,92 @@
+import type { Metadata } from "next";
+import { Be_Vietnam_Pro } from "next/font/google";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { DEFAULT_LOCALE, isLocale, LOCALES, t } from "@/lib/i18n";
+import { getCategories, isIndexable, isSample } from "@/lib/posts";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
+import "../globals.css";
+
+const font = Be_Vietnam_Pro({ subsets: ["vietnamese", "latin"], weight: ["400", "600", "700"], variable: "--font-be-vietnam" });
+
+export const revalidate = 300;
+
+type Props = { children: ReactNode; params: Promise<{ locale: string }> };
+
+/** Ngôn ngữ lạ: trang con trả 404, khung vẫn hiện bằng ngôn ngữ mặc định. */
+async function resolveLocale(params: Props["params"]) {
+  const { locale } = await params;
+  return isLocale(locale) ? locale : DEFAULT_LOCALE;
+}
+
+export function generateStaticParams() {
+  return LOCALES.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const text = t(await resolveLocale(params));
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: { default: `${SITE_NAME} – ${text.tagline}`, template: `%s | ${SITE_NAME}` },
+    description: text.description,
+    openGraph: { siteName: SITE_NAME, locale: text.ogLocale, type: "website" },
+    ...(!isIndexable && { robots: { index: false, follow: false } }),
+  };
+}
+
+export default async function RootLayout({ children, params }: Props) {
+  const locale = await resolveLocale(params);
+  const text = t(locale);
+  // Bài viết và chuyên mục hiện chỉ có tiếng Việt.
+  const categories = locale === "vi" ? await getCategories() : [];
+  return (
+    <html lang={locale} className={font.variable}>
+      <body className="flex min-h-screen flex-col bg-white font-sans text-neutral-900 antialiased">
+        {isSample && (
+          <p className="bg-amber-100 px-4 py-2 text-center text-sm">{text.sampleNotice}</p>
+        )}
+        <header className="border-b border-neutral-200">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-2 px-4 py-4">
+            <Link href={`/${locale}`} className="text-2xl font-bold">
+              {SITE_NAME}
+            </Link>
+            {categories.length > 0 && (
+              <nav aria-label={text.categories} className="flex flex-wrap gap-x-5">
+                {categories.map((c) => (
+                  <Link key={c.slug} href={`/vi/chuyen-muc/${c.slug}`} className="py-1 font-semibold hover:text-red-700">
+                    {c.name}
+                  </Link>
+                ))}
+              </nav>
+            )}
+            <nav aria-label={text.language} className="ml-auto flex gap-x-3">
+              {LOCALES.map((l) => (
+                <Link
+                  key={l}
+                  href={`/${l}`}
+                  hrefLang={l}
+                  aria-current={l === locale ? "true" : undefined}
+                  className="px-1 py-1 font-semibold uppercase hover:text-red-700 aria-[current]:underline"
+                >
+                  {l}
+                </Link>
+              ))}
+            </nav>
+          </div>
+        </header>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
+        <footer className="border-t border-neutral-200 px-4 py-6 text-center text-sm text-neutral-600">
+          {SITE_NAME}
+          {locale === "vi" && (
+            <>
+              {" · "}
+              <a href="/rss.xml" className="hover:underline">
+                RSS
+              </a>
+            </>
+          )}
+        </footer>
+      </body>
+    </html>
+  );
+}

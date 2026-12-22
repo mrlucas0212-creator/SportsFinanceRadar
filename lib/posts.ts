@@ -13,6 +13,9 @@ const db = url && key ? createClient(url, key, { auth: { persistSession: false, 
 /** true = đang chạy bằng bài mẫu (chưa nối Supabase). */
 export const isSample = db === null;
 
+/** Môi trường thử luôn chặn Google; chỉ mở khi có dữ liệu thật và đặt SITE_INDEXABLE=true. */
+export const isIndexable = !isSample && process.env.SITE_INDEXABLE === "true";
+
 const SUMMARY =
   "slug,title,excerpt,cover_url,cover_alt,author,published_at,updated_at,category:categories!inner(slug,name,description)";
 

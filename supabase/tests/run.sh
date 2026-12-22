@@ -1,11 +1,18 @@
 #!/usr/bin/env bash
-# Chạy migration lên, kiểm quyền, xuống, rồi lên lại trên một Postgres trống (biến PG* của psql).
+# Chạy mọi migration lên, kiểm quyền, xuống ngược thứ tự, rồi lên lại trên một Postgres trống (biến PG* của psql).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 run() { psql -X -q -v ON_ERROR_STOP=1 "$@"; }
-run -c "create role anon nologin; create role authenticated nologin;"
-run -f migrations/0001_bai_viet.sql
-run -f tests/0001.sql
-run -f migrations/0001_bai_viet.down.sql
-run -f migrations/0001_bai_viet.sql
-echo "Migration: đạt"
+up=()
+for f in migrations/*.sql; do [[ $f == *.down.sql ]] || up+=("$f"); done
+
+run -c "create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;"
+# Supabase mặc định cấp mọi quyền trên bảng mới; giả lập để migration phải tự thu hồi.
+run -c "alter default privileges in schema public grant all on tables to anon, authenticated, service_role;"
+for f in "${up[@]}"; do run -f "$f"; done
+for f in tests/*.sql; do run -f "$f"; done
+for ((i = ${#up[@]} - 1; i >= 0; i--)); do run -f "${up[i]%.sql}.down.sql"; done
+left=$(run -At -c "select count(*) from pg_class where relnamespace = 'public'::regnamespace")
+[[ $left == 0 ]] || { echo "Hoàn tác còn sót $left đối tượng" >&2; exit 1; }
+for f in "${up[@]}"; do run -f "$f"; done
+echo "Migration: đạt (${#up[@]} tệp)"

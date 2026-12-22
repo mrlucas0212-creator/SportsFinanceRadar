@@ -1,0 +1,33 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { PostList } from "@/components/PostList";
+import { isLocale, localizedAlternates, t } from "@/lib/i18n";
+import { getPosts } from "@/lib/posts";
+
+export const revalidate = 300;
+type Props = { params: Promise<{ locale: string }> };
+
+async function find(props: Props) {
+  const { locale } = await props.params;
+  return isLocale(locale) ? locale : notFound();
+}
+
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const locale = await find(props);
+  return {
+    alternates: {
+      ...localizedAlternates(locale),
+      ...(locale === "vi" && { types: { "application/rss+xml": "/rss.xml" } }),
+    },
+  };
+}
+
+export default async function HomePage(props: Props) {
+  const locale = await find(props);
+  return (
+    <>
+      <h1 className="mb-8 text-3xl font-bold">{t(locale).homeTitle}</h1>
+      {locale === "vi" ? <PostList posts={await getPosts()} /> : <p className="text-lg">{t(locale).description}</p>}
+    </>
+  );
+}

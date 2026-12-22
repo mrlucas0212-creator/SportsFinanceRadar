@@ -7,19 +7,21 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { formatDate, jsonLd, parseBody } from "@/lib/text";
 
 export const revalidate = 300;
-type Props = { params: Promise<{ slug: string }> };
+type Props = { params: Promise<{ locale: string; slug: string }> };
 
 async function find(props: Props) {
-  return (await getPost((await props.params).slug)) ?? notFound();
+  const { locale, slug } = await props.params;
+  if (locale !== "vi") notFound(); // Bài viết hiện chỉ có tiếng Việt.
+  return (await getPost(slug)) ?? notFound();
 }
 
 export async function generateStaticParams() {
-  return (await getPosts()).map(({ slug }) => ({ slug }));
+  return (await getPosts()).map(({ slug }) => ({ locale: "vi", slug }));
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const p = await find(props);
-  const path = `/bai-viet/${p.slug}`;
+  const path = `/vi/bai-viet/${p.slug}`;
   return {
     title: p.title,
     description: p.excerpt,
@@ -49,13 +51,13 @@ export default async function PostPage(props: Props) {
     dateModified: p.updated_at,
     author: { "@type": "Person", name: p.author },
     publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
-    mainEntityOfPage: `${SITE_URL}/bai-viet/${p.slug}`,
+    mainEntityOfPage: `${SITE_URL}/vi/bai-viet/${p.slug}`,
     image: p.cover_url ?? undefined,
   };
   return (
     <article className="mx-auto max-w-2xl">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
-      <Link href={`/chuyen-muc/${p.category.slug}`} className="font-semibold text-red-700 hover:underline">
+      <Link href={`/vi/chuyen-muc/${p.category.slug}`} className="font-semibold text-red-700 hover:underline">
         {p.category.name}
       </Link>
       <h1 className="mt-2 text-3xl leading-tight font-bold sm:text-4xl">{p.title}</h1>
