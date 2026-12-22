@@ -8,9 +8,9 @@ export function isLocale(value: string): value is Locale {
 
 const vi = {
   ogLocale: "vi_VN",
-  tagline: "Tin tức thể thao",
-  description: "Tin tức và blog thể thao: bóng đá, bóng rổ, quần vợt, chạy bộ.",
-  homeTitle: "Tin tức thể thao mới nhất",
+  tagline: "Thể thao và tài chính bằng con số",
+  description: "Tin tức, số liệu và phân tích thể thao, tài chính từ nhiều nguồn.",
+  homeTitle: "Tin mới nhất",
   categories: "Chuyên mục",
   language: "Ngôn ngữ",
   sampleNotice: "Đang hiện bài mẫu: chưa nối Supabase.",
@@ -23,8 +23,8 @@ const DICTIONARY: Record<Locale, typeof vi> = {
   vi,
   en: {
     ogLocale: "en_US",
-    tagline: "Sports data and analysis",
-    description: "Sports data and analysis, with a focus on football in Vietnam and Southeast Asia.",
+    tagline: "Sports and finance, by the numbers",
+    description: "News, data and analysis on sports and finance, drawn from multiple sources.",
     homeTitle: "English coverage is on its way",
     categories: "Categories",
     language: "Language",
