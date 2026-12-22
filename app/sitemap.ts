@@ -3,6 +3,7 @@ import { athletePath } from "@/lib/athlete-text";
 import { fanPath } from "@/lib/fan-text";
 import { getLeague, getPlayerSlugs } from "@/lib/football";
 import { leaguePath, teamPath } from "@/lib/football-view";
+import { matchPath } from "@/lib/match-view";
 import { LOCALES, type Locale } from "@/lib/i18n";
 import { financeAlternates, financePath } from "@/lib/indicator-view";
 import { getIndicators } from "@/lib/indicators";
@@ -38,7 +39,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         alternates: { languages: Object.fromEntries(LOCALES.map((x) => [x, `${SITE_URL}${athletePath(x, slug)}`])) },
       })),
     ),
-    ...[leaguePath, ...(league?.teams ?? []).map((team) => (l: Locale) => teamPath(l, team.slug))].flatMap((path) =>
+    ...[leaguePath, ...(league?.teams ?? []).map((team) => (l: Locale) => teamPath(l, team.slug)), ...(league?.matches ?? []).map((m) => (l: Locale) => matchPath(l, m))].flatMap((path) =>
       LOCALES.map((l) => ({ url: `${SITE_URL}${path(l)}`, alternates: { languages: Object.fromEntries(LOCALES.map((x) => [x, `${SITE_URL}${path(x)}`])) } })),
     ),
     ...categories.map((c) => ({ url: `${SITE_URL}/vi/chuyen-muc/${c.slug}` })),

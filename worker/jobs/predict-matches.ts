@@ -1,0 +1,158 @@
+import { hashInputs, type Json } from "../../packages/engine/core/result.ts";
+import type { RatedMatch } from "../../packages/engine/index/lucas-index.ts";
+import { forecastMatch, outcomeFrequencies, parseMatchModelParams, rateSeasons, type ModelReasons, type SeasonHistory } from "../../packages/engine/match/predict.ts";
+import { parseDate } from "../../packages/mystic/sports/athletes.ts";
+import { localDate, matchReading, type MysticReasons, type SquadMember } from "../../packages/mystic/sports/match-reading.ts";
+import { ProviderBlocked } from "../ingest/api-football/client.ts";
+import type { createFootballDataOrg } from "../ingest/football-data-org/client.ts";
+import { COMPETITIONS } from "./ingest-football.ts";
+import type { JobStore } from "./ingest-finance.ts";
+
+export type DbMatch = {
+  id: number;
+  kickoff_at: string;
+  status: string;
+  home_team_id: number;
+  away_team_id: number;
+  home_score: number | null;
+  away_score: number | null;
+};
+export type PredictionRow = {
+  match_id: number;
+  source: "model" | "mystic";
+  model_version_id: number | null;
+  p_home: number;
+  p_draw: number;
+  p_away: number;
+  scoreline: Json;
+  reasons: Json;
+};
+export type PredictStore = JobStore & {
+  seasonId(source: string, seasonKey: string): Promise<number | null>;
+  matches(seasonId: number): Promise<DbMatch[]>;
+  /** Mã đội của nguồn → mã đội Lucas. */
+  teamKeys(source: string): Promise<Map<string, number>>;
+  locked(matchIds: number[]): Promise<{ match_id: number; source: string }[]>;
+  primaryModel(engine: "match"): Promise<{ id: number; version: string; params: Json } | null>;
+  /** Cầu thủ đang có tên trong đội hình mùa này và có ngày sinh. */
+  squads(seasonId: number): Promise<{ team_id: number; slug: string; name: string; born: string }[]>;
+  /** Giờ khoá và mã băm do cơ sở dữ liệu đóng dấu; trận đã tới giờ đá thì bị từ chối. */
+  lock(rows: PredictionRow[]): Promise<void>;
+};
+
+export type PredictDeps = {
+  store: PredictStore;
+  provider: Pick<ReturnType<typeof createFootballDataOrg>, "name" | "matchesBySeason">;
+  /** Khoá dự đoán khi còn chừng này giờ tới giờ bóng lăn. Khoá muộn để tính được kết quả mới nhất. */
+  window_hours?: number;
+  now?: () => number;
+  log?: (line: string) => void;
+};
+
+const HOUR = 3_600_000;
+/** Còn ít hơn chừng này mà chưa khoá được thì là lỗi; sớm hơn thì lần chạy sau còn kịp. */
+const URGENT = 12 * HOUR;
+const round6 = (x: number) => Math.round(x * 1e6) / 1e6;
+/** Cột xác suất giữ 6 số lẻ và phải cộng lại đúng 1. */
+const shares = (p: { p_home: number; p_draw: number; p_away: number }) => {
+  const p_home = round6(p.p_home);
+  const p_draw = round6(p.p_draw);
+  return { p_home, p_draw, p_away: round6(1 - p_home - p_draw) };
+};
+
+/** Khoá dự đoán của mô hình và bài đọc ngày cho các trận sắp đá. Mỗi trận, mỗi nguồn chỉ khoá một lần. */
+export async function predictMatches(deps: PredictDeps): Promise<{ failures: string[]; warnings: string[] }> {
+  const { store, provider, window_hours = 48, now = Date.now, log = console.log } = deps;
+  const failures: string[] = [];
+  const warnings: string[] = [];
+
+  for (const c of COMPETITIONS) {
+    const seasonId = await store.seasonId(provider.name, c.key);
+    if (seasonId === null) {
+      failures.push(`predict:${c.code}: chưa khai báo mùa ${c.key}`);
+      continue;
+    }
+    const all = await store.matches(seasonId);
+    const at = now();
+    const due = all.filter((m) => m.status === "scheduled" && Date.parse(m.kickoff_at) > at && Date.parse(m.kickoff_at) <= at + window_hours * HOUR);
+    if (due.length === 0) continue;
+    const done = new Set((await store.locked(due.map((m) => m.id))).map((r) => `${r.match_id}:${r.source}`));
+    const model = await store.primaryModel("match");
+    const forModel = model ? due.filter((m) => !done.has(`${m.id}:model`)) : [];
+    const forMystic = due.filter((m) => !done.has(`${m.id}:mystic`));
+    if (!model) warnings.push(`predict:${c.code}: chưa có mô hình trận bản chính, chỉ khoá bài đọc ngày`);
+    if (forModel.length + forMystic.length === 0) continue;
+
+    const job = await store.startJob(`predict:${c.code}`);
+    let records = 0;
+    let failure: string | null = null;
+    try {
+      // Lịch sử lấy thẳng từ nguồn mỗi lần cần, không lưu: đội đã rời giải không có trong bảng đội.
+      const keys = await store.teamKeys(provider.name);
+      const outsiders = new Map<string, number>();
+      const teamId = (key: string) => keys.get(key) ?? outsiders.get(key) ?? (outsiders.set(key, -(outsiders.size + 1)), outsiders.get(key)!);
+      let nextId = -1;
+      const seasons: SeasonHistory[] = [];
+      for (const year of c.history) {
+        const got = (await provider.matchesBySeason(c.code, year)).data;
+        const matches: RatedMatch[] = got.flatMap((m) =>
+          m.status === "finished" && m.score_90
+            ? [{ match_id: nextId--, kickoff_at: m.kickoff_at, home_team_id: teamId(m.home.key), away_team_id: teamId(m.away.key), home_score: m.score_90.home, away_score: m.score_90.away, neutral: false }]
+            : [],
+        );
+        if (matches.length === 0) throw new Error(`Nguồn không trả trận nào của mùa ${year}`);
+        seasons.push({ team_ids: [...new Set(got.flatMap((m) => [teamId(m.home.key), teamId(m.away.key)]))], start: got.map((m) => m.kickoff_at).sort()[0]!, matches });
+      }
+      seasons.push({
+        team_ids: [...new Set(all.flatMap((m) => [m.home_team_id, m.away_team_id]))],
+        start: all.map((m) => m.kickoff_at).sort()[0]!,
+        matches: all.flatMap((m) =>
+          m.status === "finished" && m.home_score !== null && m.away_score !== null
+            ? [{ match_id: m.id, kickoff_at: m.kickoff_at, home_team_id: m.home_team_id, away_team_id: m.away_team_id, home_score: m.home_score, away_score: m.away_score, neutral: false }]
+            : [],
+        ),
+      });
+      const played = seasons.flatMap((s) => s.matches);
+      const rows: PredictionRow[] = [];
+
+      if (model && forModel.length > 0) {
+        const params = parseMatchModelParams(model.params);
+        const strength = rateSeasons(seasons, params);
+        const history = await hashInputs(played.map((m) => [m.kickoff_at, m.home_team_id, m.away_team_id, m.home_score, m.away_score]));
+        for (const m of forModel) {
+          const f = forecastMatch(strength, m.home_team_id, m.away_team_id, params);
+          const side = (s: { rating: number; sd: number }) => ({ rating: Math.round(s.rating), sd: Math.round(s.sd) });
+          const reasons: ModelReasons = {
+            home: side(f.home), away: side(f.away),
+            expected_goals: { home: Math.round(f.expected_goals.home * 100) / 100, away: Math.round(f.expected_goals.away * 100) / 100 },
+            history: { seasons: seasons.length, matches: played.length },
+            inputs_hash: await hashInputs({ history, model: model.version, home: m.home_team_id, away: m.away_team_id }),
+          };
+          rows.push({ match_id: m.id, source: "model", model_version_id: model.id, ...shares(f), scoreline: f.scorelines.map((s) => ({ ...s, p: round6(s.p) })), reasons });
+        }
+      }
+
+      if (forMystic.length > 0) {
+        const base = outcomeFrequencies(played);
+        const squads = new Map<number, SquadMember[]>();
+        for (const p of await store.squads(seasonId)) squads.set(p.team_id, [...(squads.get(p.team_id) ?? []), { slug: p.slug, name: p.name, born: parseDate(p.born) }]);
+        for (const m of forMystic) {
+          const { p_home, p_draw, p_away, ...reading } = matchReading(localDate(m.kickoff_at, c.zone), squads.get(m.home_team_id) ?? [], squads.get(m.away_team_id) ?? [], base);
+          const reasons: MysticReasons = { ...reading, zone: c.zone, base };
+          rows.push({ match_id: m.id, source: "mystic", model_version_id: null, ...shares({ p_home, p_draw, p_away }), scoreline: null, reasons: reasons as unknown as Json });
+        }
+      }
+
+      await store.lock(rows);
+      records = rows.length;
+      log(`Dự đoán ${c.code}: khoá ${forModel.length} của mô hình, ${forMystic.length} bài đọc ngày`);
+    } catch (error) {
+      failure = error instanceof Error ? error.message : String(error);
+      const soonest = Math.min(...due.map((m) => Date.parse(m.kickoff_at)));
+      const urgent = error instanceof ProviderBlocked || soonest - at < URGENT;
+      (urgent ? failures : warnings).push(`predict:${c.code}: ${failure}`);
+    }
+    await store.finishJob(job, { records, error: failure });
+  }
+  return { failures, warnings };
+}

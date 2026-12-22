@@ -3,11 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { LocalTime, ZoneNote } from "@/components/LocalTime";
+import { ProbabilityBar } from "@/components/MatchPage";
 import { athletePath } from "@/lib/athlete-text";
-import { getLeague, getSquad, type League, type SquadPlayer } from "@/lib/football";
+import { getLeague, getPredictions, getSquad, type League, type SquadPlayer } from "@/lib/football";
 import { footballText } from "@/lib/football-text";
 import { alternatesOf, isAwaiting, leaguePath, resultFor, schedule, standings, teamPath, type Match, type Result, type Standing } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
+import { matchText } from "@/lib/match-text";
+import { matchPath } from "@/lib/match-view";
 import { parseDate } from "@/packages/mystic/sports/athletes";
 import { ageOn, vietnamToday } from "@/packages/mystic/sports/day-reading";
 
@@ -52,9 +55,9 @@ export async function LeagueView({ locale }: { locale: Locale }) {
   );
 }
 
-function Notes({ league, locale }: { league: League; locale: Locale }) {
+export function Notes({ league, locale, className = "mt-10" }: { league: League; locale: Locale; className?: string }) {
   return (
-    <div className="mt-10 space-y-1 text-sm text-neutral-600">
+    <div className={`${className} space-y-1 text-sm text-neutral-600`}>
       <p>
         <ZoneNote locale={locale} /> {footballText(locale).delayed}
       </p>
@@ -124,7 +127,7 @@ function Badge({ result, locale }: { result: Result; locale: Locale }) {
   );
 }
 
-function Form({ form, locale }: { form: Result[]; locale: Locale }) {
+export function Form({ form, locale }: { form: Result[]; locale: Locale }) {
   return (
     <span className="flex gap-1">
       {form.map((r, i) => (
@@ -137,6 +140,7 @@ function Form({ form, locale }: { form: Result[]; locale: Locale }) {
 function Matches({ title, matches, league, locale, teamId }: { title: string; matches: Match[]; league: League; locale: Locale; teamId?: number }) {
   const text = footballText(locale);
   const now = new Date().getTime();
+  const teamName = (id: number) => league.teams.find((t) => t.id === id)!.name;
   const name = (id: number, align: string): ReactNode => {
     const team = league.teams.find((t) => t.id === id)!;
     return id === teamId ? (
@@ -162,9 +166,10 @@ function Matches({ title, matches, league, locale, teamId }: { title: string; ma
               </p>
               <div className="mt-1 grid grid-cols-[1fr_auto_1fr_auto] items-center gap-x-3">
                 {name(m.home_team_id, "text-right")}
-                <span className="min-w-14 text-center font-bold tabular-nums">
-                  {m.home_score !== null ? `${m.home_score}–${m.away_score}` : isAwaiting(m, now) ? text.awaiting : m.status === "scheduled" ? "–" : text.live}
-                </span>
+                <Link href={matchPath(locale, m)} aria-label={text.matchLink(teamName(m.home_team_id), teamName(m.away_team_id))}
+                  className="min-w-14 rounded bg-neutral-100 px-2 py-1 text-center font-bold tabular-nums hover:bg-neutral-900 hover:text-white">
+                  {m.home_score !== null ? `${m.home_score}–${m.away_score}` : isAwaiting(m, now) ? text.awaiting : m.status === "scheduled" ? text.versus : text.live}
+                </Link>
                 {name(m.away_team_id, "")}
                 {result ? <Badge result={result} locale={locale} /> : <span />}
               </div>
@@ -247,6 +252,51 @@ function Squad({ squad, locale }: { squad: SquadPlayer[]; locale: Locale }) {
           </div>
         ))}
       </div>
+    </section>
+  );
+}
+
+/** Thẻ trận ở trang chủ: mỗi trận sắp đá một thẻ, có thanh xác suất khi mô hình đã khoá. Chưa có dữ liệu thì không hiện gì. */
+export async function UpcomingCards({ locale }: { locale: Locale }) {
+  const league = await getLeague();
+  const matches = league ? schedule(league.matches).upcoming.slice(0, 6) : [];
+  if (!league || matches.length === 0) return null;
+  const text = matchText(locale);
+  const football = footballText(locale);
+  const predictions = await getPredictions(matches.map((m) => m.id));
+  const team = (id: number) => league.teams.find((t) => t.id === id)!;
+  return (
+    <section aria-labelledby="tran-sap-toi" className="mb-12">
+      <div className="mb-4 flex items-baseline justify-between gap-4">
+        <h2 id="tran-sap-toi" className="text-2xl font-bold">
+          {text.upcomingTitle}
+        </h2>
+        <Link href={leaguePath(locale)} className="text-sm font-semibold underline">
+          {text.allMatches}
+        </Link>
+      </div>
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {matches.map((m) => {
+          const names = { home: team(m.home_team_id).short_name, away: team(m.away_team_id).short_name };
+          const forecast = predictions.get(m.id)?.model;
+          return (
+            <li key={m.id}>
+              <Link href={matchPath(locale, m)} className="block h-full rounded border border-neutral-300 p-4 hover:border-neutral-900">
+                <p className="text-sm text-neutral-600">
+                  {football.league} · <LocalTime iso={m.kickoff_at} locale={locale} />
+                </p>
+                <p className="mt-1 text-lg font-bold">{text.title(names)}</p>
+                <div className="mt-3">
+                  {forecast ? <ProbabilityBar p={forecast} names={names} locale={locale} /> : <p className="text-sm text-neutral-600">{text.modelPending}</p>}
+                </div>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+      <p lang="en" className="mt-3 text-sm text-neutral-600">
+        {league.attribution}.
+      </p>
     </section>
   );
 }

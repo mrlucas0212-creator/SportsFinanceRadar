@@ -16,6 +16,8 @@ type FootballText = {
   delayed: string;
   live: string;
   awaiting: string;
+  versus: string;
+  matchLink: (home: string, away: string) => string;
   result: Record<Result, { short: string; long: string }>;
   teamIntro: (name: string, season: string) => string;
   position: (rank: number, points: number, played: number) => string;
@@ -42,6 +44,8 @@ const TEXT: Record<Locale, FootballText> = {
     delayed: "Tỉ số có thể đến trễ vài giờ.",
     live: "Đang đá",
     awaiting: "Chờ kết quả",
+    versus: "gặp",
+    matchLink: (h, a) => `Trang trận ${h} gặp ${a}`,
     result: { win: { short: "T", long: "Thắng" }, draw: { short: "H", long: "Hoà" }, loss: { short: "B", long: "Thua" } },
     teamIntro: (name, s) => `${name} mùa ${s}: thứ hạng, lịch đấu, kết quả và đội hình.`,
     position: (r, p, n) => `Hạng ${r}, ${p} điểm sau ${n} trận`,
@@ -66,6 +70,8 @@ const TEXT: Record<Locale, FootballText> = {
     delayed: "Scores can arrive a few hours late.",
     live: "In play",
     awaiting: "Awaiting result",
+    versus: "v",
+    matchLink: (h, a) => `Match page: ${h} v ${a}`,
     result: { win: { short: "W", long: "Win" }, draw: { short: "D", long: "Draw" }, loss: { short: "L", long: "Loss" } },
     teamIntro: (name, s) => `${name} in ${s}: league position, fixtures, results and squad.`,
     position: (r, p, n) => `Ranked ${r} with ${p} points from ${n} matches`,

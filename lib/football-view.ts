@@ -11,6 +11,8 @@ export type Match = {
   away_team_id: number;
   home_score: number | null;
   away_score: number | null;
+  slug_vi: string;
+  slug_en: string;
 };
 export type Result = "win" | "draw" | "loss";
 export type Standing = TableRow & { rank: number; form: Result[] };

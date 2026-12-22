@@ -1,6 +1,8 @@
 import "server-only";
 import { cache } from "react";
 import { db, fail } from "./db";
+import type { ModelReasons } from "@/packages/engine/match/predict";
+import type { MysticReasons } from "@/packages/mystic/sports/match-reading";
 import type { Match, Team } from "./football-view";
 
 const SOURCE = "football-data-org";
@@ -22,7 +24,7 @@ export const getLeague = cache(async (): Promise<League | null> => {
   if (!source.data || !season.data) return null;
   const { data: matches, error } = await db
     .from("matches")
-    .select("id,round,kickoff_at,status,home_team_id,away_team_id,home_score,away_score")
+    .select("id,round,kickoff_at,status,home_team_id,away_team_id,home_score,away_score,slug_vi,slug_en")
     .eq("season_id", season.data.id)
     .order("kickoff_at")
     .limit(1000)
@@ -78,3 +80,40 @@ export async function getPlayerSlugs(): Promise<string[]> {
   if (error) fail("danh sách cầu thủ", error.message);
   return data.map((r) => r.player.slug);
 }
+
+type Locked = { match_id: number; p_home: number; p_draw: number; p_away: number; locked_at: string; content_hash: string };
+export type ModelPrediction = Locked & { source: "model"; scoreline: { home: number; away: number; p: number }[]; reasons: ModelReasons };
+export type MysticPrediction = Locked & { source: "mystic"; reasons: MysticReasons };
+export type Predictions = { model: ModelPrediction | null; mystic: MysticPrediction | null };
+
+/** Dự đoán đã khoá của các trận. RLS chỉ cho thấy mô hình bản chính (và bản đã nghỉ) cùng bài đọc ngày. */
+export const getPredictions = cache(async (ids: readonly number[]): Promise<Map<number, Predictions>> => {
+  const out = new Map<number, Predictions>();
+  if (!db || ids.length === 0) return out;
+  const { data, error } = await db
+    .from("predictions")
+    .select("match_id,source,p_home,p_draw,p_away,scoreline,reasons,locked_at,content_hash")
+    .in("match_id", ids)
+    .in("source", ["model", "mystic"])
+    .order("locked_at")
+    .overrideTypes<(ModelPrediction | MysticPrediction)[], { merge: false }>();
+  if (error) fail("dự đoán", error.message);
+  for (const row of data) {
+    const entry = out.get(row.match_id) ?? { model: null, mystic: null };
+    // Nhiều phiên bản mô hình cùng khoá một trận thì lấy bản khoá sau cùng.
+    if (row.source === "model") entry.model = row;
+    else entry.mystic = row;
+    out.set(row.match_id, entry);
+  }
+  return out;
+});
+
+export type Backtest = { competition: string; seasons: string; matches: number; accuracy: number; baseline_accuracy: number; brier: number; baseline_brier: number };
+
+/** Kết quả kiểm lại của mô hình trận bản chính; tham số không đọc được từ web. */
+export const getMatchModel = cache(async (): Promise<{ version: string; backtest: Backtest | null } | null> => {
+  if (!db) return null;
+  const { data, error } = await db.from("model_versions").select("version,backtest").eq("engine", "match").eq("status", "primary").maybeSingle();
+  if (error) fail("phiên bản mô hình", error.message);
+  return data ? { version: String(data.version), backtest: data.backtest as Backtest | null } : null;
+});
