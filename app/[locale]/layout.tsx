@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { athletePath, athleteText } from "@/lib/athlete-text";
 import { fanPath, fanText } from "@/lib/fan-text";
 import { footballText } from "@/lib/football-text";
+import { INFO_PAGES, infoPath, infoText } from "@/lib/info-text";
 import { methodPath, methodText } from "@/lib/method-text";
 import { leaguePath } from "@/lib/football-view";
 import { DEFAULT_LOCALE, isLocale, LOCALES, t } from "@/lib/i18n";
@@ -97,6 +98,14 @@ export default async function RootLayout({ children, params }: Props) {
           <Link href={methodPath(locale)} className="hover:underline">
             {methodText(locale).link}
           </Link>
+          {INFO_PAGES.map((page) => (
+            <span key={page}>
+              {" · "}
+              <Link href={infoPath(page, locale)} className="hover:underline">
+                {infoText(page, locale).link}
+              </Link>
+            </span>
+          ))}
           {locale === "vi" && (
             <>
               {" · "}
