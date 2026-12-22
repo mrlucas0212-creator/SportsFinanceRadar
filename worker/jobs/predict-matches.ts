@@ -60,12 +60,11 @@ const shares = (p: { p_home: number; p_draw: number; p_away: number }) => {
   return { p_home, p_draw, p_away: round6(1 - p_home - p_draw) };
 };
 
-/** Các mùa trước (lấy thẳng từ nguồn, không lưu: đội đã rời giải không có trong bảng đội) rồi tới mùa hiện tại từ cơ sở dữ liệu. */
-export async function loadSeasons(
+/** Các mùa trước, lấy thẳng từ nguồn và không lưu: đội đã rời giải không có trong bảng đội. */
+export async function loadPast(
   store: Pick<PredictStore, "teamKeys">,
   provider: PredictDeps["provider"],
   c: (typeof COMPETITIONS)[number],
-  all: DbMatch[],
 ): Promise<SeasonHistory[]> {
   const keys = await store.teamKeys(provider.name);
   const outsiders = new Map<string, number>();
@@ -82,7 +81,12 @@ export async function loadSeasons(
     if (matches.length === 0) throw new Error(`Nguồn không trả trận nào của mùa ${year}`);
     seasons.push({ team_ids: [...new Set(got.flatMap((m) => [teamId(m.home.key), teamId(m.away.key)]))], start: got.map((m) => m.kickoff_at).sort()[0]!, matches });
   }
-  seasons.push({
+  return seasons;
+}
+
+/** Mùa hiện tại, từ cơ sở dữ liệu. */
+export function currentSeason(all: DbMatch[]): SeasonHistory {
+  return {
     team_ids: [...new Set(all.flatMap((m) => [m.home_team_id, m.away_team_id]))],
     start: all.map((m) => m.kickoff_at).sort()[0]!,
     matches: all.flatMap((m) =>
@@ -90,8 +94,11 @@ export async function loadSeasons(
         ? [{ match_id: m.id, kickoff_at: m.kickoff_at, home_team_id: m.home_team_id, away_team_id: m.away_team_id, home_score: m.home_score, away_score: m.away_score, neutral: false }]
         : [],
     ),
-  });
-  return seasons;
+  };
+}
+
+export async function loadSeasons(store: Pick<PredictStore, "teamKeys">, provider: PredictDeps["provider"], c: (typeof COMPETITIONS)[number], all: DbMatch[]): Promise<SeasonHistory[]> {
+  return [...(await loadPast(store, provider, c)), currentSeason(all)];
 }
 
 /** Khoá dự đoán của mô hình và bài đọc ngày cho các trận sắp đá. Mỗi trận, mỗi nguồn chỉ khoá một lần. */

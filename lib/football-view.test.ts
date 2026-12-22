@@ -41,3 +41,17 @@ test("lịch: sắp tới gần nhất trước, kết quả mới nhất trư�
   assert.deepEqual(results.map((m) => m.kickoff_at.slice(8, 10)), ["02"]);
   assert.equal(schedule(ms).results.length, 2);
 });
+
+test("buildRace: gom theo đội, mỗi ngày một mốc, màu theo tên đội", async () => {
+  const { buildRace, SERIES_COLORS } = await import("./football-view.ts");
+  const names = new Map([[1, "Zebra"], [2, "Alpha"]]);
+  const p = (team_id: number, as_of: string, probability: number, backfilled = false) => ({ team_id, as_of, probability, backfilled });
+  assert.equal(buildRace([p(1, "2026-09-01T00:00:00Z", 0.2)], names), null, "một mốc thì chưa vẽ");
+  const race = buildRace([
+    p(1, "2026-09-01T00:00:00Z", 0.2, true), p(2, "2026-09-01T00:00:00Z", 0.1, true),
+    p(1, "2026-09-08T03:00:00Z", 0.3), p(1, "2026-09-08T09:00:00Z", 0.4), p(2, "2026-09-08T09:00:00Z", 0.05),
+  ], names)!;
+  assert.deepEqual(race.times, ["2026-09-01T00:00:00Z", "2026-09-08T09:00:00Z"]);
+  assert.deepEqual(race.series.map((s) => [s.name, s.color, s.values]), [["Alpha", SERIES_COLORS[0], [0.1, 0.05]], ["Zebra", SERIES_COLORS[1], [0.2, 0.4]]]);
+  assert.equal(race.backfilled_until, "2026-09-01T00:00:00Z");
+});

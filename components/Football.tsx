@@ -3,12 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { methodPath, methodText } from "@/lib/method-text";
+import { RaceChart } from "@/components/RaceChart";
 import { LocalTime, ZoneNote } from "@/components/LocalTime";
 import { ProbabilityBar } from "@/components/MatchPage";
 import { athletePath } from "@/lib/athlete-text";
-import { getLeague, getPredictions, getSeasonForecast, getSquad, type SeasonForecast, type League, type SquadPlayer } from "@/lib/football";
+import { getLeague, getPredictions, getSeasonForecast, getSeasonTrend, getSquad, type SeasonForecast, type League, type SquadPlayer } from "@/lib/football";
 import { footballText } from "@/lib/football-text";
-import { alternatesOf, isAwaiting, leaguePath, resultFor, schedule, standings, teamPath, type Match, type Result, type Standing } from "@/lib/football-view";
+import { alternatesOf, buildRace, SERIES_COLORS, isAwaiting, leaguePath, resultFor, schedule, standings, teamPath, type Match, type Result, type Standing } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
 import { matchText } from "@/lib/match-text";
 import { matchPath } from "@/lib/match-view";
@@ -317,10 +318,15 @@ function Chance({ p, tone }: { p: number; tone: string }) {
   );
 }
 
-function SeasonOddsTable({ forecast, league, locale }: { forecast: SeasonForecast; league: League; locale: Locale }) {
+async function SeasonOddsTable({ forecast, league, locale }: { forecast: SeasonForecast; league: League; locale: Locale }) {
   const { season: text, columns } = footballText(locale);
   const number = (x: number, digits = 0) => x.toLocaleString(locale === "vi" ? "vi-VN" : "en-GB", { minimumFractionDigits: digits, maximumFractionDigits: digits });
   const rows = [...forecast.teams].sort((a, b) => (b.mean_points ?? 0) - (a.mean_points ?? 0));
+  const names = new Map(league.teams.map((t) => [t.id, t.name]));
+  // Mỗi biểu đồ theo năm đội đang có xác suất cao nhất; đội dưới 1% không đáng một đường.
+  const leaders = (kind: "title" | "relegation") => [...forecast.teams].filter((t) => t[kind] >= 0.01).sort((a, b) => b[kind] - a[kind]).slice(0, SERIES_COLORS.length).map((t) => t.team_id);
+  const races = await Promise.all((["title", "relegation"] as const).map(async (kind) => ({ kind, race: buildRace(await getSeasonTrend(league.season_id, kind, leaders(kind)), names) })));
+  const backfilled = races.map((r) => r.race?.backfilled_until).find(Boolean);
   return (
     <section aria-labelledby="ca-mua" className="mt-12">
       <h2 id="ca-mua" className="text-xl font-bold">
@@ -362,6 +368,17 @@ function SeasonOddsTable({ forecast, league, locale }: { forecast: SeasonForecas
           {methodText(locale).link}
         </Link>
       </p>
+      {races.map(({ kind, race }) => race && (
+        <div key={kind} className="mt-8 max-w-3xl">
+          <h3 className="mb-3 font-bold">{text.races[kind]}</h3>
+          <RaceChart race={race} locale={locale} label={text.races[kind]} help={text.chartHelp} tableLabel={text.table} dateLabel={text.date} />
+        </div>
+      ))}
+      {backfilled && (
+        <p className="mt-4 max-w-3xl text-sm text-neutral-600">
+          {text.backfilled(new Date(backfilled).toLocaleDateString(locale === "vi" ? "vi-VN" : "en-GB", { day: "numeric", month: "numeric", year: "numeric", timeZone: "UTC" }))}
+        </p>
+      )}
     </section>
   );
 }
