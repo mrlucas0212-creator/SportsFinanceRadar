@@ -5,7 +5,7 @@ import ts from "eslint-config-next/typescript";
 export default defineConfig([
   ...next,
   ...ts,
-  globalIgnores([".next/**", "next-env.d.ts"]),
+  globalIgnores([".next/**", ".open-next/**", ".wrangler/**", "next-env.d.ts"]),
   {
     // Ước lượng tham số và worker chỉ chạy ở máy chủ: không được lọt vào mã web hay lõi engine.
     files: ["{app,components,lib}/**/*.{ts,tsx}", "packages/engine/!(fit)/**/*.ts", "packages/mystic/**/*.ts"],
