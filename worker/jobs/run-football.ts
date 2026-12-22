@@ -20,6 +20,13 @@ for (const out of [await predictMatches({ store, provider, window_hours }), awai
   failures.push(...out.failures);
   warnings.push(...out.warnings);
 }
+// Chấm các dự đoán của trận vừa có kết quả. Cơ sở dữ liệu chưa có 0010 thì chỉ cảnh báo.
+try {
+  const scored = await store.scorePredictions();
+  if (scored > 0) console.log(`Chấm điểm: ${scored} dự đoán`);
+} catch (error) {
+  warnings.push(`score: ${error instanceof Error ? error.message : String(error)}`);
+}
 for (const w of warnings) console.log(`::warning::${w}`);
 for (const f of failures) console.error(f);
 if (failures.length > 0) process.exitCode = 1; // GitHub Actions báo đỏ và gửi email

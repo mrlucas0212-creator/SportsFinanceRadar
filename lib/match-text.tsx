@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { Backtest } from "./football";
 import type { Locale } from "./i18n";
 import type { Outcome } from "./match-view";
+import { LEDGER_URL } from "./site";
 
 type Names = { home: string; away: string };
 type MatchText = {
@@ -79,7 +80,8 @@ const TEXT: Record<Locale, MatchText> = {
     notAdvice: "Đây là xác suất để hiểu trận đấu, không phải lời khuyên đặt cược.",
     locked: (when, hash) => (
       <>
-        Khoá lúc {when}, trước giờ bóng lăn, và không sửa được sau đó. Mã băm: <span className="font-mono">{hash}</span>
+        Khoá lúc {when}, trước giờ bóng lăn, và không sửa được sau đó. Mã băm: <span className="font-mono">{hash}</span>.{" "}
+        <a className="underline" href={LEDGER_URL} rel="noopener">Tự kiểm trong sổ cái công khai</a>
       </>
     ),
     modelPending: "Mô hình khoá dự đoán khi còn khoảng 48 giờ tới giờ bóng lăn, để tính được những kết quả mới nhất.",
@@ -131,7 +133,8 @@ const TEXT: Record<Locale, MatchText> = {
     notAdvice: "These probabilities are for understanding the match. They are not betting advice.",
     locked: (when, hash) => (
       <>
-        Locked at {when}, before kick-off, and cannot be edited afterwards. Hash: <span className="font-mono">{hash}</span>
+        Locked at {when}, before kick-off, and cannot be edited afterwards. Hash: <span className="font-mono">{hash}</span>.{" "}
+        <a className="underline" href={LEDGER_URL} rel="noopener">Check it in the public ledger</a>
       </>
     ),
     modelPending: "The model locks its forecast about 48 hours before kick-off, so it can use the latest results.",
