@@ -14,7 +14,7 @@ import type { Locale } from "@/lib/i18n";
 import { matchStory, storyLabels } from "@/lib/match-story";
 import { matchText, oneDecimal } from "@/lib/match-text";
 import { stakeLines } from "@/lib/stakes-view";
-import { before, brier, matchPath, meetings, outcomeOf, percents, shareOf, sideSummary, type Shares, type Side } from "@/lib/match-view";
+import { before, brier, matchPath, meetings, outcomeOf, percents, restDays, shareOf, sideSummary, type Shares, type Side } from "@/lib/match-view";
 import { SITE_URL } from "@/lib/site";
 
 type Names = { home: string; away: string };
@@ -137,7 +137,7 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
 
       <Layer id="so-lieu" title={text.layers.data}>
         <p className="mt-2 text-sm text-neutral-600">{text.dataNote}</p>
-        <DataTable home={homeSide} away={awaySide} names={names} locale={locale} />
+        <DataTable home={homeSide} away={awaySide} rest={{ home: restDays(prior, home.id, match.kickoff_at), away: restDays(prior, away.id, match.kickoff_at) }} names={names} locale={locale} />
         <Meetings matches={meetings(prior, home.id, away.id)} teams={league.teams} locale={locale} />
       </Layer>
 
@@ -202,7 +202,7 @@ function Layer({ id, title, children }: { id: string; title: string; children: R
   );
 }
 
-function DataTable({ home, away, names, locale }: { home: Side; away: Side; names: Names; locale: Locale }) {
+function DataTable({ home, away, rest, names, locale }: { home: Side; away: Side; rest: { home: number | null; away: number | null }; names: Names; locale: Locale }) {
   const text = matchText(locale);
   const rows: [string, (s: Side, atHome: boolean) => ReactNode][] = [
     [text.rows.rank, (s) => s.rank ?? text.noRank],
@@ -235,6 +235,13 @@ function DataTable({ home, away, names, locale }: { home: Side; away: Side; name
           <td className="py-2 pr-3">{text.record(home.venue)}</td>
           <td className="py-2">{text.record(away.venue)}</td>
         </tr>
+        {rest.home !== null && rest.away !== null && (
+          <tr className="border-b border-neutral-200">
+            <th scope="row" className="py-2 pr-3 text-left text-sm font-normal text-neutral-600">{text.rows.rest}</th>
+            <td className="py-2 pr-3">{text.days(rest.home)}</td>
+            <td className="py-2">{text.days(rest.away)}</td>
+          </tr>
+        )}
       </tbody>
     </table>
   );

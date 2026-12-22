@@ -12,7 +12,8 @@ type MatchText = {
   draw: string;
   layers: { data: string; model: string; mystic: string; scoring: string };
   dataNote: string;
-  rows: { rank: string; points: string; form: string; scored: string; conceded: string; homeRecord: string; awayRecord: string };
+  rows: { rank: string; points: string; form: string; scored: string; conceded: string; homeRecord: string; awayRecord: string; rest: string };
+  days: (n: number) => string;
   noRank: string;
   record: (v: { won: number; drawn: number; lost: number }) => string;
   perMatch: (goals: number, played: number) => string;
@@ -59,7 +60,8 @@ const TEXT: Record<Locale, MatchText> = {
     draw: "Hoà",
     layers: { data: "Số liệu", model: "Mô hình", mystic: "Huyền học", scoring: "Chấm điểm sau trận" },
     dataNote: "Tính từ các trận của mùa này đã xong trước giờ bóng lăn.",
-    rows: { rank: "Hạng", points: "Điểm", form: "5 trận gần nhất", scored: "Bàn thắng", conceded: "Bàn thua", homeRecord: "Trên sân nhà", awayRecord: "Trên sân khách" },
+    rows: { rank: "Hạng", points: "Điểm", form: "5 trận gần nhất", scored: "Bàn thắng", conceded: "Bàn thua", homeRecord: "Trên sân nhà", awayRecord: "Trên sân khách", rest: "Số ngày từ trận gần nhất ở giải" },
+    days: (n) => `${n} ngày`,
     noRank: "Chưa đá",
     record: (v) => `${v.won} thắng, ${v.drawn} hoà, ${v.lost} thua`,
     perMatch: (goals, played) => (played === 0 ? "0" : `${goals} (${fixed(goals / played, "vi")} mỗi trận)`),
@@ -112,7 +114,8 @@ const TEXT: Record<Locale, MatchText> = {
     draw: "Draw",
     layers: { data: "Data", model: "Model", mystic: "Mystic layer", scoring: "Scored after the match" },
     dataNote: "From this season's matches that finished before kick-off.",
-    rows: { rank: "Rank", points: "Points", form: "Last 5", scored: "Goals for", conceded: "Goals against", homeRecord: "At home", awayRecord: "Away" },
+    rows: { rank: "Rank", points: "Points", form: "Last 5", scored: "Goals for", conceded: "Goals against", homeRecord: "At home", awayRecord: "Away", rest: "Days since last league match" },
+    days: (n) => (n === 1 ? "1 day" : `${n} days`),
     noRank: "Yet to play",
     record: (v) => `${v.won} won, ${v.drawn} drawn, ${v.lost} lost`,
     perMatch: (goals, played) => (played === 0 ? "0" : `${goals} (${fixed(goals / played, "en")} a match)`),

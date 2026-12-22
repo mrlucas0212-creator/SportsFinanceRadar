@@ -55,3 +55,10 @@ test("buildRace: gom theo đội, mỗi ngày một mốc, màu theo tên đội
   assert.deepEqual(race.series.map((s) => [s.name, s.color, s.values]), [["Alpha", SERIES_COLORS[0], [0.1, 0.05]], ["Zebra", SERIES_COLORS[1], [0.2, 0.4]]]);
   assert.equal(race.backfilled_until, "2026-09-01T00:00:00Z");
 });
+
+test("tuổi đội hình: trung bình, trẻ nhất, lớn tuổi nhất; quá ít người thì không tóm tắt", async () => {
+  const { squadAges } = await import("./football-view.ts");
+  const a = squadAges([{ name: "A", age: 30 }, { name: "B", age: 19 }, { name: "C", age: 26 }, { name: "D", age: 19 }])!;
+  assert.deepEqual([a.count, a.mean, a.youngest.name, a.oldest.name], [4, 23.5, "B", "A"]);
+  assert.equal(squadAges([{ name: "A", age: 30 }]), null);
+});

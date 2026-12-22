@@ -10,7 +10,7 @@ import { ProbabilityBar } from "@/components/MatchPage";
 import { athletePath } from "@/lib/athlete-text";
 import { getLeague, getMatchStakes, getPredictions, getSeasonForecast, getSeasonTrend, getSquad, type SeasonForecast, type League, type SquadPlayer } from "@/lib/football";
 import { footballText } from "@/lib/football-text";
-import { alternatesOf, buildRace, SERIES_COLORS, isAwaiting, leaguePath, resultFor, schedule, standings, teamPath, type Match, type Result, type Standing } from "@/lib/football-view";
+import { alternatesOf, buildRace, SERIES_COLORS, isAwaiting, leaguePath, resultFor, schedule, squadAges, standings, teamPath, type Match, type Result, type Standing } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
 import { matchText } from "@/lib/match-text";
 import { matchPath } from "@/lib/match-view";
@@ -235,6 +235,7 @@ export async function TeamView({ locale, slug }: { locale: Locale; slug: string 
 function Squad({ squad, locale }: { squad: SquadPlayer[]; locale: Locale }) {
   const text = footballText(locale);
   const today = vietnamToday();
+  const ages = squadAges(squad.flatMap((p) => (p.born ? [{ name: p.name, age: ageOn(parseDate(p.born), today) }] : [])));
   const groups = (["goalkeeper", "defender", "midfielder", "forward", "unknown"] as const)
     .map((key) => ({ key, players: squad.filter((p) => (p.position ?? "unknown") === key) }))
     .filter((g) => g.players.length > 0);
@@ -243,6 +244,11 @@ function Squad({ squad, locale }: { squad: SquadPlayer[]; locale: Locale }) {
       <h2 id="doi-hinh" className="text-xl font-bold">
         {text.squad}
       </h2>
+      {ages && (
+        <p className="mt-2 max-w-3xl">
+          {text.ages(ages.mean.toLocaleString(locale === "vi" ? "vi-VN" : "en-GB", { minimumFractionDigits: 1, maximumFractionDigits: 1 }), ages.count, ages.youngest.name, ages.youngest.age, ages.oldest.name, ages.oldest.age)}
+        </p>
+      )}
       <div className="mt-4 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
         {groups.map((g) => (
           <div key={g.key}>
