@@ -12,6 +12,8 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 - `packages/engine/finance/`: xác suất một chỉ số vượt ngưỡng; chỉ nói mức dao động, không đoán chiều
 - `packages/mystic/fallback/`: thần số và can chi tự viết theo quy tắc phổ biến; chỉ tính, không diễn giải
 - `packages/mystic/sports/`: Lá số fan và danh sách vận động viên (ngày sinh từ Wikidata, mỗi người một ngày duy nhất có nguồn). Trang ở `la-so-fan` và `fan-chart`, chữ ở `lib/fan-text.ts`; tính trong trình duyệt, ngày sinh không được rời máy người xem, không đưa vào URL, log hay bộ nhớ trình duyệt
+- Trang giải và đội (`components/Football.tsx`, đọc DB ở `lib/football.ts`, phép tính ở `lib/football-view.ts`): chưa có dữ liệu thì nói chưa có, không có trận mẫu. Trang nào hiện số của football-data.org phải có câu ghi nguồn
+- Người chưa đủ 18 tuổi: chỉ hiện tuổi, không ngày sinh, không lớp huyền học (`find()` trong `components/Athletes.tsx`). Giữ luật này ở mọi nơi dùng ngày sinh
 - Trang vận động viên ở `van-dong-vien` và `athletes` (`components/Athletes.tsx`, chữ ở `lib/athlete-text.ts`): lớp Số liệu và lớp Huyền học luôn tách nhãn; huyền học chỉ nói tập quán, không mô tả con người thật và không đoán phong độ
 - `worker/ingest/`: kiểu chuẩn hoá, giới hạn tốc độ, bộ chuyển đổi API-Football. Mọi lời gọi tới nhà cung cấp, kể cả gọi thử, phải đi qua bộ giới hạn; không gọi bằng `curl`
 - `worker/ingest/football-data-org/`: lịch, kết quả và đội hình kèm ngày sinh của 12 giải (gói miễn phí). Bắt buộc ghi nguồn; không dùng huy hiệu đội; chưa được duyệt hiển thị thì chỉ nạp, không hiện
