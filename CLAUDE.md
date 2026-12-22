@@ -50,6 +50,13 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 
 - `lib/match-story.ts` ghép đoạn tóm tắt trang trận từ khuôn câu, chỉ điền số đã có trên trang (vị trí, phong độ, dự đoán đã khoá, độ quan trọng; sau trận: kết quả và mô hình đã nói gì). Không AI. Thiếu dữ kiện thì bỏ câu; không thêm nhận xét hay tính từ đánh giá.
 
+## Tóm tắt mô phỏng và lịch sử Lucas Index
+
+- Mỗi lần mô phỏng mùa ghi thêm `simulation_summaries` (migration 0013): phân bố thứ hạng từng đội và số điểm ở từng thứ hạng. Thiếu bảng thì chỉ cảnh báo; có bảng sau thì lần chạy kế bù lại bằng đúng hạt giống cũ.
+- Lucas Index từng đội ghi vào `ratings` (bảng có từ 0003) cùng mốc với lần mô phỏng; chạy `FORECAST_BACKFILL=true` để bù các mốc hằng tuần.
+- Trang: `lib/summary-view.ts` (mốc điểm, khoảng thứ hạng, ai lên ai xuống) và `components/Outlook.tsx`. Mốc điểm là số điểm của đội đứng ở vị trí đó, không viết thành "cần X điểm để trụ hạng".
+- Trong khung cuộn ngang không dùng `sr-only` (thoát khỏi khung, làm tràn trang trên điện thoại); dùng `aria-label`.
+
 ## Ngày sinh
 
 - Người ngoài không đọc được cột `players.birth_date` (migration 0012). Trang đọc qua view `player_births`: người đã đủ 18 tuổi có ngày sinh, người chưa đủ chỉ có `minor_age`. Worker dùng service_role nên vẫn đọc cột gốc.
