@@ -1,6 +1,6 @@
 import type { Json } from "../core/result.ts";
 
-const TIEBREAKERS = [
+export const TIEBREAKERS = [
   "head_to_head_points",
   "head_to_head_goal_diff",
   "head_to_head_goals_for",

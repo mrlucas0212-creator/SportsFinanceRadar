@@ -1,3 +1,4 @@
+import type { Tiebreaker } from "../packages/engine/rules/league.ts";
 import { standings, type Match, type Result, type Team } from "./football-view.ts";
 import type { Locale } from "./i18n.ts";
 
@@ -44,8 +45,8 @@ export type Side = {
   venue: { won: number; drawn: number; lost: number };
 };
 
-export function sideSummary(teams: Team[], prior: Match[], teamId: number, atHome: boolean): Side {
-  const row = standings(teams, prior).find((r) => r.team_id === teamId)!;
+export function sideSummary(teams: Team[], prior: Match[], teamId: number, atHome: boolean, tiebreakers: Tiebreaker[] | null = null): Side {
+  const row = standings(teams, prior, tiebreakers).find((r) => r.team_id === teamId)!;
   const venue = { won: 0, drawn: 0, lost: 0 };
   for (const m of prior) {
     if ((atHome ? m.home_team_id : m.away_team_id) !== teamId) continue;

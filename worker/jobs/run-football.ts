@@ -1,7 +1,7 @@
 // Chạy: npm run ingest:football. Cần SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY và FOOTBALL_DATA_ORG_KEY trong môi trường.
-import { createFootballDataOrg, FREE_PLAN } from "../ingest/football-data-org/client.ts";
+import { createFootballDataOrg, FREE_PLAN, rememberSeasons } from "../ingest/football-data-org/client.ts";
 import { createRateLimiter } from "../ingest/rate-limiter.ts";
-import { ingestFootball } from "./ingest-football.ts";
+import { declared, ingestFootball } from "./ingest-football.ts";
 import { fillExpectations } from "./expectations.ts";
 import { forecastSeasons } from "./forecast-season.ts";
 import { predictMatches } from "./predict-matches.ts";
@@ -12,12 +12,16 @@ const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const api_key = process.env.FOOTBALL_DATA_ORG_KEY;
 if (!url || !key || !api_key) throw new Error("Thiếu SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY hoặc FOOTBALL_DATA_ORG_KEY");
 
-const provider = createFootballDataOrg({ api_key, acquire: createRateLimiter(FREE_PLAN) });
-const { failures, warnings } = await ingestFootball({ store: createFootballStore(url, key), provider });
+const provider = rememberSeasons(createFootballDataOrg({ api_key, acquire: createRateLimiter(FREE_PLAN) }));
+const store = createPredictStore(url, key);
+// Giải chưa có trong cơ sở dữ liệu (migration chưa chạy) thì bỏ qua, không báo đỏ. Không có giải nào mới là lỗi.
+const { ready: competitions, waiting } = await declared(store, provider.name);
+if (waiting.length > 0) console.log(`Chưa khai báo trong cơ sở dữ liệu, bỏ qua: ${waiting.map((c) => c.code).join(", ")}`);
+if (competitions.length === 0) throw new Error("Chưa khai báo mùa giải nào trong cơ sở dữ liệu");
+const { failures, warnings } = await ingestFootball({ store: createFootballStore(url, key), provider, competitions });
 // Khoá dự đoán sau khi nạp, để mô hình thấy kết quả mới nhất.
 const window_hours = Number(process.env.PREDICT_WINDOW_HOURS) || undefined;
-const store = createPredictStore(url, key);
-for (const out of [await predictMatches({ store, provider, window_hours }), await forecastSeasons({ store, provider, backfill: process.env.FORECAST_BACKFILL === "true" }), await fillExpectations({ store, provider })]) {
+for (const out of [await predictMatches({ store, provider, competitions, window_hours }), await forecastSeasons({ store, provider, competitions, backfill: process.env.FORECAST_BACKFILL === "true" }), await fillExpectations({ store, provider, competitions })]) {
   failures.push(...out.failures);
   warnings.push(...out.warnings);
 }

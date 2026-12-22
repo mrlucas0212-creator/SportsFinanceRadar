@@ -8,7 +8,22 @@ import type { JobStore } from "./ingest-finance.ts";
 
 /** Mùa đang theo dõi. `key` là khoá mùa trong provider_ids; mùa mới cần khai báo bằng migration trước. */
 /** `history`: các mùa trước dùng để khởi động Lucas Index. `zone`: múi giờ nơi đá, để biết trận rơi vào ngày nào. */
-export const COMPETITIONS = [{ code: "PL", season: "2026", key: "2021:2026", history: ["2023", "2024", "2025"], zone: "Europe/London" }] as const;
+/** `key` = "<mã giải của nguồn>:<năm bắt đầu mùa>". Giải chưa được khai báo trong cơ sở dữ liệu thì cả lượt chạy bỏ qua nó (xem `declared`). */
+export type Competition = { code: string; season: string; key: string; history: readonly string[]; zone: string };
+const HISTORY = ["2023", "2024", "2025"] as const;
+export const COMPETITIONS: readonly Competition[] = [
+  { code: "PL", season: "2026", key: "2021:2026", history: HISTORY, zone: "Europe/London" },
+  { code: "PD", season: "2026", key: "2014:2026", history: HISTORY, zone: "Europe/Madrid" },
+  { code: "SA", season: "2026", key: "2019:2026", history: HISTORY, zone: "Europe/Rome" },
+  { code: "BL1", season: "2026", key: "2002:2026", history: HISTORY, zone: "Europe/Berlin" },
+  { code: "FL1", season: "2026", key: "2015:2026", history: HISTORY, zone: "Europe/Paris" },
+];
+
+/** Các giải đã có mùa trong cơ sở dữ liệu. Giải còn lại chờ migration, không phải lỗi. */
+export async function declared(store: { seasonId(source: string, seasonKey: string): Promise<number | null> }, source: string, all: readonly Competition[] = COMPETITIONS): Promise<{ ready: Competition[]; waiting: Competition[] }> {
+  const ids = await Promise.all(all.map((c) => store.seasonId(source, c.key)));
+  return { ready: all.filter((_, k) => ids[k] !== null), waiting: all.filter((_, k) => ids[k] === null) };
+}
 
 type SquadRow = { team: NormalizedSquad["team"] & { slug: string }; players: (NormalizedSquad["players"][number] & { slug: string })[] };
 export type FootballStore = JobStore & {
@@ -21,6 +36,7 @@ export type FootballStore = JobStore & {
 export type FootballDeps = {
   store: FootballStore;
   provider: ReturnType<typeof createFootballDataOrg>;
+  competitions?: readonly Competition[];
   sleep?: (ms: number) => Promise<void>;
   now?: () => number;
   log?: (line: string) => void;
@@ -41,7 +57,7 @@ const withSlugs = (s: NormalizedSquad): SquadRow => ({
 
 /** Nạp đội hình (nếu tới hạn) rồi tới trận: trận cần đội đã có. Trả danh sách lỗi để nơi gọi báo. */
 export async function ingestFootball(deps: FootballDeps): Promise<{ failures: string[]; warnings: string[] }> {
-  const { store, provider, sleep = (ms) => new Promise<void>((r) => setTimeout(r, ms)), now = Date.now, log = console.log } = deps;
+  const { store, provider, competitions = COMPETITIONS, sleep = (ms) => new Promise<void>((r) => setTimeout(r, ms)), now = Date.now, log = console.log } = deps;
   const failures: string[] = [];
   const warnings: string[] = [];
 
@@ -76,7 +92,7 @@ export async function ingestFootball(deps: FootballDeps): Promise<{ failures: st
       params_hash: createHash("sha256").update(new URLSearchParams(got.params).toString()).digest("hex"),
     });
 
-  for (const c of COMPETITIONS) {
+  for (const c of competitions) {
     const squadsAt = await store.lastSuccess(`ingest-football:squads:${c.code}`);
     const daily = squadsAt === null || now() - squadsAt >= SQUAD_EVERY;
     if (daily) {

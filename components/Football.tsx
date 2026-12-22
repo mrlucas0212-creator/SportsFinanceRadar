@@ -9,9 +9,10 @@ import { ByKickoff, LocalTime, ZoneNote } from "@/components/LocalTime";
 import { SeasonOutlook, TeamIndex, TeamProfile, teamProfile } from "@/components/Outlook";
 import { ProbabilityBar } from "@/components/MatchPage";
 import { athletePath } from "@/lib/athlete-text";
-import { getLeague, getMatchStakes, getPredictions, getSeasonForecast, getSeasonTrend, getSquad, type SeasonForecast, type League, type SquadPlayer } from "@/lib/football";
+import { leagueInfo, type LeagueKey } from "@/lib/leagues";
+import { getLeague, getLeagues, getMatchStakes, getPredictions, getSeasonForecast, getSeasonTrend, getSquad, type SeasonForecast, type League, type SquadPlayer } from "@/lib/football";
 import { footballText } from "@/lib/football-text";
-import { alternatesOf, buildRace, SERIES_COLORS, leaguePath, resultFor, schedule, squadAges, standings, teamPath, type Match, type Result, type Standing } from "@/lib/football-view";
+import { alternatesOf, buildRace, DEFAULT_ORDER, SERIES_COLORS, leaguePath, resultFor, schedule, squadAges, standings, teamPath, type Match, type Result, type Standing } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
 import { matchText } from "@/lib/match-text";
 import { matchPath } from "@/lib/match-view";
@@ -21,19 +22,27 @@ import { ageOn, vietnamToday } from "@/packages/mystic/sports/day-reading";
 const SHOWN = 10;
 const RESULT_STYLE: Record<Result, string> = { win: "bg-green-700 text-white", draw: "bg-neutral-200 text-neutral-900", loss: "bg-red-700 text-white" };
 
-export async function leagueMetadata(locale: Locale): Promise<Metadata> {
-  const text = footballText(locale);
-  const league = await getLeague();
-  return { title: text.league, description: league ? text.leagueIntro(league.season) : text.empty, alternates: alternatesOf(locale, leaguePath) };
+const nameOf = (league: Pick<League, "key">, locale: Locale) => leagueInfo(league.key).name[locale];
+
+/** Các giải đã có dữ liệu, cho đường dẫn dựng sẵn. */
+export async function leagueSlugs(locale: Locale) {
+  return (await getLeagues()).map((l) => ({ locale, league: leagueInfo(l.key).slug[locale] }));
 }
 
-export async function LeagueView({ locale }: { locale: Locale }) {
+export async function leagueMetadata(locale: Locale, key: LeagueKey): Promise<Metadata> {
   const text = footballText(locale);
-  const league = await getLeague();
+  const league = await getLeague(key);
+  const name = leagueInfo(key).name[locale];
+  return { title: name, description: league ? `${name}. ${text.leagueIntro(league.season)}` : text.empty, alternates: alternatesOf(locale, (l) => leaguePath(l, key)) };
+}
+
+export async function LeagueView({ locale, leagueKey }: { locale: Locale; leagueKey: LeagueKey }) {
+  const text = footballText(locale);
+  const league = await getLeague(leagueKey);
   if (!league) {
     return (
       <>
-        <h1 className="text-3xl font-bold">{text.league}</h1>
+        <h1 className="text-3xl font-bold">{leagueInfo(leagueKey).name[locale]}</h1>
         <p className="mt-6 text-lg">{text.empty}</p>
       </>
     );
@@ -44,7 +53,7 @@ export async function LeagueView({ locale }: { locale: Locale }) {
   const [forecast, { stakes }] = await Promise.all([getSeasonForecast(league.season_id), getMatchStakes(open.map((m) => m.id))]);
   return (
     <>
-      <h1 className="text-3xl font-bold">{text.league}</h1>
+      <h1 className="text-3xl font-bold">{nameOf(league, locale)}</h1>
       <p className="mt-3 text-lg">{text.leagueIntro(league.season)}</p>
       <div className="mt-10 grid gap-12 lg:grid-cols-2">
         <Matches title={text.upcoming} matches={upcoming.slice(0, SHOWN)} league={league} locale={locale} />
@@ -57,8 +66,8 @@ export async function LeagueView({ locale }: { locale: Locale }) {
         <h2 id="bang" className="text-xl font-bold">
           {text.table}
         </h2>
-        <Table rows={standings(league.teams, league.matches)} league={league} locale={locale} />
-        <p className="mt-3 text-sm text-neutral-600">{text.tableNote}</p>
+        <Table rows={standings(league.teams, league.matches, league.tiebreakers)} league={league} locale={locale} />
+        <p className="mt-3 text-sm text-neutral-600">{text.tableNote((league.tiebreakers ?? DEFAULT_ORDER).map((t) => text.tiebreakers[t]).join(locale === "vi" ? ", rồi " : ", then "))}</p>
       </section>
       <Notes league={league} locale={locale} />
     </>
@@ -191,13 +200,15 @@ function Matches({ title, matches, league, locale, teamId }: { title: string; ma
 }
 
 const findTeam = async (slug: string) => {
-  const league = await getLeague();
-  const team = league?.teams.find((t) => t.slug === slug);
-  return league && team ? { league, team } : notFound();
+  for (const league of await getLeagues()) {
+    const team = league.teams.find((t) => t.slug === slug);
+    if (team) return { league, team };
+  }
+  return notFound();
 };
 
 export async function teamSlugs(locale: Locale) {
-  return ((await getLeague())?.teams ?? []).map((t) => ({ locale, slug: t.slug }));
+  return (await getLeagues()).flatMap((l) => l.teams).map((t) => ({ locale, slug: t.slug }));
 }
 
 export async function teamMetadata(locale: Locale, slug: string): Promise<Metadata> {
@@ -212,13 +223,13 @@ export async function TeamView({ locale, slug }: { locale: Locale; slug: string 
   const { league, team } = await findTeam(slug);
   const text = footballText(locale);
   const squad = await getSquad(league.season_id, team.id);
-  const row = standings(league.teams, league.matches).find((r) => r.team_id === team.id)!;
+  const row = standings(league.teams, league.matches, league.tiebreakers).find((r) => r.team_id === team.id)!;
   const { upcoming, results } = schedule(league.matches, team.id);
   return (
     <>
       <p className="text-sm">
-        <Link href={leaguePath(locale)} className="font-semibold hover:underline">
-          {text.league}
+        <Link href={leaguePath(locale, league.key)} className="font-semibold hover:underline">
+          {nameOf(league, locale)}
         </Link>
       </p>
       <h1 className="mt-1 text-4xl font-bold">{team.name}</h1>
@@ -280,20 +291,21 @@ function Squad({ squad, locale }: { squad: SquadPlayer[]; locale: Locale }) {
 
 /** Thẻ trận ở trang chủ: mỗi trận sắp đá một thẻ, có thanh xác suất khi mô hình đã khoá. Chưa có dữ liệu thì không hiện gì. */
 export async function UpcomingCards({ locale }: { locale: Locale }) {
-  const league = await getLeague();
-  const matches = league ? schedule(league.matches).upcoming.slice(0, 6) : [];
-  if (!league || matches.length === 0) return null;
+  // Sáu trận gần nhất tính trên mọi giải; mỗi thẻ ghi tên giải của nó.
+  const leagues = await getLeagues();
+  const matches = leagues.flatMap((l) => schedule(l.matches).upcoming.slice(0, 6)).sort((a, b) => a.kickoff_at.localeCompare(b.kickoff_at) || a.id - b.id).slice(0, 6);
+  if (matches.length === 0) return null;
+  const leagueOf = (m: Match) => leagues.find((l) => l.matches.some((x) => x.id === m.id))!;
   const text = matchText(locale);
-  const football = footballText(locale);
   const predictions = await getPredictions(matches.map((m) => m.id));
-  const team = (id: number) => league.teams.find((t) => t.id === id)!;
+  const team = (id: number) => leagues.flatMap((l) => l.teams).find((t) => t.id === id)!;
   return (
     <section aria-labelledby="tran-sap-toi" className="mb-12">
       <div className="mb-4 flex items-baseline justify-between gap-4">
         <h2 id="tran-sap-toi" className="text-2xl font-bold">
           {text.upcomingTitle}
         </h2>
-        <Link href={leaguePath(locale)} className="text-sm font-semibold underline">
+        <Link href={leaguePath(locale, leagueOf(matches[0]!).key)} className="text-sm font-semibold underline">
           {text.allMatches}
         </Link>
       </div>
@@ -305,7 +317,7 @@ export async function UpcomingCards({ locale }: { locale: Locale }) {
             <li key={m.id}>
               <Link href={matchPath(locale, m)} className="block h-full rounded border border-neutral-300 p-4 hover:border-neutral-900">
                 <p className="text-sm text-neutral-600">
-                  {football.league} · <LocalTime iso={m.kickoff_at} locale={locale} />
+                  {nameOf(leagueOf(m), locale)} · <LocalTime iso={m.kickoff_at} locale={locale} />
                 </p>
                 <p className="mt-1 text-lg font-bold">{text.title(names)}</p>
                 <div className="mt-3">
@@ -317,7 +329,7 @@ export async function UpcomingCards({ locale }: { locale: Locale }) {
         })}
       </ul>
       <p lang="en" className="mt-3 text-sm text-neutral-600">
-        {league.attribution}.
+        {leagues[0]!.attribution}.
       </p>
     </section>
   );

@@ -1,8 +1,12 @@
+import { COMPETITIONS } from "./ingest-football.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createFootballDataOrg } from "../ingest/football-data-org/client.ts";
 import { forecastSeasons, weeklyCutoffs, type ForecastRow, type ForecastStore, type RatingRow, type StakeRow, type Summary } from "./forecast-season.ts";
 import type { DbMatch } from "./predict-matches.ts";
+
+/** Các bài thử chạy với một giải; nhiều giải có bài riêng. */
+const ONE = COMPETITIONS.slice(0, 1);
 
 // Đội, tỉ số, tham số đều là giả.
 const TEAMS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
@@ -54,7 +58,7 @@ function setup(fail = false, stakesTable = true, summaryTable = true) {
     recordRatings: async (_m, as_of, rows) => void state.ratings.push({ as_of, rows }),
   };
   const fetcher = (async (u: string) => (state.calls++, fail ? new Response("", { status: 500 }) : new Response(JSON.stringify(season(Number(new URL(u).searchParams.get("season"))))))) as unknown as typeof fetch;
-  const run = (backfill = false) => forecastSeasons({ store, backfill, now: new Date("2026-12-01T12:00:00Z"), iterations: 300, log: () => {}, provider: createFootballDataOrg({ api_key: "k", acquire: async () => {}, fetch: fetcher }) });
+  const run = (backfill = false) => forecastSeasons({ competitions: ONE, store, backfill, now: new Date("2026-12-01T12:00:00Z"), iterations: 300, log: () => {}, provider: createFootballDataOrg({ api_key: "k", acquire: async () => {}, fetch: fetcher }) });
   return { run, state, matches };
 }
 
