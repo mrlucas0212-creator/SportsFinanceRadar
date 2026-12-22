@@ -73,6 +73,12 @@ for (const table of PRIVATE) {
   report(!stakes.error, `0011 độ quan trọng của trận: ${stakes.error?.message ?? "đọc được"}`);
 }
 {
+  const { error } = await db.rpc("record_simulation_summary", { p_season_id: 0, p_model_version_id: 0, p_inputs_hash: "", p_team_ranks: [], p_rank_points: [] });
+  report(error?.code === DENIED, `0013 kín record_simulation_summary(): ${error?.code === DENIED ? "người ngoài bị từ chối" : (error?.message ?? "NGƯỜI NGOÀI GỌI ĐƯỢC")}`);
+  const summary = await db.from("simulation_summaries").select("simulation_run_id").limit(1);
+  report(!summary.error, `0013 tóm tắt mô phỏng: ${summary.error?.message ?? "đọc được"}`);
+}
+{
   const { data } = await db.from("data_sources").select("key").eq("may_display", true).order("key");
   const shown = (data ?? []).map((s) => s.key).join(", ");
   report(shown === "bls, ecb, football-data-org, nyfed", `0006–0007 nguồn được hiện: ${shown || "chưa có"}`);
