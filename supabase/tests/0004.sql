@@ -40,17 +40,17 @@ begin
 
   -- Tài chính.
   insert into public.indicators (slug_vi, slug_en, name_vi, name_en, description_vi, description_en, unit, decimals, frequency, source_key, provider_key)
-    values ('ti-gia-mau', 'sample-rate', 'Tỉ giá mẫu', 'Sample rate', '-', '-', 'USD', 4, 'daily', 'ecb', 'K') returning id into ind;
-  assert public.ingest_observations('ecb', 'K', '[{"period":"2027-01-04","value":1.1},{"period":"2027-01-05","value":1.2}]') = 2, 'ghi mới';
-  assert public.ingest_observations('ecb', 'K', '[{"period":"2027-01-04","value":1.10},{"period":"2027-01-05","value":1.25}]') = 1, 'chỉ ghi giá trị đã đổi';
+    values ('ti-gia-mau', 'sample-rate', 'Tỉ giá mẫu', 'Sample rate', '-', '-', 'USD', 4, 'daily', 'worldbank', 'K') returning id into ind;
+  assert public.ingest_observations('worldbank', 'K', '[{"period":"2027-01-04","value":1.1},{"period":"2027-01-05","value":1.2}]') = 2, 'ghi mới';
+  assert public.ingest_observations('worldbank', 'K', '[{"period":"2027-01-04","value":1.10},{"period":"2027-01-05","value":1.25}]') = 1, 'chỉ ghi giá trị đã đổi';
   assert (select array_agg(value order by period) from public.current_observations where indicator_id = ind) = array[1.1, 1.25], 'giá trị hiện hành là dòng mới nhất';
   begin
-    perform public.ingest_observations('ecb', 'la', '[]');
+    perform public.ingest_observations('worldbank', 'la', '[]');
     raise exception 'chỉ số lạ phải bị từ chối' using errcode = 'P0001';
   exception when no_data_found then null;
   end;
   insert into public.questions (kind, domain, indicator_id, closes_at, resolution_rule_vi, resolution_rule_en, slug_vi, slug_en, title_vi, title_en)
-    values ('threshold', 'finance', ind, '2027-03-31Z', 'theo ECB', 'per ECB', 'cau-hoi-tc', 'fin-q', 'Q', 'Q') returning id into q;
+    values ('threshold', 'finance', ind, '2027-03-31Z', 'theo nguồn', 'per source', 'cau-hoi-tc', 'fin-q', 'Q', 'Q') returning id into q;
   insert into public.question_outcomes (question_id, threshold) values (q, 1.1), (q, 1.2);
   begin
     insert into public.questions (kind, domain, slug_vi, slug_en, title_vi, title_en) values ('threshold', 'finance', 'x', 'x', 'x', 'x');
@@ -58,7 +58,7 @@ begin
   exception when check_violation then null;
   end;
   begin
-    update public.data_sources set may_display = true where key = 'ecb';
+    update public.data_sources set may_display = true where key = 'worldbank';
     raise exception 'chưa đọc điều khoản thì không được bật hiển thị' using errcode = 'P0001';
   exception when check_violation then null;
   end;
@@ -77,8 +77,10 @@ declare
 begin
   assert (select count(*) from public.observations) = 0, 'nguồn chưa duyệt thì không hiện';
   assert (select count(*) from public.current_observations) = 0, 'view không lách được quyền';
+  assert (select array_agg(distinct source_key order by source_key) from public.indicators) = array['bls', 'ecb', 'nyfed'], 'thấy chỉ số của nguồn đã duyệt, không thấy của nguồn chưa duyệt';
+  assert not exists (select 1 from public.data_sources where may_display and attribution is null), 'nguồn được hiện phải có câu ghi nguồn';
   foreach stmt in array array['select 1 from public.match_reports', 'select 1 from public.entity_review_queue',
-    'select public.ingest_match(''ecb'', ''{}'')', 'select public.ingest_observations(''ecb'', ''K'', ''[]'')'] loop
+    'select public.ingest_match(''worldbank'', ''{}'')', 'select public.ingest_observations(''worldbank'', ''K'', ''[]'')'] loop
     begin
       execute stmt;
       raise exception 'anon không được: %', stmt;
@@ -87,12 +89,12 @@ begin
   end loop;
 end $$;
 reset role;
-update public.data_sources set may_display = true, terms_checked_at = '2027-01-01' where key = 'ecb';
+update public.data_sources set may_display = true, terms_checked_at = '2027-01-01' where key = 'worldbank';
 set local role anon;
 do $$ begin
   assert (select count(*) from public.observations) = 3, 'nguồn đã duyệt thì hiện';
   assert (select count(*) from public.current_observations) = 2, 'người đọc xem được giá trị hiện hành';
-  assert (select array_agg(distinct source_key) from public.indicators) = array['ecb'], 'chỉ số của nguồn chưa duyệt vẫn ẩn';
+  assert (select array_agg(key order by key) from public.data_sources where may_display) = array['bls', 'ecb', 'nyfed', 'worldbank'], 'chỉ các nguồn đã duyệt được hiện';
 end $$;
 reset role;
 rollback;
