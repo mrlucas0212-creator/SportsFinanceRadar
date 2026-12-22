@@ -60,6 +60,40 @@ const shares = (p: { p_home: number; p_draw: number; p_away: number }) => {
   return { p_home, p_draw, p_away: round6(1 - p_home - p_draw) };
 };
 
+/** Các mùa trước (lấy thẳng từ nguồn, không lưu: đội đã rời giải không có trong bảng đội) rồi tới mùa hiện tại từ cơ sở dữ liệu. */
+export async function loadSeasons(
+  store: Pick<PredictStore, "teamKeys">,
+  provider: PredictDeps["provider"],
+  c: (typeof COMPETITIONS)[number],
+  all: DbMatch[],
+): Promise<SeasonHistory[]> {
+  const keys = await store.teamKeys(provider.name);
+  const outsiders = new Map<string, number>();
+  const teamId = (key: string) => keys.get(key) ?? outsiders.get(key) ?? (outsiders.set(key, -(outsiders.size + 1)), outsiders.get(key)!);
+  let nextId = -1;
+  const seasons: SeasonHistory[] = [];
+  for (const year of c.history) {
+    const got = (await provider.matchesBySeason(c.code, year)).data;
+    const matches: RatedMatch[] = got.flatMap((m) =>
+      m.status === "finished" && m.score_90
+        ? [{ match_id: nextId--, kickoff_at: m.kickoff_at, home_team_id: teamId(m.home.key), away_team_id: teamId(m.away.key), home_score: m.score_90.home, away_score: m.score_90.away, neutral: false }]
+        : [],
+    );
+    if (matches.length === 0) throw new Error(`Nguồn không trả trận nào của mùa ${year}`);
+    seasons.push({ team_ids: [...new Set(got.flatMap((m) => [teamId(m.home.key), teamId(m.away.key)]))], start: got.map((m) => m.kickoff_at).sort()[0]!, matches });
+  }
+  seasons.push({
+    team_ids: [...new Set(all.flatMap((m) => [m.home_team_id, m.away_team_id]))],
+    start: all.map((m) => m.kickoff_at).sort()[0]!,
+    matches: all.flatMap((m) =>
+      m.status === "finished" && m.home_score !== null && m.away_score !== null
+        ? [{ match_id: m.id, kickoff_at: m.kickoff_at, home_team_id: m.home_team_id, away_team_id: m.away_team_id, home_score: m.home_score, away_score: m.away_score, neutral: false }]
+        : [],
+    ),
+  });
+  return seasons;
+}
+
 /** Khoá dự đoán của mô hình và bài đọc ngày cho các trận sắp đá. Mỗi trận, mỗi nguồn chỉ khoá một lần. */
 export async function predictMatches(deps: PredictDeps): Promise<{ failures: string[]; warnings: string[] }> {
   const { store, provider, window_hours = 48, now = Date.now, log = console.log } = deps;
@@ -87,31 +121,7 @@ export async function predictMatches(deps: PredictDeps): Promise<{ failures: str
     let records = 0;
     let failure: string | null = null;
     try {
-      // Lịch sử lấy thẳng từ nguồn mỗi lần cần, không lưu: đội đã rời giải không có trong bảng đội.
-      const keys = await store.teamKeys(provider.name);
-      const outsiders = new Map<string, number>();
-      const teamId = (key: string) => keys.get(key) ?? outsiders.get(key) ?? (outsiders.set(key, -(outsiders.size + 1)), outsiders.get(key)!);
-      let nextId = -1;
-      const seasons: SeasonHistory[] = [];
-      for (const year of c.history) {
-        const got = (await provider.matchesBySeason(c.code, year)).data;
-        const matches: RatedMatch[] = got.flatMap((m) =>
-          m.status === "finished" && m.score_90
-            ? [{ match_id: nextId--, kickoff_at: m.kickoff_at, home_team_id: teamId(m.home.key), away_team_id: teamId(m.away.key), home_score: m.score_90.home, away_score: m.score_90.away, neutral: false }]
-            : [],
-        );
-        if (matches.length === 0) throw new Error(`Nguồn không trả trận nào của mùa ${year}`);
-        seasons.push({ team_ids: [...new Set(got.flatMap((m) => [teamId(m.home.key), teamId(m.away.key)]))], start: got.map((m) => m.kickoff_at).sort()[0]!, matches });
-      }
-      seasons.push({
-        team_ids: [...new Set(all.flatMap((m) => [m.home_team_id, m.away_team_id]))],
-        start: all.map((m) => m.kickoff_at).sort()[0]!,
-        matches: all.flatMap((m) =>
-          m.status === "finished" && m.home_score !== null && m.away_score !== null
-            ? [{ match_id: m.id, kickoff_at: m.kickoff_at, home_team_id: m.home_team_id, away_team_id: m.away_team_id, home_score: m.home_score, away_score: m.away_score, neutral: false }]
-            : [],
-        ),
-      });
+      const seasons = await loadSeasons(store, provider, c, all);
       const played = seasons.flatMap((s) => s.matches);
       const rows: PredictionRow[] = [];
 

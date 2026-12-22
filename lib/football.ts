@@ -117,3 +117,30 @@ export const getMatchModel = cache(async (): Promise<{ version: string; backtest
   if (error) fail("phiên bản mô hình", error.message);
   return data ? { version: String(data.version), backtest: data.backtest as Backtest | null } : null;
 });
+
+export type SeasonOdds = { team_id: number; title: number; top4: number; relegation: number; mean_points: number | null };
+export type SeasonForecast = { as_of: string; iterations: number; teams: SeasonOdds[] };
+
+/** Lần mô phỏng mùa mới nhất của mô hình bản chính. null = chưa có lần nào. */
+export const getSeasonForecast = cache(async (seasonId: number): Promise<SeasonForecast | null> => {
+  if (!db) return null;
+  const run = await db.from("simulation_runs").select("id,as_of,iterations").eq("season_id", seasonId).order("as_of", { ascending: false }).limit(1).maybeSingle();
+  if (run.error) fail("lần mô phỏng mùa", run.error.message);
+  if (!run.data) return null;
+  const { data, error } = await db
+    .from("probability_history")
+    .select("probability,cause,outcome:question_outcomes!inner(team_id,question:questions!inner(kind))")
+    .eq("simulation_run_id", run.data.id)
+    .overrideTypes<{ probability: number; cause: { mean_points?: number } | null; outcome: { team_id: number; question: { kind: string } } }[], { merge: false }>();
+  if (error) fail("xác suất cả mùa", error.message);
+  const teams = new Map<number, SeasonOdds>();
+  for (const row of data) {
+    const id = row.outcome.team_id;
+    const entry = teams.get(id) ?? { team_id: id, title: 0, top4: 0, relegation: 0, mean_points: null };
+    const kind = row.outcome.question.kind;
+    if (kind === "title" || kind === "top4" || kind === "relegation") entry[kind] = row.probability;
+    if (row.cause?.mean_points !== undefined) entry.mean_points = row.cause.mean_points;
+    teams.set(id, entry);
+  }
+  return { as_of: String(run.data.as_of), iterations: Number(run.data.iterations), teams: [...teams.values()] };
+});
