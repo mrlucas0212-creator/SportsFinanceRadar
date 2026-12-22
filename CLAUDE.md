@@ -57,6 +57,12 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 - Trang: `lib/summary-view.ts` (mốc điểm, khoảng thứ hạng, ai lên ai xuống) và `components/Outlook.tsx`. Mốc điểm là số điểm của đội đứng ở vị trí đó, không viết thành "cần X điểm để trụ hạng".
 - Trong khung cuộn ngang không dùng `sr-only` (thoát khỏi khung, làm tràn trang trên điện thoại); dùng `aria-label`.
 
+## Bảng điểm và xác suất tính lại
+
+- `match_expectations` (migration 0014): xác suất trước trận tính lại sau cho trận đã đá, đi từng ngày (`worker/jobs/expectations.ts`). KHÔNG phải dự đoán đã khoá: không vào sổ cái, không cộng vào `prediction_score_totals`, và trang phải luôn nói rõ điều đó.
+- Trang Bảng điểm (`components/Scoreboard.tsx`, `lib/scoreboard-view.ts`): bảng chính thức chỉ gồm dự đoán đã khoá; phần kiểm lại, hiệu chuẩn, kết quả bất ngờ và điểm kỳ vọng dùng xác suất tính lại.
+- Mô hình và huyền học luôn chấm riêng, cùng thước đo. Không gộp, không "tối ưu" huyền học theo kết quả.
+
 ## Hồ sơ đội và độ khó lịch
 
 - `lib/team-story.ts`: `schedules` (Index trung bình của đối thủ sắp tới, chưa tính sân nhà) và `teamStory` (đoạn hồ sơ ghép từ khuôn câu, như `matchStory`). Đoạn này cũng là thẻ mô tả của trang đội.

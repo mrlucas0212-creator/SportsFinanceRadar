@@ -79,6 +79,12 @@ for (const table of PRIVATE) {
   report(!summary.error, `0013 tóm tắt mô phỏng: ${summary.error?.message ?? "đọc được"}`);
 }
 {
+  const { error } = await db.rpc("record_match_expectations", { p_model_version_id: 0, p_rows: [] });
+  report(error?.code === DENIED, `0014 kín record_match_expectations(): ${error?.code === DENIED ? "người ngoài bị từ chối" : (error?.message ?? "NGƯỜI NGOÀI GỌI ĐƯỢC")}`);
+  const rows = await db.from("match_expectations").select("match_id").limit(1);
+  report(!rows.error, `0014 xác suất tính lại: ${rows.error?.message ?? "đọc được"}`);
+}
+{
   const { data } = await db.from("data_sources").select("key").eq("may_display", true).order("key");
   const shown = (data ?? []).map((s) => s.key).join(", ");
   report(shown === "bls, ecb, football-data-org, nyfed", `0006–0007 nguồn được hiện: ${shown || "chưa có"}`);
