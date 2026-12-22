@@ -1,0 +1,77 @@
+import type { MatchStatus, NormalizedMatch, NormalizedSquad } from "../types.ts";
+
+type Goals = { home: number | null; away: number | null };
+type Team = { id: number; name: string };
+
+export type FdoMatch = {
+  id: number;
+  utcDate: string;
+  status: string;
+  matchday: number | null;
+  competition: { id: number; name: string };
+  season: { startDate: string };
+  homeTeam: Team;
+  awayTeam: Team;
+  score: { duration: string; fullTime: Goals; regularTime?: Goals; extraTime?: Goals };
+};
+
+export type FdoTeam = Team & { squad: { id: number; name: string; position: string | null; dateOfBirth: string | null; nationality: string | null }[] };
+
+const STATUS: Record<string, MatchStatus> = {
+  SCHEDULED: "scheduled", TIMED: "scheduled",
+  IN_PLAY: "live", EXTRA_TIME: "live", PENALTY_SHOOTOUT: "live", SUSPENDED: "live",
+  PAUSED: "halftime",
+  FINISHED: "finished", AWARDED: "finished",
+  POSTPONED: "postponed",
+  CANCELLED: "cancelled",
+};
+
+const POSITION: Record<string, NormalizedSquad["players"][number]["position"]> = {
+  Goalkeeper: "goalkeeper", Defence: "defender", Midfield: "midfielder", Offence: "forward",
+};
+
+const pair = (g: Goals | undefined) => (!g || g.home === null || g.away === null ? null : { home: g.home, away: g.away });
+
+export function mapMatch(x: FdoMatch): NormalizedMatch {
+  const where = `trận ${x.id}`;
+  const status = STATUS[x.status];
+  if (!status) throw new Error(`Trạng thái lạ "${x.status}" ở ${where}`);
+  const kickoff = Date.parse(x.utcDate);
+  if (Number.isNaN(kickoff)) throw new Error(`Giờ bóng lăn không hợp lệ ở ${where}`);
+  const season = /^\d{4}/.exec(x.season.startDate)?.[0];
+  if (!season) throw new Error(`Mùa giải không hợp lệ ở ${where}`);
+
+  // Trận có hiệp phụ: `fullTime` của nguồn gộp cả luân lưu, nên phải dựng lại từ từng phần.
+  const regular = x.score.duration === "REGULAR" ? pair(x.score.fullTime) : pair(x.score.regularTime);
+  const extra = pair(x.score.extraTime) ?? { home: 0, away: 0 };
+  const played = status !== "scheduled" && status !== "postponed" && status !== "cancelled";
+  const score = played && regular ? { home: regular.home + extra.home, away: regular.away + extra.away } : null;
+  if (status === "finished" && !score) throw new Error(`Thiếu tỉ số ở ${where} dù đã kết thúc`);
+  return {
+    provider_key: String(x.id),
+    competition: { key: String(x.competition.id), name: x.competition.name },
+    season_key: season,
+    round: x.matchday === null ? null : String(x.matchday),
+    home: { key: String(x.homeTeam.id), name: x.homeTeam.name },
+    away: { key: String(x.awayTeam.id), name: x.awayTeam.name },
+    venue: null,
+    kickoff_at: new Date(kickoff).toISOString(),
+    status,
+    minute: null, // gói miễn phí không có phút thi đấu
+    score,
+    score_90: status === "finished" ? regular : null,
+  };
+}
+
+export function mapSquad(team: FdoTeam): NormalizedSquad {
+  return {
+    team: { key: String(team.id), name: team.name },
+    players: team.squad.map((p) => ({
+      key: String(p.id),
+      name: p.name,
+      position: POSITION[p.position ?? ""] ?? null,
+      born: p.dateOfBirth && /^\d{4}-\d{2}-\d{2}$/.test(p.dateOfBirth) && !Number.isNaN(Date.parse(p.dateOfBirth)) ? p.dateOfBirth : null,
+      nationality: p.nationality,
+    })),
+  };
+}

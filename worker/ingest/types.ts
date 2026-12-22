@@ -46,3 +46,9 @@ export interface FootballProvider {
   matchesByDate(date: string): Promise<Fetched<NormalizedMatch[]>>;
   matchDetail(matchKey: string): Promise<Fetched<{ match: NormalizedMatch; events: NormalizedEvent[]; lineups: NormalizedLineup[] }>>;
 }
+
+/** Danh sách cầu thủ một đội đăng ký trong mùa. `born` dạng YYYY-MM-DD; nguồn không có thì null, không đoán. */
+export type NormalizedSquad = {
+  team: ProviderRef;
+  players: { key: string; name: string; position: "goalkeeper" | "defender" | "midfielder" | "forward" | null; born: string | null; nationality: string | null }[];
+};
