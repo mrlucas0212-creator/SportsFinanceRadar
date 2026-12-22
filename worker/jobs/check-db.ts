@@ -17,6 +17,7 @@ const READABLE: [migration: string, table: string, columns: string][] = [
   ["0004", "data_sources", "key,may_display"],
   ["0005", "indicators", "slug_vi,transform"],
   ["0005", "current_observations", "period"],
+  ["0007", "season_squads", "is_current"],
 ];
 const PRIVATE = ["job_runs", "raw_payloads", "provider_ids", "settings", "match_reports", "entity_review_queue", "market_policies"];
 const DENIED = "42501"; // Postgres: không đủ quyền
@@ -44,9 +45,13 @@ for (const table of PRIVATE) {
   report(error?.code === DENIED, `kín ingest_observations(): ${error?.code === DENIED ? "người ngoài bị từ chối" : (error?.message ?? "NGƯỜI NGOÀI GỌI ĐƯỢC")}`);
 }
 {
+  const { error } = await db.rpc("ingest_squad", { p_source: "football-data-org", p_season_key: "khong-co", p: {} });
+  report(error?.code === DENIED, `kín ingest_squad(): ${error?.code === DENIED ? "người ngoài bị từ chối" : (error?.message ?? "NGƯỜI NGOÀI GỌI ĐƯỢC")}`);
+}
+{
   const { data } = await db.from("data_sources").select("key").eq("may_display", true).order("key");
   const shown = (data ?? []).map((s) => s.key).join(", ");
-  report(shown === "bls, ecb, nyfed", `0006 nguồn được hiện: ${shown || "chưa có"}`);
+  report(shown === "bls, ecb, football-data-org, nyfed", `0006–0007 nguồn được hiện: ${shown || "chưa có"}`);
 }
 console.log(failed === 0 ? "Tất cả đạt" : `${failed} mục lỗi`);
 if (failed > 0) process.exitCode = 1;

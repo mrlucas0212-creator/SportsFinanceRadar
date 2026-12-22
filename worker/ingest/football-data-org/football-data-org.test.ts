@@ -33,11 +33,13 @@ test("dữ liệu lạ thì báo lỗi, không đoán", () => {
 });
 
 test("đội hình: vị trí chuẩn hoá, ngày sinh sai dạng thì để trống", () => {
-  const squad = mapSquad({ id: 1, name: "Đội A", squad: [
+  const squad = mapSquad({ id: 1, name: "Đội A FC", shortName: "A", squad: [
     { id: 10, name: "Người Một", position: "Offence", dateOfBirth: "1999-02-03", nationality: "X" },
     { id: 11, name: "Người Hai", position: "Libero", dateOfBirth: "1999", nationality: null },
     { id: 12, name: "Người Ba", position: null, dateOfBirth: null, nationality: null },
   ] });
+  assert.deepEqual(squad.team, { key: "1", name: "Đội A", short_name: "A" });
+  assert.equal(mapSquad({ id: 2, name: "AFC Thử", squad: [] }).team.name, "Thử");
   assert.deepEqual(squad.players.map((p) => [p.key, p.position, p.born]), [["10", "forward", "1999-02-03"], ["11", null, null], ["12", null, null]]);
 });
 
