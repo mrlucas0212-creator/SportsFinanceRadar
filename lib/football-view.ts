@@ -73,6 +73,16 @@ export function schedule(matches: Match[], teamId?: number) {
 }
 
 /** Năm màu phân loại đầu của bảng màu biểu đồ, đã kiểm cho người mù màu trên nền trắng; không dùng màu áo câu lạc bộ. */
+export type SquadAges = { count: number; mean: number; youngest: { name: string; age: number }; oldest: { name: string; age: number } };
+
+/** Tuổi của đội hình từ những cầu thủ có ngày sinh. Dưới ba người thì không tóm tắt. Bằng tuổi thì lấy người đứng trước trong danh sách. */
+export function squadAges(players: { name: string; age: number }[]): SquadAges | null {
+  if (players.length < 3) return null;
+  const youngest = players.reduce((a, b) => (b.age < a.age ? b : a));
+  const oldest = players.reduce((a, b) => (b.age > a.age ? b : a));
+  return { count: players.length, mean: players.reduce((a, p) => a + p.age, 0) / players.length, youngest, oldest };
+}
+
 export const SERIES_COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"] as const;
 
 export type RaceSeries = { team_id: number; name: string; color: string; values: (number | null)[] };
