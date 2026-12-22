@@ -53,7 +53,7 @@ jobs:
           if git fetch -q origin so-cai 2>/dev/null; then
             git worktree add -q -B so-cai ../so-cai FETCH_HEAD
           else
-            git worktree add -q --detach ../so-cai && git -C ../so-cai checkout -q --orphan so-cai && git -C ../so-cai rm -rfq .
+            git worktree add -q --detach ../so-cai && git -C ../so-cai checkout -q --orphan so-cai && git -C ../so-cai rm -rfq --ignore-unmatch .
           fi
           npm run -s export:ledger -- ../so-cai
           cd ../so-cai
