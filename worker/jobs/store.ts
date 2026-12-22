@@ -133,6 +133,18 @@ export function createPredictStore(url: string, serviceKey: string): PredictStor
       check("đọc các lần mô phỏng", error);
       return (data ?? []).map((r) => ({ as_of: String(r.as_of), inputs_hash: String(r.inputs_hash) }));
     },
+    async stakeMatches(seasonId, modelVersionId, inputsHash) {
+      const run = await db.from("simulation_runs").select("id").eq("season_id", seasonId).eq("model_version_id", modelVersionId).eq("inputs_hash", inputsHash).order("as_of", { ascending: false }).limit(1);
+      check("đọc lần mô phỏng", run.error);
+      if (!run.data?.[0]) return [];
+      const { data, error } = await db.from("match_stakes").select("match_id").eq("simulation_run_id", run.data[0].id).limit(1000);
+      check("đọc độ quan trọng", error);
+      return [...new Set((data ?? []).map((r) => Number(r.match_id)))];
+    },
+    async recordStakes(seasonId, modelVersionId, inputsHash, rows) {
+      const { error } = await db.rpc("record_match_stakes", { p_season_id: seasonId, p_model_version_id: modelVersionId, p_inputs_hash: inputsHash, p_rows: rows });
+      check("ghi độ quan trọng", error);
+    },
     async record(run) {
       const { error } = await db.rpc("record_season_forecast", {
         p_season_id: run.season_id, p_model_version_id: run.model_version_id, p_seed: run.seed, p_iterations: run.iterations, p_inputs_hash: run.inputs_hash, p_rows: run.rows, ...(run.as_of ? { p_as_of: run.as_of } : {}),
