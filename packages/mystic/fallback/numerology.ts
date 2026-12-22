@@ -36,3 +36,9 @@ export function personalYear(birth: SolarDate, year: number): number {
   assertSolarDate({ year, month: 1, day: 1 });
   return reduce(digitSum(birth.day) + digitSum(birth.month) + digitSum(year), false);
 }
+
+/** Ngày cá nhân 1–9: năm cá nhân cộng tháng và ngày đang xét. */
+export function personalDay(birth: SolarDate, on: SolarDate): number {
+  assertSolarDate(on);
+  return reduce(personalYear(birth, on.year) + digitSum(on.month) + digitSum(on.day), false);
+}
