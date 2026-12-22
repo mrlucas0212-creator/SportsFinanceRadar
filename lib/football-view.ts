@@ -71,3 +71,28 @@ export function schedule(matches: Match[], teamId?: number) {
     results: mine.filter(isPlayed).reverse(),
   };
 }
+
+/** Năm màu phân loại đầu của bảng màu biểu đồ, đã kiểm cho người mù màu trên nền trắng; không dùng màu áo câu lạc bộ. */
+export const SERIES_COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"] as const;
+
+export type RaceSeries = { team_id: number; name: string; color: string; values: (number | null)[] };
+export type Race = { times: string[]; series: RaceSeries[]; backfilled_until: string | null };
+
+/**
+ * Gom các điểm thành chuỗi theo đội trên cùng một trục thời gian. Hai lần mô phỏng trong cùng một ngày (UTC) chỉ giữ lần sau.
+ * Màu gán theo tên đội xếp abc, không theo thứ hạng, để đội không đổi màu khi thứ tự đổi.
+ */
+export function buildRace(points: { team_id: number; as_of: string; probability: number; backfilled: boolean }[], names: Map<number, string>): Race | null {
+  const byDay = new Map<string, string>();
+  for (const t of [...new Set(points.map((p) => p.as_of))].sort((a, b) => Date.parse(a) - Date.parse(b))) byDay.set(new Date(t).toISOString().slice(0, 10), t);
+  const times = [...byDay.values()];
+  if (times.length < 2) return null;
+  const teams = [...new Set(points.map((p) => p.team_id))].filter((id) => names.has(id)).sort((a, b) => names.get(a)!.localeCompare(names.get(b)!));
+  const at = new Map(points.map((p) => [`${p.team_id}|${p.as_of}`, p.probability]));
+  const backfilled = points.filter((p) => p.backfilled && times.includes(p.as_of)).map((p) => p.as_of).sort((a, b) => Date.parse(b) - Date.parse(a))[0] ?? null;
+  return {
+    times,
+    backfilled_until: backfilled,
+    series: teams.slice(0, SERIES_COLORS.length).map((id, i) => ({ team_id: id, name: names.get(id)!, color: SERIES_COLORS[i]!, values: times.map((t) => at.get(`${id}|${t}`) ?? null) })),
+  };
+}

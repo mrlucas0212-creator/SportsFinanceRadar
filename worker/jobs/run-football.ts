@@ -16,7 +16,7 @@ const { failures, warnings } = await ingestFootball({ store: createFootballStore
 // Khoá dự đoán sau khi nạp, để mô hình thấy kết quả mới nhất.
 const window_hours = Number(process.env.PREDICT_WINDOW_HOURS) || undefined;
 const store = createPredictStore(url, key);
-for (const out of [await predictMatches({ store, provider, window_hours }), await forecastSeasons({ store, provider })]) {
+for (const out of [await predictMatches({ store, provider, window_hours }), await forecastSeasons({ store, provider, backfill: process.env.FORECAST_BACKFILL === "true" })]) {
   failures.push(...out.failures);
   warnings.push(...out.warnings);
 }

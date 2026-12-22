@@ -123,14 +123,14 @@ export function createPredictStore(url: string, serviceKey: string): PredictStor
       check("đọc luật giải", error);
       return data!.rules as Json;
     },
-    async lastHash(seasonId, modelVersionId) {
-      const { data, error } = await db.from("simulation_runs").select("inputs_hash").eq("season_id", seasonId).eq("model_version_id", modelVersionId).order("as_of", { ascending: false }).limit(1);
-      check("đọc lần mô phỏng gần nhất", error);
-      return data?.[0] ? String(data[0].inputs_hash) : null;
+    async runs(seasonId, modelVersionId) {
+      const { data, error } = await db.from("simulation_runs").select("as_of,inputs_hash").eq("season_id", seasonId).eq("model_version_id", modelVersionId).order("as_of", { ascending: false }).limit(1000);
+      check("đọc các lần mô phỏng", error);
+      return (data ?? []).map((r) => ({ as_of: String(r.as_of), inputs_hash: String(r.inputs_hash) }));
     },
     async record(run) {
       const { error } = await db.rpc("record_season_forecast", {
-        p_season_id: run.season_id, p_model_version_id: run.model_version_id, p_seed: run.seed, p_iterations: run.iterations, p_inputs_hash: run.inputs_hash, p_rows: run.rows,
+        p_season_id: run.season_id, p_model_version_id: run.model_version_id, p_seed: run.seed, p_iterations: run.iterations, p_inputs_hash: run.inputs_hash, p_rows: run.rows, ...(run.as_of ? { p_as_of: run.as_of } : {}),
       });
       check("ghi mô phỏng mùa", error);
     },

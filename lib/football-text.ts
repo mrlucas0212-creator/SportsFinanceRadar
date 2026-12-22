@@ -33,6 +33,11 @@ type FootballText = {
     columns: { expected: string; title: string; top4: string; relegation: string };
     note: string;
     updated: string;
+    races: { title: string; relegation: string };
+    chartHelp: string;
+    table: string;
+    date: string;
+    backfilled: (date: string) => string;
   };
 };
 
@@ -68,6 +73,11 @@ const TEXT: Record<Locale, FootballText> = {
       columns: { expected: "Điểm dự kiến", title: "Vô địch", top4: "Top 4", relegation: "Xuống hạng" },
       note: "Xác suất, không phải lời hứa: 20% nghĩa là cứ năm mùa như thế này thì xảy ra một lần. Cách mô phỏng mới được kiểm lại trên tám mùa giải nên còn phải theo dõi thêm. Không phải lời khuyên đặt cược.",
       updated: "Cập nhật",
+      races: { title: "Cuộc đua vô địch", relegation: "Cuộc chiến trụ hạng: khả năng xuống hạng" },
+      chartHelp: "Dùng phím mũi tên trái, phải để xem từng mốc.",
+      table: "Xem bảng số liệu",
+      date: "Ngày",
+      backfilled: (d) => `Các điểm tới ${d} được tính lại sau, mỗi điểm chỉ dùng kết quả đã có tới ngày đó. Chúng cho thấy mô hình hôm nay sẽ nói gì lúc ấy, không phải dự báo đã công bố lúc ấy.`,
     },
   },
   en: {
@@ -101,6 +111,11 @@ const TEXT: Record<Locale, FootballText> = {
       columns: { expected: "Expected points", title: "Champions", top4: "Top 4", relegation: "Relegated" },
       note: "These are probabilities, not promises: 20% means it happens in about one season out of five like this one. The simulation has only been checked against eight past seasons, so treat it with care. Not betting advice.",
       updated: "Updated",
+      races: { title: "Title race", relegation: "Relegation battle: chance of going down" },
+      chartHelp: "Use the left and right arrow keys to step through dates.",
+      table: "View the data table",
+      date: "Date",
+      backfilled: (d) => `Points up to ${d} were worked out afterwards, each using only results known by that date. They show what today's model would have said then, not forecasts published at the time.`,
     },
   },
 };
