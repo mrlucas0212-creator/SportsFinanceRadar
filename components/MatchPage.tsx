@@ -4,12 +4,12 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Form, Notes } from "@/components/Football";
 import { methodPath, methodText } from "@/lib/method-text";
-import { LocalTime } from "@/components/LocalTime";
+import { ByKickoff, LocalTime } from "@/components/LocalTime";
 import { MatchStakes } from "@/components/Stakes";
 import { athletePath, athleteText } from "@/lib/athlete-text";
 import { getLeague, getMatchModel, getMatchStakes, getPredictions, type ModelPrediction, type MysticPrediction } from "@/lib/football";
 import { footballText } from "@/lib/football-text";
-import { alternatesOf, isAwaiting, leaguePath, schedule, teamPath, type Match, type Team } from "@/lib/football-view";
+import { alternatesOf, leaguePath, schedule, teamPath, type Match, type Team } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
 import { matchStory, storyLabels } from "@/lib/match-story";
 import { matchText, oneDecimal } from "@/lib/match-text";
@@ -67,7 +67,8 @@ export async function matchMetadata(locale: Locale, slug: string): Promise<Metad
   const { match, home, away } = await find(locale, slug);
   const text = matchText(locale);
   const names = { home: home.name, away: away.name };
-  const date = new Intl.DateTimeFormat(locale === "vi" ? "vi-VN" : "en-GB", { timeZone: "UTC", dateStyle: "long" }).format(new Date(match.kickoff_at));
+  // Trang tiếng Việt hiện giờ Việt Nam, nên ngày trong mô tả cũng theo giờ Việt Nam.
+  const date = new Intl.DateTimeFormat(locale === "vi" ? "vi-VN" : "en-GB", { timeZone: locale === "vi" ? "Asia/Ho_Chi_Minh" : "UTC", dateStyle: "long" }).format(new Date(match.kickoff_at));
   return { title: text.title(names), description: text.description(names, date), alternates: alternatesOf(locale, (l) => matchPath(l, match)) };
 }
 
@@ -80,7 +81,6 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
   const names = { home: home.short_name, away: away.short_name };
   const prior = before(league.matches, match);
   const outcome = outcomeOf(match);
-  const started = new Date().getTime() >= Date.parse(match.kickoff_at);
   const homeSide = sideSummary(league.teams, prior, home.id, true);
   const awaySide = sideSummary(league.teams, prior, away.id, false);
   const topStake = stakeLines(worth.stakes.get(match.id) ?? [], home.id)[0];
@@ -93,7 +93,6 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
     match.status === "finished" ? text.status.finished
     : match.status === "postponed" ? text.status.postponed
     : match.status === "cancelled" ? text.status.cancelled
-    : isAwaiting(match, new Date().getTime()) ? text.status.awaiting
     : match.status === "scheduled" ? null : text.status.live;
   const event = {
     "@context": "https://schema.org", "@type": "SportsEvent", name: text.title({ home: home.name, away: away.name }), startDate: match.kickoff_at,
@@ -122,6 +121,7 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
       </h1>
       <p className="mt-3 text-center text-neutral-600">
         {status && <span className="font-semibold text-neutral-900">{status} · </span>}
+        {match.status === "scheduled" && <ByKickoff iso={match.kickoff_at} before={null} after={<span className="font-semibold text-neutral-900">{text.status.awaiting} · </span>} />}
         <LocalTime iso={match.kickoff_at} locale={locale} />
       </p>
 
@@ -145,14 +145,14 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
         {forecast ? (
           <Model forecast={forecast} names={names} locale={locale} trust={model?.backtest ? text.trust(model.backtest) : null} />
         ) : (
-          <p className="mt-4">{started ? text.modelMissed : text.modelPending}</p>
+          <p className="mt-4">{match.status === "scheduled" ? <ByKickoff iso={match.kickoff_at} before={text.modelPending} after={text.modelMissed} /> : text.modelMissed}</p>
         )}
         <MatchStakes match={match} rows={worth.stakes.get(match.id) ?? []} iterations={worth.iterations} teams={league.teams} locale={locale} />
       </Layer>
 
       <Layer id="huyen-hoc" title={text.layers.mystic}>
         <p className="mt-3 bg-amber-100 px-3 py-2 text-sm">{text.mysticLabel}</p>
-        {mystic ? <Mystic reading={mystic} names={names} locale={locale} /> : <p className="mt-4">{started ? text.mysticMissed : text.mysticPending}</p>}
+        {mystic ? <Mystic reading={mystic} names={names} locale={locale} /> : <p className="mt-4">{match.status === "scheduled" ? <ByKickoff iso={match.kickoff_at} before={text.mysticPending} after={text.mysticMissed} /> : text.mysticMissed}</p>}
       </Layer>
 
       {outcome && (forecast || mystic) && (
