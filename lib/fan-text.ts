@@ -32,6 +32,8 @@ type FanText = {
   napAm: (name: string, element: Element) => string;
   tetNote: string;
   personalYear: (year: number) => string;
+  withAthlete: (name: string) => string;
+  noLink: string;
   inStep: string;
   inStepNone: string;
   offBeat: string;
@@ -77,6 +79,8 @@ const TEXT: Record<Locale, FanText> = {
     napAm: (name) => `Nạp âm ${name}`,
     tetNote: "Tuổi tính theo mùng 1 Tết Việt Nam.",
     personalYear: (y) => `Chủ đề năm ${y}`,
+    withAthlete: (name) => `Bạn và ${name}`,
+    noLink: "Theo tập quán, hai tuổi này không hợp cũng không xung, và hai số chủ đạo khác nhau.",
     inStep: "Cùng nhịp với bạn",
     inStepNone: "Trong danh sách hiện có chưa ai trùng số hay hợp tuổi với bạn.",
     offBeat: "Khác nhịp",
@@ -153,6 +157,8 @@ const TEXT: Record<Locale, FanText> = {
     napAm: (_, e) => `Element: ${{ Kim: "Metal", Mộc: "Wood", Thủy: "Water", Hỏa: "Fire", Thổ: "Earth" }[e]}`,
     tetNote: "This is the Vietnamese zodiac, counted from Tết. It has a Cat and a Buffalo where the Chinese one has a Rabbit and an Ox.",
     personalYear: (y) => `Your theme for ${y}`,
+    withAthlete: (name) => `You and ${name}`,
+    noLink: "By tradition these two signs neither pair nor clash, and your life path numbers differ.",
     inStep: "In step with you",
     inStepNone: "Nobody on our current list shares your number or pairs with your sign.",
     offBeat: "Off your beat",
