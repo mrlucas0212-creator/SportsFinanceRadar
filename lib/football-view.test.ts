@@ -7,7 +7,7 @@ const teams: Team[] = [1, 2, 3].map((id) => ({ id, slug: `d${id}`, name: `Đội
 let id = 0;
 const game = (home: number, away: number, day: number, score?: [number, number], status: Match["status"] = score ? "finished" : "scheduled"): Match => ({
   id: ++id, round: "1", kickoff_at: `2027-01-${String(day).padStart(2, "0")}T15:00:00Z`, status, home_team_id: home, away_team_id: away,
-  home_score: score?.[0] ?? null, away_score: score?.[1] ?? null,
+  home_score: score?.[0] ?? null, away_score: score?.[1] ?? null, slug_vi: "a-b", slug_en: "a-vs-b",
 });
 
 test("bảng xếp hạng: hiệu số tách đội bằng điểm, bằng hoàn toàn thì cùng hạng", () => {

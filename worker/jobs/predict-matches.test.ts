@@ -1,0 +1,86 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { createFootballDataOrg } from "../ingest/football-data-org/client.ts";
+import { predictMatches, type DbMatch, type PredictionRow, type PredictStore } from "./predict-matches.ts";
+
+// Đội, cầu thủ, tỉ số và tham số đều là giả.
+const HOUR = 3_600_000;
+const NOW = Date.parse("2026-12-24T12:00:00Z");
+const TEAMS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+/** Một mùa cũ của nguồn: vòng tròn hai lượt, đội số nhỏ thắng 2–0. Đội 99 đã rời giải, không có trong bảng đội của Lucas; đội 11 mới lên. */
+const season = (year: number) => ({
+  matches: [...TEAMS.slice(0, 10), 99].flatMap((h, i, ts) => ts.filter((a) => a !== h).map((a, j) => ({
+    id: year * 1000 + i * 20 + j, utcDate: `${year}-09-${String(1 + i).padStart(2, "0")}T${String(10 + (j % 10))}:00:00Z`, status: "FINISHED", matchday: 1,
+    competition: { id: 2021, name: "G" }, season: { startDate: `${year}-08-01` }, homeTeam: { id: h, name: "H" }, awayTeam: { id: a, name: "A" },
+    score: { duration: "REGULAR", fullTime: { home: h < a ? 2 : 0, away: h < a ? 0 : 2 } },
+  }))),
+});
+
+function setup(options: { model?: boolean; fail?: boolean } = {}) {
+  const game = (id: number, home: number, away: number, hours: number, score?: [number, number]): DbMatch => ({
+    id, home_team_id: home, away_team_id: away, kickoff_at: new Date(NOW + hours * HOUR).toISOString(),
+    status: score ? "finished" : "scheduled", home_score: score?.[0] ?? null, away_score: score?.[1] ?? null,
+  });
+  const state = { now: NOW, calls: 0, locked: [] as PredictionRow[], jobs: [] as (string | null)[] };
+  const matches = [game(1, 1, 11, -200, [3, 0]), game(2, 1, 11, 20), game(3, 2, 3, 47), game(4, 4, 5, 60), game(5, 6, 7, -30)];
+  const store: PredictStore = {
+    startJob: async () => state.jobs.push(null) - 1,
+    finishJob: async (id, r) => void (state.jobs[id] = r.error ?? "ok"),
+    saveRaw: async () => {},
+    seasonId: async () => 7,
+    matches: async () => matches,
+    teamKeys: async () => new Map(TEAMS.map((t) => [String(t), t])),
+    locked: async (ids) => state.locked.filter((r) => ids.includes(r.match_id)),
+    primaryModel: async () => (options.model === false ? null : { id: 3, version: "thu-1", params: { index: { mean: 1500, initial_sd: 100, min_sd: 30, drift_per_day: 1, home_advantage: 50 }, per_point: 0.002, rho: -0.03 } }),
+    squads: async () => [{ team_id: 1, slug: "a", name: "A", born: "1996-07-01" }, { team_id: 1, slug: "tre", name: "Trẻ", born: "2010-07-01" }, { team_id: 11, slug: "b", name: "B", born: "1990-07-01" }],
+    lock: async (rows) => void state.locked.push(...rows),
+  };
+  const fetcher = (async (u: string) => (state.calls++, options.fail ? new Response("", { status: 500 }) : new Response(JSON.stringify(season(Number(new URL(u).searchParams.get("season"))))))) as unknown as typeof fetch;
+  const run = () => predictMatches({ store, now: () => state.now, log: () => {}, provider: createFootballDataOrg({ api_key: "k", acquire: async () => {}, fetch: fetcher }) });
+  return { run, state };
+}
+
+test("chỉ khoá trận trong 48 giờ tới, mỗi nguồn một lần", async () => {
+  const s = setup();
+  assert.deepEqual(await s.run(), { failures: [], warnings: [] });
+  assert.deepEqual(s.state.locked.map((r) => `${r.match_id}:${r.source}`), ["2:model", "3:model", "2:mystic", "3:mystic"]);
+  assert.equal(s.state.calls, 3, "ba mùa lịch sử");
+  await s.run();
+  assert.equal(s.state.locked.length, 4, "chạy lại không khoá thêm");
+  assert.equal(s.state.calls, 3, "không còn gì để khoá thì không gọi nguồn");
+});
+
+test("xác suất cộng đúng 1 sau khi làm tròn; đội mạnh ở sân nhà được cho cửa trên", async () => {
+  const s = setup();
+  await s.run();
+  for (const r of s.state.locked) assert.ok(Math.abs(r.p_home + r.p_draw + r.p_away - 1) < 1e-9 && String(r.p_home).length <= 8);
+  const model = s.state.locked.find((r) => r.match_id === 2 && r.source === "model")!;
+  assert.ok(model.p_home > 0.6 && model.model_version_id === 3);
+  const reasons = model.reasons as { history: { seasons: number; matches: number }; inputs_hash: string; home: { rating: number } };
+  assert.deepEqual(reasons.history, { seasons: 4, matches: 3 * 110 + 1 });
+  assert.match(reasons.inputs_hash, /^[0-9a-f]{64}$/);
+  assert.ok(Number.isInteger(reasons.home.rating));
+});
+
+test("bài đọc ngày không tính người chưa đủ 18 tuổi và không cần mô hình", async () => {
+  const s = setup({ model: false });
+  const out = await s.run();
+  assert.match(out.warnings[0]!, /chưa có mô hình/);
+  assert.deepEqual(s.state.locked.map((r) => r.source), ["mystic", "mystic"]);
+  const reading = s.state.locked[0]!;
+  assert.equal(reading.model_version_id, null);
+  assert.ok(!JSON.stringify(reading.reasons).includes("tre"));
+  assert.equal((reading.reasons as { home: { counted: number } }).home.counted, 1);
+});
+
+test("nguồn lỗi: còn xa giờ đá thì cảnh báo, sát giờ thì báo đỏ; không khoá nửa chừng", async () => {
+  const s = setup({ fail: true });
+  s.state.now -= 10 * HOUR; // trận gần nhất còn 30 giờ
+  let out = await s.run();
+  assert.deepEqual([out.failures.length, out.warnings.length], [0, 1]);
+  s.state.now += 20 * HOUR; // còn 10 giờ
+  out = await s.run();
+  assert.equal(out.failures.length, 1);
+  assert.equal(s.state.locked.length, 0);
+  assert.ok(s.state.jobs.every((j) => j !== null && j !== "ok"));
+});
