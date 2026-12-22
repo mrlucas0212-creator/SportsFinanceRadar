@@ -17,6 +17,7 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 - `packages/engine/match/`: Lucas Index qua nhiều mùa và xác suất một trận. `packages/mystic/sports/match-reading.ts`: bài đọc ngày của trận, công thức đặt trước và không chỉnh theo kết quả
 - `worker/jobs/predict-matches.ts`: khoá dự đoán của mô hình và bài đọc ngày khi còn 48 giờ tới giờ đá, chạy ngay sau việc nạp bóng đá. Tham số đọc từ `model_versions.params` (bản `primary`); chưa có thì chỉ khoá bài đọc ngày
 - `worker/jobs/forecast-season.ts`: mô phỏng phần còn lại của mùa mỗi khi có kết quả mới, ghi qua `record_season_forecast()`; luật giải đọc từ `seasons.rules` và phải có nguồn. Trang giải chỉ hiện lần mô phỏng mới nhất
+- `lib/method-text.ts` + `components/MethodPage.tsx`: trang "Cách tính" (`/vi/cach-tinh`, `/en/how-it-works`). Đổi cách tính ở engine thì sửa lời giải thích ở đây trong cùng PR; không nêu tham số mô hình
 - Người chưa đủ 18 tuổi: chỉ hiện tuổi, không ngày sinh, không lớp huyền học (`find()` trong `components/Athletes.tsx`). Giữ luật này ở mọi nơi dùng ngày sinh
 - Trang vận động viên ở `van-dong-vien` và `athletes` (`components/Athletes.tsx`, chữ ở `lib/athlete-text.ts`): lớp Số liệu và lớp Huyền học luôn tách nhãn; huyền học chỉ nói tập quán, không mô tả con người thật và không đoán phong độ
 - `worker/ingest/`: kiểu chuẩn hoá, giới hạn tốc độ, bộ chuyển đổi API-Football. Mọi lời gọi tới nhà cung cấp, kể cả gọi thử, phải đi qua bộ giới hạn; không gọi bằng `curl`

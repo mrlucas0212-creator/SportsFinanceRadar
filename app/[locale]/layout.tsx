@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { athletePath, athleteText } from "@/lib/athlete-text";
 import { fanPath, fanText } from "@/lib/fan-text";
 import { footballText } from "@/lib/football-text";
+import { methodPath, methodText } from "@/lib/method-text";
 import { leaguePath } from "@/lib/football-view";
 import { DEFAULT_LOCALE, isLocale, LOCALES, t } from "@/lib/i18n";
 import { financePath } from "@/lib/indicator-view";
@@ -92,6 +93,10 @@ export default async function RootLayout({ children, params }: Props) {
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
         <footer className="border-t border-neutral-200 px-4 py-6 text-center text-sm text-neutral-600">
           {SITE_NAME}
+          {" · "}
+          <Link href={methodPath(locale)} className="hover:underline">
+            {methodText(locale).link}
+          </Link>
           {locale === "vi" && (
             <>
               {" · "}
