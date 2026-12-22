@@ -23,6 +23,7 @@ type FootballText = {
   position: (rank: number, points: number, played: number) => string;
   squad: string;
   age: (n: number) => string;
+  ages: (mean: string, count: number, youngest: string, youngestAge: number, oldest: string, oldestAge: number) => string;
   positions: Record<Position | "unknown", string>;
   position_one: Record<Position, string>;
   team: string;
@@ -63,6 +64,7 @@ const TEXT: Record<Locale, FootballText> = {
     position: (r, p, n) => `Hạng ${r}, ${p} điểm sau ${n} trận`,
     squad: "Đội hình",
     age: (n) => `${n} tuổi`,
+    ages: (mean, count, y, ya, o, oa) => `Tuổi trung bình ${mean}, tính trên ${count} cầu thủ có ngày sinh. Trẻ nhất: ${y}, ${ya} tuổi. Lớn tuổi nhất: ${o}, ${oa} tuổi.`,
     positions: { goalkeeper: "Thủ môn", defender: "Hậu vệ", midfielder: "Tiền vệ", forward: "Tiền đạo", unknown: "Chưa rõ vị trí" },
     position_one: { goalkeeper: "Thủ môn", defender: "Hậu vệ", midfielder: "Tiền vệ", forward: "Tiền đạo" },
     team: "Đội",
@@ -101,6 +103,7 @@ const TEXT: Record<Locale, FootballText> = {
     position: (r, p, n) => `Ranked ${r} with ${p} points from ${n} matches`,
     squad: "Squad",
     age: (n) => `age ${n}`,
+    ages: (mean, count, y, ya, o, oa) => `Average age ${mean}, across ${count} players with a known birth date. Youngest: ${y}, ${ya}. Oldest: ${o}, ${oa}.`,
     positions: { goalkeeper: "Goalkeepers", defender: "Defenders", midfielder: "Midfielders", forward: "Forwards", unknown: "Position unknown" },
     position_one: { goalkeeper: "Goalkeeper", defender: "Defender", midfielder: "Midfielder", forward: "Forward" },
     team: "Team",
