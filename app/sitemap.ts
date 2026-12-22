@@ -6,6 +6,7 @@ import { leaguePath, teamPath } from "@/lib/football-view";
 import { matchPath } from "@/lib/match-view";
 import { INFO_PAGES, infoPath } from "@/lib/info-text";
 import { methodPath } from "@/lib/method-text";
+import { scoreboardPath } from "@/lib/scoreboard-view";
 import { LOCALES, type Locale } from "@/lib/i18n";
 import { financeAlternates, financePath } from "@/lib/indicator-view";
 import { getIndicators } from "@/lib/indicators";
@@ -34,6 +35,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...LOCALES.map((l) => ({
       url: `${SITE_URL}${methodPath(l)}`,
       alternates: { languages: Object.fromEntries(LOCALES.map((x) => [x, `${SITE_URL}${methodPath(x)}`])) },
+    })),
+    ...LOCALES.map((l) => ({
+      url: `${SITE_URL}${scoreboardPath(l)}`,
+      alternates: { languages: Object.fromEntries(LOCALES.map((x) => [x, `${SITE_URL}${scoreboardPath(x)}`])) },
     })),
     ...INFO_PAGES.flatMap((page) =>
       LOCALES.map((l) => ({
