@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { LineChart } from "@/components/LineChart";
-import { getRatings, getSeasonSummary, type League } from "@/lib/football";
-import { teamPath } from "@/lib/football-view";
+import { getRatings, getSeasonForecast, getSeasonSummary, type League } from "@/lib/football";
+import { standings, teamPath } from "@/lib/football-view";
+import { schedules, teamStory, teamStoryLabels, type Schedule } from "@/lib/team-story";
 import type { Locale } from "@/lib/i18n";
 import { methodPath } from "@/lib/method-text";
 import { movers, rankRows, ratingSeries, signed, summaryText, thresholds, type Mover } from "@/lib/summary-view";
@@ -18,6 +19,8 @@ export async function SeasonOutlook({ league, locale }: { league: League; locale
   const marks = summary ? thresholds(summary.rank_points, summary.slots) : [];
   const rows = summary ? rankRows(summary.team_ranks).filter((r) => team(r.team_id)) : [];
   const moved = movers(ratings).filter((m) => team(m.team_id) && Math.round(m.change) !== 0);
+  const run = schedules(league.matches, latestRatings(ratings)).filter((s) => team(s.team_id) && s.fixtures.length === RUN);
+  const runs: [string, Schedule[]][] = run.length >= 6 ? [[text.hardest, run.slice(0, 3)], [text.easiest, run.toReversed().slice(0, 3)]] : [];
   const groups: [string, Mover[]][] = [[text.up, moved.filter((m) => m.change > 0).slice(0, 3)], [text.down, moved.filter((m) => m.change < 0).toReversed().slice(0, 3)]];
   return (
     <>
@@ -117,7 +120,93 @@ export async function SeasonOutlook({ league, locale }: { league: League; locale
           </div>
         </section>
       )}
+      {runs.length > 0 && (
+        <section aria-labelledby="lich-kho" className="mt-12">
+          <h2 id="lich-kho" className="text-xl font-bold">
+            {text.scheduleTitle}
+          </h2>
+          <p className="mt-2 max-w-3xl">{text.scheduleIntro(RUN)}</p>
+          <div className="mt-4 grid gap-x-12 gap-y-6 sm:grid-cols-2">
+            {runs.map(([title, list]) => (
+              <div key={title}>
+                <h3 className="border-b-2 border-neutral-900 pb-2 font-bold">{title}</h3>
+                <ol>
+                  {list.map((s) => (
+                    <li key={s.team_id} className="border-b border-neutral-200 py-2">
+                      <span className="flex justify-between gap-3">
+                        <Link href={teamPath(locale, team(s.team_id)!.slug)} className="font-semibold hover:underline">
+                          {team(s.team_id)!.name}
+                        </Link>
+                        <span className="shrink-0 tabular-nums">{number(Math.round(s.mean), locale)}</span>
+                      </span>
+                      <span className="block text-sm text-neutral-600">{s.fixtures.map((f) => team(f.opponent_id)?.short_name ?? "?").join(", ")}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </>
+  );
+}
+
+const RUN = 5;
+const latestRatings = (points: { team_id: number; as_of: string; rating: number }[]) => {
+  const out = new Map<number, number>();
+  for (const p of points.toSorted((a, b) => Date.parse(a.as_of) - Date.parse(b.as_of))) out.set(p.team_id, p.rating);
+  return out;
+};
+
+/** Dữ kiện và câu chữ của hồ sơ nhanh; dùng cho cả đoạn trên trang lẫn thẻ mô tả. */
+export async function teamProfile(league: League, teamId: number, locale: Locale) {
+  const ids = league.teams.map((t) => t.id);
+  const [ratings, forecast, summary] = await Promise.all([getRatings(ids), getSeasonForecast(league.season_id), getSeasonSummary(league.season_id)]);
+  const row = standings(league.teams, league.matches).find((r) => r.team_id === teamId)!;
+  const schedule = schedules(league.matches, latestRatings(ratings)).find((s) => s.team_id === teamId) ?? null;
+  const odds = forecast?.teams.find((t) => t.team_id === teamId) ?? null;
+  const sentences = teamStory(locale, {
+    name: league.teams.find((t) => t.id === teamId)!.name, teams: league.teams.length,
+    standing: { rank: row.rank, points: row.points, played: row.played },
+    index: movers(ratings, 28).find((m) => m.team_id === teamId) ?? movers(ratings).find((m) => m.team_id === teamId) ?? null,
+    odds, ranks: summary ? (rankRows(summary.team_ranks).find((r) => r.team_id === teamId) ?? null) : null, schedule,
+  });
+  return { sentences, schedule };
+}
+
+export async function TeamProfile({ league, teamId, locale }: { league: League; teamId: number; locale: Locale }) {
+  const { sentences, schedule } = await teamProfile(league, teamId, locale);
+  const text = summaryText(locale);
+  const labels = teamStoryLabels(locale);
+  const team = (id: number) => league.teams.find((t) => t.id === id);
+  if (sentences.length < 2) return null;
+  return (
+    <section aria-labelledby="ho-so" className="mt-8 max-w-3xl">
+      <h2 id="ho-so" className="text-xl font-bold">
+        {labels.label}
+      </h2>
+      <p className="mt-2 text-lg">{sentences.join(" ")}</p>
+      {schedule && schedule.fixtures.length > 0 && (
+        <>
+          <h3 className="mt-4 font-bold">{text.next}</h3>
+          <ol className="mt-1">
+            {schedule.fixtures.map((f, k) => team(f.opponent_id) && (
+              <li key={k} className="flex justify-between gap-3 border-b border-neutral-200 py-1.5">
+                <span>
+                  <Link href={teamPath(locale, team(f.opponent_id)!.slug)} className="font-semibold hover:underline">
+                    {team(f.opponent_id)!.name}
+                  </Link>{" "}
+                  <span className="text-sm text-neutral-600">({f.at_home ? text.home : text.away})</span>
+                </span>
+                <span className="shrink-0 tabular-nums">{number(Math.round(f.rating), locale)}</span>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+      <p className="mt-3 text-sm text-neutral-600">{labels.note}</p>
+    </section>
   );
 }
 

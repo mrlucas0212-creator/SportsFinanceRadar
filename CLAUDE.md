@@ -57,6 +57,11 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 - Trang: `lib/summary-view.ts` (mốc điểm, khoảng thứ hạng, ai lên ai xuống) và `components/Outlook.tsx`. Mốc điểm là số điểm của đội đứng ở vị trí đó, không viết thành "cần X điểm để trụ hạng".
 - Trong khung cuộn ngang không dùng `sr-only` (thoát khỏi khung, làm tràn trang trên điện thoại); dùng `aria-label`.
 
+## Hồ sơ đội và độ khó lịch
+
+- `lib/team-story.ts`: `schedules` (Index trung bình của đối thủ sắp tới, chưa tính sân nhà) và `teamStory` (đoạn hồ sơ ghép từ khuôn câu, như `matchStory`). Đoạn này cũng là thẻ mô tả của trang đội.
+- Thêm dữ kiện mới vào hồ sơ thì thêm khuôn câu cho cả hai ngôn ngữ và một bài thử so nguyên câu.
+
 ## Ngày sinh
 
 - Người ngoài không đọc được cột `players.birth_date` (migration 0012). Trang đọc qua view `player_births`: người đã đủ 18 tuổi có ngày sinh, người chưa đủ chỉ có `minor_age`. Worker dùng service_role nên vẫn đọc cột gốc.
