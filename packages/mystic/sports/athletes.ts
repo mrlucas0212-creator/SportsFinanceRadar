@@ -1,9 +1,10 @@
+import { slugify } from "../../engine/core/slug.ts";
+
 /** Vận động viên dùng trong Lá số fan. `wikidata` là mã mục, xem ở https://www.wikidata.org/wiki/<mã>. */
 export type Athlete = { name: string; sport: "football" | "basketball" | "tennis" | "running"; born: string; wikidata: string };
 
-/** Phần cuối đường dẫn trang của vận động viên: chữ thường không dấu, nối bằng gạch. */
-export const athleteSlug = (a: Pick<Athlete, "name">) =>
-  a.name.replace(/[đĐ]/g, "d").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+/** Phần cuối đường dẫn trang của vận động viên. */
+export const athleteSlug = (a: Pick<Athlete, "name">) => slugify(a.name);
 
 export const parseDate = (iso: string) => {
   const [year, month, day] = iso.split("-").map(Number);

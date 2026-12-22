@@ -1,0 +1,73 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { createFootballDataOrg } from "../ingest/football-data-org/client.ts";
+import { ingestFootball, type FootballStore } from "./ingest-football.ts";
+
+// Đội, cầu thủ, trận đều là giả.
+const HOUR = 3_600_000;
+const teams = { teams: [{ id: 1, name: "Đội Ø FC", shortName: "Ø", squad: [{ id: 5, name: "Người Một", position: "Midfield", dateOfBirth: "1999-01-02", nationality: null }] }] };
+const matches = { matches: Array.from({ length: 150 }, (_, i) => ({
+  id: i, utcDate: "2026-08-21T19:00:00Z", status: "TIMED", matchday: 1, competition: { id: 2021, name: "G" }, season: { startDate: "2026-08-21" },
+  homeTeam: { id: 1, name: "A" }, awayTeam: { id: 2, name: "B" }, score: { duration: "REGULAR", fullTime: { home: null, away: null } },
+})) };
+
+function setup(answer: (url: string) => Response = (u) => new Response(JSON.stringify(u.includes("/teams") ? teams : matches))) {
+  const state = { now: Date.parse("2027-01-10T00:00:00Z"), changed: 1, queued: 0, raws: 0, urls: [] as string[], batches: [] as number[], slugs: [] as string[], waits: 0 };
+  const jobs: { job: string; at: number; error?: string | null }[] = [];
+  const store: FootballStore = {
+    startJob: async (job) => jobs.push({ job, at: state.now }) - 1,
+    finishJob: async (id, r) => void (jobs[id]!.error = r.error),
+    saveRaw: async () => void state.raws++,
+    lastSuccess: async (job) => jobs.filter((j) => j.job === job && j.error === null).at(-1)?.at ?? null,
+    ingestSquad: async (_s, _k, squad) => (state.slugs.push(squad.team.slug, squad.players[0]!.slug), { queued: false, added: 1, changed: 0, left: 0, skipped: 0 }),
+    ingestMatches: async (_s, rows) => (state.batches.push(rows.length), { queued: state.queued, changed: state.changed }),
+  };
+  const run = () =>
+    ingestFootball({
+      store, now: () => state.now, log: () => {}, sleep: async () => void state.waits++,
+      provider: createFootballDataOrg({ api_key: "k", acquire: async () => {}, fetch: (async (u: string) => (state.urls.push(u), answer(u))) as unknown as typeof fetch }),
+    });
+  return { run, state, jobs };
+}
+
+test("đội hình mỗi ngày một lần, trận mỗi lần chạy và chia lô", async () => {
+  const s = setup();
+  assert.deepEqual(await s.run(), { failures: [], warnings: [] });
+  assert.deepEqual(s.state.slugs, ["doi-o", "nguoi-mot"]);
+  assert.deepEqual(s.state.batches, [100, 50]);
+  assert.equal(s.state.raws, 2);
+  s.state.now += 3 * HOUR;
+  await s.run();
+  assert.equal(s.state.urls.filter((u) => u.includes("/teams")).length, 1, "chưa tới hạn thì không gọi lại đội hình");
+  assert.equal(s.state.raws, 2, "lần trong ngày không giữ thêm phản hồi thô");
+  s.state.now += 20 * HOUR;
+  await s.run();
+  assert.equal(s.state.urls.filter((u) => u.includes("/teams")).length, 2);
+});
+
+test("lỗi lần đầu thì báo đỏ; vừa thành công gần đây thì chỉ cảnh báo", async () => {
+  let ok = false;
+  const s = setup((u) => (ok ? new Response(JSON.stringify(u.includes("/teams") ? teams : matches)) : new Response("", { status: 500 })));
+  assert.equal((await s.run()).failures.length, 2);
+  assert.equal(s.state.waits, 2, "mỗi lời gọi thử lại đúng một lần");
+  ok = true;
+  await s.run();
+  ok = false;
+  s.state.now += 3 * HOUR;
+  const soon = await s.run();
+  assert.deepEqual([soon.failures.length, soon.warnings.length], [0, 1]);
+  s.state.now += 30 * HOUR;
+  const late = await s.run();
+  assert.equal(late.failures.length, 1, "trận quá một ngày không cập nhật là lỗi");
+  assert.equal(late.warnings.length, 1, "đội hình còn trong ba ngày");
+});
+
+test("bị từ chối thì không thử lại; trận có đội lạ thì báo", async () => {
+  const refused = setup(() => new Response("", { status: 403 }));
+  assert.equal((await refused.run()).failures.length, 2);
+  assert.equal(refused.state.urls.length, 1);
+  assert.equal(refused.state.waits, 0);
+  const odd = setup();
+  odd.state.queued = 1;
+  assert.match((await odd.run()).failures[0]!, /chờ duyệt/);
+});
