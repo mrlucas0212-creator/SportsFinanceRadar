@@ -77,7 +77,7 @@ export function createFootballStore(url: string, serviceKey: string): FootballSt
   };
 }
 
-export function createPredictStore(url: string, serviceKey: string): PredictStore & ForecastStore {
+export function createPredictStore(url: string, serviceKey: string): PredictStore & ForecastStore & { scorePredictions(): Promise<number> } {
   const db = connect(url, serviceKey);
   return {
     ...jobStore(db),
@@ -117,6 +117,11 @@ export function createPredictStore(url: string, serviceKey: string): PredictStor
         .overrideTypes<{ team_id: number; player: { slug: string; full_name: string; birth_date: string } }[], { merge: false }>();
       check("đọc đội hình", error);
       return data!.map((r) => ({ team_id: r.team_id, slug: r.player.slug, name: r.player.full_name, born: r.player.birth_date }));
+    },
+    async scorePredictions() {
+      const { data, error } = await db.rpc("score_predictions");
+      check("chấm điểm dự đoán", error);
+      return Number(data);
     },
     async rules(seasonId) {
       const { data, error } = await db.from("seasons").select("rules").eq("id", seasonId).single();
