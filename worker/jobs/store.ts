@@ -1,3 +1,4 @@
+import type { ExpectStore } from "./expectations.ts";
 import { createClient } from "@supabase/supabase-js";
 import type { FootballStore } from "./ingest-football.ts";
 import type { FinanceIndicator, FinanceStore, JobStore } from "./ingest-finance.ts";
@@ -77,7 +78,7 @@ export function createFootballStore(url: string, serviceKey: string): FootballSt
   };
 }
 
-export function createPredictStore(url: string, serviceKey: string): PredictStore & ForecastStore & { scorePredictions(): Promise<number> } {
+export function createPredictStore(url: string, serviceKey: string): PredictStore & ForecastStore & ExpectStore & { scorePredictions(): Promise<number> } {
   const db = connect(url, serviceKey);
   return {
     ...jobStore(db),
@@ -144,6 +145,16 @@ export function createPredictStore(url: string, serviceKey: string): PredictStor
     async recordStakes(seasonId, modelVersionId, inputsHash, rows) {
       const { error } = await db.rpc("record_match_stakes", { p_season_id: seasonId, p_model_version_id: modelVersionId, p_inputs_hash: inputsHash, p_rows: rows });
       check("ghi độ quan trọng", error);
+    },
+    async expected(modelVersionId, matchIds) {
+      if (matchIds.length === 0) return [];
+      const { data, error } = await db.from("match_expectations").select("match_id").eq("model_version_id", modelVersionId).in("match_id", matchIds).limit(1000);
+      check("đọc xác suất tính lại", error);
+      return (data ?? []).map((r) => Number(r.match_id));
+    },
+    async recordExpectations(modelVersionId, rows) {
+      const { error } = await db.rpc("record_match_expectations", { p_model_version_id: modelVersionId, p_rows: rows });
+      check("ghi xác suất tính lại", error);
     },
     async hasSummary(seasonId, modelVersionId, inputsHash) {
       const run = await db.from("simulation_runs").select("id").eq("season_id", seasonId).eq("model_version_id", modelVersionId).eq("inputs_hash", inputsHash).order("as_of", { ascending: false }).limit(1);
