@@ -1,0 +1,67 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { ProviderBlocked } from "../api-football/client.ts";
+import { createFootballDataOrg } from "./client.ts";
+import { mapMatch, mapSquad, type FdoMatch } from "./map.ts";
+
+// Con số và tên giả; chỉ hình dạng giống phản hồi thật.
+const match = (over: Partial<FdoMatch> = {}): FdoMatch => ({
+  id: 7, utcDate: "2026-08-21T19:00:00Z", status: "FINISHED", matchday: 1,
+  competition: { id: 2021, name: "Giải thử" }, season: { startDate: "2026-08-21" },
+  homeTeam: { id: 1, name: "Đội A" }, awayTeam: { id: 2, name: "Đội B" },
+  score: { duration: "REGULAR", fullTime: { home: 3, away: 0 } },
+  ...over,
+});
+
+test("chuẩn hoá trận: mùa theo năm bắt đầu, tỉ số 90 phút", () => {
+  const m = mapMatch(match());
+  assert.deepEqual([m.provider_key, m.season_key, m.round, m.status, m.kickoff_at], ["7", "2026", "1", "finished", "2026-08-21T19:00:00.000Z"]);
+  assert.deepEqual([m.score, m.score_90], [{ home: 3, away: 0 }, { home: 3, away: 0 }]);
+  const later = mapMatch(match({ status: "TIMED", score: { duration: "REGULAR", fullTime: { home: null, away: null } } }));
+  assert.deepEqual([later.status, later.score, later.score_90], ["scheduled", null, null]);
+});
+
+test("trận luân lưu: tỉ số cuối tính hiệp phụ, không tính luân lưu", () => {
+  const m = mapMatch(match({ score: { duration: "PENALTY_SHOOTOUT", fullTime: { home: 6, away: 5 }, regularTime: { home: 1, away: 1 }, extraTime: { home: 1, away: 1 } } }));
+  assert.deepEqual([m.score, m.score_90], [{ home: 2, away: 2 }, { home: 1, away: 1 }]);
+});
+
+test("dữ liệu lạ thì báo lỗi, không đoán", () => {
+  assert.throws(() => mapMatch(match({ status: "MOI_LA" })), /Trạng thái lạ/);
+  assert.throws(() => mapMatch(match({ score: { duration: "REGULAR", fullTime: { home: null, away: null } } })), /Thiếu tỉ số/);
+  assert.throws(() => mapMatch(match({ score: { duration: "EXTRA_TIME", fullTime: { home: 2, away: 1 } } })), /Thiếu tỉ số/);
+});
+
+test("đội hình: vị trí chuẩn hoá, ngày sinh sai dạng thì để trống", () => {
+  const squad = mapSquad({ id: 1, name: "Đội A", squad: [
+    { id: 10, name: "Người Một", position: "Offence", dateOfBirth: "1999-02-03", nationality: "X" },
+    { id: 11, name: "Người Hai", position: "Libero", dateOfBirth: "1999", nationality: null },
+    { id: 12, name: "Người Ba", position: null, dateOfBirth: null, nationality: null },
+  ] });
+  assert.deepEqual(squad.players.map((p) => [p.key, p.position, p.born]), [["10", "forward", "1999-02-03"], ["11", null, null], ["12", null, null]]);
+});
+
+test("gọi đúng địa chỉ, qua cửa giới hạn; bị từ chối thì không gọi thêm", async () => {
+  const calls: string[] = [];
+  let waits = 0;
+  const make = (status: number, body: unknown) =>
+    createFootballDataOrg({
+      api_key: "khoa-thu",
+      acquire: async () => void waits++,
+      fetch: (async (url: string, init: RequestInit) => {
+        calls.push(`${url} ${(init.headers as Record<string, string>)["X-Auth-Token"]}`);
+        return new Response(JSON.stringify(body), { status });
+      }) as unknown as typeof fetch,
+    });
+  const ok = await make(200, { matches: [match()] }).matchesBySeason("PL", "2026");
+  assert.equal(calls[0], "https://api.football-data.org/v4/competitions/PL/matches?season=2026 khoa-thu");
+  assert.equal(ok.data.length, 1);
+  assert.equal(waits, 1);
+  await assert.rejects(make(200, { teams: "sai" }).squads("PL", "2026"), /không đúng dạng/);
+
+  const refused = make(429, {});
+  await assert.rejects(refused.squads("PL", "2026"), ProviderBlocked);
+  const before = calls.length;
+  await assert.rejects(refused.matchesBySeason("PL", "2026"), ProviderBlocked);
+  assert.equal(calls.length, before);
+});
