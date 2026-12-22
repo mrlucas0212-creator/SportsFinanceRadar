@@ -5,11 +5,14 @@ import type { ModelReasons } from "@/packages/engine/match/predict";
 import type { MysticReasons } from "@/packages/mystic/sports/match-reading";
 import type { Match, Team } from "./football-view";
 import type { Stake } from "./stakes-view";
+import { parseDate } from "@/packages/mystic/sports/athletes";
+import { ageOn, vietnamToday } from "@/packages/mystic/sports/day-reading";
 
 const SOURCE = "football-data-org";
 const LEAGUE = "premier-league";
 export type Position = "goalkeeper" | "defender" | "midfielder" | "forward";
-export type SquadPlayer = { slug: string; name: string; born: string | null; position: Position | null };
+/** `born` rỗng với người chưa đủ 18 tuổi; khi đó `minor_age` là số tuổi. Cả hai rỗng khi nguồn không có ngày sinh. */
+export type SquadPlayer = { slug: string; name: string; born: string | null; minor_age: number | null; position: Position | null };
 export type League = { season_id: number; season: string; teams: Team[]; matches: Match[]; attribution: string };
 export type PlayerRow = SquadPlayer & { born_source: string | null; team: Team | null; attribution: string };
 
@@ -44,32 +47,53 @@ export const getLeague = cache(async (): Promise<League | null> => {
   };
 });
 
-type PlayerCols = { id: number; slug: string; full_name: string; birth_date: string | null; birth_date_source: string | null; position: Position | null };
-const toPlayer = (p: PlayerCols): SquadPlayer => ({ slug: p.slug, name: p.full_name, born: p.birth_date, position: p.position });
+type PlayerCols = { id: number; slug: string; full_name: string; birth_date_source: string | null; position: Position | null };
+type Birth = { born: string | null; minor_age: number | null };
+const NO_BIRTH: Birth = { born: null, minor_age: null };
+const toPlayer = (p: PlayerCols, births: Map<number, Birth>): SquadPlayer => ({ slug: p.slug, name: p.full_name, ...(births.get(p.id) ?? NO_BIRTH), position: p.position });
+
+/**
+ * Ngày sinh đi qua view `player_births` (migration 0012): người chưa đủ 18 tuổi chỉ có số tuổi, cơ sở dữ liệu không trả ngày sinh.
+ * Khi view chưa có (0012 chưa chạy) thì đọc cột cũ và tự lọc, để trang không trống trong lúc chờ.
+ */
+async function getBirths(client: NonNullable<typeof db>, ids: number[]): Promise<Map<number, Birth>> {
+  if (ids.length === 0) return new Map();
+  const view = await client.from("player_births").select("player_id,birth_date,minor_age").in("player_id", ids).limit(1000);
+  if (!view.error) return new Map(view.data.map((r) => [Number(r.player_id), { born: r.birth_date as string | null, minor_age: r.minor_age as number | null }]));
+  if (view.error.code !== "PGRST205" && view.error.code !== "42P01") fail("ngày sinh", view.error.message);
+  const old = await client.from("players").select("id,birth_date").in("id", ids).not("birth_date", "is", null).limit(1000);
+  if (old.error) fail("ngày sinh", old.error.message);
+  const today = vietnamToday();
+  return new Map(old.data.map((r) => {
+    const age = ageOn(parseDate(String(r.birth_date)), today);
+    return [Number(r.id), age < 18 ? { born: null, minor_age: age } : { born: String(r.birth_date), minor_age: null }];
+  }));
+}
 
 export const getSquad = cache(async (seasonId: number, teamId: number): Promise<SquadPlayer[]> => {
   if (!db) return [];
   const { data, error } = await db
     .from("season_squads")
-    .select("player:players!inner(id,slug,full_name,birth_date,birth_date_source,position)")
+    .select("player:players!inner(id,slug,full_name,birth_date_source,position)")
     .eq("season_id", seasonId)
     .eq("team_id", teamId)
     .eq("is_current", true)
     .overrideTypes<{ player: PlayerCols }[], { merge: false }>();
   if (error) fail("đội hình", error.message);
-  return data.map((r) => toPlayer(r.player)).sort((a, b) => a.name.localeCompare(b.name));
+  const births = await getBirths(db, data.map((r) => r.player.id));
+  return data.map((r) => toPlayer(r.player, births)).sort((a, b) => a.name.localeCompare(b.name));
 });
 
 export const getPlayer = cache(async (slug: string): Promise<PlayerRow | null> => {
   const league = await getLeague();
   if (!db || !league) return null;
-  const { data, error } = await db.from("players").select("id,slug,full_name,birth_date,birth_date_source,position").eq("slug", slug).maybeSingle().overrideTypes<PlayerCols, { merge: false }>();
+  const { data, error } = await db.from("players").select("id,slug,full_name,birth_date_source,position").eq("slug", slug).maybeSingle().overrideTypes<PlayerCols, { merge: false }>();
   if (error) fail("cầu thủ", error.message);
   if (!data) return null;
   const { data: squad, error: e } = await db.from("season_squads").select("team_id").eq("season_id", league.season_id).eq("player_id", data.id).eq("is_current", true)
     .order("first_seen_at", { ascending: false }).limit(1);
   if (e) fail("đội của cầu thủ", e.message);
-  return { ...toPlayer(data), born_source: data.birth_date_source, team: league.teams.find((t) => t.id === Number(squad[0]?.team_id)) ?? null, attribution: league.attribution };
+  return { ...toPlayer(data, await getBirths(db, [data.id])), born_source: data.birth_date_source, team: league.teams.find((t) => t.id === Number(squad[0]?.team_id)) ?? null, attribution: league.attribution };
 });
 
 /** Mọi cầu thủ đang có trong đội hình mùa này, cho sitemap. PostgREST trả tối đa 1.000 dòng mỗi lượt. */
