@@ -108,6 +108,14 @@ type Words = {
   indexHelp: string;
   indexNote: string;
   method: string;
+  scheduleTitle: string;
+  scheduleIntro: (n: number) => string;
+  hardest: string;
+  easiest: string;
+  opponents: string;
+  next: string;
+  home: string;
+  away: string;
 };
 
 const WORDS: Record<Locale, Words> = {
@@ -134,6 +142,9 @@ const WORDS: Record<Locale, Words> = {
     indexHelp: "Dùng phím mũi tên trái phải để xem từng mốc.",
     indexNote: "Lucas Index là sức mạnh ước tính của đội, cập nhật sau mỗi kết quả. Trung bình giải quanh 1500; cao hơn là mạnh hơn.",
     method: "Cách tính",
+    scheduleTitle: "Lịch sắp tới: ai khó, ai nhẹ",
+    scheduleIntro: (n) => `Lucas Index trung bình của đối thủ trong ${n} trận sắp tới của mỗi đội. Chưa tính lợi thế sân nhà.`,
+    hardest: "Lịch khó nhất", easiest: "Lịch nhẹ nhất", opponents: "Đối thủ sắp tới", next: "Đối thủ sắp tới và Lucas Index của họ", home: "sân nhà", away: "sân khách",
   },
   en: {
     thresholdsTitle: "Points targets",
@@ -158,6 +169,9 @@ const WORDS: Record<Locale, Words> = {
     indexHelp: "Use the left and right arrow keys to step through the readings.",
     indexNote: "The Lucas Index is the team's estimated strength, updated after every result. The league average sits around 1500; higher is stronger.",
     method: "How it is calculated",
+    scheduleTitle: "The run ahead: who has it hard",
+    scheduleIntro: (n) => `Average Lucas Index of each team's next ${n} opponents. Home advantage is not included.`,
+    hardest: "Hardest runs", easiest: "Easiest runs", opponents: "Next opponents", next: "Next opponents and their Lucas Index", home: "home", away: "away",
   },
 };
 
