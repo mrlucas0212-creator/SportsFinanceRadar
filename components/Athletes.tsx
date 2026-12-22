@@ -44,8 +44,8 @@ async function load(slug: string): Promise<Profile> {
       player: row?.born === athlete.born ? row : null };
   }
   if (!row) notFound();
-  return { slug, name: row.name, sport: "football", born: row.born, comparable: false, minor_age: null, player: row,
-    born_source: row.born_source === "football-data-org" ? { name: "football-data.org", url: "https://www.football-data.org" } : null };
+  return { slug, name: row.name, sport: "football", born: row.born, comparable: false, minor_age: row.minor_age, player: row,
+    born_source: row.born && row.born_source === "football-data-org" ? { name: "football-data.org", url: "https://www.football-data.org" } : null };
 }
 
 export const athleteSlugs = (locale: Locale) => ATHLETES.map((a) => ({ locale, slug: athleteSlug(a) }));

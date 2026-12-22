@@ -231,10 +231,12 @@ export async function TeamView({ locale, slug }: { locale: Locale; slug: string 
   );
 }
 
+const ageOf = (p: SquadPlayer, today: ReturnType<typeof vietnamToday>) => (p.born ? ageOn(parseDate(p.born), today) : p.minor_age);
+
 function Squad({ squad, locale }: { squad: SquadPlayer[]; locale: Locale }) {
   const text = footballText(locale);
   const today = vietnamToday();
-  const ages = squadAges(squad.flatMap((p) => (p.born ? [{ name: p.name, age: ageOn(parseDate(p.born), today) }] : [])));
+  const ages = squadAges(squad.flatMap((p) => { const age = ageOf(p, today); return age === null ? [] : [{ name: p.name, age }]; }));
   const groups = (["goalkeeper", "defender", "midfielder", "forward", "unknown"] as const)
     .map((key) => ({ key, players: squad.filter((p) => (p.position ?? "unknown") === key) }))
     .filter((g) => g.players.length > 0);
@@ -258,7 +260,7 @@ function Squad({ squad, locale }: { squad: SquadPlayer[]; locale: Locale }) {
                   <Link href={athletePath(locale, p.slug)} className="font-semibold hover:underline">
                     {p.name}
                   </Link>
-                  {p.born && <span className="shrink-0 text-neutral-600">{text.age(ageOn(parseDate(p.born), today))}</span>}
+                  {ageOf(p, today) !== null && <span className="shrink-0 text-neutral-600">{text.age(ageOf(p, today)!)}</span>}
                 </li>
               ))}
             </ul>

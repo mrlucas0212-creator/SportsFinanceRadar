@@ -50,6 +50,11 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 
 - `lib/match-story.ts` ghép đoạn tóm tắt trang trận từ khuôn câu, chỉ điền số đã có trên trang (vị trí, phong độ, dự đoán đã khoá, độ quan trọng; sau trận: kết quả và mô hình đã nói gì). Không AI. Thiếu dữ kiện thì bỏ câu; không thêm nhận xét hay tính từ đánh giá.
 
+## Ngày sinh
+
+- Người ngoài không đọc được cột `players.birth_date` (migration 0012). Trang đọc qua view `player_births`: người đã đủ 18 tuổi có ngày sinh, người chưa đủ chỉ có `minor_age`. Worker dùng service_role nên vẫn đọc cột gốc.
+- Đừng thêm cột nào suy ra được ngày sinh của người chưa đủ 18 tuổi vào view hay bảng công khai.
+
 ## Dữ liệu dẫn xuất
 
 - Con số tính thêm từ dữ liệu đã nạp phải dựng lại được và ghi rõ trên trang là do Lucas Sport tính. Tài chính: `packages/engine/finance/stats.ts` (vị trí trong giai đoạn, độ biến động) và `lib/indicator-stats.ts` (câu chữ). Bóng đá: `restDays` (chỉ biết trận của giải), `squadAges`.
