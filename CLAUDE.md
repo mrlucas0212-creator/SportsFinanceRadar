@@ -40,6 +40,12 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 - Dự đoán của mô hình chưa công khai (`shadow`) không vào sổ cái.
 - `score_predictions()` (migration 0010) chấm dự đoán khi trận kết thúc; `prediction_score_totals` là bảng cộng dồn theo nguồn.
 
+## Độ quan trọng của trận
+
+- `simulateSeasonStakes` (engine) đếm riêng theo kết quả của các trận sắp đá trong cùng lần mô phỏng mùa; việc dự báo mùa ghi vào `match_stakes` (migration 0011) cho các trận trong mười ngày tới.
+- `lib/stakes-view.ts` đổi thành câu chữ; bỏ nhánh dưới 300 lần mô phỏng và chênh lệch dưới 3 điểm phần trăm.
+- Con số là xác suất có điều kiện (gồm cả tín hiệu về sức mạnh đội), không phải riêng tác động của ba điểm; lời chú thích trên trang phải giữ ý này.
+
 ## Quy tắc
 
 - Repo **công khai**: không commit khoá, `.env.local`, dữ liệu người dùng. Mã ước lượng tham số mô hình, tham số đã ước lượng và tài liệu kế hoạch cũng không để ở đây. Không dùng khoá `service_role` ở web.

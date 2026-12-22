@@ -5,8 +5,9 @@ import type { ReactNode } from "react";
 import { Form, Notes } from "@/components/Football";
 import { methodPath, methodText } from "@/lib/method-text";
 import { LocalTime } from "@/components/LocalTime";
+import { MatchStakes } from "@/components/Stakes";
 import { athletePath, athleteText } from "@/lib/athlete-text";
-import { getLeague, getMatchModel, getPredictions, type ModelPrediction, type MysticPrediction } from "@/lib/football";
+import { getLeague, getMatchModel, getMatchStakes, getPredictions, type ModelPrediction, type MysticPrediction } from "@/lib/football";
 import { footballText } from "@/lib/football-text";
 import { alternatesOf, isAwaiting, leaguePath, schedule, teamPath, type Match, type Team } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
@@ -72,7 +73,7 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
   const { league, match, home, away } = await find(locale, slug);
   const text = matchText(locale);
   const football = footballText(locale);
-  const [predictions, model] = await Promise.all([getPredictions([match.id]), getMatchModel()]);
+  const [predictions, model, worth] = await Promise.all([getPredictions([match.id]), getMatchModel(), getMatchStakes([match.id])]);
   const { model: forecast = null, mystic = null } = predictions.get(match.id) ?? {};
   const names = { home: home.short_name, away: away.short_name };
   const prior = before(league.matches, match);
@@ -126,6 +127,7 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
         ) : (
           <p className="mt-4">{started ? text.modelMissed : text.modelPending}</p>
         )}
+        <MatchStakes match={match} rows={worth.stakes.get(match.id) ?? []} iterations={worth.iterations} teams={league.teams} locale={locale} />
       </Layer>
 
       <Layer id="huyen-hoc" title={text.layers.mystic}>
