@@ -23,3 +23,9 @@ export function ageOn(birth: SolarDate, on: SolarDate): number {
   const hadBirthday = on.month > birth.month || (on.month === birth.month && on.day >= birth.day);
   return on.year - birth.year - (hadBirthday ? 0 : 1);
 }
+
+/** Ngày hôm nay theo giờ Việt Nam, để trang VI và EN cùng một "hôm nay". */
+export function vietnamToday(now = new Date()): SolarDate {
+  const [year, month, day] = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(now).split("-").map(Number);
+  return { year: year!, month: month!, day: day! };
+}
