@@ -12,6 +12,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
+    "check:db": "node --experimental-strip-types worker/jobs/check-db.ts",
     "ingest:finance": "node --experimental-strip-types worker/jobs/run-finance.ts",
     "test": "node --experimental-strip-types --test \"{lib,packages,worker}/**/*.test.ts\""
   },
