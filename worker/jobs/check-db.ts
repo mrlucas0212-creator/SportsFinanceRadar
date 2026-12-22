@@ -49,6 +49,12 @@ for (const table of PRIVATE) {
   report(error?.code === DENIED, `kín ingest_squad(): ${error?.code === DENIED ? "người ngoài bị từ chối" : (error?.message ?? "NGƯỜI NGOÀI GỌI ĐƯỢC")}`);
 }
 {
+  const { error } = await db.rpc("record_season_forecast", { p_season_id: 0, p_model_version_id: 0, p_seed: 0, p_iterations: 1, p_inputs_hash: "", p_rows: [] });
+  report(error?.code === DENIED, `kín record_season_forecast(): ${error?.code === DENIED ? "người ngoài bị từ chối" : (error?.message ?? "NGƯỜI NGOÀI GỌI ĐƯỢC")}`);
+  const { data } = await db.from("seasons").select("rules_source_url").not("rules", "is", null);
+  report((data?.length ?? 0) > 0, `0008 luật giải có nguồn: ${data?.map((s) => s.rules_source_url).join(", ") || "chưa có"}`);
+}
+{
   const { data } = await db.from("data_sources").select("key").eq("may_display", true).order("key");
   const shown = (data ?? []).map((s) => s.key).join(", ");
   report(shown === "bls, ecb, football-data-org, nyfed", `0006–0007 nguồn được hiện: ${shown || "chưa có"}`);
