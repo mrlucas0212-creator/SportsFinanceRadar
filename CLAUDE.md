@@ -14,6 +14,7 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 - `packages/mystic/sports/`: Lá số fan và danh sách vận động viên (ngày sinh từ Wikidata, mỗi người một ngày duy nhất có nguồn). Trang ở `la-so-fan` và `fan-chart`, chữ ở `lib/fan-text.ts`; tính trong trình duyệt, ngày sinh không được rời máy người xem, không đưa vào URL, log hay bộ nhớ trình duyệt
 - Trang vận động viên ở `van-dong-vien` và `athletes` (`components/Athletes.tsx`, chữ ở `lib/athlete-text.ts`): lớp Số liệu và lớp Huyền học luôn tách nhãn; huyền học chỉ nói tập quán, không mô tả con người thật và không đoán phong độ
 - `worker/ingest/`: kiểu chuẩn hoá, giới hạn tốc độ, bộ chuyển đổi API-Football. Mọi lời gọi tới nhà cung cấp, kể cả gọi thử, phải đi qua bộ giới hạn; không gọi bằng `curl`
+- `worker/ingest/football-data-org/`: lịch, kết quả và đội hình kèm ngày sinh của 12 giải (gói miễn phí). Bắt buộc ghi nguồn; không dùng huy hiệu đội; chưa được duyệt hiển thị thì chỉ nạp, không hiện
 - `worker/ingest/official/`: nguồn tài chính chính thức, đọc không cần khoá (ECB, Fed New York, BLS, World Bank)
 - `worker/jobs/`: việc chạy theo lịch. `npm run ingest:finance` nạp số tài chính, GitHub Actions gọi mỗi ngày (`nap-so-tai-chinh.yml`), khoá nằm trong secrets của repo
 - `npm run check:db`: kiểm Supabase đã chạy đủ migration và khoá quyền đúng chưa, chỉ dùng khoá công khai; thêm migration thì thêm dòng kiểm
