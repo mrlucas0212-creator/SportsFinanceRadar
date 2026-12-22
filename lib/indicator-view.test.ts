@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { financeAlternates, formatPeriod, formatValue, niceTicks, pointYearAgo, withUnit, yearOnYear } from "./indicator-view.ts";
+import { financeAlternates, formatPeriod, formatValue, linePath, niceTicks, pointYearAgo, withUnit, yearOnYear } from "./indicator-view.ts";
 
 test("so với cùng kỳ: thiếu một kỳ thì bỏ, không nội suy", () => {
   const out = yearOnYear([
@@ -32,4 +32,13 @@ test("cách viết số và kỳ theo ngôn ngữ", () => {
   assert.equal(formatPeriod("2026-11-01", "monthly", "en"), "November 2026");
   assert.equal(formatPeriod("2026-12-18", "daily", "vi"), "18/12/2026");
   assert.equal(financeAlternates("en", { slug_vi: "a", slug_en: "b" }).languages.vi, "/vi/tai-chinh/a");
+});
+
+test("đường biểu đồ đứt ở chỗ thiếu số, kỳ đứng lẻ được vẽ chấm", () => {
+  const months = ["2026-01-01", "2026-02-01", "2026-04-01", "2026-06-01"].map((period, i) => ({ period, value: i }));
+  const { d, alone, x, y } = linePath(months, "monthly", 0, 3);
+  assert.equal(d.match(/M/g)!.length, 3);
+  assert.deepEqual(alone, [2, 3]);
+  assert.deepEqual([x(0), x(3), y(0), y(3)], [0, 100, 100, 0]);
+  assert.ok(!linePath(months.map((m) => ({ ...m, value: 5 })), "monthly", 5, 5).d.includes("NaN"), "chuỗi phẳng không chia cho 0");
 });
