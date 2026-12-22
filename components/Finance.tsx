@@ -43,7 +43,7 @@ function Sparkline({ points, indicator }: Pick<IndicatorData, "points" | "indica
 
 function IndicatorCards({ items, locale }: { items: IndicatorData[]; locale: Locale }) {
   const text = t(locale).finance;
-  const notices = new Set(items.flatMap(({ indicator: i }) => i.source.attribution ?? []));
+  const notices = new Set(items.flatMap(({ indicator: i, derived }) => (derived?.sources ?? [i.source]).flatMap((s) => s.attribution ?? [])));
   return (
     <>
     <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
@@ -131,7 +131,7 @@ export async function FinanceList({ locale }: { locale: Locale }) {
 }
 
 export async function IndicatorView({ locale, slug }: { locale: Locale; slug: string }) {
-  const { indicator: i, points, fetched_at, mode } = await find(locale, slug);
+  const { indicator: i, points, fetched_at, mode, derived } = await find(locale, slug);
   const text = t(locale).finance;
   const last = points.at(-1)!;
   const before = points.at(-2)!;
@@ -203,14 +203,24 @@ export async function IndicatorView({ locale, slug }: { locale: Locale; slug: st
       </details>
       <footer className="mt-8 space-y-2 border-t border-neutral-200 pt-4 text-sm text-neutral-600">
         <p>
-          {text.source}: {i.source.name} (<a href={i.source.terms_url} className="underline">{text.terms}</a>). {text.fetched}{" "}
+          {text.source}:{" "}
+          {(derived?.sources ?? [i.source]).map((s, k) => (
+            <span key={s.name}>
+              {k > 0 && "; "}
+              {s.name} (<a href={s.terms_url} className="underline">{text.terms}</a>)
+            </span>
+          ))}
+          . {text.fetched}{" "}
           <time dateTime={fetched_at}>
             {new Intl.DateTimeFormat(locale, { dateStyle: "short", timeStyle: "short", timeZone: "UTC" }).format(new Date(fetched_at))} UTC
           </time>
           .
         </p>
         {i.transform === "yoy" && <p>{text.computed}</p>}
-        {i.source.attribution && <p lang="en">{i.source.attribution}</p>}
+        {derived && <p>{text.derived}</p>}
+        {(derived?.sources ?? [i.source]).flatMap((s) => s.attribution ?? []).map((a) => (
+          <p key={a} lang="en">{a}</p>
+        ))}
         <p>{text.disclaimer}</p>
       </footer>
     </article>
