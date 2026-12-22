@@ -5,7 +5,7 @@ import { parseDate } from "../../packages/mystic/sports/athletes.ts";
 import { localDate, matchReading, type MysticReasons, type SquadMember } from "../../packages/mystic/sports/match-reading.ts";
 import { ProviderBlocked } from "../ingest/api-football/client.ts";
 import type { createFootballDataOrg } from "../ingest/football-data-org/client.ts";
-import { COMPETITIONS } from "./ingest-football.ts";
+import { COMPETITIONS, type Competition } from "./ingest-football.ts";
 import type { JobStore } from "./ingest-finance.ts";
 
 export type DbMatch = {
@@ -43,6 +43,8 @@ export type PredictStore = JobStore & {
 export type PredictDeps = {
   store: PredictStore;
   provider: Pick<ReturnType<typeof createFootballDataOrg>, "name" | "matchesBySeason">;
+  /** Mặc định là mọi giải trong `COMPETITIONS`; nơi chạy thật chỉ đưa các giải đã khai báo. */
+  competitions?: readonly Competition[];
   /** Khoá dự đoán khi còn chừng này giờ tới giờ bóng lăn. Khoá muộn để tính được kết quả mới nhất. */
   window_hours?: number;
   now?: () => number;
@@ -64,7 +66,7 @@ const shares = (p: { p_home: number; p_draw: number; p_away: number }) => {
 export async function loadPast(
   store: Pick<PredictStore, "teamKeys">,
   provider: PredictDeps["provider"],
-  c: (typeof COMPETITIONS)[number],
+  c: Competition,
 ): Promise<SeasonHistory[]> {
   const keys = await store.teamKeys(provider.name);
   const outsiders = new Map<string, number>();
@@ -97,17 +99,17 @@ export function currentSeason(all: DbMatch[]): SeasonHistory {
   };
 }
 
-export async function loadSeasons(store: Pick<PredictStore, "teamKeys">, provider: PredictDeps["provider"], c: (typeof COMPETITIONS)[number], all: DbMatch[]): Promise<SeasonHistory[]> {
+export async function loadSeasons(store: Pick<PredictStore, "teamKeys">, provider: PredictDeps["provider"], c: Competition, all: DbMatch[]): Promise<SeasonHistory[]> {
   return [...(await loadPast(store, provider, c)), currentSeason(all)];
 }
 
 /** Khoá dự đoán của mô hình và bài đọc ngày cho các trận sắp đá. Mỗi trận, mỗi nguồn chỉ khoá một lần. */
 export async function predictMatches(deps: PredictDeps): Promise<{ failures: string[]; warnings: string[] }> {
-  const { store, provider, window_hours = 48, now = Date.now, log = console.log } = deps;
+  const { store, provider, competitions = COMPETITIONS, window_hours = 48, now = Date.now, log = console.log } = deps;
   const failures: string[] = [];
   const warnings: string[] = [];
 
-  for (const c of COMPETITIONS) {
+  for (const c of competitions) {
     const seasonId = await store.seasonId(provider.name, c.key);
     if (seasonId === null) {
       failures.push(`predict:${c.code}: chưa khai báo mùa ${c.key}`);

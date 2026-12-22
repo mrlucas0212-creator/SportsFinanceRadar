@@ -163,7 +163,7 @@ const latestRatings = (points: { team_id: number; as_of: string; rating: number 
 export async function teamProfile(league: League, teamId: number, locale: Locale) {
   const ids = league.teams.map((t) => t.id);
   const [ratings, forecast, summary] = await Promise.all([getRatings(ids), getSeasonForecast(league.season_id), getSeasonSummary(league.season_id)]);
-  const row = standings(league.teams, league.matches).find((r) => r.team_id === teamId)!;
+  const row = standings(league.teams, league.matches, league.tiebreakers).find((r) => r.team_id === teamId)!;
   const schedule = schedules(league.matches, latestRatings(ratings)).find((s) => s.team_id === teamId) ?? null;
   const odds = forecast?.teams.find((t) => t.team_id === teamId) ?? null;
   const sentences = teamStory(locale, {

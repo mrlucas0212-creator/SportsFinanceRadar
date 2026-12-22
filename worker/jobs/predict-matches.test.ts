@@ -1,7 +1,11 @@
+import { COMPETITIONS } from "./ingest-football.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createFootballDataOrg } from "../ingest/football-data-org/client.ts";
 import { predictMatches, type DbMatch, type PredictionRow, type PredictStore } from "./predict-matches.ts";
+
+/** Các bài thử chạy với một giải; nhiều giải có bài riêng. */
+const ONE = COMPETITIONS.slice(0, 1);
 
 // Đội, cầu thủ, tỉ số và tham số đều là giả.
 const HOUR = 3_600_000;
@@ -36,7 +40,7 @@ function setup(options: { model?: boolean; fail?: boolean } = {}) {
     lock: async (rows) => void state.locked.push(...rows),
   };
   const fetcher = (async (u: string) => (state.calls++, options.fail ? new Response("", { status: 500 }) : new Response(JSON.stringify(season(Number(new URL(u).searchParams.get("season"))))))) as unknown as typeof fetch;
-  const run = () => predictMatches({ store, now: () => state.now, log: () => {}, provider: createFootballDataOrg({ api_key: "k", acquire: async () => {}, fetch: fetcher }) });
+  const run = () => predictMatches({ competitions: ONE, store, now: () => state.now, log: () => {}, provider: createFootballDataOrg({ api_key: "k", acquire: async () => {}, fetch: fetcher }) });
   return { run, state };
 }
 

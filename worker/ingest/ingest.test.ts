@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createApiFootball, ProviderBlocked } from "./api-football/client.ts";
 import { mapEvents, mapLineups, mapMatch, type ApiFixture } from "./api-football/map.ts";
+import { rememberSeasons } from "./football-data-org/client.ts";
 import { createRateLimiter, QuotaExceeded, type Clock } from "./rate-limiter.ts";
 
 // Trận, đội và cầu thủ dưới đây là bịa; chỉ hình dạng dữ liệu giống API thật.
@@ -92,4 +93,24 @@ test("chuẩn hoá sự kiện và đội hình", () => {
   assert.deepEqual(mapEvents(x).map((e) => e.type), ["goal", "own_goal", "red", "sub"]);
   assert.deepEqual(mapEvents(x)[0], { minute: 90, extra_minute: 3, type: "goal", team_key: "10", player: { key: null, name: "Người Mẫu" } });
   assert.deepEqual(mapLineups(x)[0]!.players.map((p) => [p.key, p.is_starter]), [["1", true], [null, false]]);
+});
+
+test("mỗi (giải, mùa) chỉ hỏi nguồn một lần trong một lượt chạy; lời gọi hỏng thì hỏi lại", async () => {
+  let calls = 0;
+  let broken = true;
+  const provider = rememberSeasons({
+    name: "x",
+    async matchesBySeason(competition: string, season: string) {
+      calls += 1;
+      if (competition === "SA" && broken) throw new Error("hỏng");
+      return `${competition}:${season}`;
+    },
+  });
+  assert.deepEqual(await Promise.all([provider.matchesBySeason("PL", "2023"), provider.matchesBySeason("PL", "2023"), provider.matchesBySeason("PL", "2024")]), ["PL:2023", "PL:2023", "PL:2024"]);
+  assert.equal(calls, 2);
+  await assert.rejects(provider.matchesBySeason("SA", "2023"));
+  broken = false;
+  assert.equal(await provider.matchesBySeason("SA", "2023"), "SA:2023");
+  assert.equal(calls, 4);
+  assert.equal(provider.name, "x");
 });

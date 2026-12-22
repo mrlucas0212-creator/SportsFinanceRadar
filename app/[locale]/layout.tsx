@@ -4,12 +4,13 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { athletePath, athleteText } from "@/lib/athlete-text";
 import { fanPath, fanText } from "@/lib/fan-text";
-import { footballText } from "@/lib/football-text";
 import { INFO_PAGES, infoPath, infoText } from "@/lib/info-text";
 import { glossaryPath, glossaryText } from "@/lib/glossary";
 import { methodPath, methodText } from "@/lib/method-text";
 import { scoreboardPath, scoreboardText } from "@/lib/scoreboard-view";
-import { leaguePath } from "@/lib/football-view";
+import { getLeagues } from "@/lib/football";
+import { footballText } from "@/lib/football-text";
+import { leagueInfo, leaguePath } from "@/lib/leagues";
 import { DEFAULT_LOCALE, isLocale, LOCALES, t } from "@/lib/i18n";
 import { financePath } from "@/lib/indicator-view";
 import { getCategories, isIndexable, isSample } from "@/lib/posts";
@@ -47,7 +48,7 @@ export default async function RootLayout({ children, params }: Props) {
   const locale = await resolveLocale(params);
   const text = t(locale);
   // Bài viết và chuyên mục hiện chỉ có tiếng Việt.
-  const categories = locale === "vi" ? await getCategories() : [];
+  const [categories, leagues] = await Promise.all([locale === "vi" ? getCategories() : [], getLeagues()]);
   return (
     <html lang={locale} className={font.variable}>
       <body className="flex min-h-screen flex-col bg-white font-sans text-neutral-900 antialiased">
@@ -65,9 +66,6 @@ export default async function RootLayout({ children, params }: Props) {
                   {c.name}
                 </Link>
               ))}
-              <Link href={leaguePath(locale)} className="py-1 font-semibold hover:text-red-700">
-                {footballText(locale).league}
-              </Link>
               <Link href={financePath(locale)} className="py-1 font-semibold hover:text-red-700">
                 {text.finance.title}
               </Link>
@@ -92,6 +90,15 @@ export default async function RootLayout({ children, params }: Props) {
               ))}
             </nav>
           </div>
+          {leagues.length > 0 && (
+            <nav aria-label={footballText(locale).allLeagues} className="mx-auto flex max-w-6xl flex-wrap gap-x-5 px-4 pb-3 text-sm">
+              {leagues.map((l) => (
+                <Link key={l.key} href={leaguePath(locale, l.key)} className="py-1 font-semibold text-neutral-700 hover:text-red-700">
+                  {leagueInfo(l.key).name[locale]}
+                </Link>
+              ))}
+            </nav>
+          )}
         </header>
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
         <footer className="border-t border-neutral-200 px-4 py-6 text-center text-sm text-neutral-600">

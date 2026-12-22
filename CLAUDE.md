@@ -63,6 +63,13 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 - Trang Bảng điểm (`components/Scoreboard.tsx`, `lib/scoreboard-view.ts`): bảng chính thức chỉ gồm dự đoán đã khoá; phần kiểm lại, hiệu chuẩn, kết quả bất ngờ và điểm kỳ vọng dùng xác suất tính lại.
 - Mô hình và huyền học luôn chấm riêng, cùng thước đo. Không gộp, không "tối ưu" huyền học theo kết quả.
 
+## Nhiều giải bóng đá
+
+- Thêm một giải cần ba chỗ: `LEAGUES` trong `lib/leagues.ts` (web), `COMPETITIONS` trong `worker/jobs/ingest-football.ts` (nạp), và một migration khai báo giải, mùa, mã mùa của nguồn. Giải chưa có trong cơ sở dữ liệu thì worker bỏ qua và trang không hiện giải đó.
+- `getLeague(key)` cho một giải, `getLeagues()` cho mọi giải có dữ liệu. Trang đội, trận, cầu thủ tự tìm giải của mình; đừng giả định chỉ có Ngoại hạng Anh.
+- Dự báo cả mùa chỉ chạy khi `seasons.rules` đã có và điều lệ đã được đọc từ nguồn chính thức (`rules_source_url`, `rules_verified_at`). Không điền điều lệ theo trí nhớ.
+- Trước khi dùng mô hình cho giải mới: chạy `fit/kiem-nam-giai.ts` (kho riêng) và chỉ bật khi mô hình thắng mốc tần suất.
+
 ## Thuật ngữ
 
 - `lib/glossary.ts` giữ toàn bộ thuật ngữ (hai ngôn ngữ viết riêng). Thêm thuật ngữ: thêm một mục vào `TERMS` với `related` trỏ tới mã có thật; bài thử kiểm trùng mã, trùng đường dẫn và liên kết chéo.

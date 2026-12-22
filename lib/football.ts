@@ -4,6 +4,8 @@ import { db, fail } from "./db";
 import type { ModelReasons } from "@/packages/engine/match/predict";
 import type { MysticReasons } from "@/packages/mystic/sports/match-reading";
 import type { Match, Team } from "./football-view";
+import { TIEBREAKERS, type Tiebreaker } from "../packages/engine/rules/league";
+import { DEFAULT_LEAGUE, LEAGUES, type LeagueKey } from "./leagues";
 import type { Expectation, Total } from "./scoreboard-view";
 import type { Stake } from "./stakes-view";
 import type { RankPoints, RatingPoint, Slot, TeamRanks } from "./summary-view";
@@ -11,19 +13,19 @@ import { parseDate } from "@/packages/mystic/sports/athletes";
 import { ageOn, vietnamToday } from "@/packages/mystic/sports/day-reading";
 
 const SOURCE = "football-data-org";
-const LEAGUE = "premier-league";
 export type Position = "goalkeeper" | "defender" | "midfielder" | "forward";
 /** `born` rỗng với người chưa đủ 18 tuổi; khi đó `minor_age` là số tuổi. Cả hai rỗng khi nguồn không có ngày sinh. */
 export type SquadPlayer = { slug: string; name: string; born: string | null; minor_age: number | null; position: Position | null };
-export type League = { season_id: number; season: string; teams: Team[]; matches: Match[]; attribution: string };
+/** `tiebreakers`: thứ tự khi bằng điểm theo điều lệ đã khai báo; null khi mùa chưa có điều lệ. */
+export type League = { key: LeagueKey; season_id: number; season: string; teams: Team[]; matches: Match[]; attribution: string; tiebreakers: Tiebreaker[] | null };
 export type PlayerRow = SquadPlayer & { born_source: string | null; team: Team | null; attribution: string };
 
 /** null = chưa nối cơ sở dữ liệu, chưa khai báo giải, hoặc nguồn chưa được duyệt hiển thị. Không có dữ liệu mẫu: không bịa tỉ số. */
-export const getLeague = cache(async (): Promise<League | null> => {
+export const getLeague = cache(async (key: LeagueKey = DEFAULT_LEAGUE): Promise<League | null> => {
   if (!db) return null;
   const [source, season] = await Promise.all([
     db.from("data_sources").select("attribution").eq("key", SOURCE).eq("may_display", true).maybeSingle(),
-    db.from("seasons").select("id,label,competitions!inner(slug_en)").eq("competitions.slug_en", LEAGUE).lte("start_date", new Date().toISOString().slice(0, 10)).order("start_date", { ascending: false }).limit(1).maybeSingle(), // mùa đã bắt đầu gần nhất: khai báo trước mùa sau không làm trống trang
+    db.from("seasons").select("id,label,rules,competitions!inner(slug_en)").eq("competitions.slug_en", key).lte("start_date", new Date().toISOString().slice(0, 10)).order("start_date", { ascending: false }).limit(1).maybeSingle(), // mùa đã bắt đầu gần nhất: khai báo trước mùa sau không làm trống trang
   ]);
   if (source.error) fail("nguồn dữ liệu", source.error.message);
   if (season.error) fail("mùa giải", season.error.message);
@@ -40,7 +42,10 @@ export const getLeague = cache(async (): Promise<League | null> => {
   if (ids.length === 0) return null;
   const teams = await db.from("teams").select("id,slug_en,name_en,short_name").in("id", ids).order("name_en");
   if (teams.error) fail("đội bóng", teams.error.message);
+  const order = (season.data.rules as { tiebreakers?: unknown } | null)?.tiebreakers;
   return {
+    key,
+    tiebreakers: Array.isArray(order) ? order.filter((v): v is Tiebreaker => TIEBREAKERS.some((known) => known === v)) : null,
     season_id: Number(season.data.id),
     season: String(season.data.label),
     teams: teams.data.map((t) => ({ id: Number(t.id), slug: String(t.slug_en), name: String(t.name_en), short_name: String(t.short_name ?? t.name_en) })),
@@ -48,6 +53,9 @@ export const getLeague = cache(async (): Promise<League | null> => {
     attribution: String(source.data.attribution),
   };
 });
+
+/** Mọi giải đã khai báo và có trận, theo thứ tự trong `LEAGUES`. */
+export const getLeagues = cache(async (): Promise<League[]> => (await Promise.all(LEAGUES.map((l) => getLeague(l.key)))).filter((l) => l !== null));
 
 type PlayerCols = { id: number; slug: string; full_name: string; birth_date_source: string | null; position: Position | null };
 type Birth = { born: string | null; minor_age: number | null };
@@ -87,25 +95,28 @@ export const getSquad = cache(async (seasonId: number, teamId: number): Promise<
 });
 
 export const getPlayer = cache(async (slug: string): Promise<PlayerRow | null> => {
-  const league = await getLeague();
-  if (!db || !league) return null;
+  const leagues = await getLeagues();
+  if (!db || leagues.length === 0) return null;
   const { data, error } = await db.from("players").select("id,slug,full_name,birth_date_source,position").eq("slug", slug).maybeSingle().overrideTypes<PlayerCols, { merge: false }>();
   if (error) fail("cầu thủ", error.message);
   if (!data) return null;
-  const { data: squad, error: e } = await db.from("season_squads").select("team_id").eq("season_id", league.season_id).eq("player_id", data.id).eq("is_current", true)
+  const { data: squad, error: e } = await db.from("season_squads").select("team_id").in("season_id", leagues.map((l) => l.season_id)).eq("player_id", data.id).eq("is_current", true)
     .order("first_seen_at", { ascending: false }).limit(1);
   if (e) fail("đội của cầu thủ", e.message);
-  return { ...toPlayer(data, await getBirths(db, [data.id])), born_source: data.birth_date_source, team: league.teams.find((t) => t.id === Number(squad[0]?.team_id)) ?? null, attribution: league.attribution };
+  return { ...toPlayer(data, await getBirths(db, [data.id])), born_source: data.birth_date_source, team: leagues.flatMap((l) => l.teams).find((t) => t.id === Number(squad[0]?.team_id)) ?? null, attribution: leagues[0]!.attribution };
 });
 
 /** Mọi cầu thủ đang có trong đội hình mùa này, cho sitemap. PostgREST trả tối đa 1.000 dòng mỗi lượt. */
 export async function getPlayerSlugs(): Promise<string[]> {
-  const league = await getLeague();
-  if (!db || !league) return [];
-  const { data, error } = await db.from("season_squads").select("player:players!inner(slug)").eq("season_id", league.season_id).eq("is_current", true).limit(1000)
-    .overrideTypes<{ player: { slug: string } }[], { merge: false }>();
-  if (error) fail("danh sách cầu thủ", error.message);
-  return data.map((r) => r.player.slug);
+  const client = db;
+  if (!client) return [];
+  const lists = await Promise.all((await getLeagues()).map(async (league) => {
+    const { data, error } = await client.from("season_squads").select("player:players!inner(slug)").eq("season_id", league.season_id).eq("is_current", true).limit(1000)
+      .overrideTypes<{ player: { slug: string } }[], { merge: false }>();
+    if (error) fail("danh sách cầu thủ", error.message);
+    return data.map((r) => r.player.slug);
+  }));
+  return [...new Set(lists.flat())];
 }
 
 type Locked = { match_id: number; p_home: number; p_draw: number; p_away: number; locked_at: string; content_hash: string };

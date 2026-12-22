@@ -1,4 +1,4 @@
-import { rankTeams, type LeagueRules, type TableRow } from "../packages/engine/rules/league.ts";
+import { rankTeams, type LeagueRules, type TableRow, type Tiebreaker } from "../packages/engine/rules/league.ts";
 import { DEFAULT_LOCALE, LOCALES, type Locale } from "./i18n.ts";
 
 export type Team = { id: number; slug: string; name: string; short_name: string };
@@ -17,9 +17,8 @@ export type Match = {
 export type Result = "win" | "draw" | "loss";
 export type Standing = TableRow & { rank: number; form: Result[] };
 
-const LEAGUE: Record<Locale, string> = { vi: "/vi/ngoai-hang-anh", en: "/en/premier-league" };
 const TEAMS: Record<Locale, string> = { vi: "/vi/doi-bong", en: "/en/teams" };
-export const leaguePath = (locale: Locale) => LEAGUE[locale];
+export { leaguePath } from "./leagues.ts";
 export const teamPath = (locale: Locale, slug: string) => `${TEAMS[locale]}/${slug}`;
 export const alternatesOf = (locale: Locale, path: (l: Locale) => string) => ({
   canonical: path(locale),
@@ -27,10 +26,11 @@ export const alternatesOf = (locale: Locale, path: (l: Locale) => string) => ({
 });
 
 /**
- * Điểm, hiệu số, bàn thắng: ba tiêu chí đầu của Ngoại hạng Anh. Điểm trừ chưa có nguồn nạp tự động,
- * nên trang phải ghi rõ bảng do Lucas Sport tính.
+ * Thứ tự khi bằng điểm lấy từ điều lệ đã khai báo của mùa (`seasons.rules`). Giải chưa khai báo điều lệ thì dùng hiệu số rồi bàn thắng.
+ * Điểm trừ chưa có nguồn nạp tự động, nên trang phải ghi rõ bảng do Lucas Sport tính.
  */
-const RULES: LeagueRules = { points: { win: 3, draw: 1, loss: 0 }, tiebreakers: ["goal_diff", "goals_for"], deductions: [], slots: [] };
+export const DEFAULT_ORDER: Tiebreaker[] = ["goal_diff", "goals_for"];
+const rulesWith = (tiebreakers: Tiebreaker[]): LeagueRules => ({ points: { win: 3, draw: 1, loss: 0 }, tiebreakers, deductions: [], slots: [] });
 
 type Played = Match & { home_score: number; away_score: number };
 const isPlayed = (m: Match): m is Played => m.status === "finished" && m.home_score !== null && m.away_score !== null;
@@ -51,9 +51,9 @@ export const formOf = (teamId: number, matches: Match[]): Result[] =>
     .slice(-5);
 
 /** Đội bằng nhau ở mọi tiêu chí thì cùng hạng. */
-export function standings(teams: Team[], matches: Match[]): Standing[] {
+export function standings(teams: Team[], matches: Match[], tiebreakers: Tiebreaker[] | null = null): Standing[] {
   let rank = 1;
-  return rankTeams(teams.map((t) => t.id), matches.filter(isPlayed), RULES).flatMap((group) => {
+  return rankTeams(teams.map((t) => t.id), matches.filter(isPlayed), rulesWith(tiebreakers ?? DEFAULT_ORDER)).flatMap((group) => {
     const at = rank;
     rank += group.length;
     return group.map((row) => ({ ...row, rank: at, form: formOf(row.team_id, matches) }));

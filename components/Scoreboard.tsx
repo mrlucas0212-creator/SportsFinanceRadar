@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LocalTime } from "@/components/LocalTime";
-import { getExpectations, getLeague, getScoreTotals } from "@/lib/football";
+import { getExpectations, getLeagues, getScoreTotals } from "@/lib/football";
+import { leagueInfo } from "@/lib/leagues";
 import { teamPath } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
 import { matchPath } from "@/lib/match-view";
@@ -22,12 +23,15 @@ const gap = (x: number, locale: Locale) => `${x > 0.05 ? "+" : x < -0.05 ? "−"
 
 export async function ScoreboardView({ locale }: { locale: Locale }) {
   const text = scoreboardText(locale);
-  const league = await getLeague();
-  const [totals, expectations] = await Promise.all([getScoreTotals(), league ? getExpectations(league.season_id) : []]);
-  const retro = league ? retroScore(league.matches, expectations) : null;
-  const surprises = league && retro ? upsets(league.matches, expectations) : [];
-  const luck = league && retro ? luckTable(league.matches, expectations) : [];
-  const team = (id: number) => league!.teams.find((t) => t.id === id)!;
+  // Kiểm lại, hiệu chuẩn và kết quả bất ngờ tính gộp mọi giải; điểm kỳ vọng thì theo từng giải.
+  const leagues = await getLeagues();
+  const [totals, perLeague] = await Promise.all([getScoreTotals(), Promise.all(leagues.map((l) => getExpectations(l.season_id)))]);
+  const matches = leagues.flatMap((l) => l.matches);
+  const expectations = perLeague.flat();
+  const retro = retroScore(matches, expectations);
+  const surprises = retro ? upsets(matches, expectations) : [];
+  const byLeague = leagues.map((league, k) => ({ league, score: retroScore(league.matches, perLeague[k]!), luck: luckTable(league.matches, perLeague[k]!) })).filter((x) => x.score);
+  const team = (id: number) => leagues.flatMap((l) => l.teams).find((t) => t.id === id)!;
   const shown = totals.filter((t): t is typeof t & { source: "model" | "mystic" } => t.source === "model" || t.source === "mystic");
   return (
     <article>
@@ -83,6 +87,30 @@ export async function ScoreboardView({ locale }: { locale: Locale }) {
               {text.retroIntro(retro.count)} {text.retroVerdict(fixed(retro.brier, 3, locale), fixed(retro.baseline, 3, locale), retro.brier < retro.baseline)} {text.retroHit(Math.round(retro.hit_rate * 100))}
             </p>
             <p className="mt-2 max-w-3xl text-sm text-neutral-600">{text.retroCaveat}</p>
+            {byLeague.length > 1 && (
+              <table className="mt-4 w-full max-w-3xl text-left tabular-nums">
+                <thead className="border-b-2 border-neutral-900 text-sm">
+                  <tr>
+                    <th scope="col" className="py-2">{text.league}</th>
+                    <th scope="col" className="py-2 text-right">{text.played}</th>
+                    <th scope="col" className="py-2 text-right">{text.brier}</th>
+                    <th scope="col" className="py-2 text-right">{text.baseline}</th>
+                    <th scope="col" className="py-2 text-right">{text.hitRate}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {byLeague.map(({ league, score }) => (
+                    <tr key={league.key} className="border-b border-neutral-200">
+                      <th scope="row" className="py-2 font-semibold">{leagueInfo(league.key).name[locale]}</th>
+                      <td className="py-2 text-right">{score!.count}</td>
+                      <td className="py-2 text-right">{fixed(score!.brier, 3, locale)}</td>
+                      <td className="py-2 text-right">{fixed(score!.baseline, 3, locale)}</td>
+                      <td className="py-2 text-right">{Math.round(score!.hit_rate * 100)}%</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
             {retro.bins.length > 0 && (
               <>
                 <h3 className="mt-6 font-bold">{text.calibrationTitle}</h3>
@@ -134,12 +162,15 @@ export async function ScoreboardView({ locale }: { locale: Locale }) {
         </section>
       )}
 
-      {luck.length > 0 && (
+      {byLeague.length > 0 && (
         <section aria-labelledby="ky-vong" className="mt-12">
           <h2 id="ky-vong" className="text-xl font-bold">
             {text.luckTitle}
           </h2>
           <p className="mt-2 max-w-3xl">{text.luckIntro}</p>
+          {byLeague.map(({ league, luck }) => (
+          <div key={league.key}>
+          {byLeague.length > 1 && <h3 className="mt-6 font-bold">{leagueInfo(league.key).name[locale]}</h3>}
           <table className="mt-4 w-full max-w-3xl text-left tabular-nums">
             <thead className="border-b-2 border-neutral-900 text-sm">
               <tr>
@@ -164,6 +195,8 @@ export async function ScoreboardView({ locale }: { locale: Locale }) {
               ))}
             </tbody>
           </table>
+          </div>
+          ))}
           <p className="mt-3 max-w-3xl text-sm text-neutral-600">{text.luckNote}</p>
         </section>
       )}
