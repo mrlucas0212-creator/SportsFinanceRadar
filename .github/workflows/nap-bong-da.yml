@@ -15,10 +15,13 @@ jobs:
     steps:
       - id: ready
         env:
-          HAS_KEYS: ${{ secrets.SUPABASE_URL != '' && secrets.SUPABASE_SERVICE_ROLE_KEY != '' && secrets.FOOTBALL_DATA_ORG_KEY != '' }}
+          # Chỉ đưa vào có hay không, không đưa giá trị.
+          HAS_SUPABASE_URL: ${{ secrets.SUPABASE_URL != '' }}
+          HAS_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY != '' }}
+          HAS_FOOTBALL_DATA_ORG_KEY: ${{ secrets.FOOTBALL_DATA_ORG_KEY != '' }}
         run: |
-          echo "ok=$HAS_KEYS" >> "$GITHUB_OUTPUT"
-          [ "$HAS_KEYS" = true ] || echo "::notice::Chưa đủ SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, FOOTBALL_DATA_ORG_KEY trong secrets của repo, bỏ qua."
+          missing=$(env | sed -n 's/^HAS_\(.*\)=false$/\1/p' | sort | paste -sd ' ')
+          if [ -z "$missing" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "::warning::Bỏ qua vì thiếu secret: $missing"; fi
       - if: steps.ready.outputs.ok == 'true'
         uses: actions/checkout@v4
       - if: steps.ready.outputs.ok == 'true'
