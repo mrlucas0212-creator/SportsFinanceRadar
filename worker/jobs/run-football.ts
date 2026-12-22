@@ -2,6 +2,7 @@
 import { createFootballDataOrg, FREE_PLAN } from "../ingest/football-data-org/client.ts";
 import { createRateLimiter } from "../ingest/rate-limiter.ts";
 import { ingestFootball } from "./ingest-football.ts";
+import { forecastSeasons } from "./forecast-season.ts";
 import { predictMatches } from "./predict-matches.ts";
 import { createFootballStore, createPredictStore } from "./store.ts";
 
@@ -14,9 +15,11 @@ const provider = createFootballDataOrg({ api_key, acquire: createRateLimiter(FRE
 const { failures, warnings } = await ingestFootball({ store: createFootballStore(url, key), provider });
 // Khoá dự đoán sau khi nạp, để mô hình thấy kết quả mới nhất.
 const window_hours = Number(process.env.PREDICT_WINDOW_HOURS) || undefined;
-const predicted = await predictMatches({ store: createPredictStore(url, key), provider, window_hours });
-failures.push(...predicted.failures);
-warnings.push(...predicted.warnings);
+const store = createPredictStore(url, key);
+for (const out of [await predictMatches({ store, provider, window_hours }), await forecastSeasons({ store, provider })]) {
+  failures.push(...out.failures);
+  warnings.push(...out.warnings);
+}
 for (const w of warnings) console.log(`::warning::${w}`);
 for (const f of failures) console.error(f);
 if (failures.length > 0) process.exitCode = 1; // GitHub Actions báo đỏ và gửi email

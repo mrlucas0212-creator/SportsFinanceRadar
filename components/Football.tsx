@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { LocalTime, ZoneNote } from "@/components/LocalTime";
 import { ProbabilityBar } from "@/components/MatchPage";
 import { athletePath } from "@/lib/athlete-text";
-import { getLeague, getPredictions, getSquad, type League, type SquadPlayer } from "@/lib/football";
+import { getLeague, getPredictions, getSeasonForecast, getSquad, type SeasonForecast, type League, type SquadPlayer } from "@/lib/football";
 import { footballText } from "@/lib/football-text";
 import { alternatesOf, isAwaiting, leaguePath, resultFor, schedule, standings, teamPath, type Match, type Result, type Standing } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
@@ -35,6 +35,7 @@ export async function LeagueView({ locale }: { locale: Locale }) {
     );
   }
   const { upcoming, results } = schedule(league.matches);
+  const forecast = await getSeasonForecast(league.season_id);
   return (
     <>
       <h1 className="text-3xl font-bold">{text.league}</h1>
@@ -43,6 +44,7 @@ export async function LeagueView({ locale }: { locale: Locale }) {
         <Matches title={text.upcoming} matches={upcoming.slice(0, SHOWN)} league={league} locale={locale} />
         <Matches title={text.results} matches={results.slice(0, SHOWN)} league={league} locale={locale} />
       </div>
+      {forecast && <SeasonOddsTable forecast={forecast} league={league} locale={locale} />}
       <section aria-labelledby="bang" className="mt-12">
         <h2 id="bang" className="text-xl font-bold">
           {text.table}
@@ -296,6 +298,65 @@ export async function UpcomingCards({ locale }: { locale: Locale }) {
       </ul>
       <p lang="en" className="mt-3 text-sm text-neutral-600">
         {league.attribution}.
+      </p>
+    </section>
+  );
+}
+
+/** Một ô xác suất: số và một vạch mảnh để nhìn lướt cũng so được. Dưới 1% thì ghi "<1%", bằng 0 thì để trống. */
+function Chance({ p, tone }: { p: number; tone: string }) {
+  const label = p === 0 ? "–" : p < 0.01 ? "<1%" : p > 0.99 && p < 1 ? ">99%" : `${Math.round(p * 100)}%`;
+  return (
+    <td className="px-2 py-2 text-right">
+      <span className={p === 0 ? "text-neutral-400" : p >= 0.1 ? "font-bold" : ""}>{label}</span>
+      <span className="mt-1 block h-1 rounded bg-neutral-100" aria-hidden>
+        <span className={`ml-auto block h-1 rounded ${tone}`} style={{ width: `${Math.round(p * 100)}%` }} />
+      </span>
+    </td>
+  );
+}
+
+function SeasonOddsTable({ forecast, league, locale }: { forecast: SeasonForecast; league: League; locale: Locale }) {
+  const { season: text, columns } = footballText(locale);
+  const number = (x: number, digits = 0) => x.toLocaleString(locale === "vi" ? "vi-VN" : "en-GB", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  const rows = [...forecast.teams].sort((a, b) => (b.mean_points ?? 0) - (a.mean_points ?? 0));
+  return (
+    <section aria-labelledby="ca-mua" className="mt-12">
+      <h2 id="ca-mua" className="text-xl font-bold">
+        {text.title}
+      </h2>
+      <p className="mt-2 max-w-3xl text-sm text-neutral-600">{text.intro(number(forecast.iterations))}</p>
+      <table className="mt-4 w-full max-w-3xl tabular-nums">
+        <thead className="border-b-2 border-neutral-900 text-left text-sm">
+          <tr>
+            <th scope="col" className="w-full py-2">{columns.team}</th>
+            <th scope="col" className="hidden px-2 text-right whitespace-nowrap sm:table-cell">{text.columns.expected}</th>
+            <th scope="col" className="min-w-16 px-2 text-right whitespace-nowrap">{text.columns.title}</th>
+            <th scope="col" className="min-w-16 px-2 text-right whitespace-nowrap">{text.columns.top4}</th>
+            <th scope="col" className="min-w-16 px-2 text-right whitespace-nowrap">{text.columns.relegation}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => {
+            const team = league.teams.find((t) => t.id === r.team_id);
+            return team && (
+              <tr key={r.team_id} className="border-b border-neutral-200">
+                <th scope="row" className="text-left font-semibold">
+                  <Link href={teamPath(locale, team.slug)} className="inline-block py-2 hover:underline">
+                    {team.name}
+                  </Link>
+                </th>
+                <td className="hidden px-2 text-right sm:table-cell">{r.mean_points === null ? "–" : number(r.mean_points, 1)}</td>
+                <Chance p={r.title} tone="bg-neutral-900" />
+                <Chance p={r.top4} tone="bg-neutral-500" />
+                <Chance p={r.relegation} tone="bg-red-700" />
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p className="mt-3 max-w-3xl text-sm text-neutral-600">
+        {text.note} {text.updated}: <LocalTime iso={forecast.as_of} locale={locale} />.
       </p>
     </section>
   );
