@@ -100,6 +100,16 @@ export function lunarNewYear(year: number): SolarDate {
   return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() };
 }
 
+export type DaySign = { stem: string; branch: string; branch_index: number };
+
+/** Can chi của một ngày dương lịch. Chu kỳ 60 ngày chạy liên tục, không phụ thuộc múi giờ hay tháng âm. */
+export function daySign(date: SolarDate): DaySign {
+  assertSolarDate(date);
+  const day = toJulianDay(date);
+  const branch_index = (day + 1) % 12;
+  return { stem: STEMS[(day + 9) % 10]!, branch: BRANCHES[branch_index]!, branch_index };
+}
+
 /** Can chi năm sinh từ ngày dương lịch. Sinh trước Tết thì thuộc năm âm lịch trước. */
 export function birthSign(date: SolarDate): YearSign {
   assertSolarDate(date);
