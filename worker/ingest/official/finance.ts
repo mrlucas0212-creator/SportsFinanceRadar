@@ -6,7 +6,17 @@ export type Observation = { provider_key: string; period: string; value: number 
 /** Nguồn chính thức, đọc không cần khoá. Khoá của `data_sources`. */
 export type OfficialSource = "ecb" | "nyfed" | "bls" | "worldbank";
 
-type Reader = { url: (key: string, since?: string) => string; parse: (body: string, key: string) => Observation[] };
+/** Nguồn trả mã lỗi HTTP. */
+export class SourceHttpError extends Error {
+  readonly status: number;
+  constructor(source: string, status: number) {
+    super(`Nguồn ${source} trả ${status}`);
+    this.status = status;
+  }
+}
+
+type UrlOptions = { since?: string; blsKey?: string };
+type Reader = { url: (key: string, options: UrlOptions) => string; parse: (body: string, key: string) => Observation[] };
 type Obj = { [key: string]: Json };
 
 const list = (v: Json | undefined): Obj[] => {
@@ -21,7 +31,7 @@ const make = (provider_key: string, period: string, value: number): Observation 
 export const OFFICIAL_SOURCES: Record<OfficialSource, Reader> = {
   /** Tỉ giá tham chiếu ECB. Khoá ví dụ: "D.USD.EUR.SP00.A" (1 EUR bằng bao nhiêu USD). */
   ecb: {
-    url: (key, since) => `https://data-api.ecb.europa.eu/service/data/EXR/${key}?format=csvdata${since ? `&startPeriod=${since}` : ""}`,
+    url: (key, { since }) => `https://data-api.ecb.europa.eu/service/data/EXR/${key}?format=csvdata${since ? `&startPeriod=${since}` : ""}`,
     parse: (body, key) => {
       const [head, ...rows] = body.trim().split(/\r?\n/).map((r) => r.split(","));
       const at = head!.indexOf("TIME_PERIOD");
@@ -36,9 +46,15 @@ export const OFFICIAL_SOURCES: Record<OfficialSource, Reader> = {
     url: (key) => `https://markets.newyorkfed.org/api/rates/unsecured/${key}/last/300.json`,
     parse: (body, key) => list((JSON.parse(body) as Obj).refRates).map((r) => make(key, String(r.effectiveDate), Number(r.percentRate))),
   },
-  /** Cục Thống kê Lao động Mỹ. Khoá: "CUUR0000SA0" (chỉ số giá tiêu dùng). */
+  /**
+   * Cục Thống kê Lao động Mỹ. Khoá: "CUUR0000SA0" (chỉ số giá tiêu dùng). Không có khoá đăng ký (miễn phí) thì hạn mức
+   * ngày rất thấp và hay hết sẵn ở máy dùng chung địa chỉ mạng, như GitHub Actions.
+   */
   bls: {
-    url: (key) => `https://api.bls.gov/publicAPI/v1/timeseries/data/${key}`,
+    url: (key, { blsKey }) =>
+      blsKey
+        ? `https://api.bls.gov/publicAPI/v2/timeseries/data/${key}?registrationkey=${encodeURIComponent(blsKey)}`
+        : `https://api.bls.gov/publicAPI/v1/timeseries/data/${key}`,
     parse: (body, key) => {
       const root = JSON.parse(body) as Obj;
       if (root.status !== "REQUEST_SUCCEEDED") throw new Error(`BLS từ chối: ${JSON.stringify(root.message)}`);
@@ -63,13 +79,13 @@ export const OFFICIAL_SOURCES: Record<OfficialSource, Reader> = {
 export async function fetchOfficial(
   source: OfficialSource,
   key: string,
-  { acquire, since, fetch: doFetch = fetch }: { acquire: () => Promise<void>; since?: string; fetch?: typeof fetch },
+  { acquire, fetch: doFetch = fetch, ...options }: UrlOptions & { acquire: () => Promise<void>; fetch?: typeof fetch },
 ): Promise<{ url: string; raw: string; data: Observation[] }> {
   const reader = OFFICIAL_SOURCES[source];
-  const url = reader.url(key, since);
+  const url = reader.url(key, options);
   await acquire();
   const res = await doFetch(url, { signal: AbortSignal.timeout(90_000) });
-  if (!res.ok) throw new Error(`Nguồn ${source} trả ${res.status}`);
+  if (!res.ok) throw new SourceHttpError(source, res.status);
   const raw = await res.text();
   return { url, raw, data: reader.parse(raw, key).sort((a, b) => a.period.localeCompare(b.period)) };
 }

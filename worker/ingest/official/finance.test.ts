@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fetchOfficial, type OfficialSource } from "./finance.ts";
+import { fetchOfficial, OFFICIAL_SOURCES, type OfficialSource } from "./finance.ts";
 
 // Con số giả; chỉ hình dạng giống phản hồi thật.
 const read = (source: OfficialSource, key: string, body: string, status = 200) =>
@@ -23,4 +23,9 @@ test("nguồn lỗi hoặc đổi dạng thì báo, không trả dữ liệu r�
   await assert.rejects(read("ecb", "K", "A,B\n1,2"));
   await assert.rejects(read("bls", "S", JSON.stringify({ status: "REQUEST_NOT_PROCESSED", message: [] })));
   await assert.rejects(read("nyfed", "effr", "{}"));
+});
+
+test("BLS: có khoá đăng ký thì dùng bản có hạn mức riêng", () => {
+  assert.equal(OFFICIAL_SOURCES.bls.url("S", {}), "https://api.bls.gov/publicAPI/v1/timeseries/data/S");
+  assert.equal(OFFICIAL_SOURCES.bls.url("S", { blsKey: "a b" }), "https://api.bls.gov/publicAPI/v2/timeseries/data/S?registrationkey=a%20b");
 });
