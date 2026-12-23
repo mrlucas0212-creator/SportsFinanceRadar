@@ -10,13 +10,14 @@ import { SeasonOutlook, TeamIndex, TeamProfile, teamProfile } from "@/components
 import { ProbabilityBar } from "@/components/MatchPage";
 import { athletePath } from "@/lib/athlete-text";
 import { leagueInfo, type LeagueKey } from "@/lib/leagues";
-import { getLeague, getLeagues, getMatchStakes, getPredictions, getSeasonForecast, getSeasonTrend, getSquad, type SeasonForecast, type League, type SquadPlayer } from "@/lib/football";
+import { getLeague, getLeagues, getMatchStakes, getPredictions, getSeasonForecast, getSeasonTrend, getScorers, getSquad, type SeasonForecast, type League, type SquadPlayer } from "@/lib/football";
 import { FavouriteButton, MyTeam } from "@/components/Favourite";
 import { social } from "@/lib/social";
 import { teamCards } from "@/lib/favourite";
 import { footballText } from "@/lib/football-text";
 import { alternatesOf, buildRace, DEFAULT_ORDER, SERIES_COLORS, leaguePath, resultFor, schedule, squadAges, standings, teamPath, type Match, type Result, type Standing } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
+import { goalsByTeam, rankScorers } from "@/lib/scorers-view";
 import { matchText } from "@/lib/match-text";
 import { matchPath } from "@/lib/match-view";
 import { parseDate } from "@/packages/mystic/sports/athletes";
@@ -66,6 +67,7 @@ export async function LeagueView({ locale, leagueKey }: { locale: Locale; league
       <TopStakes matches={open} stakes={stakes} teams={league.teams} locale={locale} />
       {forecast && <SeasonOddsTable forecast={forecast} league={league} locale={locale} />}
       <SeasonOutlook league={league} locale={locale} />
+      <Scorers league={league} locale={locale} />
       <section aria-labelledby="bang" className="mt-12">
         <h2 id="bang" className="text-xl font-bold">
           {text.table}
@@ -251,9 +253,91 @@ export async function TeamView({ locale, slug }: { locale: Locale; slug: string 
         <Matches title={text.results} matches={results.slice(0, 5)} league={league} locale={locale} teamId={team.id} />
       </div>
       <TeamIndex league={league} teamId={team.id} locale={locale} />
+      <Scorers league={league} locale={locale} teamId={team.id} />
       {squad.length > 0 && <Squad squad={squad} locale={locale} />}
       <Notes league={league} locale={locale} />
     </>
+  );
+}
+
+const SCORERS_SHOWN = 10;
+
+/** Bảng ghi bàn của giải, hoặc của một đội khi có `teamId`. Thanh ngang cùng một thang trong bảng; phần nhạt là phạt đền. */
+async function Scorers({ league, locale, teamId }: { league: League; locale: Locale; teamId?: number }) {
+  const text = footballText(locale).scorers;
+  const all = await getScorers(league.season_id);
+  const lines = rankScorers(teamId === undefined ? all : all.filter((r) => r.team_id === teamId), goalsByTeam(league.matches), teamId === undefined ? 30 : 10);
+  if (lines.length === 0) return null;
+  const top = lines[0]!.goals;
+  const tag = locale === "vi" ? "vi-VN" : "en-GB";
+  const pct = (v: number | null) => (v === null ? "–" : `${Math.round(v * 100)}%`);
+  const updated = new Date(Math.max(...lines.map((l) => Date.parse(l.recorded_at)))).toLocaleDateString(tag, { day: "numeric", month: "numeric", year: "numeric", timeZone: "Asia/Ho_Chi_Minh" });
+  const id = teamId === undefined ? "ghi-ban" : "ghi-ban-doi";
+  const row = (l: (typeof lines)[number]) => {
+    const team = league.teams.find((t) => t.id === l.team_id);
+    const penalties = l.open_play === null ? 0 : l.goals - l.open_play;
+    return (
+      <tr key={l.slug} className="border-b border-neutral-200">
+        <td className="py-2 pr-3 tabular-nums text-neutral-600">{l.rank}</td>
+        <th scope="row" className="py-2 pr-3 text-left font-semibold">
+          <Link href={athletePath(locale, l.slug)} className="hover:underline">{l.name}</Link>
+          {teamId === undefined && team && (
+            <span className="block text-sm font-normal text-neutral-600">
+              <Link href={teamPath(locale, team.slug)} className="hover:underline">{team.short_name ?? team.name}</Link>
+            </span>
+          )}
+        </th>
+        <td className="w-2/5 py-2 pr-3">
+          <span className="flex items-center gap-2" title={text.bar(l.goals, penalties || null)}>
+            <span className="w-6 shrink-0 text-right font-bold tabular-nums">{l.goals}</span>
+            <span className="flex h-3 flex-1 gap-0.5" aria-hidden="true">
+              <span className="rounded-r-sm bg-neutral-900" style={{ width: `${((l.goals - penalties) / top) * 100}%` }} />
+              {penalties > 0 && <span className="rounded-r-sm bg-neutral-400" style={{ width: `${(penalties / top) * 100}%` }} />}
+            </span>
+            <span className="sr-only">{text.bar(l.goals, penalties || null)}</span>
+          </span>
+        </td>
+        <td className="py-2 pr-3 text-right tabular-nums">{l.played}</td>
+        <td className="py-2 pr-3 text-right tabular-nums">{l.per_match === null ? "–" : l.per_match.toLocaleString(tag, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+        <td className="py-2 text-right tabular-nums">{pct(l.team_share)}</td>
+      </tr>
+    );
+  };
+  const head = (
+    <thead>
+      <tr className="border-b-2 border-neutral-900 text-sm">
+        <th scope="col" className="py-2 pr-3 text-left font-bold">#</th>
+        <th scope="col" className="py-2 pr-3 text-left font-bold">{text.player}</th>
+        <th scope="col" className="py-2 pr-3 text-left font-bold">{text.goals}</th>
+        <th scope="col" className="py-2 pr-3 text-right font-bold">{text.played}</th>
+        <th scope="col" className="py-2 pr-3 text-right font-bold">{text.perMatch}</th>
+        <th scope="col" className="py-2 text-right font-bold"><abbr title={text.shareHelp} className="no-underline">{text.share}</abbr></th>
+      </tr>
+    </thead>
+  );
+  const rest = lines.slice(SCORERS_SHOWN);
+  return (
+    <section aria-labelledby={id} className="mt-12">
+      <h2 id={id} className="text-xl font-bold">{teamId === undefined ? text.title : text.teamTitle}</h2>
+      <div className="mt-3 overflow-x-auto">
+        <table className="w-full min-w-[34rem] border-collapse">
+          {head}
+          <tbody>{lines.slice(0, SCORERS_SHOWN).map(row)}</tbody>
+        </table>
+      </div>
+      {rest.length > 0 && (
+        <details className="mt-2">
+          <summary className="cursor-pointer py-2 font-semibold">{text.more(rest.length)}</summary>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[34rem] border-collapse">
+              {head}
+              <tbody>{rest.map(row)}</tbody>
+            </table>
+          </div>
+        </details>
+      )}
+      <p className="mt-3 max-w-3xl text-sm text-neutral-600">{text.penaltyKey} {text.share}: {text.shareHelp} {text.note(updated)}</p>
+    </section>
   );
 }
 

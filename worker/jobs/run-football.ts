@@ -6,6 +6,7 @@ import { fillExpectations } from "./expectations.ts";
 import { forecastSeasons } from "./forecast-season.ts";
 import { predictMatches } from "./predict-matches.ts";
 import { ingestFounded, ingestVenues } from "./ingest-venues.ts";
+import { ingestScorers } from "./ingest-scorers.ts";
 import { describeStorage } from "./storage.ts";
 import { createFootballStore, createPredictStore } from "./store.ts";
 
@@ -34,6 +35,8 @@ try {
 } catch (error) {
   warnings.push(`score: ${error instanceof Error ? error.message : String(error)}`);
 }
+// Danh sách ghi bàn, mỗi giải mỗi ngày một lần. Lỗi chỉ là cảnh báo.
+warnings.push(...(await ingestScorers({ store, provider, competitions })).warnings);
 // Sân nhà từ Wikidata, mỗi tuần một lần. Lỗi chỉ là cảnh báo.
 warnings.push(...(await ingestVenues({ store, force: process.env.VENUES_FORCE === "true" })).warnings);
 warnings.push(...(await ingestFounded({ store, force: process.env.VENUES_FORCE === "true" })).warnings);
