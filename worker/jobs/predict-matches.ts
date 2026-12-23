@@ -111,18 +111,23 @@ export const cupBacktest = (backtest: Json | undefined): Json | null =>
   backtest && typeof backtest === "object" && !Array.isArray(backtest) && backtest.cup && typeof backtest.cup === "object" ? backtest.cup : null;
 
 /** Lịch sử cho một giải cúp: các mùa cũ và mùa này của từng giải quốc nội, cùng các mùa cũ và mùa này của cúp. */
-export async function loadShared(store: Pick<PredictStore, "teamKeys" | "seasonId" | "matches">, provider: PredictDeps["provider"], c: Competition, all: DbMatch[], known: readonly Competition[] = COMPETITIONS): Promise<{ domestic: RatedMatch[]; cup: RatedMatch[]; leagues: number }> {
+export async function loadShared(store: Pick<PredictStore, "teamKeys" | "seasonId" | "matches">, provider: PredictDeps["provider"], c: Competition, all: DbMatch[], known: readonly Competition[] = COMPETITIONS): Promise<{ domestic: RatedMatch[]; cup: RatedMatch[]; leagues: number; current: Map<string, number[]> }> {
   const outsiders = new Map<string, number>();
   const domestic: RatedMatch[] = [];
+  /** Đội của mùa này theo từng giải, kể cả cúp. */
+  const current = new Map<string, number[]>();
   const leagues = known.filter((l) => c.shared_with?.includes(l.code));
   if (leagues.length !== c.shared_with?.length) throw new Error(`Giải ${c.code} cần các giải ${c.shared_with?.join(", ")}`);
   for (const l of leagues) {
     const seasonId = await store.seasonId(provider.name, l.key);
     if (seasonId === null) throw new Error(`Chưa khai báo mùa ${l.key}`);
-    domestic.push(...(await loadPast(store, provider, l, outsiders)).flatMap((s) => s.matches), ...currentSeason(await store.matches(seasonId)).matches);
+    const season = currentSeason(await store.matches(seasonId));
+    current.set(l.code, season.team_ids);
+    domestic.push(...(await loadPast(store, provider, l, outsiders)).flatMap((s) => s.matches), ...season.matches);
   }
+  current.set(c.code, currentSeason(all).team_ids);
   const cup = [...(await loadPast(store, provider, c, outsiders)).flatMap((s) => s.matches), ...currentSeason(all).matches];
-  return { domestic, cup, leagues: leagues.length };
+  return { domestic, cup, leagues: leagues.length, current };
 }
 
 /** Khoá dự đoán của mô hình và bài đọc ngày cho các trận sắp đá. Mỗi trận, mỗi nguồn chỉ khoá một lần. */

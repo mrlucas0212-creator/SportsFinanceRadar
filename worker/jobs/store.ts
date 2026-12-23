@@ -9,6 +9,7 @@ import type { Json } from "../../packages/engine/core/result.ts";
 import type { VenueStore } from "./ingest-venues.ts";
 import type { ScorerStore } from "./ingest-scorers.ts";
 import type { PastStore } from "./ingest-past.ts";
+import type { SharedStore } from "./shared-index.ts";
 import type { StorageReport } from "./storage.ts";
 
 function check(what: string, error: { message: string } | null): void {
@@ -89,7 +90,7 @@ export function createFootballStore(url: string, serviceKey: string): FootballSt
   };
 }
 
-export function createPredictStore(url: string, serviceKey: string): PredictStore & ForecastStore & ExpectStore & VenueStore & ScorerStore & PastStore & { scorePredictions(): Promise<number>; maintainStorage(): Promise<StorageReport | null> } {
+export function createPredictStore(url: string, serviceKey: string): PredictStore & ForecastStore & ExpectStore & SharedStore & VenueStore & ScorerStore & PastStore & { scorePredictions(): Promise<number>; maintainStorage(): Promise<StorageReport | null> } {
   const db = connect(url, serviceKey);
   return {
     ...jobStore(db),
@@ -231,6 +232,15 @@ export function createPredictStore(url: string, serviceKey: string): PredictStor
       const { data, error } = await db.from("ratings").select("as_of").eq("model_version_id", modelVersionId).eq("team_id", teamIds[0]!).order("as_of", { ascending: false }).limit(1000);
       check("đọc các mốc Index", error);
       return (data ?? []).map((r) => String(r.as_of));
+    },
+    async sharedIndexDate(modelVersionId) {
+      const { data, error } = await db.from("shared_ratings").select("as_of").eq("model_version_id", modelVersionId).order("as_of", { ascending: false }).limit(1).maybeSingle();
+      check("đọc ngày chụp Index chung", error);
+      return data ? String(data.as_of) : null;
+    },
+    async recordSharedIndex(modelVersionId, asOf, rows) {
+      const { error } = await db.from("shared_ratings").upsert(rows.map((r) => ({ ...r, model_version_id: modelVersionId, as_of: asOf })), { onConflict: "model_version_id,as_of,team_id", ignoreDuplicates: true });
+      check("ghi Index chung", error);
     },
     async recordRatings(modelVersionId, asOf, rows) {
       const { error } = await db.from("ratings").upsert(rows.map((r) => ({ ...r, model_version_id: modelVersionId, as_of: asOf })), { onConflict: "team_id,model_version_id,as_of", ignoreDuplicates: true });
