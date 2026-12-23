@@ -82,7 +82,7 @@ for (const table of PRIVATE) {
   const { data, error } = await db.from("competitions").select("slug_en,seasons(rules,rules_source_url)").eq("is_focus", true);
   const rows = (data ?? []) as { slug_en: string; seasons: { rules: unknown; rules_source_url: string | null }[] }[];
   const bad = rows.filter((c) => c.seasons.some((s) => s.rules !== null && !s.rules_source_url)).map((c) => c.slug_en);
-  report(!error && bad.length === 0, `0015–0016 điều lệ nào cũng có nguồn: ${error?.message ?? (bad.length ? `THIẾU NGUỒN: ${bad.join(", ")}` : `${rows.filter((c) => c.seasons.some((s) => s.rules !== null)).map((c) => c.slug_en).join(", ")} đã có điều lệ`)}`);
+  report(!error && bad.length === 0, `0015–0020 điều lệ nào cũng có nguồn: ${error?.message ?? (bad.length ? `THIẾU NGUỒN: ${bad.join(", ")}` : `${rows.filter((c) => c.seasons.some((s) => s.rules !== null)).map((c) => c.slug_en).join(", ")} đã có điều lệ`)}`);
 }
 {
   const { count, error } = await db.from("matches").select("id", { count: "exact", head: true }).eq("kickoff_confirmed", false);
