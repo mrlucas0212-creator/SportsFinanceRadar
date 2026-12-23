@@ -9,7 +9,7 @@ import { ByKickoff, LocalTime } from "@/components/LocalTime";
 import { MatchStakes } from "@/components/Stakes";
 import { athletePath, athleteText } from "@/lib/athlete-text";
 import { leagueInfo } from "@/lib/leagues";
-import { getLeagues, getMatchModel, getMatchStakes, getPredictions, type ModelPrediction, type MysticPrediction } from "@/lib/football";
+import { getLeagues, getMatchModel, getMatchStakes, getPastMeetings, getPredictions, type ModelPrediction, type MysticPrediction } from "@/lib/football";
 import { footballText } from "@/lib/football-text";
 import { alternatesOf, leaguePath, schedule, teamPath, type Match, type Team } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
@@ -17,7 +17,7 @@ import { matchStory, storyLabels } from "@/lib/match-story";
 import { matchText, oneDecimal } from "@/lib/match-text";
 import { stakeLines } from "@/lib/stakes-view";
 import { strengthPoints, type StrengthPoint } from "@/lib/table-view";
-import { before, brier, matchPath, meetings, outcomeOf, percents, restDays, shareOf, sideSummary, type Shares, type Side } from "@/lib/match-view";
+import { before, brier, matchPath, meetings, outcomeOf, pastSummary, percents, restDays, shareOf, sideSummary, type PastSummary, type Shares, type Side } from "@/lib/match-view";
 import { SITE_URL } from "@/lib/site";
 import { social } from "@/lib/social";
 import { ShareButton } from "@/components/ShareButton";
@@ -83,7 +83,8 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
   const { league, match, home, away } = await find(locale, slug);
   const text = matchText(locale);
   const football = footballText(locale);
-  const [predictions, model, worth] = await Promise.all([getPredictions([match.id]), getMatchModel(), getMatchStakes([match.id])]);
+  const [predictions, model, worth, pastRows] = await Promise.all([getPredictions([match.id]), getMatchModel(), getMatchStakes([match.id]), getPastMeetings(home.id, away.id)]);
+  const past = pastSummary(pastRows, home.id, away.id);
   const { model: forecast = null, mystic = null } = predictions.get(match.id) ?? {};
   const names = { home: home.short_name, away: away.short_name };
   const prior = before(league.matches, match);
@@ -155,6 +156,7 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
         <DataTable home={homeSide} away={awaySide} rest={{ home: restDays(prior, home.id, match.kickoff_at), away: restDays(prior, away.id, match.kickoff_at) }} names={names} locale={locale} power={power} />
         {power && <p className="mt-3 max-w-3xl text-sm text-neutral-600">{text.strengthNote}</p>}
         <Meetings matches={meetings(prior, home.id, away.id)} teams={league.teams} locale={locale} />
+        {past && <Past past={past} names={names} teams={league.teams} locale={locale} />}
       </Layer>
 
       <Layer id="mo-hinh" title={text.layers.model}>
@@ -283,6 +285,52 @@ function Meetings({ matches, teams, locale }: { matches: Match[]; teams: Team[];
         </span>
       ))}
     </p>
+  );
+}
+
+const seasonLabel = (year: number) => `${year}/${String((year + 1) % 100).padStart(2, "0")}`;
+
+/** Lịch sử đối đầu ở giải trong các mùa trước: một câu tổng, một câu riêng sân chủ nhà, rồi bảng từng trận. */
+function Past({ past, names, teams, locale }: { past: PastSummary; names: Names; teams: Team[]; locale: Locale }) {
+  const text = matchText(locale).past;
+  const name = (id: number) => teams.find((t) => t.id === id)?.short_name ?? "";
+  const row = (m: PastSummary["rows"][number]) => (
+    <tr key={m.played_on} className="border-b border-neutral-200">
+      <td className="py-2 pr-3 text-neutral-600">{seasonLabel(m.season_year)}</td>
+      <td className="pr-3 text-neutral-600">{new Date(`${m.played_on}T12:00:00Z`).toLocaleDateString(locale === "vi" ? "vi-VN" : "en-GB", { day: "numeric", month: "numeric", year: "numeric", timeZone: "UTC" })}</td>
+      <td>
+        <span className={m.home_score > m.away_score ? "font-semibold" : ""}>{name(m.home_team_id)}</span> {m.home_score}–{m.away_score} <span className={m.away_score > m.home_score ? "font-semibold" : ""}>{name(m.away_team_id)}</span>
+      </td>
+    </tr>
+  );
+  const table = (rows: PastSummary["rows"], head: boolean) => (
+    <table className="mt-3 w-full max-w-xl tabular-nums">
+      <thead className={head ? "border-b-2 border-neutral-900 text-left text-sm" : "sr-only"}>
+        <tr>
+          <th scope="col" className="py-2 pr-3">{text.columns.season}</th>
+          <th scope="col" className="pr-3">{text.columns.date}</th>
+          <th scope="col">{text.columns.match}</th>
+        </tr>
+      </thead>
+      <tbody>{rows.map(row)}</tbody>
+    </table>
+  );
+  return (
+    <section aria-labelledby="doi-dau" className="mt-8">
+      <h3 id="doi-dau" className="text-lg font-bold">{text.title(seasonLabel(past.first_year))}</h3>
+      <p className="mt-2 max-w-3xl">
+        {text.record(past.rows.length, names, past.home_wins, past.draws, past.away_wins, past.home_goals, past.away_goals)}
+        {past.here.played >= 2 && past.here.played < past.rows.length && <> {text.here(names.home, past.here.played, past.here.won, past.here.drawn, past.here.lost)}</>}
+      </p>
+      {table(past.rows.slice(0, 6), true)}
+      {past.rows.length > 6 && (
+        <details className="mt-2">
+          <summary className="cursor-pointer text-sm underline">{text.more(past.rows.length - 6)}</summary>
+          {table(past.rows.slice(6), false)}
+        </details>
+      )}
+      <p className="mt-3 max-w-3xl text-sm text-neutral-600">{text.note}</p>
+    </section>
   );
 }
 
