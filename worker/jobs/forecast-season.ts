@@ -5,7 +5,7 @@ import { parseLeagueRules } from "../../packages/engine/rules/league.ts";
 import { simulateSeasonStakes, type MatchStakes, type RankPoints } from "../../packages/engine/sim/season.ts";
 import type { Json } from "../../packages/engine/core/result.ts";
 import { ProviderBlocked } from "../ingest/api-football/client.ts";
-import { COMPETITIONS } from "./ingest-football.ts";
+import { MODELLED } from "./ingest-football.ts";
 import { currentSeason, loadPast, type DbMatch, type PredictDeps, type PredictStore } from "./predict-matches.ts";
 
 export type ForecastRow = { kind: string; team_id: number; probability: number; cause: Json };
@@ -88,7 +88,7 @@ export async function forecastSeasons(deps: ForecastDeps): Promise<{ failures: s
   const failures: string[] = [];
   const warnings: string[] = [];
 
-  for (const c of deps.competitions ?? COMPETITIONS) {
+  for (const c of deps.competitions ?? MODELLED) {
     const seasonId = await store.seasonId(provider.name, c.key);
     const model = await store.primaryModel("match");
     if (seasonId === null || !model) continue; // việc khoá dự đoán đã báo hai trường hợp này

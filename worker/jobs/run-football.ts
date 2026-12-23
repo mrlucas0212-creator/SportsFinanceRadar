@@ -19,10 +19,12 @@ if (!url || !key || !api_key) throw new Error("Thiếu SUPABASE_URL, SUPABASE_SE
 const provider = rememberSeasons(createFootballDataOrg({ api_key, acquire: createRateLimiter(FREE_PLAN) }));
 const store = createPredictStore(url, key);
 // Giải chưa có trong cơ sở dữ liệu (migration chưa chạy) thì bỏ qua, không báo đỏ. Không có giải nào mới là lỗi.
-const { ready: competitions, waiting } = await declared(store, provider.name);
+const { ready: all, waiting } = await declared(store, provider.name);
+// Giải chỉ nạp (đang gom dữ liệu) không đi qua mô hình, mô phỏng, danh sách ghi bàn hay lịch sử.
+const competitions = all.filter((c) => !c.ingest_only);
 if (waiting.length > 0) console.log(`Chưa khai báo trong cơ sở dữ liệu, bỏ qua: ${waiting.map((c) => c.code).join(", ")}`);
-if (competitions.length === 0) throw new Error("Chưa khai báo mùa giải nào trong cơ sở dữ liệu");
-const { failures, warnings } = await ingestFootball({ store: createFootballStore(url, key), provider, competitions });
+if (all.length === 0) throw new Error("Chưa khai báo mùa giải nào trong cơ sở dữ liệu");
+const { failures, warnings } = await ingestFootball({ store: createFootballStore(url, key), provider, competitions: all });
 // Khoá dự đoán sau khi nạp, để mô hình thấy kết quả mới nhất.
 const window_hours = Number(process.env.PREDICT_WINDOW_HOURS) || undefined;
 for (const out of [await predictMatches({ store, provider, competitions, window_hours }), await forecastSeasons({ store, provider, competitions, backfill: process.env.FORECAST_BACKFILL === "true" }), await fillExpectations({ store, provider, competitions })]) {
