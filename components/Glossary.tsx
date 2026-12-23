@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/social";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -7,14 +8,14 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 export function glossaryMetadata(locale: Locale): Metadata {
   const text = glossaryText(locale);
-  return { title: text.title, description: text.description, alternates: glossaryAlternates(locale) };
+  return pageMeta(locale, text.title, text.description, glossaryAlternates(locale));
 }
 
 export const termSlugs = (locale: Locale) => TERMS.map((t) => ({ locale, slug: t[locale].slug }));
 
 export function termMetadata(locale: Locale, slug: string): Metadata {
   const term = findTerm(locale, slug) ?? notFound();
-  return { title: term[locale].term, description: term[locale].short, alternates: glossaryAlternates(locale, term) };
+  return pageMeta(locale, term[locale].term, term[locale].short, glossaryAlternates(locale, term));
 }
 
 const GROUPS: Group[] = ["forecast", "football", "finance"];

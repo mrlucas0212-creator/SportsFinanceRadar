@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/social";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LocalTime } from "@/components/LocalTime";
@@ -15,7 +16,7 @@ import { summaryText } from "@/lib/summary-view";
 
 export function scoreboardMetadata(locale: Locale): Metadata {
   const text = scoreboardText(locale);
-  return { title: text.title, description: text.description, alternates: scoreboardAlternates(locale) };
+  return pageMeta(locale, text.title, text.description, scoreboardAlternates(locale));
 }
 
 const fixed = (x: number, digits: number, locale: Locale) => x.toLocaleString(locale === "vi" ? "vi-VN" : "en-GB", { minimumFractionDigits: digits, maximumFractionDigits: digits });

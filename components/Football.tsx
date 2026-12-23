@@ -47,7 +47,7 @@ export async function leagueMetadata(locale: Locale, key: LeagueKey): Promise<Me
   const text = footballText(locale);
   const league = await getLeague(key);
   const name = leagueInfo(key).name[locale];
-  const page = { title: name, description: league ? `${name}. ${text.leagueIntro(league.season)}` : text.empty, path: leaguePath(locale, key) };
+  const page = { title: league ? text.leagueTitle(name, league.season) : name, description: league ? `${name}. ${text.leagueIntro(league.season)}` : text.empty, path: leaguePath(locale, key) };
   return { title: page.title, description: page.description, alternates: alternatesOf(locale, (l) => leaguePath(l, key)), ...social(locale, page, { league: key }) };
 }
 
@@ -273,7 +273,8 @@ export async function teamMetadata(locale: Locale, slug: string): Promise<Metada
   // Mô tả lấy từ hồ sơ nhanh khi đã có Index; chưa có thì dùng câu giới thiệu chung.
   const { sentences } = await teamProfile(league, team.id, locale);
   const description = sentences.length >= 2 ? sentences.slice(0, 2).join(" ") : footballText(locale).teamIntro(team.name, league.season);
-  return { title: team.name, description, alternates: alternatesOf(locale, (l) => teamPath(l, slug)), ...social(locale, { title: team.name, description, path: teamPath(locale, slug) }, { team: team.id, league: league.key }) };
+  const title = footballText(locale).teamTitle(team.name, league.season);
+  return { title, description, alternates: alternatesOf(locale, (l) => teamPath(l, slug)), ...social(locale, { title, description, path: teamPath(locale, slug) }, { team: team.id, league: league.key }) };
 }
 
 export async function TeamView({ locale, slug }: { locale: Locale; slug: string }) {

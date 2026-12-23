@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/social";
 import type { Metadata } from "next";
 import { getMatchModel } from "@/lib/football";
 import type { Locale } from "@/lib/i18n";
@@ -5,7 +6,7 @@ import { methodAlternates, methodText } from "@/lib/method-text";
 
 export function methodMetadata(locale: Locale): Metadata {
   const text = methodText(locale);
-  return { title: text.title, description: text.description, alternates: methodAlternates(locale) };
+  return pageMeta(locale, text.title, text.description, methodAlternates(locale));
 }
 
 /** Trang giải thích cách tính. Chữ là tĩnh; riêng số liệu kiểm lại đọc từ phiên bản mô hình đang dùng. */
