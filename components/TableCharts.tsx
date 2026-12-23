@@ -79,7 +79,7 @@ export function RankChart({ points, size, zones = [], label, help, first, last }
               </div>
             ))}
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden className="absolute inset-0 h-full w-full overflow-visible">
-              <path d={points.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(2)} ${y(p.rank).toFixed(2)}`).join("")} fill="none" stroke="#171717" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+              <path d={points.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(2)} ${y(p.rank).toFixed(2)}`).join("")} fill="none" stroke="var(--color-neutral-900)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
             </svg>
             {active !== null && <div className="absolute inset-y-0 w-px bg-neutral-400" style={{ left: `${x(shown)}%` }} />}
             <div className="absolute size-2.5 -translate-1/2 rounded-full bg-neutral-900 ring-2 ring-white" style={{ left: `${x(shown)}%`, top: `${y(points[shown]!.rank)}%` }} />

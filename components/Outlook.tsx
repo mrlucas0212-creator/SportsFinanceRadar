@@ -78,7 +78,7 @@ export async function SeasonOutlook({ league, locale }: { league: League; locale
                     {r.ranks.map((p, k) => (
                       // Một sắc độ, nhạt tới đậm theo xác suất; chữ đổi sang trắng khi nền đủ đậm.
                       <td key={k} title={text.cell(team(r.team_id)!.name, k + 1, p < 0.01 ? "<1%" : `${Math.round(p * 100)}%`)}
-                        className={p >= 0.45 ? "text-white" : "text-neutral-900"} style={{ backgroundColor: p < 0.01 ? "#f5f5f5" : `rgba(23, 23, 23, ${0.08 + 0.92 * Math.min(1, p / 0.8)})` }}>
+                        className={p >= 0.45 ? "text-white" : "text-neutral-900"} style={{ backgroundColor: p < 0.01 ? "var(--color-neutral-100)" : `color-mix(in srgb, var(--color-neutral-900) ${Math.round(100 * (0.08 + 0.92 * Math.min(1, p / 0.8)))}%, transparent)` }}>
                         {pct(p)}
                       </td>
                     ))}

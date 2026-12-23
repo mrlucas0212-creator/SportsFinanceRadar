@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { crest } from "@/components/Crest";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LocalTime } from "@/components/LocalTime";
@@ -82,7 +83,8 @@ export async function ChampionsLeagueView({ locale }: { locale: Locale }) {
   const name = (id: number, short = false) => {
     const t = team(id);
     const label = short ? t.short_name : t.name;
-    return linked.has(t.slug) ? <Link href={teamPath(locale, t.slug)} className="hover:underline">{label}</Link> : label;
+    const mark = <>{crest(t.code, "sm")}{label}</>;
+    return linked.has(t.slug) ? <Link href={teamPath(locale, t.slug)} className="inline-flex items-center gap-1.5 hover:underline">{mark}</Link> : <span className="inline-flex items-center gap-1.5">{mark}</span>;
   };
   const bounds: Record<Zone, [number, number]> = { direct: [1, cup.phase.direct_to_rank], playoff: [cup.phase.direct_to_rank + 1, cup.phase.playoff_to_rank], out: [cup.phase.playoff_to_rank + 1, cup.phase.teams] };
   const groups = table.every((r) => r.played > 0) ? playoffGroups(table, cup.phase) : [];
