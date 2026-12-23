@@ -89,6 +89,17 @@ test("xác suất hợp lý: mỗi suất cộng lại đúng số suất, độ
   assert.ok(Number.isInteger(seed) && seed >= 0 && seed <= 4294967295);
 });
 
+test("nguồn trục trặc khi dự báo đang hiện đã cũ quá 24 giờ thì báo lỗi; mới trong ngày thì chỉ cảnh báo", async () => {
+  const old = setup(true);
+  old.state.runs.push({ inputs_hash: "cu", seed: 1, rows: [], as_of: "2026-11-29T08:00:00Z" });
+  const out = await old.run();
+  assert.equal(out.warnings.length, 0);
+  assert.match(out.failures[0]!, /^forecast:PL: dự báo cả mùa đứng từ 2026-11-29 08:00 UTC, quá 24 giờ/);
+  const fresh = setup(true);
+  fresh.state.runs.push({ inputs_hash: "cu", seed: 1, rows: [], as_of: "2026-12-01T03:00:00Z" });
+  assert.deepEqual((await fresh.run()).failures, []);
+});
+
 test("nguồn trục trặc là cảnh báo và không ghi gì", async () => {
   const s = setup(true);
   const out = await s.run();
