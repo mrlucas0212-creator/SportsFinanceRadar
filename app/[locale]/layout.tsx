@@ -8,7 +8,9 @@ import { INFO_PAGES, infoPath, infoText } from "@/lib/info-text";
 import { glossaryPath, glossaryText } from "@/lib/glossary";
 import { methodPath, methodText } from "@/lib/method-text";
 import { scoreboardPath, scoreboardText } from "@/lib/scoreboard-view";
+import { hasEuropeIndex } from "@/components/EuropeIndex";
 import { CUP_NAME, CUP_PATH } from "@/lib/cup-view";
+import { INDEX_PATH } from "@/lib/index-view";
 import { getChampionsLeague, getLeagues } from "@/lib/football";
 import { social } from "@/lib/social";
 import { footballText } from "@/lib/football-text";
@@ -54,7 +56,7 @@ export default async function RootLayout({ children, params }: Props) {
   const locale = await resolveLocale(params);
   const text = t(locale);
   // Bài viết và chuyên mục hiện chỉ có tiếng Việt.
-  const [categories, leagues, cup] = await Promise.all([locale === "vi" ? getCategories() : [], getLeagues(), getChampionsLeague()]);
+  const [categories, leagues, cup, europe] = await Promise.all([locale === "vi" ? getCategories() : [], getLeagues(), getChampionsLeague(), hasEuropeIndex()]);
   return (
     <html lang={locale} className={font.variable}>
       <body className="flex min-h-screen flex-col bg-white font-sans text-neutral-900 antialiased">
@@ -106,6 +108,11 @@ export default async function RootLayout({ children, params }: Props) {
               {cup && (
                 <Link href={CUP_PATH(locale)} className="py-1 font-semibold text-neutral-700 hover:text-red-700">
                   {CUP_NAME}
+                </Link>
+              )}
+              {europe && (
+                <Link href={INDEX_PATH(locale)} className="py-1 font-semibold text-neutral-700 hover:text-red-700">
+                  Lucas Index
                 </Link>
               )}
             </nav>
