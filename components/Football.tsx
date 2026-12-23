@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/site";
+import { calendarLinkText, calendarPath, teamCalendar } from "@/lib/calendar";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -258,6 +260,12 @@ export async function teamSlugs(locale: Locale) {
   return (await getLeagues()).flatMap((l) => l.teams).map((t) => ({ locale, slug: t.slug }));
 }
 
+/** Tệp lịch thi đấu của đội; `stamp` do nơi gọi đưa vào. */
+export async function teamCalendarFile(locale: Locale, slug: string, stamp: number): Promise<string> {
+  const { league, team } = await findTeam(slug);
+  return teamCalendar(locale, { team, league: nameOf(league, locale), season: league.season, teams: league.teams, matches: league.matches, origin: SITE_URL, stamp });
+}
+
 export async function teamMetadata(locale: Locale, slug: string): Promise<Metadata> {
   const { league, team } = await findTeam(slug);
   // Mô tả lấy từ hồ sơ nhanh khi đã có Index; chưa có thì dùng câu giới thiệu chung.
@@ -301,6 +309,12 @@ export async function TeamView({ locale, slug }: { locale: Locale; slug: string 
         <Form form={row.form} locale={locale} />
       </div>
       <FavouriteButton slug={team.slug} locale={locale} />
+      <p className="mt-2">
+        {/* Tệp tải về, không phải trang: dùng thẻ a thường để Next.js không tải trước. */}
+        <a href={calendarPath(locale, team.slug)} className="underline hover:no-underline">
+          {calendarLinkText(locale)}
+        </a>
+      </p>
       {team.founded && <p className="mt-2 text-neutral-600">{text.founded(team.founded)}</p>}
       {team.venue && <p className="mt-2 text-neutral-600">{text.venue(team.venue.name, team.venue.capacity === null ? null : team.venue.capacity.toLocaleString(locale === "vi" ? "vi-VN" : "en-GB"))}</p>}
       {story.length > 1 && (
