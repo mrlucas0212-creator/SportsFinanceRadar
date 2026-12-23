@@ -119,6 +119,16 @@ export async function forecastSeasons(deps: ForecastDeps): Promise<{ failures: s
     views.push({ as_of: null, matches: all, simulated: false });
 
     let past: SeasonHistory[] | null = null;
+    // Sức mạnh ở cúp đến từ Index chung, nên kết quả năm giải quốc nội cũng là đầu vào: đọc trước để đưa vào mã băm.
+    let shared: Awaited<ReturnType<typeof loadShared>> | null = null;
+    if (cup && everything.some(done) && everything.some((m) => !done(m))) {
+      try {
+        shared = await loadShared(store, provider, c, everything);
+      } catch (error) {
+        failures.push(`forecast:${c.code}: ${error instanceof Error ? error.message : String(error)}`);
+        continue;
+      }
+    }
     for (const view of views) {
       const played = view.matches.filter(done);
       const left = view.matches.filter((m) => !done(m));
@@ -127,6 +137,7 @@ export async function forecastSeasons(deps: ForecastDeps): Promise<{ failures: s
       const inputs_hash = await hashInputs({
         model: model.version, iterations, rules: rulesJson,
         played: played.map((m) => [m.id, m.home_score, m.away_score]), left: left.map((m) => m.id),
+        ...(shared && { rated: [...shared.domestic, ...shared.cup].map((m) => [m.kickoff_at, m.home_team_id, m.away_team_id, m.home_score, m.away_score]) }),
       });
       const latest = [...earlier].sort((a, b) => Date.parse(b.as_of) - Date.parse(a.as_of))[0];
       const unchanged = view.as_of === null && latest?.inputs_hash === inputs_hash;
@@ -168,8 +179,9 @@ export async function forecastSeasons(deps: ForecastDeps): Promise<{ failures: s
         const rules = parseLeagueRules(rulesJson);
         let strength: Strength;
         if (cup) {
-          const shared = await loadShared(store, provider, c, everything);
-          strength = rateTogether(shared.domestic, shared.cup, params, { team_ids, as_of: now.toISOString() });
+          if (!shared) throw new Error("thiếu Index chung");
+          // Mốc của đội mới lấy từ dữ liệu, không lấy giờ chạy: cùng đầu vào thì cùng kết quả.
+          strength = rateTogether(shared.domestic, shared.cup, params, { team_ids, as_of: played.map((m) => m.kickoff_at).sort().at(-1)! });
         } else {
           past ??= await loadPast(store, provider, c);
           strength = rateSeasons([...past, currentSeason(view.matches)], params);

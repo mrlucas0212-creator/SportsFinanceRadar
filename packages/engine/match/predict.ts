@@ -5,6 +5,12 @@ import { expectedGoals, promotedRatings, updateRatings, type IndexParams, type R
 export type MatchModelParams = { index: IndexParams; per_point: number; rho: number };
 
 /** Đọc `model_versions.params`. Thiếu hay sai kiểu thì ném lỗi: dự đoán sai còn tệ hơn không có dự đoán. */
+/** Mô phỏng chặn bàn kỳ vọng ở 8: ngoài khoảng này thì xác suất tỉ số thấp thành số âm và cả lượt chạy hỏng. */
+const rho = (v: number): number => {
+  if (v < -1 / 8 || v > 1 / 64) throw new Error("Tham số mô hình trận: rho ngoài khoảng an toàn");
+  return v;
+};
+
 export function parseMatchModelParams(json: Json): MatchModelParams {
   const obj = (v: Json | undefined): { [key: string]: Json } => {
     if (typeof v !== "object" || v === null || Array.isArray(v)) throw new Error("Tham số mô hình trận không hợp lệ");
@@ -23,7 +29,7 @@ export function parseMatchModelParams(json: Json): MatchModelParams {
       drift_per_day: num(index, "drift_per_day"), home_advantage: num(index, "home_advantage"),
     },
     per_point: num(root, "per_point"),
-    rho: num(root, "rho"),
+    rho: rho(num(root, "rho")),
   };
 }
 

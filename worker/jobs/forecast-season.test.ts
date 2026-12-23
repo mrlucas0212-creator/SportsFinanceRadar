@@ -208,19 +208,19 @@ test("cúp liên giải: mô phỏng vòng phân hạng bằng Index chung, khô
     status: done ? "finished" : "scheduled", home_score: done ? (home < away ? 2 : 0) : null, away_score: done ? (home < away ? 0 : 2) : null,
   });
   // Vòng phân hạng: bốn đội, ba trận đã đá, ba trận còn lại. Một trận đấu loại đã lên lịch không được đưa vào mô phỏng.
-  const cupMatches = [game(1, "1", 1, 2, true), game(2, "1", 3, 4, true), game(3, "2", 1, 3, true), game(4, "2", 2, 4, false), game(5, "3", 4, 1, false), game(6, "3", 3, 2, false), game(7, "last-16", 1, 4, false)];
-  const run = async (backtest: unknown, slots: unknown[]) => {
-    const state = { runs: [] as { rows: ForecastRow[]; as_of: string | null }[], ratings: 0, stakes: 0, summaries: [] as Summary[], calls: 0 };
+  const cupMatches = [game(1, "1", 1, 2, true), game(2, "1", 3, 4, true), game(3, "2", 1, 3, true), game(4, "2", 2, 4, false), game(5, "3", 4, 1, false), game(6, "3", 3, 2, false), game(7, "last-16", 1, 5, false)];
+  const fresh = () => ({ runs: [] as { rows: ForecastRow[]; as_of: string | null; inputs_hash: string }[], ratings: 0, stakes: 0, summaries: [] as Summary[], calls: 0 });
+  const run = async (backtest: unknown, slots: unknown[], state = fresh(), moreDomestic = false) => {
     const store: ForecastStore = {
       startJob: async () => 0, finishJob: async () => {},
       seasonId: async (_s, key) => COMPETITIONS.findIndex((c) => c.key === key) + 1,
-      matches: async (id) => (COMPETITIONS[id - 1] === cup ? cupMatches : [game(id * 10, "1", 1, 2, true)]),
+      matches: async (id) => (COMPETITIONS[id - 1] === cup ? cupMatches : [game(id * 10, "1", 1, 2, true), ...(moreDomestic ? [game(id * 10 + 1, "2", 2, 1, true)] : [])]),
       teamKeys: async () => new Map(TEAMS.map((t) => [String(t), t])),
       primaryModel: async () => ({ id: 3, version: "thu-1", params: { index: { mean: 1500, initial_sd: 100, min_sd: 30, drift_per_day: 1, home_advantage: 50 }, per_point: 0.002, rho: -0.03 }, backtest: backtest as never }),
       rules: async () => ({ ...RULES, slots }) as never,
-      runs: async () => [], record: async (r) => void state.runs.push(r),
+      runs: async () => state.runs.map((r) => ({ as_of: "2026-12-01T12:00:00.000Z", inputs_hash: r.inputs_hash })) as never, record: async (r) => void state.runs.push(r as never),
       stakeMatches: async () => [], recordStakes: async () => void state.stakes++,
-      hasSummary: async () => false, recordSummary: async (_s, _m, _h, summary) => void state.summaries.push(summary),
+      hasSummary: async () => state.summaries.length > 0, recordSummary: async (_s, _m, _h, summary) => void state.summaries.push(summary),
       ratingDates: async () => (state.ratings++, []), recordRatings: async () => void state.ratings++,
     };
     const fetcher = (async (u: string) => (state.calls++, new Response(JSON.stringify(season(Number(new URL(u).searchParams.get("season"))))))) as unknown as typeof fetch;
@@ -248,4 +248,9 @@ test("cúp liên giải: mô phỏng vòng phân hạng bằng Index chung, khô
   assert.ok((top.cause as { mean_points: number }).mean_points > 6);
   // Không đụng tới bảng Index từng giải, không tính độ quan trọng; có tóm tắt hạng.
   assert.deepEqual([on.state.ratings, on.state.stakes, on.state.summaries.length], [0, 0, 1]);
+  // Chạy lại khi không có gì đổi: không ghi thêm. Có kết quả mới ở giải quốc nội: Index chung đổi nên phải mô phỏng lại.
+  await run({ cup: { matches: 1 } }, SLOTS, on.state);
+  assert.equal(on.state.runs.length, 1);
+  await run({ cup: { matches: 1 } }, SLOTS, on.state, true);
+  assert.equal(on.state.runs.length, 2);
 });
