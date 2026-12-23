@@ -17,6 +17,8 @@ import { matchText, oneDecimal } from "@/lib/match-text";
 import { stakeLines } from "@/lib/stakes-view";
 import { before, brier, matchPath, meetings, outcomeOf, percents, restDays, shareOf, sideSummary, type Shares, type Side } from "@/lib/match-view";
 import { SITE_URL } from "@/lib/site";
+import { social } from "@/lib/social";
+import { ShareButton } from "@/components/ShareButton";
 
 type Names = { home: string; away: string };
 const TONES = {
@@ -66,12 +68,13 @@ export async function matchSlugs(locale: Locale) {
 }
 
 export async function matchMetadata(locale: Locale, slug: string): Promise<Metadata> {
-  const { match, home, away } = await find(locale, slug);
+  const { league, match, home, away } = await find(locale, slug);
   const text = matchText(locale);
   const names = { home: home.name, away: away.name };
   // Trang tiếng Việt hiện giờ Việt Nam, nên ngày trong mô tả cũng theo giờ Việt Nam.
   const date = new Intl.DateTimeFormat(locale === "vi" ? "vi-VN" : "en-GB", { timeZone: locale === "vi" ? "Asia/Ho_Chi_Minh" : "UTC", dateStyle: "long" }).format(new Date(match.kickoff_at));
-  return { title: text.title(names), description: text.description(names, date), alternates: alternatesOf(locale, (l) => matchPath(l, match)) };
+  const page = { title: text.title(names), description: text.description(names, date), path: matchPath(locale, match) };
+  return { title: page.title, description: page.description, alternates: alternatesOf(locale, (l) => matchPath(l, match)), ...social(locale, page, { match: match.id, league: league.key }) };
 }
 
 export async function MatchView({ locale, slug }: { locale: Locale; slug: string }) {
@@ -127,6 +130,9 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
         <LocalTime iso={match.kickoff_at} confirmed={match.kickoff_confirmed} locale={locale} />
       </p>
       {home.venue && <p className="mt-1 text-center text-sm text-neutral-600">{footballText(locale).homeGround(home.short_name, home.venue.name)}</p>}
+      <p className="mt-3 text-center">
+        <ShareButton locale={locale} title={text.title({ home: home.name, away: away.name })} />
+      </p>
 
       {story.length > 0 && (
         <section aria-labelledby="tom-tat" className="mx-auto mt-8 max-w-3xl border-l-4 border-neutral-900 pl-4">

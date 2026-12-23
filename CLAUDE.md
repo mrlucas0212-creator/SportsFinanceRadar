@@ -114,3 +114,4 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 - Quảng cáo: hỏi `ad_allowed()`, không viết cứng luật trong code. Vị trí huyền học luôn cấm loại nhà cái.
 - Google index bị chặn cho tới khi đặt `SITE_INDEXABLE=true`.
 - Trước khi đẩy: `npm run lint && npm run typecheck && npm test && npm run build`; đổi SQL thì chạy thêm `./supabase/tests/run.sh`.
+- Thẻ ảnh chia sẻ: `npm run cards` vẽ ảnh PNG vào `public/the` (không commit) và ghi `lib/cards-manifest.json` trước khi dựng trang; máy chủ không vẽ ảnh. Tệp danh sách trong kho phải để rỗng: chạy thử trên máy xong thì `git checkout lib/cards-manifest.json`. Thẻ chỉ có lớp Mô hình, không huy hiệu, không kèo. Đổi cách vẽ thì tăng `CARD_VERSION`.

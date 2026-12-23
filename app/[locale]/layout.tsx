@@ -9,6 +9,7 @@ import { glossaryPath, glossaryText } from "@/lib/glossary";
 import { methodPath, methodText } from "@/lib/method-text";
 import { scoreboardPath, scoreboardText } from "@/lib/scoreboard-view";
 import { getLeagues } from "@/lib/football";
+import { social } from "@/lib/social";
 import { footballText } from "@/lib/football-text";
 import { leagueInfo, leaguePath } from "@/lib/leagues";
 import { DEFAULT_LOCALE, isLocale, LOCALES, t } from "@/lib/i18n";
@@ -34,12 +35,14 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const text = t(await resolveLocale(params));
+  const locale = await resolveLocale(params);
+  const text = t(locale);
   return {
     metadataBase: new URL(SITE_URL),
     title: { default: `${SITE_NAME} – ${text.tagline}`, template: `%s | ${SITE_NAME}` },
     description: text.description,
-    openGraph: { siteName: SITE_NAME, locale: text.ogLocale, type: "website" },
+    // Trang nào không khai báo riêng thì dùng thẻ ảnh chung của trang.
+    ...social(locale, { title: `${SITE_NAME} – ${text.tagline}`, description: text.description, path: `/${locale}` }),
     ...(!isIndexable && { robots: { index: false, follow: false } }),
   };
 }

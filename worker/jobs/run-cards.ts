@@ -1,0 +1,79 @@
+// Vẽ thẻ ảnh chia sẻ trước khi dựng trang: ảnh vào public/the, danh sách ảnh vào lib/cards-manifest.json.
+// Chỉ đọc, chỉ dùng khoá công khai. Chạy: SUPABASE_URL=... SUPABASE_ANON_KEY=... npm run cards
+// Thiếu khoá hoặc lỗi đọc dữ liệu thì vẫn vẽ thẻ chung của trang: thiếu ảnh không được làm hỏng việc dựng trang.
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { createClient } from "@supabase/supabase-js";
+import { cardFile, cardHash, EMPTY_MANIFEST, inCardWindow, leagueCard, matchCard, siteCard, type Card, type CardManifest } from "../../lib/cards.ts";
+import type { Match } from "../../lib/football-view.ts";
+import { LOCALES, type Locale } from "../../lib/i18n.ts";
+import { LEAGUES } from "../../lib/leagues.ts";
+import { renderCard } from "../cards/render.ts";
+
+const root = new URL("../../", import.meta.url);
+const manifest: CardManifest = structuredClone(EMPTY_MANIFEST);
+let drawn = 0;
+
+async function draw(locale: Locale, name: string, card: Card): Promise<string> {
+  const hash = cardHash(card);
+  writeFileSync(new URL(`public${cardFile(locale, name, hash)}`, root), await renderCard(card));
+  drawn++;
+  return hash;
+}
+
+async function footballCards(url: string, key: string, now: number) {
+  const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  const read = async <T>(what: string, query: PromiseLike<{ data: T | null; error: { message: string } | null }>): Promise<T> => {
+    const { data, error } = await query;
+    if (error || data === null) throw new Error(`không đọc được ${what}: ${error?.message ?? "rỗng"}`);
+    return data;
+  };
+  const source = await db.from("data_sources").select("key").eq("key", "football-data-org").eq("may_display", true).maybeSingle();
+  if (!source.data) return;
+  for (const league of LEAGUES) {
+    const season = (await db.from("seasons").select("id,label,competitions!inner(slug_en)").eq("competitions.slug_en", league.key).lte("start_date", new Date(now).toISOString().slice(0, 10)).order("start_date", { ascending: false }).limit(1).maybeSingle()).data;
+    if (!season) continue;
+    const matches = await read("lịch đấu", db.from("matches").select("id,round,kickoff_at,kickoff_confirmed,status,home_team_id,away_team_id,home_score,away_score,slug_vi,slug_en").eq("season_id", season.id).order("kickoff_at").limit(1000).overrideTypes<Match[], { merge: false }>());
+    const ids = [...new Set(matches.flatMap((m) => [m.home_team_id, m.away_team_id]))];
+    if (ids.length === 0) continue;
+    const teams = new Map((await read("đội bóng", db.from("teams").select("id,name_en").in("id", ids).overrideTypes<{ id: number; name_en: string }[], { merge: false }>())).map((t) => [Number(t.id), String(t.name_en)]));
+
+    const near = matches.filter((m) => inCardWindow(m, now));
+    const locked = near.length === 0 ? [] : await read("dự đoán", db.from("predictions").select("match_id,p_home,p_draw,p_away,locked_at").eq("source", "model").in("match_id", near.map((m) => m.id)).order("locked_at")
+      .overrideTypes<{ match_id: number; p_home: number; p_draw: number; p_away: number }[], { merge: false }>());
+    const model = new Map(locked.map((p) => [Number(p.match_id), p])); // nhiều bản khoá thì lấy bản sau cùng, như trên trang
+    for (const m of near) {
+      const names = { home: teams.get(m.home_team_id) ?? "", away: teams.get(m.away_team_id) ?? "" };
+      if (!names.home || !names.away) continue;
+      const entry: Partial<Record<Locale, string>> = {};
+      for (const locale of LOCALES) entry[locale] = await draw(locale, `tran-${m.id}`, matchCard(locale, league.name[locale], m, names, model.get(Number(m.id)) ?? null));
+      manifest.matches[String(m.id)] = entry;
+    }
+
+    const run = (await db.from("simulation_runs").select("id,iterations").eq("season_id", season.id).order("as_of", { ascending: false }).limit(1).maybeSingle()).data;
+    if (!run) continue;
+    const odds = await read("khả năng vô địch", db.from("probability_history").select("probability,outcome:question_outcomes!inner(team_id,question:questions!inner(kind))").eq("simulation_run_id", run.id).eq("outcome.question.kind", "title")
+      .overrideTypes<{ probability: number; outcome: { team_id: number } }[], { merge: false }>());
+    const rows = odds.map((o) => ({ name: teams.get(Number(o.outcome.team_id)) ?? "", title: Number(o.probability) })).filter((o) => o.name);
+    const entry: Partial<Record<Locale, string>> = {};
+    for (const locale of LOCALES) {
+      const card = leagueCard(locale, league.name[locale], String(season.label), rows, Number(run.iterations));
+      if (card) entry[locale] = await draw(locale, `giai-${league.key}`, card);
+    }
+    if (Object.keys(entry).length > 0) manifest.leagues[league.key] = entry;
+  }
+}
+
+rmSync(new URL("public/the", root), { recursive: true, force: true });
+for (const locale of LOCALES) mkdirSync(new URL(`public/the/${locale}`, root), { recursive: true });
+for (const locale of LOCALES) manifest.site[locale] = await draw(locale, "trang", siteCard(locale));
+
+const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_ANON_KEY;
+if (url && key) {
+  try {
+    await footballCards(url, key, Date.now());
+  } catch (error) {
+    console.log(`::warning::Thẻ ảnh bóng đá dừng giữa chừng: ${error instanceof Error ? error.message : String(error)}`);
+  }
+} else console.log("Chưa nối cơ sở dữ liệu: chỉ vẽ thẻ chung của trang.");
+writeFileSync(new URL("lib/cards-manifest.json", root), `${JSON.stringify(manifest)}\n`);
+console.log(`Thẻ ảnh: ${drawn} ảnh, ${Object.keys(manifest.matches).length} trận, ${Object.keys(manifest.leagues).length} giải`);
