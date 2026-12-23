@@ -73,6 +73,7 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 - Trang của liên đoàn Đức (bundesliga.com, bundesliga-gruppe.de) cấm mọi chương trình tự động trong robots.txt: không tự tải điều lệ từ đó, nhờ anh Lucas gửi tệp.
 - Trận chưa chốt giờ (`matches.kickoff_confirmed = false`): nguồn trả 00:00 UTC làm giờ tạm. Trang chỉ hiện ngày dự kiến qua `LocalTime confirmed={...}`; worker và trigger trong cơ sở dữ liệu đều không cho khoá dự đoán.
 - Dung lượng: `maintain_storage()` chạy cuối mỗi lượt nạp bóng đá. Bản thô giữ đủ 30 ngày, cũ hơn thì mỗi tháng một bản cho mỗi đường dẫn; worker cảnh báo khi cơ sở dữ liệu tới 70% của 500 MB. `raw_payloads` vẫn không xoá tay được.
+- Sân nhà lấy từ Wikidata (CC0), mỗi tuần một lần (`worker/jobs/ingest-venues.ts`). Bảng ghép đội với mã Q ở `worker/ingest/wikidata/teams.ts` đã soát bằng mắt: đội mới lên hạng phải thêm tay, không ghép tự động theo tên. Wikidata không chọn được đúng một sân thì bỏ trống. Trang trận ghi "sân nhà của đội chủ nhà", không khẳng định trận đá ở đó.
 - Trước khi dùng mô hình cho giải mới: chạy `fit/kiem-nam-giai.ts` (kho riêng) và chỉ bật khi mô hình thắng mốc tần suất.
 
 ## Thuật ngữ
