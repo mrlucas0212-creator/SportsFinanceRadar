@@ -2,7 +2,7 @@ import { COMPETITIONS } from "./ingest-football.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createFootballDataOrg } from "../ingest/football-data-org/client.ts";
-import { predictMatches, type DbMatch, type PredictionRow, type PredictStore } from "./predict-matches.ts";
+import { currentSeason, predictMatches, type DbMatch, type PredictionRow, type PredictStore } from "./predict-matches.ts";
 
 /** Các bài thử chạy với một giải; nhiều giải có bài riêng. */
 const ONE = COMPETITIONS.slice(0, 1);
@@ -136,4 +136,10 @@ test("cúp liên giải: Index chung với các giải quốc nội, chỉ khoá
   assert.equal(reasons.history.matches, 18 * 110 + 5 + 1);
   // Đội 1 thắng mọi trận ở mọi giải nên phải mạnh hơn đội 2.
   assert.ok(reasons.home.rating > reasons.away.rating && on.locked[0]!.p_home > 0.5);
+});
+
+test("mùa hiện tại: trận có hiệp phụ được tính theo tỉ số sau 90 phút", () => {
+  const base = { kickoff_at: "2027-02-17T20:00:00Z", status: "finished", home_team_id: 1, away_team_id: 2 };
+  const season = currentSeason([{ ...base, id: 1, home_score: 2, away_score: 1, extra: { score_90: { home: 1, away: 1 } } }, { ...base, id: 2, home_score: 3, away_score: 0 }]);
+  assert.deepEqual(season.matches.map((m) => [m.home_score, m.away_score]), [[1, 1], [3, 0]]);
 });
