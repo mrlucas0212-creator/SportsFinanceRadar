@@ -101,7 +101,7 @@ export function createPredictStore(url: string, serviceKey: string): PredictStor
     },
     async matches(seasonId) {
       const read = (cols: string) => db.from("matches").select(cols).eq("season_id", seasonId).order("kickoff_at").order("id").limit(1000);
-      const cols = "id,kickoff_at,status,home_team_id,away_team_id,home_score,away_score";
+      const cols = "id,round,kickoff_at,status,home_team_id,away_team_id,home_score,away_score";
       let { data, error } = await read(`${cols},kickoff_confirmed`);
       // Trước migration 0017 chưa có cột này: đọc như cũ, mọi trận coi như đã chốt giờ.
       if (error?.code === "42703") ({ data, error } = await read(cols)); // thứ tự cố định: mã băm và hạt giống của mô phỏng phụ thuộc vào nó

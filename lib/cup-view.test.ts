@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isLeaguePhase, matchdays, parseLeaguePhase, playoffGroups, zoneOf } from "./cup-view.ts";
+import { chance, isLeaguePhase, matchdays, parseLeaguePhase, playoffGroups, zoneOf } from "./cup-view.ts";
 import type { Match, Standing } from "./football-view.ts";
 
 const phase = { teams: 36, matches_each: 8, direct_to_rank: 8, playoff_to_rank: 24 };
@@ -24,4 +24,8 @@ test("nhóm play-off theo điều 19.02: 9–10 gặp 23–24 … 15–16 gặp 
   const ids = playoffGroups(table, phase).map((g) => [g.seeded.map((r) => r.team_id), g.unseeded.map((r) => r.team_id)]);
   assert.deepEqual(ids, [[[9, 10], [23, 24]], [[11, 12], [21, 22]], [[13, 14], [19, 20]], [[15, 16], [17, 18]]]);
   assert.deepEqual(playoffGroups(table, { ...phase, direct_to_rank: 4 }), []);
+});
+
+test("phần trăm cơ hội: không làm tròn thành chắc chắn khi chưa chắc chắn", () => {
+  assert.deepEqual([0, 0.004, 0.01, 0.456, 0.99, 0.996, 1].map(chance), ["0%", "<1%", "1%", "46%", "99%", ">99%", "100%"]);
 });
