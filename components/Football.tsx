@@ -11,6 +11,8 @@ import { ProbabilityBar } from "@/components/MatchPage";
 import { athletePath } from "@/lib/athlete-text";
 import { leagueInfo, type LeagueKey } from "@/lib/leagues";
 import { getLeague, getLeagues, getMatchStakes, getPredictions, getSeasonForecast, getSeasonTrend, getSquad, type SeasonForecast, type League, type SquadPlayer } from "@/lib/football";
+import { FavouriteButton, MyTeam } from "@/components/Favourite";
+import { teamCards } from "@/lib/favourite";
 import { footballText } from "@/lib/football-text";
 import { alternatesOf, buildRace, DEFAULT_ORDER, SERIES_COLORS, leaguePath, resultFor, schedule, squadAges, standings, teamPath, type Match, type Result, type Standing } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
@@ -238,6 +240,7 @@ export async function TeamView({ locale, slug }: { locale: Locale; slug: string 
         <p>{text.position(row.rank, row.points, row.played)}</p>
         <Form form={row.form} locale={locale} />
       </div>
+      <FavouriteButton slug={team.slug} locale={locale} />
       {team.venue && <p className="mt-2 text-neutral-600">{text.venue(team.venue.name, team.venue.capacity === null ? null : team.venue.capacity.toLocaleString(locale === "vi" ? "vi-VN" : "en-GB"))}</p>}
       <TeamProfile league={league} teamId={team.id} locale={locale} />
       <div className="mt-10 grid gap-12 lg:grid-cols-2">
@@ -289,6 +292,15 @@ function Squad({ squad, locale }: { squad: SquadPlayer[]; locale: Locale }) {
       </div>
     </section>
   );
+}
+
+/** Trang chủ: thẻ "Đội của bạn". Máy chủ dựng thẻ cho mọi đội; trình duyệt đọc lựa chọn trên máy rồi hiện đúng một thẻ. */
+export async function MyTeamCard({ locale }: { locale: Locale }) {
+  const leagues = await getLeagues();
+  if (leagues.length === 0) return null;
+  const next = leagues.flatMap((l) => l.teams.flatMap((t) => schedule(l.matches, t.id).upcoming.find((m) => m.status === "scheduled")?.id ?? []));
+  const predictions = await getPredictions([...new Set(next)].sort((a, b) => a - b));
+  return <MyTeam cards={teamCards(leagues, (id) => predictions.get(id)?.model ?? null, locale)} locale={locale} browse={leaguePath(locale, leagues[0]!.key)} />;
 }
 
 /** Thẻ trận ở trang chủ: mỗi trận sắp đá một thẻ, có thanh xác suất khi mô hình đã khoá. Chưa có dữ liệu thì không hiện gì. */
