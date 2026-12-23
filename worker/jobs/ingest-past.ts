@@ -1,4 +1,4 @@
-import type { Fetched, NormalizedMatch } from "../ingest/types.ts";
+import type { Fetched, NormalizedMatch, NormalizedScorer } from "../ingest/types.ts";
 import type { JobStore } from "./ingest-finance.ts";
 
 export type PastRow = { key: string; year: number; played_on: string; home_key: string; away_key: string; home_score: number; away_score: number };
@@ -6,8 +6,10 @@ export type PastStore = Pick<JobStore, "startJob" | "finishJob"> & {
   lastSuccess(job: string): Promise<number | null>;
   /** null: cơ sở dữ liệu chưa có migration 0025. */
   ingestPastResults(source: string, seasonKey: string, rows: PastRow[]): Promise<{ added: number; unchanged: number; skipped: number } | null>;
+  /** null: cơ sở dữ liệu chưa có migration 0026. */
+  ingestPastScorers?(source: string, seasonKey: string, year: number, rows: NormalizedScorer[]): Promise<{ added: number; unchanged: number; skipped: number } | null>;
 };
-type Provider = { name: string; matchesBySeason(competition: string, season: string): Promise<Fetched<NormalizedMatch[]>> };
+type Provider = { name: string; matchesBySeason(competition: string, season: string): Promise<Fetched<NormalizedMatch[]>>; scorers?(competition: string, season: string): Promise<Fetched<NormalizedScorer[]>> };
 
 /** Mùa đã xong không đổi nữa. Hỏi lại mỗi 30 ngày để bắt đội mới lên hạng (mã đội vừa có) và mùa vừa khép lại. */
 const EVERY = 30 * 24 * 3_600_000;
@@ -30,7 +32,37 @@ export async function ingestPast(deps: {
 }): Promise<{ warnings: string[] }> {
   const { store, provider, now = Date.now, log = console.log } = deps;
   const warnings: string[] = [];
+  let scorersReady = Boolean(store.ingestPastScorers && provider.scorers);
+  /** Tổng số bàn của cầu thủ trong các mùa trước: job riêng, cùng nhịp 30 ngày. Chưa có migration 0026 thì thôi cho mọi giải. */
+  const pastScorers = async (c: (typeof deps.competitions)[number]) => {
+    if (!scorersReady) return;
+    const name = `ingest-past-scorers:${c.code}`;
+    const last = await store.lastSuccess(name);
+    if (last !== null && now() - last < EVERY) return;
+    if ((await store.ingestPastScorers!(provider.name, c.key, Number(c.history[0]), [])) === null) {
+      scorersReady = false;
+      log("Ghi bàn mùa trước: cơ sở dữ liệu chưa có migration 0026, bỏ qua");
+      return;
+    }
+    const job = await store.startJob(name);
+    let records = 0;
+    let failure: string | null = null;
+    try {
+      let skipped = 0;
+      for (const year of c.history) {
+        const r = (await store.ingestPastScorers!(provider.name, c.key, Number(year), (await provider.scorers!(c.code, year)).data))!;
+        records += r.added;
+        skipped += r.skipped;
+      }
+      log(`Ghi bàn mùa trước ${c.code}: thêm ${records} dòng, bỏ qua ${skipped} cầu thủ không còn trong kho`);
+    } catch (error) {
+      failure = error instanceof Error ? error.message : String(error);
+      warnings.push(`${name}: ${failure}`);
+    }
+    await store.finishJob(job, { records, error: failure });
+  };
   for (const c of deps.competitions) {
+    await pastScorers(c);
     const name = `ingest-past:${c.code}`;
     const last = await store.lastSuccess(name);
     if (last !== null && now() - last < EVERY) continue;
