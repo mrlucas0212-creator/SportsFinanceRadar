@@ -93,6 +93,7 @@ type Words = {
   points: (n: number) => string;
   range: (low: number, high: number) => string;
   playoffNote: (rank: number) => string;
+  tieDeciderNote: string;
   thresholdsNote: string;
   ranksTitle: string;
   ranksIntro: string;
@@ -130,6 +131,7 @@ const WORDS: Record<Locale, Words> = {
     threshold: { title: () => "Đội vô địch", top4: (r) => `Đội đứng thứ ${r} (suất top 4 cuối cùng)`, safety: (r) => `Đội đứng thứ ${r} (vị trí trụ hạng cuối cùng)` },
     points: (n) => `${n} điểm`,
     range: (low, high) => (low === high ? `gần như chắc chắn ${low}` : `8 trên 10 lần: từ ${low} tới ${high}`),
+    tieDeciderNote: "Ở giải này, nếu hai đội bằng điểm ở ngôi đầu hoặc ở suất trụ hạng cuối cùng thì điều lệ cho đá một trận quyết định. Mô phỏng không đá trận đó mà xếp theo thành tích đối đầu.",
     playoffNote: (r) => `Đội đứng thứ ${r} phải đá hai lượt với một đội hạng dưới để giữ suất. Mô phỏng không tính hai trận này: cột "xuống hạng" chỉ gồm các suất xuống thẳng.`,
     thresholdsNote: "Đây là số điểm của đội đứng ở vị trí đó, không phải lời bảo đảm: có điểm bằng mốc vẫn có thể thua vì hiệu số.",
     ranksTitle: "Mỗi đội có thể về đích ở đâu",
@@ -158,6 +160,7 @@ const WORDS: Record<Locale, Words> = {
     threshold: { title: () => "Champions", top4: (r) => `Team finishing ${ordinal(r)} (last top-four place)`, safety: (r) => `Team finishing ${ordinal(r)} (last safe place)` },
     points: (n) => `${n} points`,
     range: (low, high) => (low === high ? `almost certainly ${low}` : `8 times in 10: between ${low} and ${high}`),
+    tieDeciderNote: "In this league, two teams level on points for the title or for the last safe place meet in a deciding match. The simulation does not play that match and ranks them on head-to-head results instead.",
     playoffNote: (r) => `The team finishing ${ordinal(r)} plays a two-legged tie against a lower-division side to stay up. The simulation does not include those matches: the "relegated" column covers direct relegation only.`,
     thresholdsNote: "These are the points of whoever finishes in that position, not a guarantee: a team level on points can still lose out on goal difference.",
     ranksTitle: "Where each team could finish",
