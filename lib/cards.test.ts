@@ -1,0 +1,67 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { cardHash, cardImage, EMPTY_MANIFEST, inCardWindow, leagueCard, matchCard, siteCard, type CardManifest } from "./cards.ts";
+import type { Match } from "./football-view.ts";
+
+const match = (over: Partial<Match> = {}): Match => ({ id: 7, round: "19", kickoff_at: "2026-12-26T12:30:00Z", kickoff_confirmed: true, status: "scheduled", home_team_id: 1, away_team_id: 2, home_score: null, away_score: null, slug_vi: "a", slug_en: "b", ...over });
+const names = { home: "Arsenal", away: "Chelsea" };
+const model = { p_home: 0.523, p_draw: 0.251, p_away: 0.226 };
+
+test("thẻ trận sắp đá: giờ theo từng ngôn ngữ, ba phần trăm cộng đủ 100", () => {
+  const vi = matchCard("vi", "Ngoại hạng Anh", match(), names, model);
+  assert.equal(vi.when, "19:30 Thứ Bảy, 26/12, giờ Việt Nam");
+  assert.deepEqual(vi.shares, [52, 25, 23]);
+  assert.equal(vi.score, null);
+  assert.match(vi.caption, /đã khoá/);
+  assert.equal(matchCard("en", "Premier League", match(), names, model).when, "Sat 26 Dec, 12:30 UTC");
+});
+
+test("thẻ trận: chưa khoá thì không có con số; giờ chưa chốt chỉ nói ngày theo UTC; trận hoãn nói hoãn", () => {
+  const open = matchCard("vi", "La Liga", match(), names, null);
+  assert.equal(open.shares, null);
+  assert.match(open.caption, /sẽ khoá/);
+  // Giờ tạm 00:00 UTC ngày 17/1 là 07:00 ngày 17/1 ở Việt Nam, nhưng 23:00 UTC ngày 16 mới là chỗ dễ lệch: lấy ngày theo UTC.
+  assert.equal(matchCard("vi", "La Liga", match({ kickoff_at: "2027-01-17T00:00:00Z", kickoff_confirmed: false }), names, null).when, "Dự kiến Chủ Nhật, 17/1, chưa chốt giờ");
+  assert.equal(matchCard("en", "La Liga", match({ status: "postponed" }), names, null).when, "Postponed");
+});
+
+test("thẻ trận đã đá: có tỉ số; có dự đoán thì nói mô hình đã nói gì, không có thì không hứa sẽ khoá", () => {
+  const done = match({ status: "finished", home_score: 2, away_score: 1 });
+  const withModel = matchCard("en", "Premier League", done, names, model);
+  assert.deepEqual(withModel.score, { home: 2, away: 1 });
+  assert.match(withModel.caption, /before the match/);
+  assert.equal(matchCard("vi", "Ngoại hạng Anh", done, names, null).caption, "Kết quả chung cuộc");
+});
+
+test("thẻ giải: bốn đội đứng đầu theo khả năng vô địch; chưa có dự báo thì không có thẻ", () => {
+  const odds = [{ name: "B", title: 0.14 }, { name: "A", title: 0.82 }, { name: "E", title: 0 }, { name: "C", title: 0.02 }, { name: "D", title: 0.011 }];
+  const card = leagueCard("vi", "Ngoại hạng Anh", "2026/27", odds, 10000)!;
+  assert.deepEqual(card.rows, [{ name: "A", percent: 82 }, { name: "B", percent: 14 }, { name: "C", percent: 2 }, { name: "D", percent: 1 }]);
+  assert.equal(card.caption, "10.000 lần mô phỏng phần còn lại của mùa");
+  assert.equal(leagueCard("en", "Premier League", "2026/27", [], 10000), null);
+});
+
+test("cửa sổ vẽ thẻ: chỉ trận quanh hôm nay", () => {
+  const now = Date.parse("2026-12-23T00:00:00Z");
+  assert.equal(inCardWindow({ kickoff_at: "2026-12-26T12:30:00Z" }, now), true);
+  assert.equal(inCardWindow({ kickoff_at: "2026-12-19T12:30:00Z" }, now), true);
+  assert.equal(inCardWindow({ kickoff_at: "2026-12-18T12:30:00Z" }, now), false);
+  assert.equal(inCardWindow({ kickoff_at: "2027-01-02T12:30:00Z" }, now), false);
+});
+
+test("dấu vân tay đổi khi nội dung đổi; ảnh lùi dần từ trận về giải về trang", () => {
+  const a = matchCard("vi", "Ngoại hạng Anh", match(), names, model);
+  assert.equal(cardHash(a), cardHash(matchCard("vi", "Ngoại hạng Anh", match(), names, model)));
+  assert.notEqual(cardHash(a), cardHash(matchCard("vi", "Ngoại hạng Anh", match({ status: "finished", home_score: 1, away_score: 0 }), names, model)));
+  assert.match(cardHash(siteCard("en")), /^[0-9a-f]{8}$/);
+  const manifest: CardManifest = { matches: { "7": { vi: "aaaaaaaa" } }, leagues: { "la-liga": { vi: "bbbbbbbb", en: "cccccccc" } }, site: { vi: "dddddddd", en: "eeeeeeee" } };
+  assert.equal(cardImage(manifest, "vi", { match: 7, league: "la-liga" }), "/the/vi/tran-7-aaaaaaaa.png");
+  assert.equal(cardImage(manifest, "en", { match: 7, league: "la-liga" }), "/the/en/giai-la-liga-cccccccc.png");
+  assert.equal(cardImage(manifest, "en", { match: 9, league: "serie-a" }), "/the/en/trang-eeeeeeee.png");
+  assert.equal(cardImage(EMPTY_MANIFEST, "vi", { match: 7 }), null);
+});
+
+test("danh sách ảnh trong kho phải rỗng: ảnh chỉ được vẽ lúc dựng trang", () => {
+  assert.deepEqual(JSON.parse(readFileSync(new URL("./cards-manifest.json", import.meta.url), "utf8")), EMPTY_MANIFEST);
+});

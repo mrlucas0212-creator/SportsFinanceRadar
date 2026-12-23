@@ -1,0 +1,135 @@
+import type { Match } from "./football-view.ts";
+import type { Locale } from "./i18n.ts";
+import type { LeagueKey } from "./leagues.ts";
+import { percents, type Shares } from "./match-view.ts";
+
+/**
+ * Thẻ ảnh chia sẻ (ảnh hiện khi dán liên kết lên mạng xã hội). Ảnh được vẽ lúc dựng trang rồi phục vụ như tệp tĩnh:
+ * máy chủ không vẽ ảnh khi có người mở, nên không tốn CPU của gói miễn phí.
+ * Thẻ chỉ có lớp Mô hình, không có huy hiệu đội, không có kèo.
+ */
+export const CARD_SIZE = { width: 1200, height: 630 };
+/** Đổi cách vẽ thì tăng số này để mọi ảnh có tên mới, mạng xã hội tải lại. */
+export const CARD_VERSION = 1;
+/** Chỉ vẽ thẻ cho trận quanh hôm nay; trận khác dùng thẻ của giải. */
+export const CARD_WINDOW = { past_days: 4, ahead_days: 8 };
+const DAY = 86_400_000;
+
+export const inCardWindow = (m: Pick<Match, "kickoff_at">, now: number) => {
+  const at = Date.parse(m.kickoff_at);
+  return at >= now - CARD_WINDOW.past_days * DAY && at <= now + CARD_WINDOW.ahead_days * DAY;
+};
+
+export type MatchCard = {
+  kind: "match";
+  locale: Locale;
+  league: string;
+  home: string;
+  away: string;
+  /** Tỉ số khi trận đã xong, không thì rỗng. */
+  score: { home: number; away: number } | null;
+  when: string;
+  /** Ba phần trăm chủ nhà, hoà, khách của mô hình đã khoá; rỗng khi chưa khoá. */
+  shares: [number, number, number] | null;
+  draw: string;
+  caption: string;
+  tagline: string;
+};
+export type LeagueCard = { kind: "league"; locale: Locale; title: string; subtitle: string; rows: { name: string; percent: number }[]; caption: string; tagline: string };
+export type SiteCard = { kind: "site"; locale: Locale; title: string; lines: string[]; tagline: string };
+export type Card = MatchCard | LeagueCard | SiteCard;
+
+const TEXT = {
+  vi: {
+    tagline: "Số liệu và mô hình. Không kèo, không nhà cái.",
+    draw: "Hoà",
+    locked: "Mô hình, đã khoá trước giờ bóng lăn",
+    lockedBefore: "Mô hình nói gì trước trận (đã khoá, chấm điểm công khai)",
+    notLocked: "Dự đoán sẽ khoá trước giờ bóng lăn và được chấm điểm công khai",
+    fullTime: "Kết quả chung cuộc",
+    postponed: "Trận hoãn",
+    unconfirmed: (day: string) => `Dự kiến ${day}, chưa chốt giờ`,
+    finished: (day: string) => `Đã đá ngày ${day}`,
+    when: (time: string, day: string) => `${time} ${day}, giờ Việt Nam`,
+    titleOdds: "Khả năng vô địch theo mô hình",
+    simulations: (n: string) => `${n} lần mô phỏng phần còn lại của mùa`,
+    site: ["Năm giải bóng đá hàng đầu châu Âu", "Dự đoán khoá trước trận, chấm điểm công khai", "Chỉ số kinh tế từ nguồn chính thức"],
+    siteTitle: "Thể thao và tài chính bằng con số",
+  },
+  en: {
+    tagline: "Data and models. No odds, no bookmakers.",
+    draw: "Draw",
+    locked: "Model, locked before kick-off",
+    lockedBefore: "What the model said before the match (locked, scored in public)",
+    notLocked: "The forecast is locked before kick-off and scored in public",
+    fullTime: "Full-time result",
+    postponed: "Postponed",
+    unconfirmed: (day: string) => `Around ${day}, time to be confirmed`,
+    finished: (day: string) => `Played on ${day}`,
+    when: (time: string, day: string) => `${day}, ${time} UTC`,
+    titleOdds: "Title chances, by the model",
+    simulations: (n: string) => `${n} simulations of the rest of the season`,
+    site: ["Europe's five leading football leagues", "Forecasts locked before kick-off, scored in public", "Economic indicators from official sources"],
+    siteTitle: "Sport and finance in numbers",
+  },
+} as const;
+
+const zone = (locale: Locale) => (locale === "vi" ? "Asia/Ho_Chi_Minh" : "UTC");
+const tag = (locale: Locale) => (locale === "vi" ? "vi-VN" : "en-GB");
+const dayOf = (locale: Locale, iso: string, timeZone = zone(locale)) =>
+  new Intl.DateTimeFormat(tag(locale), locale === "vi" ? { timeZone, weekday: "long", day: "numeric", month: "numeric" } : { timeZone, weekday: "short", day: "numeric", month: "short" }).format(new Date(iso));
+const timeOf = (locale: Locale, iso: string) => new Intl.DateTimeFormat(tag(locale), { timeZone: zone(locale), hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(iso));
+
+export function matchCard(locale: Locale, league: string, m: Match, names: { home: string; away: string }, model: Shares | null): MatchCard {
+  const text = TEXT[locale];
+  const done = m.status === "finished" && m.home_score !== null && m.away_score !== null;
+  // Giờ chưa chốt là giờ tạm 00:00 UTC của nguồn: chỉ nói ngày, và lấy ngày theo UTC để không lệch sang hôm sau.
+  const when = m.status === "postponed" || m.status === "cancelled" ? text.postponed
+    : done ? text.finished(dayOf(locale, m.kickoff_at))
+    : !m.kickoff_confirmed ? text.unconfirmed(dayOf(locale, m.kickoff_at, "UTC"))
+    : text.when(timeOf(locale, m.kickoff_at), dayOf(locale, m.kickoff_at));
+  const shares = model ? (percents([model.p_home, model.p_draw, model.p_away]) as [number, number, number]) : null;
+  return {
+    kind: "match", locale, league, home: names.home, away: names.away,
+    score: done ? { home: m.home_score!, away: m.away_score! } : null,
+    when, shares, draw: text.draw,
+    caption: shares ? (done ? text.lockedBefore : text.locked) : done ? text.fullTime : text.notLocked,
+    tagline: text.tagline,
+  };
+}
+
+/** Bốn đội có khả năng vô địch cao nhất. Chưa có dự báo cả mùa thì không có thẻ giải. */
+export function leagueCard(locale: Locale, league: string, season: string, odds: { name: string; title: number }[], iterations: number): LeagueCard | null {
+  const rows = [...odds].sort((a, b) => b.title - a.title || a.name.localeCompare(b.name)).slice(0, 4).map((o) => ({ name: o.name, percent: Math.round(o.title * 100) }));
+  if (rows.length === 0) return null;
+  const text = TEXT[locale];
+  return { kind: "league", locale, title: `${league} ${season}`, subtitle: text.titleOdds, rows, caption: text.simulations(iterations.toLocaleString(tag(locale))), tagline: text.tagline };
+}
+
+export const siteCard = (locale: Locale): SiteCard => ({ kind: "site", locale, title: TEXT[locale].siteTitle, lines: [...TEXT[locale].site], tagline: TEXT[locale].tagline });
+
+/** Dấu vân tay của nội dung thẻ (FNV-1a 32 bit): nội dung đổi thì tên tệp đổi, mạng xã hội không giữ ảnh cũ. */
+export function cardHash(card: Card): string {
+  let h = 0x811c9dc5;
+  for (const ch of `${CARD_VERSION}:${JSON.stringify(card)}`) {
+    h ^= ch.codePointAt(0)!;
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(16).padStart(8, "0");
+}
+
+/** Danh sách ảnh đã vẽ trong lần dựng trang này: khoá là mã trận hoặc mã giải, giá trị là dấu vân tay theo từng ngôn ngữ. */
+export type CardManifest = { matches: Record<string, Partial<Record<Locale, string>>>; leagues: Record<string, Partial<Record<Locale, string>>>; site: Partial<Record<Locale, string>> };
+export const EMPTY_MANIFEST: CardManifest = { matches: {}, leagues: {}, site: {} };
+export const CARD_DIR = "/the";
+export const cardFile = (locale: Locale, name: string, hash: string) => `${CARD_DIR}/${locale}/${name}-${hash}.png`;
+
+/** Ảnh cho một trang: thẻ của trận, không có thì thẻ của giải, không có nữa thì thẻ chung của trang. null = chưa vẽ ảnh nào. */
+export function cardImage(manifest: CardManifest, locale: Locale, target: { match?: number; league?: LeagueKey } = {}): string | null {
+  const match = target.match === undefined ? undefined : manifest.matches[String(target.match)]?.[locale];
+  if (match) return cardFile(locale, `tran-${target.match}`, match);
+  const league = target.league === undefined ? undefined : manifest.leagues[target.league]?.[locale];
+  if (league) return cardFile(locale, `giai-${target.league}`, league);
+  const site = manifest.site[locale];
+  return site ? cardFile(locale, "trang", site) : null;
+}
