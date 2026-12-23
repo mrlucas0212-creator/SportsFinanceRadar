@@ -41,6 +41,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     metadataBase: new URL(SITE_URL),
     title: { default: `${SITE_NAME} – ${text.tagline}`, template: `%s | ${SITE_NAME}` },
     description: text.description,
+    // Biểu tượng khi người đọc thêm trang vào màn hình chính; tệp khai báo ở app/manifest.ts.
+    icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
     // Trang nào không khai báo riêng thì dùng thẻ ảnh chung của trang.
     ...social(locale, { title: `${SITE_NAME} – ${text.tagline}`, description: text.description, path: `/${locale}` }),
     ...(!isIndexable && { robots: { index: false, follow: false } }),
