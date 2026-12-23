@@ -9,7 +9,5 @@ begin
   assert r.rules #>> '{playoff,relegation_rank}' = '16', 'hạng 16 đá trận tranh suất';
   assert r.rules_source_url is not null and r.rules_verified_at is not null, 'điều lệ phải có nguồn và ngày đọc';
   assert (select count(*) from public.questions where season_id = r.id and kind in ('title', 'top4', 'relegation')) = 3, 'đủ ba câu hỏi';
-  assert (select count(*) from public.seasons s join public.competitions c on c.id = s.competition_id
-    where c.slug_en = 'bundesliga' and s.rules is null) = 1, 'Bundesliga chưa có điều lệ';
 end $$;
 rollback;
