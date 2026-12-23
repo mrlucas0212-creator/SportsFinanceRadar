@@ -1,4 +1,5 @@
 import { europeBand, europeLabel, europeNote } from "@/lib/europe-places";
+import { crest } from "@/components/Crest";
 import { SITE_URL } from "@/lib/site";
 import { calendarLinkText, calendarPath, teamCalendar } from "@/lib/calendar";
 import type { Metadata } from "next";
@@ -212,10 +213,10 @@ function Matches({ title, matches, league, locale, teamId }: { title: string; ma
   const name = (id: number, align: string): ReactNode => {
     const team = league.teams.find((t) => t.id === id)!;
     return id === teamId ? (
-      <span className={`font-bold ${align}`}>{team.short_name}</span>
+      <span className={`inline-flex items-center gap-1.5 font-bold ${align}`}>{crest(team.code, "sm")}{team.short_name}</span>
     ) : (
-      <Link href={teamPath(locale, team.slug)} className={`hover:underline ${align}`}>
-        {team.short_name}
+      <Link href={teamPath(locale, team.slug)} className={`inline-flex items-center gap-1.5 hover:underline ${align}`}>
+        {crest(team.code, "sm")}{team.short_name}
       </Link>
     );
   };

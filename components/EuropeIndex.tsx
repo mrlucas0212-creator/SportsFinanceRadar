@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { crest } from "@/components/Crest";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getChampionsLeague, getLeagues, getMatchModel, getSharedIndex } from "@/lib/football";
@@ -80,7 +81,8 @@ export async function EuropeIndexView({ locale }: { locale: Locale }) {
   const club = (id: number, short = false) => {
     const t = teams.get(id)!;
     const label = short ? t.short_name : t.name;
-    return rows.find((r) => r.team_id === id)?.league ? <Link href={teamPath(locale, t.slug)} className="hover:underline">{label}</Link> : label;
+    const mark = <>{crest(t.code, "sm")}{label}</>;
+    return rows.find((r) => r.team_id === id)?.league ? <Link href={teamPath(locale, t.slug)} className="inline-flex items-center gap-1.5 hover:underline">{mark}</Link> : <span className="inline-flex items-center gap-1.5">{mark}</span>;
   };
   const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : "0");
   return (
@@ -150,9 +152,9 @@ export async function EuropeIndexView({ locale }: { locale: Locale }) {
                   <span className="whitespace-nowrap text-sm text-neutral-600">{r.low}–{r.high}</span>
                   {/* Dải bất định trên thang chung của cả bảng; con số đã có ngay bên cạnh nên hình này chỉ để so bằng mắt. */}
                   <svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true" className="mt-1 hidden h-2 w-full sm:block">
-                    <line x1="0" x2="100" y1="3" y2="3" stroke="#e5e5e5" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-                    <line x1={at(r.low)} x2={at(r.high)} y1="3" y2="3" stroke="#737373" strokeWidth="3" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-                    <line x1={at(r.rating)} x2={at(r.rating)} y1="0" y2="6" stroke="#171717" strokeWidth="3" vectorEffect="non-scaling-stroke" />
+                    <line x1="0" x2="100" y1="3" y2="3" stroke="var(--color-neutral-200)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+                    <line x1={at(r.low)} x2={at(r.high)} y1="3" y2="3" stroke="var(--color-neutral-500)" strokeWidth="3" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+                    <line x1={at(r.rating)} x2={at(r.rating)} y1="0" y2="6" stroke="var(--color-neutral-900)" strokeWidth="3" vectorEffect="non-scaling-stroke" />
                   </svg>
                 </td>
               </tr>

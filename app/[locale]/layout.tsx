@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Be_Vietnam_Pro } from "next/font/google";
+import { Be_Vietnam_Pro, Newsreader, Space_Grotesk } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { athletePath, athleteText } from "@/lib/athlete-text";
@@ -19,9 +19,17 @@ import { DEFAULT_LOCALE, isLocale, LOCALES, t } from "@/lib/i18n";
 import { financePath } from "@/lib/indicator-view";
 import { getCategories, isIndexable, isSample } from "@/lib/posts";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { THEME_KEY } from "@/lib/theme";
 import "../globals.css";
 
 const font = Be_Vietnam_Pro({ subsets: ["vietnamese", "latin"], weight: ["400", "600", "700"], variable: "--font-be-vietnam" });
+
+// Phông tiêu đề: Newsreader cho chế độ sáng, Space Grotesk cho chế độ tối. Tệp phông do trang tự phục vụ.
+const newsreader = Newsreader({ subsets: ["vietnamese", "latin"], weight: ["600"], variable: "--font-newsreader" });
+const grotesk = Space_Grotesk({ subsets: ["vietnamese", "latin"], weight: ["600"], variable: "--font-space-grotesk" });
+// Chạy trước khi vẽ trang để không nháy sai chế độ. Chỉ đọc lựa chọn đã lưu.
+const THEME_SCRIPT = `try{var t=localStorage.getItem(${JSON.stringify(THEME_KEY)});if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}`;
 
 export const revalidate = 300;
 
@@ -58,7 +66,10 @@ export default async function RootLayout({ children, params }: Props) {
   // Bài viết và chuyên mục hiện chỉ có tiếng Việt.
   const [categories, leagues, cup, europe] = await Promise.all([locale === "vi" ? getCategories() : [], getLeagues(), getChampionsLeague(), hasEuropeIndex()]);
   return (
-    <html lang={locale} className={font.variable}>
+    <html lang={locale} className={`${font.variable} ${newsreader.variable} ${grotesk.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="flex min-h-screen flex-col bg-white font-sans text-neutral-900 antialiased">
         {isSample && (
           <p className="bg-amber-100 px-4 py-2 text-center text-sm">{text.sampleNotice}</p>
@@ -84,7 +95,7 @@ export default async function RootLayout({ children, params }: Props) {
                 {fanText(locale).title}
               </Link>
             </nav>
-            <nav aria-label={text.language} className="ml-auto flex gap-x-3">
+            <nav aria-label={text.language} className="ml-auto flex items-center gap-x-3">
               {LOCALES.map((l) => (
                 <Link
                   key={l}
@@ -96,6 +107,7 @@ export default async function RootLayout({ children, params }: Props) {
                   {l}
                 </Link>
               ))}
+              <ThemeToggle label={text.theme} />
             </nav>
           </div>
           {leagues.length > 0 && (
