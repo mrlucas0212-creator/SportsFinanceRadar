@@ -18,10 +18,10 @@ export type Position = "goalkeeper" | "defender" | "midfielder" | "forward";
 import type { ScorerRow } from "./scorers-view";
 export type SquadPlayer = { slug: string; name: string; born: string | null; minor_age: number | null; position: Position | null };
 /** `tiebreakers`: thứ tự khi bằng điểm theo điều lệ đã khai báo; null khi mùa chưa có điều lệ. */
-export type League = { key: LeagueKey; season_id: number; season: string; teams: Team[]; matches: Match[]; attribution: string; tiebreakers: Tiebreaker[] | null };
+export type League = { key: LeagueKey; season_id: number; season: string; teams: Team[]; matches: Match[]; attribution: string; tiebreakers: Tiebreaker[] | null; /** Các nhóm hạng theo điều lệ (vô địch, top 4, xuống hạng); rỗng khi mùa chưa có điều lệ. */ zones: { key: string; from: number; to: number }[] };
 export type PlayerRow = SquadPlayer & { born_source: string | null; team: Team | null; attribution: string };
 
-type TeamCols = { id: number; slug_en: string; name_en: string; short_name: string | null; founded_on: string | null; venue: { name: string; capacity: number | null } | null };
+type TeamCols = { id: number; slug_en: string; name_en: string; short_name: string | null; code?: string | null; founded_on: string | null; venue: { name: string; capacity: number | null } | null };
 
 /** null = chưa nối cơ sở dữ liệu, chưa khai báo giải, hoặc nguồn chưa được duyệt hiển thị. Không có dữ liệu mẫu: không bịa tỉ số. */
 export const getLeague = cache(async (key: LeagueKey = DEFAULT_LEAGUE): Promise<League | null> => {
@@ -44,15 +44,23 @@ export const getLeague = cache(async (key: LeagueKey = DEFAULT_LEAGUE): Promise<
   const matches = rows.map((m) => ({ ...m, kickoff_confirmed: m.kickoff_confirmed ?? true }));
   const ids = [...new Set(matches.flatMap((m) => [m.home_team_id, m.away_team_id]))];
   if (ids.length === 0) return null;
-  const teams = await db.from("teams").select("id,slug_en,name_en,short_name,founded_on,venue:venues(name,capacity)").in("id", ids).order("name_en").overrideTypes<TeamCols[], { merge: false }>();
+  const teamCols = "id,slug_en,name_en,short_name,founded_on,venue:venues(name,capacity)";
+  const readTeams = (c: string) => client.from("teams").select(c).in("id", ids).order("name_en").overrideTypes<TeamCols[], { merge: false }>();
+  let teams = await readTeams(`${teamCols},code`);
+  // Trước migration 0024 chưa có cột mã đội.
+  if (teams.error?.code === "42703") teams = await readTeams(teamCols);
   if (teams.error) fail("đội bóng", teams.error.message);
   const order = (season.data.rules as { tiebreakers?: unknown } | null)?.tiebreakers;
+  const slots = (season.data.rules as { slots?: unknown } | null)?.slots;
+  const zones = (Array.isArray(slots) ? slots : []).flatMap((s: { label_key?: unknown; from_rank?: unknown; to_rank?: unknown }) =>
+    typeof s?.label_key === "string" && Number.isInteger(s.from_rank) && Number.isInteger(s.to_rank) ? [{ key: s.label_key, from: Number(s.from_rank), to: Number(s.to_rank) }] : []);
   return {
     key,
     tiebreakers: Array.isArray(order) ? order.filter((v): v is Tiebreaker => TIEBREAKERS.some((known) => known === v)) : null,
+    zones,
     season_id: Number(season.data.id),
     season: String(season.data.label),
-    teams: teams.data.map((t) => ({ id: Number(t.id), slug: String(t.slug_en), name: String(t.name_en), short_name: String(t.short_name ?? t.name_en), founded: t.founded_on ? Number(String(t.founded_on).slice(0, 4)) : null, venue: t.venue ? { name: String(t.venue.name), capacity: t.venue.capacity } : null })),
+    teams: teams.data.map((t) => ({ id: Number(t.id), slug: String(t.slug_en), name: String(t.name_en), short_name: String(t.short_name ?? t.name_en), code: t.code ?? null, founded: t.founded_on ? Number(String(t.founded_on).slice(0, 4)) : null, venue: t.venue ? { name: String(t.venue.name), capacity: t.venue.capacity } : null })),
     matches,
     attribution: String(source.data.attribution),
   };

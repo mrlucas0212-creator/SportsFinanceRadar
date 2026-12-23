@@ -14,12 +14,13 @@ import { getLeague, getLeagues, getMatchStakes, getPredictions, getSeasonForecas
 import { FavouriteButton, MyTeam } from "@/components/Favourite";
 import { social } from "@/lib/social";
 import { teamCards } from "@/lib/favourite";
+import { teamStory, teamStoryLabels } from "@/lib/team-summary";
 import { footballText } from "@/lib/football-text";
 import { alternatesOf, buildRace, DEFAULT_ORDER, SERIES_COLORS, leaguePath, resultFor, schedule, squadAges, standings, teamPath, type Match, type Result, type Standing } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
 import { goalsByTeam, rankScorers } from "@/lib/scorers-view";
 import { rankHistory, strengthPoints, venueStandings } from "@/lib/table-view";
-import { RankChart, StrengthChart, Tabs } from "@/components/TableCharts";
+import { RankChart, StrengthChart, Tabs, type RankZone } from "@/components/TableCharts";
 import { matchText } from "@/lib/match-text";
 import { matchPath } from "@/lib/match-view";
 import { parseDate } from "@/packages/mystic/sports/athletes";
@@ -240,8 +241,24 @@ export async function TeamView({ locale, slug }: { locale: Locale; slug: string 
   const { league, team } = await findTeam(slug);
   const text = footballText(locale);
   const squad = await getSquad(league.season_id, team.id);
-  const row = standings(league.teams, league.matches, league.tiebreakers).find((r) => r.team_id === team.id)!;
   const { upcoming, results } = schedule(league.matches, team.id);
+  const table = standings(league.teams, league.matches, league.tiebreakers);
+  const row = table.find((r) => r.team_id === team.id)!;
+  const fit = strengthPoints(league.teams, league.matches)?.points.find((p) => p.team_id === team.id);
+  const venueRank = (side: "home" | "away") => venueStandings(league.teams, league.matches, side).find((r) => r.team_id === team.id);
+  const [homeRow, awayRow] = [venueRank("home"), venueRank("away")];
+  const topScorer = rankScorers((await getScorers(league.season_id)).filter((r) => r.team_id === team.id), goalsByTeam(league.matches), 1)[0];
+  const next = upcoming.find((m) => m.status === "scheduled");
+  const rival = next && league.teams.find((t) => t.id === (next.home_team_id === team.id ? next.away_team_id : next.home_team_id));
+  const story = teamStory(locale, {
+    name: team.short_name, size: league.teams.length, rank: row.rank, points: row.points, played: row.played, form: row.form,
+    ranks: rankHistory(league.teams, league.matches, league.tiebreakers, team.id).map((s) => s.rank),
+    strength: fit ? { attack_rank: fit.attack_rank, defence_rank: fit.defence_rank } : null,
+    // Mỗi bảng cần ít nhất ba trận mới đáng so.
+    venue: homeRow && awayRow && homeRow.played >= 3 && awayRow.played >= 3 ? { home_rank: homeRow.rank, away_rank: awayRow.rank } : null,
+    scorer: topScorer ? { name: topScorer.name, goals: topScorer.goals, team_goals: goalsByTeam(league.matches).get(team.id) ?? 0 } : null,
+    next: next && rival ? { opponent: rival.short_name, opponent_rank: table.find((r) => r.team_id === rival.id)!.rank, at_home: next.home_team_id === team.id } : null,
+  });
   return (
     <>
       <p className="text-sm">
@@ -257,6 +274,15 @@ export async function TeamView({ locale, slug }: { locale: Locale; slug: string 
       <FavouriteButton slug={team.slug} locale={locale} />
       {team.founded && <p className="mt-2 text-neutral-600">{text.founded(team.founded)}</p>}
       {team.venue && <p className="mt-2 text-neutral-600">{text.venue(team.venue.name, team.venue.capacity === null ? null : team.venue.capacity.toLocaleString(locale === "vi" ? "vi-VN" : "en-GB"))}</p>}
+      {story.length > 1 && (
+        <section aria-labelledby="tom-tat-doi" className="mt-8 max-w-3xl border-l-4 border-neutral-900 pl-4">
+          <h2 id="tom-tat-doi" className="text-sm font-bold uppercase">
+            {teamStoryLabels(locale).label}
+          </h2>
+          <p className="mt-2 text-lg">{story.join(" ")}</p>
+          <p className="mt-2 text-sm text-neutral-600">{teamStoryLabels(locale).note}</p>
+        </section>
+      )}
       <TeamProfile league={league} teamId={team.id} locale={locale} />
       <div className="mt-10 grid gap-12 lg:grid-cols-2">
         <Matches title={text.upcoming} matches={upcoming.slice(0, 5)} league={league} locale={locale} teamId={team.id} />
@@ -284,12 +310,14 @@ function RankSection({ league, teamId, locale }: { league: League; teamId: numbe
     read: text.read(s.n, new Date(s.date).toLocaleDateString(tag, { day: "numeric", month: "numeric", timeZone: "Asia/Ho_Chi_Minh" }), s.result, s.score, name(s.opponent_id), s.at_home, s.rank, s.points),
   }));
   const ranks = steps.map((s) => s.rank);
+  const columns = footballText(locale).season.columns;
+  const zones = league.zones.flatMap((z): RankZone[] => (z.key === "top4" ? [{ from: 1, to: z.to, label: columns.top4, tone: "up" }] : z.key === "relegation" ? [{ from: z.from, to: z.to, label: columns.relegation, tone: "down" }] : []));
   return (
     <section aria-labelledby="vi-tri" className="mt-12 max-w-3xl">
       <h2 id="vi-tri" className="text-xl font-bold">{text.title}</h2>
       <p className="mt-2">{text.summary(Math.min(...ranks), Math.max(...ranks), ranks.at(-1)!)}</p>
       <div className="mt-4">
-        <RankChart points={points} size={league.teams.length} label={text.title} help={text.help} first={text.first} last={text.last(steps.length)} />
+        <RankChart points={points} size={league.teams.length} zones={zones} label={text.title} help={text.help} first={text.first} last={text.last(steps.length)} />
       </div>
     </section>
   );
@@ -304,7 +332,7 @@ function Strength({ league, locale, teamId }: { league: League; locale: Locale; 
   const size = fit.points.length;
   const pct = (v: number) => `${Math.round(v * 100)}%`;
   const two = (v: number) => v.toLocaleString(tag, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const dots = fit.points.map((p) => ({ id: p.team_id, short: p.short_name, href: teamPath(locale, p.slug), attack: p.attack, concede: p.concede, read: text.read(p.name, p.attack, p.concede, p.attack_rank, p.defence_rank, size) }));
+  const dots = fit.points.map((p) => ({ id: p.team_id, short: p.code ?? p.short_name, href: teamPath(locale, p.slug), attack: p.attack, concede: p.concede, read: text.read(p.name, p.attack, p.concede, p.attack_rank, p.defence_rank, size) }));
   const id = teamId === undefined ? "cong-thu" : "cong-thu-doi";
   return (
     <section aria-labelledby={id} className="mt-12">

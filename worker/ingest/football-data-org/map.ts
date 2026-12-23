@@ -15,7 +15,7 @@ export type FdoMatch = {
   score: { duration: string; fullTime: Goals; regularTime?: Goals; extraTime?: Goals };
 };
 
-export type FdoTeam = Team & { shortName?: string | null; squad: { id: number; name: string; position: string | null; dateOfBirth: string | null; nationality: string | null }[] };
+export type FdoTeam = Team & { shortName?: string | null; tla?: string | null; squad: { id: number; name: string; position: string | null; dateOfBirth: string | null; nationality: string | null }[] };
 
 const STATUS: Record<string, MatchStatus> = {
   SCHEDULED: "scheduled", TIMED: "scheduled",
@@ -68,7 +68,7 @@ export function mapMatch(x: FdoMatch): NormalizedMatch {
 export function mapSquad(team: FdoTeam): NormalizedSquad {
   return {
     // "Arsenal FC", "AFC Bournemouth": người đọc gọi tên không kèm FC.
-    team: { key: String(team.id), name: team.name.replace(/^AFC |\s+A?FC$/g, ""), short_name: team.shortName ?? null },
+    team: { key: String(team.id), name: team.name.replace(/^AFC |\s+A?FC$/g, ""), short_name: team.shortName ?? null, code: team.tla && /^[A-Z0-9]{2,4}$/.test(team.tla) ? team.tla : null },
     players: team.squad.map((p) => ({
       key: String(p.id),
       name: p.name,

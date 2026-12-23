@@ -65,7 +65,7 @@ export function rankHistory(teams: Team[], matches: Match[], tiebreakers: Tiebre
   return steps;
 }
 
-export type StrengthPoint = { team_id: number; name: string; short_name: string; slug: string; attack: number; concede: number; played: number; attack_rank: number; defence_rank: number };
+export type StrengthPoint = { team_id: number; name: string; short_name: string; code: string | null; slug: string; attack: number; concede: number; played: number; attack_rank: number; defence_rank: number };
 
 /** Sức công và sức thủ của mọi đội trong giải, kèm thứ hạng từng mặt. Cần mỗi đội đá ít nhất `minPlayed` trận. */
 export function strengthPoints(teams: Team[], matches: Match[], minPlayed = 5): { points: StrengthPoint[]; home_goals: number; away_goals: number; matches: number } | null {
@@ -75,7 +75,7 @@ export function strengthPoints(teams: Team[], matches: Match[], minPlayed = 5): 
   const byAttack = order((t) => -t.attack), byDefence = order((t) => t.concede);
   const points = fit.teams.map((s) => {
     const team = teams.find((t) => t.id === s.team_id)!;
-    return { ...s, name: team.name, short_name: team.short_name, slug: team.slug, attack_rank: byAttack.get(s.team_id)!, defence_rank: byDefence.get(s.team_id)! };
+    return { ...s, name: team.name, short_name: team.short_name, code: team.code ?? null, slug: team.slug, attack_rank: byAttack.get(s.team_id)!, defence_rank: byDefence.get(s.team_id)! };
   });
   return { points, home_goals: fit.home_goals, away_goals: fit.away_goals, matches: fit.matches };
 }
