@@ -2,4 +2,64 @@
 
 @theme inline {
   --font-sans: var(--font-be-vietnam), system-ui, sans-serif;
+  --font-display: var(--display), var(--font-be-vietnam), system-ui, sans-serif;
+}
+
+/* Thang màu của trang trỏ vào biến, để mọi thành phần đổi theo chế độ sáng/tối mà không sửa từng nơi. */
+@theme {
+  --color-white: var(--c-surface);
+  --color-neutral-50: var(--c-50);
+  --color-neutral-100: var(--c-100);
+  --color-neutral-200: var(--c-200);
+  --color-neutral-300: var(--c-300);
+  --color-neutral-400: var(--c-400);
+  --color-neutral-500: var(--c-500);
+  --color-neutral-600: var(--c-600);
+  --color-neutral-700: var(--c-700);
+  --color-neutral-900: var(--c-ink);
+  --color-red-700: var(--c-alert);
+  --color-green-700: var(--c-up);
+  --color-amber-100: var(--c-note);
+  --color-amber-200: var(--c-note-line);
+  --color-amber-700: var(--c-note-strong);
+  --color-amber-950: var(--c-note-ink);
+  --color-accent: var(--c-accent);
+  --color-mystic: var(--c-mystic);
+}
+
+/* Chế độ sáng "Bản tin số". */
+:root {
+  color-scheme: light;
+  --display: var(--font-newsreader);
+  --c-surface: #ffffff; --c-50: #f6f7f9; --c-100: #eef1f5; --c-200: #dfe4ea; --c-300: #c5cdd8; --c-400: #8a97a8;
+  --c-500: #5e6e84; --c-600: #4a5a70; --c-700: #33445a; --c-ink: #0f1b2d;
+  --c-accent: #2348c9; --c-mystic: #a8480a; --c-alert: #b42318; --c-up: #0b6e4f;
+  --c-note: #fef3c7; --c-note-line: #fde68a; --c-note-strong: #b45309; --c-note-ink: #451a03;
+}
+
+/* Chế độ tối "Sân đêm". Hai khối giống nhau: một theo lựa chọn của người đọc, một theo cài đặt của máy khi chưa chọn. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --display: var(--font-space-grotesk);
+  --c-surface: #0a0e13; --c-50: #121821; --c-100: #18202b; --c-200: #263140; --c-300: #334155; --c-400: #5b6b80;
+  --c-500: #7c8da3; --c-600: #9fb0c3; --c-700: #c5d0dc; --c-ink: #eef2f6;
+  --c-accent: #c5f244; --c-mystic: #b9a2ff; --c-alert: #ff8a8a; --c-up: #5ee0a0;
+  --c-note: #3a2e0b; --c-note-line: #4a3a10; --c-note-strong: #f5c451; --c-note-ink: #ffe9b0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --display: var(--font-space-grotesk);
+    --c-surface: #0a0e13; --c-50: #121821; --c-100: #18202b; --c-200: #263140; --c-300: #334155; --c-400: #5b6b80;
+    --c-500: #7c8da3; --c-600: #9fb0c3; --c-700: #c5d0dc; --c-ink: #eef2f6;
+    --c-accent: #c5f244; --c-mystic: #b9a2ff; --c-alert: #ff8a8a; --c-up: #5ee0a0;
+    --c-note: #3a2e0b; --c-note-line: #4a3a10; --c-note-strong: #f5c451; --c-note-ink: #ffe9b0;
+  }
+}
+
+@layer base {
+  h1, h2 { font-family: var(--font-display); letter-spacing: -0.01em; }
+  a, button { transition: color 0.16s ease, background-color 0.16s ease; }
+  :focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { a, button { transition: none; } }
 }

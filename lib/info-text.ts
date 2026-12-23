@@ -145,7 +145,8 @@ const TEXT: Record<InfoPage, Record<Locale, InfoText>> = {
           body: [
             "Khi bạn bấm \"Chọn làm đội của tôi\", trình duyệt ghi tên định danh của đội đó (ví dụ \"arsenal\") vào bộ nhớ của chính nó, để trang chủ hiện đội của bạn trước tiên.",
             "Khi bạn bấm chọn ở mục \"Bạn đoán\" trên trang trận, trình duyệt ghi lựa chọn đó (số của trận, bạn chọn gì, lúc nào, và sau trận là kết quả cùng lựa chọn của mô hình) vào bộ nhớ của chính nó, tối đa 400 trận, để tính thành tích của bạn. Không có gì được gửi về máy chủ.",
-            "Ngoài hai thứ trên, trang không lưu gì trên máy bạn.",
+            "Khi bạn bấm nút đổi giao diện sáng hoặc tối, trình duyệt lưu lựa chọn đó (\"light\" hoặc \"dark\") trong bộ nhớ riêng của nó, để lần sau trang mở đúng chế độ bạn chọn.",
+            "Ngoài ba thứ trên, trang không lưu gì trên máy bạn.",
             "Lựa chọn này không được gửi về máy chủ và chúng tôi không biết bạn chọn đội nào. Bấm \"Bỏ chọn\" hoặc xoá dữ liệu trang trong trình duyệt là nó mất.",
           ],
         },
@@ -197,7 +198,8 @@ const TEXT: Record<InfoPage, Record<Locale, InfoText>> = {
           body: [
             "When you press \"Make this my team\", your browser saves that team's identifier (for example \"arsenal\") in its own storage, so the home page can show your team first.",
             "When you pick a result under \"Your call\" on a match page, your browser saves that pick (the match number, what you chose, when, and after the match the result and the model's choice) in its own storage, for up to 400 matches, to work out your record. Nothing is sent to our servers.",
-            "Apart from these two things, the site stores nothing on your device.",
+            "When you press the light or dark switch, your browser saves that choice (\"light\" or \"dark\") in its own storage, so the site opens in the mode you chose next time.",
+            "Apart from these three things, the site stores nothing on your device.",
             "The choice is never sent to our servers and we do not know which team you picked. Press \"Remove\", or clear the site's data in your browser, and it is gone.",
           ],
         },
