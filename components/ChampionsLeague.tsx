@@ -1,0 +1,174 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { LocalTime } from "@/components/LocalTime";
+import { CUP_NAME, CUP_PATH, isLeaguePhase, matchdays, playoffGroups, zoneOf, type Zone } from "@/lib/cup-view";
+import { getChampionsLeague, getLeagues } from "@/lib/football";
+import { footballText } from "@/lib/football-text";
+import { alternatesOf, standings, teamPath, type Match } from "@/lib/football-view";
+import type { Locale } from "@/lib/i18n";
+import { social } from "@/lib/social";
+
+
+const TEXT = {
+  vi: {
+    layer: "Số liệu",
+    description: (season: string) => `Bảng xếp hạng vòng phân hạng Champions League ${season}: 36 đội một bảng, ai vào thẳng vòng 1/8, ai đá play-off, ai bị loại; kết quả và lịch từng lượt.`,
+    intro: (season: string, each: number, direct: number, playoff: number, teams: number) =>
+      `Mùa ${season}: ${teams} đội xếp chung một bảng, mỗi đội đá ${each} trận với ${each} đối thủ khác nhau. Hạng 1–${direct} vào thẳng vòng 1/8, hạng ${direct + 1}–${playoff} đá play-off hai lượt, hạng ${playoff + 1}–${teams} bị loại.`,
+    progress: (done: number, total: number, days: number, allDays: number) => `Đã đá ${done}/${total} trận vòng phân hạng (${days}/${allDays} lượt đã xong).`,
+    table: "Bảng vòng phân hạng", zone: { direct: "Vào thẳng vòng 1/8", playoff: "Đá play-off", out: "Bị loại" } satisfies Record<Zone, string>,
+    cols: { rank: "Hạng", team: "Đội", played: "Trận", won: "T", drawn: "H", lost: "B", goals: "Bàn", diff: "HS", points: "Điểm", state: "Nếu dừng ở đây" },
+    colsLong: { won: "Thắng", drawn: "Hoà", lost: "Thua", goals: "Bàn thắng–bàn thua", diff: "Hiệu số" },
+    order: (list: string) => `Bằng điểm thì xét lần lượt: ${list}. Sau đó điều lệ còn xét điểm kỷ luật (thẻ phạt) và hệ số câu lạc bộ; trang chưa có hai số này nên tới đó hai đội cùng hạng.`,
+    pairs: "Play-off nếu bảng dừng ở đây", pairsNote: "Theo điều lệ, mỗi nhóm bốc thăm để chia cặp; đội xếp trên được đá lượt về trên sân nhà. Đây là hình dung từ bảng hiện tại, không phải dự đoán.",
+    versus: "gặp", or: "hoặc", results: (r: string) => `Kết quả lượt ${r}`, fixtures: (r: string) => `Lịch lượt ${r}`, round: (r: string) => `Lượt ${r}`,
+    noModel: "Trang này chỉ có lớp Số liệu. Mô hình của Lucas Sport chưa dự đoán các trận liên giải vì chưa có thước đo sức mạnh giữa các giải đã qua kiểm lại.",
+    source: (date: string) => `Điều lệ: UEFA, Regulations of the UEFA Champions League, mùa 2026/27 (điều 17–19), đọc ngày ${date}.`,
+  },
+  en: {
+    layer: "Data",
+    description: (season: string) => `${season} Champions League league-phase table: 36 clubs in one table, who goes straight to the round of 16, who enters the play-offs and who is out, with results and fixtures by matchday.`,
+    intro: (season: string, each: number, direct: number, playoff: number, teams: number) =>
+      `${season}: ${teams} clubs share one table and each plays ${each} matches against ${each} different opponents. Places 1–${direct} go straight to the round of 16, places ${direct + 1}–${playoff} enter two-legged play-offs, and places ${playoff + 1}–${teams} are eliminated.`,
+    progress: (done: number, total: number, days: number, allDays: number) => `${done} of ${total} league-phase matches played (${days} of ${allDays} matchdays complete).`,
+    table: "League-phase table", zone: { direct: "Round of 16", playoff: "Play-offs", out: "Eliminated" } satisfies Record<Zone, string>,
+    cols: { rank: "Pos", team: "Club", played: "P", won: "W", drawn: "D", lost: "L", goals: "Goals", diff: "GD", points: "Pts", state: "As it stands" },
+    colsLong: { won: "Won", drawn: "Drawn", lost: "Lost", goals: "Goals for and against", diff: "Goal difference" },
+    order: (list: string) => `Clubs level on points are separated by, in order: ${list}. The regulations then use disciplinary points (cards) and club coefficient; the site does not have those two figures, so clubs still level at that point share a position.`,
+    pairs: "Play-offs as it stands", pairsNote: "Under the regulations each group is paired by a draw, and the higher-placed club plays the second leg at home. This is read off the current table; it is not a prediction.",
+    versus: "v", or: "or", results: (r: string) => `Matchday ${r} results`, fixtures: (r: string) => `Matchday ${r} fixtures`, round: (r: string) => `Matchday ${r}`,
+    noModel: "This page is the Data layer only. The Lucas Sport model does not yet predict cross-league matches: it has no tested measure of strength between leagues.",
+    source: (date: string) => `Rules: UEFA, Regulations of the UEFA Champions League, 2026/27 season (articles 17–19), read on ${date}.`,
+  },
+} as const;
+
+const ZONE_STYLE: Record<Zone, string> = { direct: "bg-[#257de0]/10", playoff: "bg-neutral-100", out: "bg-[#f47230]/12" };
+
+export async function cupMetadata(locale: Locale): Promise<Metadata> {
+  const cup = await getChampionsLeague();
+  if (!cup) notFound();
+  const page = { title: CUP_NAME, description: TEXT[locale].description(cup.season), path: CUP_PATH(locale) };
+  return { title: page.title, description: page.description, alternates: alternatesOf(locale, CUP_PATH), ...social(locale, page) };
+}
+
+export async function ChampionsLeagueView({ locale }: { locale: Locale }) {
+  const cup = await getChampionsLeague();
+  if (!cup) notFound();
+  const text = TEXT[locale];
+  const names = footballText(locale).tiebreakers;
+  const phaseMatches = cup.matches.filter(isLeaguePhase);
+  const table = standings(cup.teams, phaseMatches, cup.tiebreakers);
+  const days = matchdays(cup.matches);
+  const complete = days.filter((d) => d.finished === d.matches.length);
+  const last = [...days].reverse().find((d) => d.finished > 0);
+  const next = days.find((d) => d.finished < d.matches.length);
+  // Chỉ đội thuộc năm giải trọng tâm mới có trang đội.
+  const linked = new Set((await getLeagues()).flatMap((l) => l.teams.map((t) => t.slug)));
+  const team = (id: number) => cup.teams.find((t) => t.id === id)!;
+  const name = (id: number, short = false) => {
+    const t = team(id);
+    const label = short ? t.short_name : t.name;
+    return linked.has(t.slug) ? <Link href={teamPath(locale, t.slug)} className="hover:underline">{label}</Link> : label;
+  };
+  const groups = table.every((r) => r.played > 0) ? playoffGroups(table, cup.phase) : [];
+  const date = locale === "vi" ? "23/12/2026" : "23 December 2026";
+  const list = (title: string, matches: Match[]) => (
+    <section>
+      <h2 className="text-xl font-bold">{title}</h2>
+      <ol className="mt-3 border-t border-neutral-200">
+        {matches.map((m) => (
+          <li key={m.id} className="border-b border-neutral-200 py-3">
+            <p className="text-sm text-neutral-600">
+              <LocalTime iso={m.kickoff_at} confirmed={m.kickoff_confirmed} locale={locale} time={m.status !== "finished"} />
+            </p>
+            <div className="mt-1 grid grid-cols-[1fr_auto_1fr] items-center gap-x-3">
+              <span className="text-right">{name(m.home_team_id, true)}</span>
+              <span className="min-w-14 rounded bg-neutral-100 px-2 py-1 text-center font-bold tabular-nums">{m.home_score !== null ? `${m.home_score}–${m.away_score}` : "–"}</span>
+              <span>{name(m.away_team_id, true)}</span>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+  return (
+    <>
+      <p className="text-sm font-bold uppercase text-neutral-600">{text.layer}</p>
+      <h1 className="mt-1 text-4xl font-bold">{CUP_NAME}</h1>
+      <p className="mt-3 max-w-3xl text-lg">{text.intro(cup.season, cup.phase.matches_each, cup.phase.direct_to_rank, cup.phase.playoff_to_rank, cup.phase.teams)}</p>
+      <p className="mt-2 max-w-3xl">{text.progress(phaseMatches.filter((m) => m.status === "finished").length, phaseMatches.length, complete.length, days.length)}</p>
+
+      <section aria-labelledby="bang-c1" className="mt-10">
+        <h2 id="bang-c1" className="text-xl font-bold">{text.table}</h2>
+        <div className="mt-3 overflow-x-auto">
+          <table className="w-full min-w-[34rem] border-collapse text-left tabular-nums">
+            <thead>
+              <tr className="border-b border-neutral-300 text-sm text-neutral-600">
+                <th scope="col" className="py-2 pr-2 font-semibold">{text.cols.rank}</th>
+                <th scope="col" className="py-2 pr-2 font-semibold">{text.cols.team}</th>
+                <th scope="col" className="px-2 py-2 text-right font-semibold">{text.cols.played}</th>
+                <th scope="col" className="px-2 py-2 text-right font-semibold"><abbr title={text.colsLong.won} className="no-underline">{text.cols.won}</abbr></th>
+                <th scope="col" className="px-2 py-2 text-right font-semibold"><abbr title={text.colsLong.drawn} className="no-underline">{text.cols.drawn}</abbr></th>
+                <th scope="col" className="px-2 py-2 text-right font-semibold"><abbr title={text.colsLong.lost} className="no-underline">{text.cols.lost}</abbr></th>
+                <th scope="col" className="px-2 py-2 text-right font-semibold"><abbr title={text.colsLong.goals} className="no-underline">{text.cols.goals}</abbr></th>
+                <th scope="col" className="px-2 py-2 text-right font-semibold"><abbr title={text.colsLong.diff} className="no-underline">{text.cols.diff}</abbr></th>
+                <th scope="col" className="px-2 py-2 text-right font-semibold">{text.cols.points}</th>
+                <th scope="col" className="py-2 pl-3 font-semibold">{text.cols.state}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {table.map((r, i) => {
+                // Vùng tính theo thứ tự dòng: hai đội cùng hạng vẫn nằm ở hai dòng khác nhau của bảng.
+                const zone = zoneOf(i + 1, cup.phase);
+                const firstOfZone = i === 0 || zoneOf(i, cup.phase) !== zone;
+                return (
+                  <tr key={r.team_id} className={`border-b border-neutral-200 ${firstOfZone && i > 0 ? "border-t-2 border-t-neutral-900" : ""}`}>
+                    <td className="py-2 pr-2">{r.rank}</td>
+                    <th scope="row" className="py-2 pr-2 font-semibold">{name(r.team_id)}</th>
+                    <td className="px-2 py-2 text-right">{r.played}</td>
+                    <td className="px-2 py-2 text-right">{r.won}</td>
+                    <td className="px-2 py-2 text-right">{r.drawn}</td>
+                    <td className="px-2 py-2 text-right">{r.lost}</td>
+                    <td className="px-2 py-2 text-right">{r.gf}–{r.ga}</td>
+                    <td className="px-2 py-2 text-right">{r.gf - r.ga > 0 ? "+" : r.gf - r.ga < 0 ? "−" : ""}{Math.abs(r.gf - r.ga)}</td>
+                    <td className="px-2 py-2 text-right font-bold">{r.points}</td>
+                    <td className="py-2 pl-3 text-sm"><span className={`rounded px-1.5 py-0.5 ${ZONE_STYLE[zone]}`}>{text.zone[zone]}</span></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 max-w-3xl text-sm text-neutral-600">{text.order((cup.tiebreakers ?? []).map((t) => names[t]).join(", "))}</p>
+      </section>
+
+      {groups.length > 0 && (
+        <section aria-labelledby="play-off-c1" className="mt-12 max-w-3xl">
+          <h2 id="play-off-c1" className="text-xl font-bold">{text.pairs}</h2>
+          <ul className="mt-3 border-t border-neutral-200">
+            {groups.map((g) => (
+              <li key={g.seeded[0]!.team_id} className="border-b border-neutral-200 py-3">
+                {name(g.seeded[0]!.team_id, true)} {text.or} {name(g.seeded[1]!.team_id, true)}
+                <span className="mx-2 text-neutral-600">{text.versus}</span>
+                {name(g.unseeded[0]!.team_id, true)} {text.or} {name(g.unseeded[1]!.team_id, true)}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-sm text-neutral-600">{text.pairsNote}</p>
+        </section>
+      )}
+
+      <div className="mt-12 grid gap-10 md:grid-cols-2">
+        {next && list(text.fixtures(next.round), next.matches.filter((m) => m.status !== "finished"))}
+        {last && list(text.results(last.round), last.matches.filter((m) => m.status === "finished"))}
+      </div>
+
+      <footer className="mt-12 max-w-3xl border-t border-neutral-200 pt-4 text-sm text-neutral-600">
+        <p>{text.noModel}</p>
+        <p className="mt-2">{text.source(date)}</p>
+        <p className="mt-2" lang="en">{cup.attribution}.</p>
+      </footer>
+    </>
+  );
+}
