@@ -249,7 +249,8 @@ export const getMatchModel = cache(async (): Promise<{ version: string; backtest
   return data ? { version: String(data.version), backtest: data.backtest as Backtest | null } : null;
 });
 
-export type SeasonOdds = { team_id: number; title: number; top4: number; relegation: number; mean_points: number | null };
+/** `top8`, `top24`: chỉ có ở vòng phân hạng Champions League. */
+export type SeasonOdds = { team_id: number; title: number; top4: number; relegation: number; top8?: number; top24?: number; mean_points: number | null };
 export type SeasonForecast = { as_of: string; iterations: number; teams: SeasonOdds[] };
 
 /** Lần mô phỏng mùa mới nhất của mô hình bản chính. null = chưa có lần nào. */
@@ -269,7 +270,7 @@ export const getSeasonForecast = cache(async (seasonId: number): Promise<SeasonF
     const id = row.outcome.team_id;
     const entry = teams.get(id) ?? { team_id: id, title: 0, top4: 0, relegation: 0, mean_points: null };
     const kind = row.outcome.question.kind;
-    if (kind === "title" || kind === "top4" || kind === "relegation") entry[kind] = row.probability;
+    if (kind === "title" || kind === "top4" || kind === "relegation" || kind === "top8" || kind === "top24") entry[kind] = Number(row.probability);
     if (row.cause?.mean_points !== undefined) entry.mean_points = row.cause.mean_points;
     teams.set(id, entry);
   }

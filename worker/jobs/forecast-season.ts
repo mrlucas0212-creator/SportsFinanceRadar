@@ -1,12 +1,12 @@
 import { hashInputs } from "../../packages/engine/core/result.ts";
 import { expectedGoals } from "../../packages/engine/index/lucas-index.ts";
-import { parseMatchModelParams, rateSeasons, type SeasonHistory } from "../../packages/engine/match/predict.ts";
+import { parseMatchModelParams, rateSeasons, rateTogether, type SeasonHistory, type Strength } from "../../packages/engine/match/predict.ts";
 import { parseLeagueRules } from "../../packages/engine/rules/league.ts";
 import { simulateSeasonStakes, type MatchStakes, type RankPoints } from "../../packages/engine/sim/season.ts";
 import type { Json } from "../../packages/engine/core/result.ts";
 import { ProviderBlocked } from "../ingest/api-football/client.ts";
 import { MODELLED } from "./ingest-football.ts";
-import { currentSeason, loadPast, type DbMatch, type PredictDeps, type PredictStore } from "./predict-matches.ts";
+import { cupBacktest, currentSeason, loadPast, loadShared, type DbMatch, type PredictDeps, type PredictStore } from "./predict-matches.ts";
 
 export type ForecastRow = { kind: string; team_id: number; probability: number; cause: Json };
 export type StakeRow = { match_id: number; team_id: number; kind: string; p_if_home: number | null; p_if_draw: number | null; p_if_away: number | null; n_home: number; n_draw: number; n_away: number };
@@ -92,17 +92,23 @@ export async function forecastSeasons(deps: ForecastDeps): Promise<{ failures: s
     const seasonId = await store.seasonId(provider.name, c.key);
     const model = await store.primaryModel("match");
     if (seasonId === null || !model) continue; // việc khoá dự đoán đã báo hai trường hợp này
+    // Cúp liên giải: chỉ mô phỏng vòng phân hạng (trận có `round` là số), Index tính chung với các giải quốc nội, và chỉ khi mô hình đã được kiểm trên trận cúp.
+    const cup = Boolean(c.shared_with);
+    if (cup && !cupBacktest(model.backtest)) continue;
     const rulesJson = await store.rules(seasonId);
     if (rulesJson === null) continue; // chưa khai báo luật giải thì chưa mô phỏng
-    const all = (await store.matches(seasonId)).filter((m) => m.status !== "cancelled");
+    if (cup && !(typeof rulesJson === "object" && !Array.isArray(rulesJson) && Array.isArray(rulesJson.slots) && rulesJson.slots.length > 0)) continue; // chưa khai báo suất (migration 0033)
+    const everything = (await store.matches(seasonId)).filter((m) => m.status !== "cancelled");
+    const all = cup ? everything.filter((m) => /^\d+$/.test(m.round ?? "")) : everything;
     const earlier = await store.runs(seasonId, model.id);
     const team_ids = [...new Set(all.flatMap((m) => [m.home_team_id, m.away_team_id]))];
-    const rated = new Set((await store.ratingDates(model.id, team_ids)).map((t) => Date.parse(t)));
+    // Index của cúp nằm trên thang chung (bảng `shared_ratings`), không ghi vào `ratings`.
+    const rated = new Set(cup ? [] : (await store.ratingDates(model.id, team_ids)).map((t) => Date.parse(t)));
 
     // Mỗi mốc là một cách nhìn mùa giải: trận đá từ mốc trở đi coi như chưa đá.
     // `simulated` = mốc này đã có lần mô phỏng; khi đó chỉ còn việc bù Lucas Index nếu thiếu.
     const views: { as_of: string | null; matches: DbMatch[]; simulated: boolean }[] = [];
-    if (backfill) {
+    if (backfill && !cup) {
       const have = new Set(earlier.map((r) => Date.parse(r.as_of)));
       for (const cut of weeklyCutoffs(all, now)) {
         const simulated = have.has(Date.parse(cut));
@@ -125,7 +131,7 @@ export async function forecastSeasons(deps: ForecastDeps): Promise<{ failures: s
       const latest = [...earlier].sort((a, b) => Date.parse(b.as_of) - Date.parse(a.as_of))[0];
       const unchanged = view.as_of === null && latest?.inputs_hash === inputs_hash;
       // Độ quan trọng chỉ tính cho hiện tại, cho các trận sắp đá. Cùng hạt giống nên tính lại cho ra đúng lần mô phỏng đã ghi.
-      const watch = view.as_of !== null ? [] : left
+      const watch = view.as_of !== null || cup ? [] : left
         .map((m, k) => ({ k, id: m.id, at: Date.parse(m.kickoff_at), open: m.status === "scheduled" }))
         .filter((x) => x.open && x.at > now.getTime() && x.at <= now.getTime() + STAKES_WINDOW)
         .sort((a, b) => a.at - b.at).slice(0, STAKES_MAX);
@@ -150,7 +156,7 @@ export async function forecastSeasons(deps: ForecastDeps): Promise<{ failures: s
       // Index của hiện tại gắn với mốc của lần mô phỏng mới nhất: đầu vào không đổi thì Index cũng không đổi.
       // Mốc của lần mô phỏng do cơ sở dữ liệu đóng dấu, lệch vài giây so với mốc Index ghi cùng lượt, nên so có dung sai.
       const ratingAt = view.as_of ?? (unchanged ? latest!.as_of : now.toISOString());
-      const needRatings = view.as_of === null && unchanged ? ![...rated].some((t) => t >= Date.parse(ratingAt) - 600_000) : !rated.has(Date.parse(ratingAt));
+      const needRatings = cup ? false : view.as_of === null && unchanged ? ![...rated].some((t) => t >= Date.parse(ratingAt) - 600_000) : !rated.has(Date.parse(ratingAt));
       const simulate = view.simulated ? false : !unchanged || missing.length > 0 || needSummary;
       if (!simulate && !needRatings) continue;
 
@@ -160,8 +166,14 @@ export async function forecastSeasons(deps: ForecastDeps): Promise<{ failures: s
       try {
         const params = parseMatchModelParams(model.params);
         const rules = parseLeagueRules(rulesJson);
-        past ??= await loadPast(store, provider, c);
-        const strength = rateSeasons([...past, currentSeason(view.matches)], params);
+        let strength: Strength;
+        if (cup) {
+          const shared = await loadShared(store, provider, c, everything);
+          strength = rateTogether(shared.domestic, shared.cup, params, { team_ids, as_of: now.toISOString() });
+        } else {
+          past ??= await loadPast(store, provider, c);
+          strength = rateSeasons([...past, currentSeason(view.matches)], params);
+        }
         const rating = (id: number) => strength.ratings.get(id) ?? (() => { throw new Error(`Chưa có Index cho đội ${id}`); })();
         if (needRatings) {
           const order = [...team_ids].sort((a, b) => rating(b).rating - rating(a).rating);
@@ -184,7 +196,7 @@ export async function forecastSeasons(deps: ForecastDeps): Promise<{ failures: s
           uncertainty: { sd: Object.fromEntries(team_ids.map((id) => [id, rating(id).sd])), per_point: params.per_point },
         }, watch.map((x) => x.k));
         const rows: ForecastRow[] = forecast.flatMap((f) =>
-          Object.entries(f.slots).map(([kind, p]) => ({ kind, team_id: f.team_id, probability: round6(p), cause: kind === "title" ? { mean_points: Math.round(f.mean_points * 10) / 10 } : null })),
+          Object.entries(f.slots).map(([kind, p]) => ({ kind, team_id: f.team_id, probability: round6(p), cause: kind === rules.slots[0]?.label_key ? { mean_points: Math.round(f.mean_points * 10) / 10 } : null })),
         );
         if (!unchanged) {
           await store.record({ season_id: seasonId, model_version_id: model.id, seed, iterations, inputs_hash, rows, as_of: view.as_of });

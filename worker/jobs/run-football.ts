@@ -30,7 +30,7 @@ const { failures, warnings } = await ingestFootball({ store: createFootballStore
 const window_hours = Number(process.env.PREDICT_WINDOW_HOURS) || undefined;
 // Cúp liên giải chỉ đi qua việc khoá dự đoán; mô hình chưa được kiểm trên trận cúp thì việc này tự bỏ qua.
 const cups = all.filter((c) => c.shared_with);
-for (const out of [await predictMatches({ store, provider, competitions: [...competitions, ...cups], window_hours }), await forecastSeasons({ store, provider, competitions, backfill: process.env.FORECAST_BACKFILL === "true" }), await fillExpectations({ store, provider, competitions })]) {
+for (const out of [await predictMatches({ store, provider, competitions: [...competitions, ...cups], window_hours }), await forecastSeasons({ store, provider, competitions: [...competitions, ...cups], backfill: process.env.FORECAST_BACKFILL === "true" }), await fillExpectations({ store, provider, competitions })]) {
   failures.push(...out.failures);
   warnings.push(...out.warnings);
 }
