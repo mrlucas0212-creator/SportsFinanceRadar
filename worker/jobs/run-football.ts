@@ -27,7 +27,9 @@ if (all.length === 0) throw new Error("Chưa khai báo mùa giải nào trong c�
 const { failures, warnings } = await ingestFootball({ store: createFootballStore(url, key), provider, competitions: all });
 // Khoá dự đoán sau khi nạp, để mô hình thấy kết quả mới nhất.
 const window_hours = Number(process.env.PREDICT_WINDOW_HOURS) || undefined;
-for (const out of [await predictMatches({ store, provider, competitions, window_hours }), await forecastSeasons({ store, provider, competitions, backfill: process.env.FORECAST_BACKFILL === "true" }), await fillExpectations({ store, provider, competitions })]) {
+// Cúp liên giải chỉ đi qua việc khoá dự đoán; mô hình chưa được kiểm trên trận cúp thì việc này tự bỏ qua.
+const cups = all.filter((c) => c.shared_with);
+for (const out of [await predictMatches({ store, provider, competitions: [...competitions, ...cups], window_hours }), await forecastSeasons({ store, provider, competitions, backfill: process.env.FORECAST_BACKFILL === "true" }), await fillExpectations({ store, provider, competitions })]) {
   failures.push(...out.failures);
   warnings.push(...out.warnings);
 }

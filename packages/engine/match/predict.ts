@@ -68,6 +68,24 @@ export function rateSeasons(seasons: SeasonHistory[], params: MatchModelParams):
   };
 }
 
+/**
+ * Lucas Index cho một giải cúp liên giải (Champions League): mọi trận của các giải quốc nội và của cúp đi chung một bảng điểm, theo thứ tự thời gian.
+ * Trận cúp là cầu nối giữa các giải, nên không cần tham số "sức mạnh giải": mọi đội bắt đầu ở `mean`.
+ * Số bàn trung bình và tần suất kết quả chỉ tính từ các trận cúp, vì sân nhà ở cúp khác ở giải.
+ * `newcomers`: đội dự cúp mùa này; đội nào chưa đá trận nào trong lịch sử thì nhận `mean` với độ bất định tối đa, tính tại `as_of`.
+ */
+export function rateTogether(domestic: RatedMatch[], cup: RatedMatch[], params: MatchModelParams, newcomers: { team_ids: number[]; as_of: string } = { team_ids: [], as_of: "" }): Strength {
+  // Mã trận của các mùa cũ lấy từ nhiều nơi nên có thể trùng: đánh số lại, giữ thứ tự thời gian.
+  const ordered = [...domestic, ...cup].map((m, k) => ({ m, k })).sort((a, b) => Date.parse(a.m.kickoff_at) - Date.parse(b.m.kickoff_at) || a.k - b.k).map(({ m }, k) => ({ ...m, match_id: k + 1 }));
+  const mean = (pick: (m: RatedMatch) => number) => cup.reduce((sum, m) => sum + pick(m), 0) / cup.length;
+  const ratings = new Map(updateRatings([], ordered, params.index).ratings.map((r) => [r.team_id, r]));
+  for (const team_id of newcomers.team_ids) if (!ratings.has(team_id)) ratings.set(team_id, { team_id, rating: params.index.mean, sd: params.index.initial_sd, as_of: newcomers.as_of });
+  return {
+    ratings, frequencies: outcomeFrequencies(cup), matches: ordered.length,
+    base_home: mean((m) => m.home_score), base_away: mean((m) => m.away_score),
+  };
+}
+
 export type MatchForecast = {
   p_home: number;
   p_draw: number;
@@ -100,5 +118,7 @@ export type ModelReasons = {
   away: { rating: number; sd: number };
   expected_goals: { home: number; away: number };
   history: { seasons: number; matches: number };
+  /** Chỉ có ở trận cúp liên giải: Index tính chung với các giải quốc nội. `cup_matches`: số trận cúp trong lịch sử đó. */
+  shared?: { leagues: number; cup_matches: number };
   inputs_hash: string;
 };

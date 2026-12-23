@@ -9,8 +9,9 @@ import type { JobStore } from "./ingest-finance.ts";
 /** Mùa đang theo dõi. `key` là khoá mùa trong provider_ids; mùa mới cần khai báo bằng migration trước. */
 /** `history`: các mùa trước dùng để khởi động Lucas Index. `zone`: múi giờ nơi đá, để biết trận rơi vào ngày nào. */
 /** `key` = "<mã giải của nguồn>:<năm bắt đầu mùa>". Giải chưa được khai báo trong cơ sở dữ liệu thì cả lượt chạy bỏ qua nó (xem `declared`). */
+/** `shared_with`: giải cúp liên giải; Lucas Index tính chung một bảng với các giải này (xem `rateTogether`). Chỉ khoá dự đoán của mô hình, và chỉ khi mô hình bản chính có kết quả kiểm lại cho cúp. */
 /** `ingest_only`: chỉ nạp lịch, kết quả, đội hình. Không khoá dự đoán, không mô phỏng, không hiện trên trang: dùng cho giải mới đang gom dữ liệu, mô hình chưa được kiểm. */
-export type Competition = { code: string; season: string; key: string; history: readonly string[]; zone: string; ingest_only?: boolean };
+export type Competition = { code: string; season: string; key: string; history: readonly string[]; zone: string; ingest_only?: boolean; shared_with?: readonly string[] };
 const HISTORY = ["2023", "2024", "2025"] as const;
 export const COMPETITIONS: readonly Competition[] = [
   { code: "PL", season: "2026", key: "2021:2026", history: HISTORY, zone: "Europe/London" },
@@ -18,11 +19,14 @@ export const COMPETITIONS: readonly Competition[] = [
   { code: "SA", season: "2026", key: "2019:2026", history: HISTORY, zone: "Europe/Rome" },
   { code: "BL1", season: "2026", key: "2002:2026", history: HISTORY, zone: "Europe/Berlin" },
   { code: "FL1", season: "2026", key: "2015:2026", history: HISTORY, zone: "Europe/Paris" },
-  { code: "CL", season: "2026", key: "2001:2026", history: [], zone: "Europe/Paris", ingest_only: true },
+  { code: "CL", season: "2026", key: "2001:2026", history: HISTORY, zone: "Europe/Paris", ingest_only: true, shared_with: ["PL", "PD", "SA", "BL1", "FL1"] },
 ];
 
 /** Các giải đi qua mô hình: mặc định của việc khoá dự đoán, mô phỏng mùa và tính lại xác suất. */
 export const MODELLED: readonly Competition[] = COMPETITIONS.filter((c) => !c.ingest_only);
+
+/** Các giải cúp liên giải: chỉ đi qua việc khoá dự đoán của mô hình. */
+export const CUPS: readonly Competition[] = COMPETITIONS.filter((c) => c.shared_with);
 
 /** Các giải đã có mùa trong cơ sở dữ liệu. Giải còn lại chờ migration, không phải lỗi. */
 export async function declared(store: { seasonId(source: string, seasonKey: string): Promise<number | null> }, source: string, all: readonly Competition[] = COMPETITIONS): Promise<{ ready: Competition[]; waiting: Competition[] }> {

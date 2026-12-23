@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { RatedMatch } from "../index/lucas-index.ts";
-import { forecastMatch, outcomeFrequencies, parseMatchModelParams, rateSeasons, type SeasonHistory } from "./predict.ts";
+import { forecastMatch, outcomeFrequencies, parseMatchModelParams, rateSeasons, rateTogether, type SeasonHistory } from "./predict.ts";
 
 // Tham số và kết quả đều là giả, chỉ để thử cách tính.
 const params = parseMatchModelParams({ index: { mean: 1500, initial_sd: 100, min_sd: 30, drift_per_day: 1, home_advantage: 50 }, per_point: 0.002, rho: -0.03 });
@@ -56,4 +56,25 @@ test("tần suất cộng lại bằng 1; quá ít trận thì từ chối", () 
 test("tham số thiếu hoặc sai kiểu thì ném lỗi", () => {
   assert.throws(() => parseMatchModelParams({ index: { mean: 1500 }, per_point: 0.002, rho: 0 }), /thiếu initial_sd/);
   assert.throws(() => parseMatchModelParams({ per_point: "0.002" }), /không hợp lệ/);
+});
+
+test("cúp liên giải: trận cúp nối hai giải vào một bảng điểm", () => {
+  const game = (n: number, day: number, home: number, away: number, hs: number, as: number): RatedMatch => ({ match_id: n, kickoff_at: new Date(Date.UTC(2025, 7, day)).toISOString(), home_team_id: home, away_team_id: away, home_score: hs, away_score: as, neutral: false });
+  // Hai giải, mỗi giải hai đội hoà nhau: chỉ nhìn giải thì bốn đội ngang nhau.
+  const domestic = [game(1, 1, 1, 2, 1, 1), game(1, 2, 2, 1, 1, 1), game(1, 3, 11, 12, 1, 1), game(1, 4, 12, 11, 1, 1)];
+  // Ở cúp, đội giải thứ nhất thắng đội giải thứ hai cả sân nhà lẫn sân khách, 25 lượt như vậy.
+  const cup = Array.from({ length: 25 }, (_, k) => [game(1, 10 + k * 4, 1, 11, 3, 0), game(1, 11 + k * 4, 12, 2, 0, 2), game(2, 12 + k * 4, 11, 1, 0, 2), game(2, 13 + k * 4, 2, 12, 3, 1)]).flat();
+  const s = rateTogether(domestic, cup, params);
+  const r = (t: number) => s.ratings.get(t)!.rating;
+  assert.ok(Math.min(r(1), r(2)) > 1500 && Math.max(r(11), r(12)) < 1500);
+  // Số bàn và tần suất chỉ lấy từ trận cúp; mã trận trùng nhau giữa các nguồn không gây lỗi.
+  assert.deepEqual([s.base_home, s.base_away, s.matches], [1.5, 1.25, 104]);
+  assert.deepEqual(s.frequencies, { home: 0.5, draw: 0, away: 0.5 });
+  // Đội dự cúp mà chưa đá trận nào: điểm trung bình, độ bất định tối đa; đội đã có điểm thì giữ nguyên.
+  const fresh = rateTogether(domestic, cup, params, { team_ids: [1, 99], as_of: "2026-01-01T00:00:00.000Z" });
+  assert.deepEqual(fresh.ratings.get(99), { team_id: 99, rating: 1500, sd: 100, as_of: "2026-01-01T00:00:00.000Z" });
+  assert.equal(fresh.ratings.get(1)!.rating, r(1));
+  const f = forecastMatch(s, 1, 12, params);
+  assert.ok(f.p_home > f.p_away);
+  assert.throws(() => rateTogether(domestic, cup.slice(0, 8), params), /Cần ít nhất 100 trận/);
 });
