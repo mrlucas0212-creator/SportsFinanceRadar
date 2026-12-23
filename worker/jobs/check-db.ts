@@ -79,6 +79,12 @@ for (const table of PRIVATE) {
   report(!summary.error, `0013 tóm tắt mô phỏng: ${summary.error?.message ?? "đọc được"}`);
 }
 {
+  const { data, error } = await db.from("competitions").select("slug_en,seasons(rules,rules_source_url)").eq("is_focus", true);
+  const rows = (data ?? []) as { slug_en: string; seasons: { rules: unknown; rules_source_url: string | null }[] }[];
+  const bad = rows.filter((c) => c.seasons.some((s) => s.rules !== null && !s.rules_source_url)).map((c) => c.slug_en);
+  report(!error && bad.length === 0, `0015–0016 điều lệ nào cũng có nguồn: ${error?.message ?? (bad.length ? `THIẾU NGUỒN: ${bad.join(", ")}` : `${rows.filter((c) => c.seasons.some((s) => s.rules !== null)).map((c) => c.slug_en).join(", ")} đã có điều lệ`)}`);
+}
+{
   const { error } = await db.rpc("record_match_expectations", { p_model_version_id: 0, p_rows: [] });
   report(error?.code === DENIED, `0014 kín record_match_expectations(): ${error?.code === DENIED ? "người ngoài bị từ chối" : (error?.message ?? "NGƯỜI NGOÀI GỌI ĐƯỢC")}`);
   const rows = await db.from("match_expectations").select("match_id").limit(1);

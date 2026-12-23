@@ -10,14 +10,18 @@ export type Threshold = { kind: "title" | "top4" | "safety"; rank: number; typic
  * Mốc điểm: số điểm của đội đứng ở thứ hạng chốt của từng mục tiêu. Vô địch: hạng 1. Top 4: hạng cuối của suất.
  * Trụ hạng: hạng an toàn cuối cùng, ngay trên nhóm xuống hạng. Luật giải không có suất nào thì bỏ mốc đó.
  */
-export function thresholds(points: RankPoints[], slots: Slot[]): Threshold[] {
+/**
+ * `playoffRank`: thứ hạng phải đá trận tranh suất trụ hạng với đội hạng dưới (Ligue 1: hạng 16). Vị trí đó chưa an toàn,
+ * nên mốc trụ hạng lùi lên một bậc.
+ */
+export function thresholds(points: RankPoints[], slots: Slot[], playoffRank: number | null = null): Threshold[] {
   const at = (kind: Threshold["kind"], rank: number | undefined): Threshold[] => {
     const p = points.find((x) => x.rank === rank);
     return p ? [{ kind, rank: p.rank, typical: p.p50, low: p.p10, high: p.p90 }] : [];
   };
   const slot = (key: string) => slots.find((s) => s.label_key === key);
   const down = slot("relegation");
-  return [...at("title", slot("title")?.to_rank), ...at("top4", slot("top4")?.to_rank), ...at("safety", down && down.from_rank - 1)];
+  return [...at("title", slot("title")?.to_rank), ...at("top4", slot("top4")?.to_rank), ...at("safety", down && (down.from_rank - 1 === playoffRank ? playoffRank - 1 : down.from_rank - 1))];
 }
 
 export type RankRow = { team_id: number; ranks: number[]; expected: number; likely: number; low: number; high: number };
@@ -88,6 +92,7 @@ type Words = {
   threshold: Record<Threshold["kind"], (rank: number) => string>;
   points: (n: number) => string;
   range: (low: number, high: number) => string;
+  playoffNote: (rank: number) => string;
   thresholdsNote: string;
   ranksTitle: string;
   ranksIntro: string;
@@ -125,6 +130,7 @@ const WORDS: Record<Locale, Words> = {
     threshold: { title: () => "Đội vô địch", top4: (r) => `Đội đứng thứ ${r} (suất top 4 cuối cùng)`, safety: (r) => `Đội đứng thứ ${r} (vị trí trụ hạng cuối cùng)` },
     points: (n) => `${n} điểm`,
     range: (low, high) => (low === high ? `gần như chắc chắn ${low}` : `8 trên 10 lần: từ ${low} tới ${high}`),
+    playoffNote: (r) => `Đội đứng thứ ${r} phải đá hai lượt với một đội hạng dưới để giữ suất. Mô phỏng không tính hai trận này: cột "xuống hạng" chỉ gồm các suất xuống thẳng.`,
     thresholdsNote: "Đây là số điểm của đội đứng ở vị trí đó, không phải lời bảo đảm: có điểm bằng mốc vẫn có thể thua vì hiệu số.",
     ranksTitle: "Mỗi đội có thể về đích ở đâu",
     ranksIntro: "Mỗi ô là xác suất đội về đích ở thứ hạng đó; ô càng đậm thì càng dễ xảy ra. Ô trống là dưới 1%.",
@@ -152,6 +158,7 @@ const WORDS: Record<Locale, Words> = {
     threshold: { title: () => "Champions", top4: (r) => `Team finishing ${ordinal(r)} (last top-four place)`, safety: (r) => `Team finishing ${ordinal(r)} (last safe place)` },
     points: (n) => `${n} points`,
     range: (low, high) => (low === high ? `almost certainly ${low}` : `8 times in 10: between ${low} and ${high}`),
+    playoffNote: (r) => `The team finishing ${ordinal(r)} plays a two-legged tie against a lower-division side to stay up. The simulation does not include those matches: the "relegated" column covers direct relegation only.`,
     thresholdsNote: "These are the points of whoever finishes in that position, not a guarantee: a team level on points can still lose out on goal difference.",
     ranksTitle: "Where each team could finish",
     ranksIntro: "Each cell is the chance of finishing in that position; the darker the cell, the likelier. Blank cells are below 1%.",
