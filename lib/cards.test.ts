@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { cardHash, cardImage, EMPTY_MANIFEST, inCardWindow, leagueCard, matchCard, siteCard, teamCard, type CardManifest } from "./cards.ts";
+import { cardHash, cardImage, EMPTY_MANIFEST, inCardWindow, leagueCard, matchCard, siteCard, teamCard, financeCard, type CardManifest } from "./cards.ts";
 import type { Match } from "./football-view.ts";
 
 const match = (over: Partial<Match> = {}): Match => ({ id: 7, round: "19", kickoff_at: "2026-12-26T12:30:00Z", kickoff_confirmed: true, status: "scheduled", home_team_id: 1, away_team_id: 2, home_score: null, away_score: null, slug_vi: "a", slug_en: "b", ...over });
@@ -78,4 +78,18 @@ test("thẻ đội: vị trí, điểm, hiệu số có dấu, phong độ theo 
   assert.equal(cardImage(manifest, "vi", { team: 7, league: "premier-league" }), "/the/vi/doi-7-bbbb.png");
   assert.equal(cardImage(manifest, "vi", { team: 8, league: "premier-league" }), "/the/vi/giai-premier-league-aaaa.png");
   assert.equal(cardImage({ matches: {}, leagues: {}, site: { vi: "cccc" } }, "vi", { team: 7 }), "/the/vi/trang-cccc.png");
+});
+
+test("thẻ tài chính: số mới nhất, số một năm trước, đường đứt ở chỗ thiếu số, nguồn; chuỗi quá ngắn thì không có thẻ", () => {
+  const i = { slug_vi: "a", slug_en: "a", name_vi: "Lãi suất", name_en: "Rate", description_vi: "", description_en: "", unit: "%", decimals: 2, frequency: "monthly" as const, transform: "none" as const,
+    source: { name: "Fed New York", terms_url: "/", attribution: "Federal Reserve Bank of New York" } };
+  const points = [{ period: "2025-11-01", value: 4 }, { period: "2025-12-01", value: 5 }, { period: "2026-01-01", value: 4.5 }, { period: "2026-06-01", value: 3 }, { period: "2026-12-01", value: 3.5 }];
+  const vi = financeCard("vi", i, points)!;
+  assert.deepEqual([vi.name, vi.value, vi.period, vi.yearAgo, vi.source], ["Lãi suất", "3,50%", "tháng 12/2026", "Một năm trước (tháng 12/2025): 5,00%", "Nguồn: Fed New York"]);
+  assert.deepEqual(vi.line.map((part) => part.length), [3, 1, 1]);
+  assert.deepEqual([vi.line[0]![0], vi.line[0]![1]!.y, vi.line[1]![0]!.y], [{ x: 0, y: 0.5 }, 1, 0]);
+  const en = financeCard("en", i, points, ["Fed New York", "BLS"])!;
+  assert.deepEqual([en.value, en.source], ["3.50%", "Worked out by Lucas Sport from Fed New York and BLS figures"]);
+  assert.equal(financeCard("vi", i, points.slice(0, 1)), null);
+  assert.equal(cardImage({ matches: {}, leagues: {}, indicators: { a: { vi: "dddd" } }, site: { vi: "cccc" } }, "vi", { indicator: "a" }), "/the/vi/chi-so-a-dddd.png");
 });
