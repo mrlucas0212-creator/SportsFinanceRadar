@@ -80,6 +80,9 @@ export function weeklyCutoffs(matches: DbMatch[], now: Date): string[] {
 }
 
 /** Mô phỏng phần còn lại của mùa mỗi khi có kết quả mới. Đầu vào không đổi thì không chạy lại. */
+/** Dự báo đang hiện cũ hơn mức này mà lượt chạy vẫn không tính lại được thì báo lỗi thay vì cảnh báo. */
+const STALE_AFTER = 24 * 3_600_000;
+
 export async function forecastSeasons(deps: ForecastDeps): Promise<{ failures: string[]; warnings: string[] }> {
   const { store, provider, iterations = 10_000, backfill = false, now = new Date(), log = console.log } = deps;
   const failures: string[] = [];
@@ -215,7 +218,12 @@ export async function forecastSeasons(deps: ForecastDeps): Promise<{ failures: s
       } catch (error) {
         failure = error instanceof Error ? error.message : String(error);
         // Nguồn trục trặc thì lần chạy sau làm lại; lỗi khác là lỗi của mình.
-        (error instanceof ProviderBlocked || /football-data\.org trả/.test(failure) ? warnings : failures).push(`forecast:${c.code}: ${failure}`);
+        const source = error instanceof ProviderBlocked || /football-data\.org trả/.test(failure);
+        // Nguồn hỏng một lượt thì chỉ cảnh báo. Nhưng dự báo đang hiện trên trang đã cũ quá một ngày mà vẫn không tính lại được thì báo đỏ:
+        // người đọc đang thấy con số không còn khớp kết quả mới.
+        const staleSince = view.as_of === null && latest && now.getTime() - Date.parse(latest.as_of) > STALE_AFTER ? latest.as_of.slice(0, 16).replace("T", " ") : null;
+        if (source && staleSince) failures.push(`forecast:${c.code}: dự báo cả mùa đứng từ ${staleSince} UTC, quá 24 giờ chưa tính lại được (${failure})`);
+        else (source ? warnings : failures).push(`forecast:${c.code}: ${failure}`);
       }
       await store.finishJob(job, { records, error: failure });
       if (failure) break;
