@@ -21,6 +21,7 @@ export function WhatIf({ teams, matches, fixtures, tiebreakers, dates, locale }:
   const moved = rows.filter((r) => r.rank !== r.was).length;
   const list = fixtures.flatMap((id) => matches.find((m) => m.id === id) ?? []);
   const options: Guess[] = ["home", "draw", "away"];
+  const summary = text.summary(picked, moved, byId.get(rows[0]!.team_id)!.name, rows[0]!.points);
 
   return (
     <section aria-labelledby="gia-su" className="mt-12">
@@ -57,11 +58,17 @@ export function WhatIf({ teams, matches, fixtures, tiebreakers, dates, locale }:
             <button type="button" disabled={picked === 0} onClick={() => setGuesses({})} className="mt-3 text-sm font-semibold underline disabled:text-neutral-400 disabled:no-underline">
               {text.reset}
             </button>
+            {/* Điện thoại: bảng nằm dưới danh sách trận, nên nhắc kết quả ngay đây và cho nhảy xuống bảng. */}
+            {picked > 0 && (
+              <p className="mt-3 text-sm lg:hidden">
+                {summary} <a href="#bang-gia-su" className="font-semibold underline">{text.see}</a>
+              </p>
+            )}
           </div>
           <div>
-            <h3 className="font-bold">{text.table}</h3>
+            <h3 id="bang-gia-su" className="scroll-mt-4 font-bold">{text.table}</h3>
             <p className="mt-1 text-sm" aria-live="polite">
-              {picked === 0 ? text.none : text.summary(picked, moved, byId.get(rows[0]!.team_id)!.name, rows[0]!.points)}
+              {picked === 0 ? text.none : summary}
             </p>
             <table className="mt-2 w-full tabular-nums">
               <thead className="border-b-2 border-neutral-900 text-left text-sm">
