@@ -5,6 +5,7 @@ import { declared, ingestFootball } from "./ingest-football.ts";
 import { fillExpectations } from "./expectations.ts";
 import { forecastSeasons } from "./forecast-season.ts";
 import { predictMatches } from "./predict-matches.ts";
+import { describeStorage } from "./storage.ts";
 import { createFootballStore, createPredictStore } from "./store.ts";
 
 const url = process.env.SUPABASE_URL;
@@ -31,6 +32,17 @@ try {
   if (scored > 0) console.log(`Chấm điểm: ${scored} dự đoán`);
 } catch (error) {
   warnings.push(`score: ${error instanceof Error ? error.message : String(error)}`);
+}
+// Dọn bản thô cũ và báo dung lượng: gói Supabase miễn phí có trần 500 MB.
+try {
+  const report = await store.maintainStorage();
+  if (report) {
+    const { line, warning } = describeStorage(report);
+    console.log(line);
+    if (warning) warnings.push(warning);
+  }
+} catch (error) {
+  warnings.push(`storage: ${error instanceof Error ? error.message : String(error)}`);
 }
 for (const w of warnings) console.log(`::warning::${w}`);
 for (const f of failures) console.error(f);
