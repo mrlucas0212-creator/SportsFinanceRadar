@@ -6,6 +6,8 @@ import type { ForecastStore } from "./forecast-season.ts";
 import type { DbMatch, PredictStore } from "./predict-matches.ts";
 import type { Json } from "../../packages/engine/core/result.ts";
 
+import type { StorageReport } from "./storage.ts";
+
 function check(what: string, error: { message: string } | null): void {
   if (error) throw new Error(`Supabase: ${what}: ${error.message}`);
 }
@@ -78,7 +80,7 @@ export function createFootballStore(url: string, serviceKey: string): FootballSt
   };
 }
 
-export function createPredictStore(url: string, serviceKey: string): PredictStore & ForecastStore & ExpectStore & { scorePredictions(): Promise<number> } {
+export function createPredictStore(url: string, serviceKey: string): PredictStore & ForecastStore & ExpectStore & { scorePredictions(): Promise<number>; maintainStorage(): Promise<StorageReport | null> } {
   const db = connect(url, serviceKey);
   return {
     ...jobStore(db),
@@ -122,6 +124,13 @@ export function createPredictStore(url: string, serviceKey: string): PredictStor
         .overrideTypes<{ team_id: number; player: { slug: string; full_name: string; birth_date: string } }[], { merge: false }>();
       check("đọc đội hình", error);
       return data!.map((r) => ({ team_id: r.team_id, slug: r.player.slug, name: r.player.full_name, born: r.player.birth_date }));
+    },
+    async maintainStorage() {
+      const { data, error } = await db.rpc("maintain_storage");
+      // Trước migration 0018 chưa có hàm này: bỏ qua, không báo lỗi.
+      if (error?.code === "PGRST202") return null;
+      check("dọn dữ liệu thô", error);
+      return data as StorageReport;
     },
     async scorePredictions() {
       const { data, error } = await db.rpc("score_predictions");
