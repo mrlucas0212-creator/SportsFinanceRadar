@@ -65,7 +65,7 @@ const TEXT: Record<InfoPage, Record<Locale, InfoText>> = {
           title: "Điều chúng tôi chưa làm được",
           body: [
             "Mô hình chỉ biết kết quả các trận đã đá. Nó không biết chấn thương, đội hình hay thời tiết, và hiện kém mức dự báo của thị trường.",
-            "Trang đang ở giai đoạn thử, mới có Ngoại hạng Anh và ba chỉ số tài chính. Các môn khác sẽ được bổ sung dần.",
+            "Trang đang ở giai đoạn thử, mới có năm giải vô địch quốc gia lớn của châu Âu, Champions League và một số chỉ số tài chính. Các môn khác sẽ được bổ sung dần.",
           ],
         },
       ],
@@ -113,7 +113,7 @@ const TEXT: Record<InfoPage, Record<Locale, InfoText>> = {
           title: "What we cannot do yet",
           body: [
             "The model only knows past results. It knows nothing about injuries, line-ups or weather, and it is currently less accurate than market forecasts.",
-            "The site is in a trial phase with the Premier League and three finance indicators. Other sports will follow.",
+            "The site is in a trial phase with the five big European leagues, the Champions League and a few finance indicators. Other sports will follow.",
           ],
         },
       ],

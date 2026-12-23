@@ -1,10 +1,11 @@
+import { pageMeta } from "@/lib/social";
 import type { Metadata } from "next";
 import type { Locale } from "@/lib/i18n";
 import { FEEDBACK_URL, infoAlternates, infoText, type InfoPage as Page } from "@/lib/info-text";
 
 export function infoMetadata(page: Page, locale: Locale): Metadata {
   const text = infoText(page, locale);
-  return { title: text.title, description: text.description, alternates: infoAlternates(page, locale) };
+  return pageMeta(locale, text.title, text.description, infoAlternates(page, locale));
 }
 
 /** Trang thông tin tĩnh: giới thiệu, quyền riêng tư, miễn trừ trách nhiệm. */

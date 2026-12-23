@@ -1,4 +1,4 @@
-import { social } from "@/lib/social";
+import { pageMeta, social } from "@/lib/social";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -111,7 +111,7 @@ async function find(locale: Locale, slug: string) {
 
 export function financeMetadata(locale: Locale): Metadata {
   const text = t(locale).finance;
-  return { title: text.title, description: text.intro, alternates: financeAlternates(locale) };
+  return pageMeta(locale, text.title, text.intro, financeAlternates(locale));
 }
 
 export async function indicatorMetadata(locale: Locale, slug: string): Promise<Metadata> {

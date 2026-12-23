@@ -17,3 +17,8 @@ export function social(locale: Locale, page: { title: string; description: strin
     twitter: { card: url ? "summary_large_image" : "summary", title: page.title, description: page.description, images: url ? [url] : undefined },
   };
 }
+
+/** Trang không có thẻ ảnh riêng: tiêu đề, mô tả, đường dẫn chuẩn và phần mạng xã hội đi cùng nhau, để thẻ chia sẻ không trỏ nhầm về trang chủ. */
+export function pageMeta(locale: Locale, title: string, description: string, alternates: { canonical: string; languages?: Record<string, string> }): Metadata {
+  return { title, description, alternates, ...social(locale, { title, description, path: alternates.canonical }) };
+}

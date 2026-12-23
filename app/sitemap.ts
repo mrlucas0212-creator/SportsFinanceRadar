@@ -4,14 +4,14 @@ import { fanPath } from "@/lib/fan-text";
 import { hasEuropeIndex } from "@/components/EuropeIndex";
 import { CUP_PATH } from "@/lib/cup-view";
 import { INDEX_PATH } from "@/lib/index-view";
-import { getChampionsLeague, getLeagues, getPlayerSlugs } from "@/lib/football";
+import { getChampionsLeague, getLeagues } from "@/lib/football";
 import { leaguePath, teamPath } from "@/lib/football-view";
 import { matchPath } from "@/lib/match-view";
 import { INFO_PAGES, infoPath } from "@/lib/info-text";
 import { glossaryPath, TERMS } from "@/lib/glossary";
 import { methodPath } from "@/lib/method-text";
 import { scoreboardPath } from "@/lib/scoreboard-view";
-import { LOCALES, type Locale } from "@/lib/i18n";
+import { DEFAULT_LOCALE, LOCALES, type Locale } from "@/lib/i18n";
 import { financeAlternates, financePath } from "@/lib/indicator-view";
 import { getIndicators } from "@/lib/indicators";
 import { getCategories, getPosts } from "@/lib/posts";
@@ -20,56 +20,61 @@ import { SITE_URL } from "@/lib/site";
 
 export const revalidate = 300;
 
+/** Bản mỗi ngôn ngữ, thêm `x-default` trỏ về bản tiếng Việt như thẻ trong trang. */
+const langs = (url: (l: Locale) => string) => ({ ...Object.fromEntries(LOCALES.map((l) => [l, url(l)])), "x-default": url(DEFAULT_LOCALE) });
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Supabase trả tối đa 1.000 dòng mỗi lượt; vượt số này thì cần chia trang sitemap.
-  const [categories, posts, indicators, leagues, players, cup, europe] = await Promise.all([
-    getCategories(), getPosts({ limit: 1000 }), getIndicators(), getLeagues(), getPlayerSlugs(), getChampionsLeague(), hasEuropeIndex(),
+  const [categories, posts, indicators, leagues, cup, europe] = await Promise.all([
+    getCategories(), getPosts({ limit: 1000 }), getIndicators(), getLeagues(), getChampionsLeague(), hasEuropeIndex(),
   ]);
   return [
     ...LOCALES.map((l) => ({
       url: `${SITE_URL}/${l}`,
-      alternates: { languages: Object.fromEntries(LOCALES.map((x) => [x, `${SITE_URL}/${x}`])) },
+      alternates: { languages: langs((x) => `${SITE_URL}/${x}`) },
     })),
     ...LOCALES.flatMap((l) =>
       [undefined, ...indicators.map((x) => x.indicator)].map((i) => ({
         url: `${SITE_URL}${financePath(l, i)}`,
-        alternates: { languages: Object.fromEntries(LOCALES.map((x) => [x, `${SITE_URL}${financeAlternates(x, i).canonical}`])) },
+        alternates: { languages: langs((x) => `${SITE_URL}${financeAlternates(x, i).canonical}`) },
       })),
     ),
     ...LOCALES.map((l) => ({
       url: `${SITE_URL}${methodPath(l)}`,
-      alternates: { languages: Object.fromEntries(LOCALES.map((x) => [x, `${SITE_URL}${methodPath(x)}`])) },
+      alternates: { languages: langs((x) => `${SITE_URL}${methodPath(x)}`) },
     })),
     ...[undefined, ...TERMS].flatMap((term) =>
       LOCALES.map((l) => ({
         url: `${SITE_URL}${glossaryPath(l, term)}`,
-        alternates: { languages: Object.fromEntries(LOCALES.map((x) => [x, `${SITE_URL}${glossaryPath(x, term)}`])) },
+        alternates: { languages: langs((x) => `${SITE_URL}${glossaryPath(x, term)}`) },
       })),
     ),
     ...LOCALES.map((l) => ({
       url: `${SITE_URL}${scoreboardPath(l)}`,
-      alternates: { languages: Object.fromEntries(LOCALES.map((x) => [x, `${SITE_URL}${scoreboardPath(x)}`])) },
+      alternates: { languages: langs((x) => `${SITE_URL}${scoreboardPath(x)}`) },
     })),
     ...INFO_PAGES.flatMap((page) =>
       LOCALES.map((l) => ({
         url: `${SITE_URL}${infoPath(page, l)}`,
-        alternates: { languages: Object.fromEntries(LOCALES.map((x) => [x, `${SITE_URL}${infoPath(page, x)}`])) },
+        alternates: { languages: langs((x) => `${SITE_URL}${infoPath(page, x)}`) },
       })),
     ),
     ...LOCALES.map((l) => ({
       url: `${SITE_URL}${fanPath(l)}`,
-      alternates: { languages: Object.fromEntries(LOCALES.map((x) => [x, `${SITE_URL}${fanPath(x)}`])) },
+      alternates: { languages: langs((x) => `${SITE_URL}${fanPath(x)}`) },
     })),
     ...LOCALES.flatMap((l) =>
-      [undefined, ...new Set([...ATHLETES.map(athleteSlug), ...players])].map((slug) => ({
+      // Chỉ vận động viên có hồ sơ riêng; cầu thủ trong danh sách đội để `noindex` cho tới khi có số liệu riêng.
+      [undefined, ...ATHLETES.map(athleteSlug)].map((slug) => ({
         url: `${SITE_URL}${athletePath(l, slug)}`,
-        alternates: { languages: Object.fromEntries(LOCALES.map((x) => [x, `${SITE_URL}${athletePath(x, slug)}`])) },
+        alternates: { languages: langs((x) => `${SITE_URL}${athletePath(x, slug)}`) },
       })),
     ),
     ...leagues.flatMap((league) => [...(league === leagues[0] && cup ? [CUP_PATH] : []), ...(league === leagues[0] && europe ? [INDEX_PATH] : []), (l: Locale) => leaguePath(l, league.key), ...league.teams.map((team) => (l: Locale) => teamPath(l, team.slug)), ...league.matches.map((m) => (l: Locale) => matchPath(l, m))]).flatMap((path) =>
-      LOCALES.map((l) => ({ url: `${SITE_URL}${path(l)}`, alternates: { languages: Object.fromEntries(LOCALES.map((x) => [x, `${SITE_URL}${path(x)}`])) } })),
+      LOCALES.map((l) => ({ url: `${SITE_URL}${path(l)}`, alternates: { languages: langs((x) => `${SITE_URL}${path(x)}`) } })),
     ),
-    ...categories.map((c) => ({ url: `${SITE_URL}/vi/chuyen-muc/${c.slug}` })),
+    // Chuyên mục chưa có bài thì chưa đưa vào.
+    ...categories.filter((c) => posts.some((p) => p.category.slug === c.slug)).map((c) => ({ url: `${SITE_URL}/vi/chuyen-muc/${c.slug}` })),
     ...posts.map((p) => ({ url: `${SITE_URL}/vi/bai-viet/${p.slug}`, lastModified: p.updated_at })),
   ];
 }

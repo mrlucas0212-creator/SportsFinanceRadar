@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/social";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -52,12 +53,12 @@ export const athleteSlugs = (locale: Locale) => ATHLETES.map((a) => ({ locale, s
 
 export async function athleteMetadata(locale: Locale, slug?: string): Promise<Metadata> {
   const text = athleteText(locale);
-  if (!slug) return { title: text.title, description: text.intro, alternates: athleteAlternates(locale) };
+  if (!slug) return pageMeta(locale, text.title, text.intro, athleteAlternates(locale));
   const { name, sport, born } = await find(slug);
   return {
-    title: name,
-    description: text.description(name, fanText(locale).sports[sport], born && text.date(parseDate(born))),
-    alternates: athleteAlternates(locale, slug),
+    ...pageMeta(locale, name, text.description(name, fanText(locale).sports[sport], born && text.date(parseDate(born))), athleteAlternates(locale, slug)),
+    // Cầu thủ chỉ có trong danh sách đội: trang còn mỏng, chưa mời công cụ tìm kiếm lập chỉ mục cho tới khi có số liệu riêng.
+    ...(!ATHLETES.some((a) => athleteSlug(a) === slug) && { robots: { index: false, follow: true } }),
   };
 }
 
