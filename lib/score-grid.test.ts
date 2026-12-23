@@ -1,0 +1,28 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { outcomeProbabilities, scoreModel, topScorelines } from "../packages/engine/core/poisson.ts";
+import { scoreGrid } from "./score-grid.ts";
+
+const lock = (home: number, away: number, rho: number) => {
+  const m = scoreModel(home, away, rho);
+  return { model: m, locked: { p_draw: outcomeProbabilities(m).p_draw, expected: { home, away }, scoreline: topScorelines(m, 3) } };
+};
+
+test("dựng lại đúng bảng tỉ số từ bản khoá, với nhiều cặp bàn kỳ vọng và hệ số", () => {
+  for (const [h, a, rho] of [[1.6, 1.1, -0.05], [2.4, 0.7, -0.05], [0.9, 1.9, 0], [1.3, 1.3, 0.08], [3.1, 0.5, -0.1]] as const) {
+    const { model, locked } = lock(h, a, rho);
+    const grid = scoreGrid(locked)!;
+    assert.ok(grid, `${h}-${a}`);
+    for (let i = 0; i <= 5; i++) for (let j = 0; j <= 5; j++) assert.ok(Math.abs(grid.cells[i]![j]! - model.p[i * model.size + j]!) < 1e-4, `${h}-${a} ô ${i}-${j}`);
+    const top = topScorelines(model, 1)[0]!;
+    assert.deepEqual(grid.best, { home: top.home, away: top.away });
+    assert.ok(Math.abs(grid.cells.flat().reduce((x, y) => x + y, 0) + grid.beyond - 1) < 1e-9);
+  }
+});
+
+test("bản khoá không khớp mô hình này thì không vẽ", () => {
+  const { locked } = lock(1.6, 1.1, -0.05);
+  assert.equal(scoreGrid({ ...locked, p_draw: 0.6 }), null);
+  assert.equal(scoreGrid({ ...locked, scoreline: [{ home: 1, away: 1, p: 0.3 }] }), null);
+  assert.equal(scoreGrid({ ...locked, expected: { home: 0, away: 1 } }), null);
+});
