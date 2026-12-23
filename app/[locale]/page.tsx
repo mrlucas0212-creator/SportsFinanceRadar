@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { HomeIndicators } from "@/components/Finance";
-import { UpcomingCards } from "@/components/Football";
+import { MyTeamCard, UpcomingCards } from "@/components/Football";
 import { PostList } from "@/components/PostList";
 import { isLocale, localizedAlternates, t } from "@/lib/i18n";
 import { getPosts } from "@/lib/posts";
@@ -30,6 +30,7 @@ export default async function HomePage(props: Props) {
     <>
       <h1 className="mb-8 text-3xl font-bold">{t(locale).homeTitle}</h1>
       <UpcomingCards locale={locale} />
+      <MyTeamCard locale={locale} />
       <HomeIndicators locale={locale} />
       {locale === "vi" && (
         <section aria-labelledby="tin">

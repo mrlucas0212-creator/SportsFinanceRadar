@@ -126,7 +126,7 @@ const TEXT: Record<InfoPage, Record<Locale, InfoText>> = {
       link: "Quyền riêng tư",
       description: "Lucas Sport không có tài khoản, không đặt cookie theo dõi và không lưu ngày sinh bạn nhập vào Lá số fan.",
       lead: "Hiện tại Lucas Sport không yêu cầu đăng ký, không đặt cookie và không gắn công cụ theo dõi nào. Trang này nói rõ dữ liệu nào đi đâu.",
-      updated: "Cập nhật ngày 22/12/2026",
+      updated: "Cập nhật ngày 23/12/2026",
       sections: [
         {
           id: "khong-thu",
@@ -134,9 +134,17 @@ const TEXT: Record<InfoPage, Record<Locale, InfoText>> = {
           body: [],
           points: [
             "Không có tài khoản, nên không có tên, email hay mật khẩu của bạn.",
-            "Không cookie, không bộ nhớ trình duyệt, không mã theo dõi của bên quảng cáo hay bên phân tích.",
+            "Không cookie, không mã theo dõi của bên quảng cáo hay bên phân tích.",
             "Ngày sinh bạn nhập ở Lá số fan được tính ngay trên máy của bạn. Nó không được gửi về máy chủ và mất khi bạn đóng trang.",
             "Thẻ ảnh Lá số fan được vẽ trên máy bạn. Nó chỉ rời máy khi chính bạn bấm chia sẻ hoặc tải về.",
+          ],
+        },
+        {
+          id: "tren-may-ban",
+          title: "Những gì nằm trên máy của bạn",
+          body: [
+            "Khi bạn bấm \"Chọn làm đội của tôi\", trình duyệt ghi tên định danh của đội đó (ví dụ \"arsenal\") vào bộ nhớ của chính nó, để trang chủ hiện đội của bạn trước tiên. Đây là thứ duy nhất trang lưu trên máy bạn.",
+            "Lựa chọn này không được gửi về máy chủ và chúng tôi không biết bạn chọn đội nào. Bấm \"Bỏ chọn\" hoặc xoá dữ liệu trang trong trình duyệt là nó mất.",
           ],
         },
         {
@@ -168,7 +176,7 @@ const TEXT: Record<InfoPage, Record<Locale, InfoText>> = {
       link: "Privacy",
       description: "Lucas Sport has no accounts, sets no tracking cookies, and does not store the birth date you enter in the Fan chart.",
       lead: "Lucas Sport currently needs no sign-up, sets no cookies and runs no tracking tools. This page says which data goes where.",
-      updated: "Updated 22 December 2026",
+      updated: "Updated 23 December 2026",
       sections: [
         {
           id: "not-collected",
@@ -176,9 +184,17 @@ const TEXT: Record<InfoPage, Record<Locale, InfoText>> = {
           body: [],
           points: [
             "There are no accounts, so we hold no name, email or password of yours.",
-            "No cookies, no browser storage, and no advertising or analytics trackers.",
+            "No cookies, and no advertising or analytics trackers.",
             "The birth date you enter in the Fan chart is processed on your own device. It is not sent to our servers and is gone when you close the page.",
             "The Fan chart card is drawn on your device. It only leaves it when you choose to share or download it.",
+          ],
+        },
+        {
+          id: "on-your-device",
+          title: "What stays on your device",
+          body: [
+            "When you press \"Make this my team\", your browser saves that team's identifier (for example \"arsenal\") in its own storage, so the home page can show your team first. This is the only thing the site stores on your device.",
+            "The choice is never sent to our servers and we do not know which team you picked. Press \"Remove\", or clear the site's data in your browser, and it is gone.",
           ],
         },
         {
