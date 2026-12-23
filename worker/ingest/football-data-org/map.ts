@@ -1,4 +1,4 @@
-import type { MatchStatus, NormalizedMatch, NormalizedSquad } from "../types.ts";
+import type { MatchStatus, NormalizedMatch, NormalizedScorer, NormalizedSquad } from "../types.ts";
 
 type Goals = { home: number | null; away: number | null };
 type Team = { id: number; name: string };
@@ -77,4 +77,15 @@ export function mapSquad(team: FdoTeam): NormalizedSquad {
       nationality: p.nationality,
     })),
   };
+}
+
+export type FdoScorer = { player: { id: number }; team: { id: number }; playedMatches: number | null; goals: number | null; assists: number | null; penalties: number | null };
+
+const count = (v: unknown): number | null => (typeof v === "number" && Number.isInteger(v) && v >= 0 ? v : null);
+
+/** Dòng thiếu số trận hoặc số bàn thì bỏ: không đoán con số. */
+export function mapScorer(s: FdoScorer): NormalizedScorer | null {
+  const played = count(s.playedMatches), goals = count(s.goals);
+  if (played === null || goals === null || !s.player?.id || !s.team?.id) return null;
+  return { player_key: String(s.player.id), team_key: String(s.team.id), played, goals, assists: count(s.assists), penalties: count(s.penalties) };
 }

@@ -15,6 +15,7 @@ import { ageOn, vietnamToday } from "@/packages/mystic/sports/day-reading";
 const SOURCE = "football-data-org";
 export type Position = "goalkeeper" | "defender" | "midfielder" | "forward";
 /** `born` rỗng với người chưa đủ 18 tuổi; khi đó `minor_age` là số tuổi. Cả hai rỗng khi nguồn không có ngày sinh. */
+import type { ScorerRow } from "./scorers-view";
 export type SquadPlayer = { slug: string; name: string; born: string | null; minor_age: number | null; position: Position | null };
 /** `tiebreakers`: thứ tự khi bằng điểm theo điều lệ đã khai báo; null khi mùa chưa có điều lệ. */
 export type League = { key: LeagueKey; season_id: number; season: string; teams: Team[]; matches: Match[]; attribution: string; tiebreakers: Tiebreaker[] | null };
@@ -95,6 +96,24 @@ export const getSquad = cache(async (seasonId: number, teamId: number): Promise<
   if (error) fail("đội hình", error.message);
   const births = await getBirths(db, data.map((r) => r.player.id));
   return data.map((r) => toPlayer(r.player, births)).sort((a, b) => a.name.localeCompare(b.name));
+});
+
+/** Danh sách ghi bàn mới nhất của mùa (migration 0023). Chưa có bảng thì trả danh sách rỗng. */
+export const getScorers = cache(async (seasonId: number): Promise<ScorerRow[]> => {
+  if (!db) return [];
+  const { data, error } = await db
+    .from("current_player_season_stats")
+    .select("team_id,played,goals,penalties,recorded_at,player:players!inner(slug,full_name)")
+    .eq("season_id", seasonId)
+    .gt("goals", 0)
+    .order("goals", { ascending: false })
+    .limit(200)
+    .overrideTypes<{ team_id: number; played: number; goals: number; penalties: number | null; recorded_at: string; player: { slug: string; full_name: string } }[], { merge: false }>();
+  if (error) {
+    if (error.code === "PGRST205" || error.code === "42P01") return [];
+    fail("danh sách ghi bàn", error.message);
+  }
+  return data.map((r) => ({ slug: r.player.slug, name: r.player.full_name, team_id: r.team_id, played: r.played, goals: r.goals, penalties: r.penalties, recorded_at: r.recorded_at }));
 });
 
 export const getPlayer = cache(async (slug: string): Promise<PlayerRow | null> => {
