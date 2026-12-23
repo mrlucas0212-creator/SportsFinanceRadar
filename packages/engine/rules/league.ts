@@ -108,7 +108,7 @@ function splitBy<T>(items: T[], value: (item: T) => number): T[][] {
 
 /**
  * Xếp hạng. Mỗi nhóm trong kết quả là các đội bằng nhau ở mọi tiêu chí (thường chỉ một đội).
- * Đối đầu tính trên các trận giữa những đội còn đang bằng nhau tại bước đó.
+ * Đối đầu tính trên các trận giữa những đội còn đang bằng nhau tại bước đó, và chỉ khi họ đã gặp nhau đủ hai lượt.
  */
 export function rankTeams(teamIds: number[], matches: PlayedMatch[], rules: LeagueRules): TableRow[][] {
   const rows = buildRows(teamIds, matches, rules);
@@ -127,7 +127,12 @@ export function rankTeams(teamIds: number[], matches: PlayedMatch[], rules: Leag
     else if (rule === "wins") value = (r) => r.won;
     else {
       const ids = new Set(group.map((r) => r.team_id));
-      const mini = buildRows(ids, matches.filter((m) => ids.has(m.home_team_id) && ids.has(m.away_team_id)), rules);
+      const between = matches.filter((m) => ids.has(m.home_team_id) && ids.has(m.away_team_id));
+      // Đối đầu chỉ tính khi các đội đang bằng nhau đã đá đủ lượt đi và lượt về với nhau (điều lệ Ligue 1 nói rõ; các giải khác
+      // cũng chỉ xét khi mùa kết thúc). Giữa mùa thì bỏ qua bước này và xét tiêu chí kế tiếp.
+      const met = new Set(between.map((m) => `${m.home_team_id}:${m.away_team_id}`));
+      if (met.size < ids.size * (ids.size - 1)) return resolve(group, step + 1);
+      const mini = buildRows(ids, between, rules);
       value = (r) => {
         const h = mini.get(r.team_id)!;
         return rule === "head_to_head_points" ? h.points : rule === "head_to_head_goal_diff" ? h.gf - h.ga : h.gf;

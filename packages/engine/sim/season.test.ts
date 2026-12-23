@@ -22,7 +22,12 @@ test("đối đầu trước hay hiệu số trước cho thứ hạng khác nha
   const two = [m(1, 2, 1, 0), m(2, 3, 5, 0), m(1, 3, 0, 1), m(3, 4, 0, 1)];
   const rank = order(rankTeams([1, 2, 3, 4], two, rules(["head_to_head_points", "goal_diff"])));
   assert.deepEqual(rank.flat().sort(), [1, 2, 3, 4]);
-  const pair = [m(1, 2, 1, 0), m(2, 3, 5, 0), m(4, 1, 1, 0), m(4, 3, 1, 0)];
+  // Mới đá một lượt: đối đầu chưa được tính, hai đội vẫn bằng nhau.
+  const oneLeg = [m(1, 2, 1, 0), m(2, 3, 5, 0), m(4, 1, 1, 0), m(4, 3, 1, 0)];
+  assert.deepEqual(order(rankTeams([1, 2, 3, 4], oneLeg, rules(["head_to_head_points"]))), [[4], [1, 2], [3]]);
+  assert.deepEqual(order(rankTeams([1, 2, 3, 4], oneLeg, rules(["head_to_head_points", "goal_diff"]))), [[4], [2], [1], [3]]);
+  // Đủ hai lượt giữa đội 1 và 2 (đội 1 thắng cả hai), cùng 6 điểm: đối đầu quyết định dù hiệu số đội 2 tốt hơn.
+  const pair = [m(1, 2, 1, 0), m(2, 1, 0, 1), m(2, 3, 5, 0), m(3, 2, 0, 5), m(4, 1, 1, 0), m(4, 3, 1, 0), m(3, 4, 0, 1)];
   assert.deepEqual(order(rankTeams([1, 2, 3, 4], pair, rules(["head_to_head_points"]))), [[4], [1], [2], [3]]);
   assert.deepEqual(order(rankTeams([1, 2, 3, 4], pair, rules(["goal_diff"]))), [[4], [2], [1], [3]]);
 });

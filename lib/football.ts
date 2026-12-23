@@ -231,7 +231,7 @@ export const getSeasonTrend = cache(async (seasonId: number, kind: "title" | "re
 
 const missing = (code: string | undefined) => code === "PGRST205" || code === "42P01";
 
-export type SeasonSummary = { iterations: number; as_of: string; team_ranks: TeamRanks[]; rank_points: RankPoints[]; slots: Slot[] };
+export type SeasonSummary = { iterations: number; as_of: string; team_ranks: TeamRanks[]; rank_points: RankPoints[]; slots: Slot[]; playoff_rank: number | null };
 
 /** Tóm tắt của lần mô phỏng mùa mới nhất (migration 0013). Chưa có bảng hoặc chưa có dòng nào thì trả null. */
 export const getSeasonSummary = cache(async (seasonId: number): Promise<SeasonSummary | null> => {
@@ -248,8 +248,10 @@ export const getSeasonSummary = cache(async (seasonId: number): Promise<SeasonSu
   }
   if (season.error) fail("luật giải", season.error.message);
   const row = summary.data[0];
-  const slots = (season.data?.rules as { slots?: Slot[] } | null)?.slots ?? [];
-  return row ? { iterations: Number(row.run.iterations), as_of: String(row.run.as_of), team_ranks: row.team_ranks, rank_points: row.rank_points, slots } : null;
+  const rules = season.data?.rules as { slots?: Slot[]; playoff?: { relegation_rank?: number } } | null;
+  const slots = rules?.slots ?? [];
+  const playoff_rank = typeof rules?.playoff?.relegation_rank === "number" ? rules.playoff.relegation_rank : null;
+  return row ? { iterations: Number(row.run.iterations), as_of: String(row.run.as_of), team_ranks: row.team_ranks, rank_points: row.rank_points, slots, playoff_rank } : null;
 });
 
 /** Lịch sử Lucas Index của các đội, mới nhất trước khi cắt: quá 1.000 dòng thì mất phần cũ, không mất phần mới. */
