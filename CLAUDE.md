@@ -121,3 +121,7 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 - Google index bị chặn cho tới khi đặt `SITE_INDEXABLE=true`.
 - Trước khi đẩy: `npm run lint && npm run typecheck && npm test && npm run build`; đổi SQL thì chạy thêm `./supabase/tests/run.sh`.
 - Thẻ ảnh chia sẻ: `npm run cards` vẽ ảnh PNG vào `public/the` (không commit) và ghi `lib/cards-manifest.json` trước khi dựng trang; máy chủ không vẽ ảnh. Tệp danh sách trong kho phải để rỗng: chạy thử trên máy xong thì `git checkout lib/cards-manifest.json`. Thẻ chỉ có lớp Mô hình, không huy hiệu, không kèo. Thẻ đội (`teamCard`) chỉ có số từ bảng xếp hạng và ghi nguồn dữ liệu trận; trang đội dùng thẻ đội, chưa có thì lùi về thẻ giải. Thẻ chỉ số tài chính (`financeCard`): số mới nhất, số một năm trước, đường diễn biến đứt ở chỗ thiếu số, tên nguồn; không nhận định, không nói chiều tăng giảm. `lib/indicator-load.ts` là cách đọc chỉ số dùng chung cho trang và việc vẽ thẻ. Đổi cách vẽ thì tăng `CARD_VERSION`.
+
+## Champions League
+
+Trang `/vi/champions-league` và `/en/champions-league` chỉ có lớp Số liệu: bảng vòng phân hạng 36 đội, nhóm play-off nếu bảng dừng ở đây, lịch và kết quả theo lượt. Giải không nằm trong `LEAGUES` (không có trang trận, không dự đoán, không mô phỏng); đọc qua `getChampionsLeague()`, chỉ có khi `seasons.rules.league_phase` đã khai báo (migration 0031). `slots` của giải này để rỗng có chủ ý.

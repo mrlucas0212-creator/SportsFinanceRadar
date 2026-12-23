@@ -9,6 +9,6 @@ begin
   assert pl -> 'tiebreakers' = '["points", "goal_diff", "goals_for", "head_to_head_points", "head_to_head_away_goals"]'::jsonb, 'Ngoại hạng Anh';
   assert bl -> 'tiebreakers' = '["points", "goal_diff", "goals_for", "head_to_head_goal_diff", "head_to_head_away_goals", "away_goals"]'::jsonb, 'Bundesliga';
   assert (bl #>> '{playoff,relegation_rank}')::int = 16 and jsonb_array_length(pl -> 'slots') = 3, 'phần còn lại của điều lệ giữ nguyên';
-  assert (select count(*) from public.seasons where rules::text like '%away_goals%') = 2, 'chỉ hai giải có bàn sân khách';
+  assert (select count(*) from public.seasons s join public.competitions c on c.id = s.competition_id where c.is_focus and s.rules::text like '%away_goals%') = 2, 'trong năm giải trọng tâm chỉ hai giải có bàn sân khách';
 end $$;
 rollback;

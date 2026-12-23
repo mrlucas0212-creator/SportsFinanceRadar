@@ -9,6 +9,10 @@ export const TIEBREAKERS = [
   "goals_for",
   "wins",
   "away_goals",
+  "away_wins",
+  "opponent_points",
+  "opponent_goal_diff",
+  "opponent_goals_for",
 ] as const;
 export type Tiebreaker = (typeof TIEBREAKERS)[number];
 
@@ -135,6 +139,19 @@ export function rankTeams(teamIds: number[], matches: PlayedMatch[], rules: Leag
     else if (rule === "goals_for") value = (r) => r.gf;
     else if (rule === "wins") value = (r) => r.won;
     else if (rule === "away_goals") value = (r) => awayGoals(matches).get(r.team_id) ?? 0;
+    else if (rule === "away_wins") value = (r) => matches.filter((m) => m.away_team_id === r.team_id && m.away_score > m.home_score).length;
+    else if (rule === "opponent_points" || rule === "opponent_goal_diff" || rule === "opponent_goals_for") {
+      // Thành tích gộp của các đối thủ đã gặp (thể thức một bảng chung, mỗi đội gặp một số đối thủ khác nhau).
+      value = (r) => {
+        let total = 0;
+        for (const m of matches) {
+          const opponent = m.home_team_id === r.team_id ? m.away_team_id : m.away_team_id === r.team_id ? m.home_team_id : null;
+          const o = opponent === null ? undefined : rows.get(opponent);
+          if (o) total += rule === "opponent_points" ? o.points : rule === "opponent_goal_diff" ? o.gf - o.ga : o.gf;
+        }
+        return total;
+      };
+    }
     else {
       const ids = new Set(group.map((r) => r.team_id));
       const between = matches.filter((m) => ids.has(m.home_team_id) && ids.has(m.away_team_id));
