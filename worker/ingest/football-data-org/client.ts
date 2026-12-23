@@ -1,6 +1,6 @@
 import { ProviderBlocked } from "../api-football/client.ts";
 import type { Fetched, NormalizedMatch, NormalizedScorer, NormalizedSquad } from "../types.ts";
-import { mapMatch, mapScorer, mapSquad, type FdoMatch, type FdoScorer, type FdoTeam } from "./map.ts";
+import { teamsKnown, mapMatch, mapScorer, mapSquad, type FdoMatch, type FdoScorer, type FdoTeam } from "./map.ts";
 
 const BASE = "https://api.football-data.org/v4";
 
@@ -78,7 +78,7 @@ export function createFootballDataOrg({ api_key, acquire, fetch: doFetch = fetch
     async matchesBySeason(competition: string, season: string): Promise<Fetched<NormalizedMatch[]>> {
       const endpoint = `competitions/${encodeURIComponent(competition)}/matches`;
       const { raw, items } = await call<"matches", FdoMatch>(endpoint, { season }, "matches");
-      return { endpoint, params: { season }, raw, data: items.map(mapMatch) };
+      return { endpoint, params: { season }, raw, data: items.filter(teamsKnown).map(mapMatch) };
     },
     /** Danh sách ghi bàn của giải, nhiều nhất `limit` người. */
     async scorers(competition: string, season: string, limit = 100): Promise<Fetched<NormalizedScorer[]>> {

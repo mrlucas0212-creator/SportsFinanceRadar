@@ -5,7 +5,7 @@ import { parseDate } from "../../packages/mystic/sports/athletes.ts";
 import { localDate, matchReading, type MysticReasons, type SquadMember } from "../../packages/mystic/sports/match-reading.ts";
 import { ProviderBlocked } from "../ingest/api-football/client.ts";
 import type { createFootballDataOrg } from "../ingest/football-data-org/client.ts";
-import { COMPETITIONS, type Competition } from "./ingest-football.ts";
+import { MODELLED, type Competition } from "./ingest-football.ts";
 import type { JobStore } from "./ingest-finance.ts";
 
 export type DbMatch = {
@@ -44,7 +44,7 @@ export type PredictStore = JobStore & {
 export type PredictDeps = {
   store: PredictStore;
   provider: Pick<ReturnType<typeof createFootballDataOrg>, "name" | "matchesBySeason">;
-  /** Mặc định là mọi giải trong `COMPETITIONS`; nơi chạy thật chỉ đưa các giải đã khai báo. */
+  /** Mặc định là mọi giải trong `MODELLED`; nơi chạy thật chỉ đưa các giải đã khai báo. */
   competitions?: readonly Competition[];
   /** Khoá dự đoán khi còn chừng này giờ tới giờ bóng lăn. Khoá muộn để tính được kết quả mới nhất. */
   window_hours?: number;
@@ -106,7 +106,7 @@ export async function loadSeasons(store: Pick<PredictStore, "teamKeys">, provide
 
 /** Khoá dự đoán của mô hình và bài đọc ngày cho các trận sắp đá. Mỗi trận, mỗi nguồn chỉ khoá một lần. */
 export async function predictMatches(deps: PredictDeps): Promise<{ failures: string[]; warnings: string[] }> {
-  const { store, provider, competitions = COMPETITIONS, window_hours = 48, now = Date.now, log = console.log } = deps;
+  const { store, provider, competitions = MODELLED, window_hours = 48, now = Date.now, log = console.log } = deps;
   const failures: string[] = [];
   const warnings: string[] = [];
 

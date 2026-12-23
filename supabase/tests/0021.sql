@@ -10,7 +10,8 @@ begin
   assert (r.rules #>> '{playoff,relegation_rank}')::int = 16, 'hạng 16 đá tranh suất';
   assert r.rules_source_url is not null and r.rules_verified_at is not null, 'phải có nguồn và ngày đọc';
   assert (select count(*) from public.questions where season_id = r.id) = 3, 'đủ ba câu hỏi';
-  assert (select count(*) from public.seasons where rules is null) = 0, 'cả năm giải đã có điều lệ';
+  -- Chỉ xét giải trọng tâm: giải đang gom dữ liệu (0028) chưa có điều lệ là đúng.
+  assert (select count(*) from public.seasons s join public.competitions c on c.id = s.competition_id where c.is_focus and s.rules is null) = 0, 'cả năm giải đã có điều lệ';
   assert (select count(*) from public.questions) = 15, 'năm giải, mỗi giải ba câu';
 end $$;
 rollback;

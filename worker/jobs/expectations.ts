@@ -1,6 +1,6 @@
 import { forecastMatch, parseMatchModelParams, rateSeasons, type MatchModelParams, type SeasonHistory } from "../../packages/engine/match/predict.ts";
 import { ProviderBlocked } from "../ingest/api-football/client.ts";
-import { COMPETITIONS, type Competition } from "./ingest-football.ts";
+import { MODELLED, type Competition } from "./ingest-football.ts";
 import { currentSeason, loadPast, type DbMatch, type PredictDeps, type PredictStore } from "./predict-matches.ts";
 
 /**
@@ -41,7 +41,7 @@ export async function fillExpectations(deps: { store: ExpectStore; provider: Pre
   const { store, provider, log = console.log } = deps;
   const failures: string[] = [];
   const warnings: string[] = [];
-  for (const c of deps.competitions ?? COMPETITIONS) {
+  for (const c of deps.competitions ?? MODELLED) {
     const seasonId = await store.seasonId(provider.name, c.key);
     const model = await store.primaryModel("match");
     if (seasonId === null || !model) continue;

@@ -1,13 +1,15 @@
 import type { MatchStatus, NormalizedMatch, NormalizedScorer, NormalizedSquad } from "../types.ts";
 
 type Goals = { home: number | null; away: number | null };
-type Team = { id: number; name: string };
+type Team = { id: number | null; name: string | null };
 
 export type FdoMatch = {
   id: number;
   utcDate: string;
   status: string;
   matchday: number | null;
+  /** "REGULAR_SEASON", "LEAGUE_STAGE", "LAST_16"… Giải vô địch chỉ có một giai đoạn. */
+  stage?: string | null;
   competition: { id: number; name: string };
   season: { startDate: string };
   homeTeam: Team;
@@ -51,9 +53,10 @@ export function mapMatch(x: FdoMatch): NormalizedMatch {
     provider_key: String(x.id),
     competition: { key: String(x.competition.id), name: x.competition.name },
     season_key: season,
-    round: x.matchday === null ? null : String(x.matchday),
-    home: { key: String(x.homeTeam.id), name: x.homeTeam.name },
-    away: { key: String(x.awayTeam.id), name: x.awayTeam.name },
+    // Vòng đấu loại của cúp không có số vòng có nghĩa: ghi tên giai đoạn, ví dụ "last-16".
+    round: knockout(x.stage) ? x.stage!.toLowerCase().replaceAll("_", "-") : x.matchday === null ? null : String(x.matchday),
+    home: { key: String(x.homeTeam.id), name: x.homeTeam.name ?? "" },
+    away: { key: String(x.awayTeam.id), name: x.awayTeam.name ?? "" },
     venue: null,
     kickoff_at: new Date(kickoff).toISOString(),
     // SCHEDULED: nguồn mới có ngày dự kiến và trả 00:00 UTC; TIMED trở đi mới là giờ thật.
@@ -65,10 +68,15 @@ export function mapMatch(x: FdoMatch): NormalizedMatch {
   };
 }
 
+const knockout = (stage: string | null | undefined) => Boolean(stage) && stage !== "REGULAR_SEASON" && stage !== "LEAGUE_STAGE" && stage !== "GROUP_STAGE";
+
+/** Trận đấu loại chưa biết đội (chờ bốc thăm hoặc chờ vòng trước): nguồn trả đội rỗng. Chưa nạp được, tới khi biết đội. */
+export const teamsKnown = (x: FdoMatch) => x.homeTeam?.id != null && x.awayTeam?.id != null;
+
 export function mapSquad(team: FdoTeam): NormalizedSquad {
   return {
     // "Arsenal FC", "AFC Bournemouth": người đọc gọi tên không kèm FC.
-    team: { key: String(team.id), name: team.name.replace(/^AFC |\s+A?FC$/g, ""), short_name: team.shortName ?? null, code: team.tla && /^[A-Z0-9]{2,4}$/.test(team.tla) ? team.tla : null },
+    team: { key: String(team.id), name: (team.name ?? "").replace(/^AFC |\s+A?FC$/g, ""), short_name: team.shortName ?? null, code: team.tla && /^[A-Z0-9]{2,4}$/.test(team.tla) ? team.tla : null },
     players: team.squad.map((p) => ({
       key: String(p.id),
       name: p.name,
