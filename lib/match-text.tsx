@@ -11,6 +11,7 @@ type MatchText = {
   status: { finished: string; live: string; postponed: string; cancelled: string; awaiting: string };
   draw: string;
   layers: { data: string; model: string; mystic: string; scoring: string };
+  jump: { label: string; summary: string; compare: string; past: string; scoring: string };
   dataNote: string;
   rows: { rank: string; points: string; form: string; scored: string; conceded: string; attack: string; defence: string; homeRecord: string; awayRecord: string; rest: string };
   days: (n: number) => string;
@@ -72,6 +73,7 @@ const TEXT: Record<Locale, MatchText> = {
     status: { finished: "Kết thúc", live: "Đang đá", postponed: "Hoãn", cancelled: "Huỷ", awaiting: "Chờ kết quả" },
     draw: "Hoà",
     layers: { data: "Số liệu", model: "Mô hình", mystic: "Huyền học", scoring: "Chấm điểm sau trận" },
+    jump: { label: "Các phần của trang", summary: "Tóm tắt", compare: "So sánh", past: "Đối đầu", scoring: "Chấm điểm" },
     dataNote: "Tính từ các trận của mùa này đã xong trước giờ bóng lăn.",
     rows: { rank: "Hạng", points: "Điểm", form: "5 trận gần nhất", scored: "Bàn thắng", conceded: "Bàn thua", attack: "Sức công", defence: "Thủng lưới", homeRecord: "Trên sân nhà", awayRecord: "Trên sân khách", rest: "Số ngày từ trận gần nhất ở giải" },
     days: (n) => `${n} ngày`,
@@ -150,6 +152,7 @@ const TEXT: Record<Locale, MatchText> = {
     status: { finished: "Full time", live: "In play", postponed: "Postponed", cancelled: "Cancelled", awaiting: "Awaiting result" },
     draw: "Draw",
     layers: { data: "Data", model: "Model", mystic: "Mystic layer", scoring: "Scored after the match" },
+    jump: { label: "Sections of this page", summary: "Summary", compare: "Comparison", past: "Head to head", scoring: "Scoring" },
     dataNote: "From this season's matches that finished before kick-off.",
     rows: { rank: "Rank", points: "Points", form: "Last 5", scored: "Goals for", conceded: "Goals against", attack: "Attack", defence: "Conceding", homeRecord: "At home", awayRecord: "Away", rest: "Days since last league match" },
     days: (n) => (n === 1 ? "1 day" : `${n} days`),

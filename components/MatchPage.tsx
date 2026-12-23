@@ -88,6 +88,7 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
   const football = footballText(locale);
   const [predictions, model, worth, pastRows] = await Promise.all([getPredictions([match.id]), getMatchModel(), getMatchStakes([match.id]), getPastMeetings(home.id, away.id)]);
   const past = pastSummary(pastRows, home.id, away.id);
+  const compared = compareSides(before(league.matches, match), home.id, away.id);
   const { model: forecast = null, mystic = null } = predictions.get(match.id) ?? {};
   const names = { home: home.short_name, away: away.short_name };
   const prior = before(league.matches, match);
@@ -145,9 +146,30 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
         <ShareButton locale={locale} title={text.title({ home: home.name, away: away.name })} />
       </p>
 
+      {/* Mục lục nhảy nhanh: dính ở mép trên khi cuộn, cuộn ngang được trên điện thoại. Chỉ liệt kê phần thật sự có trên trang. */}
+      <nav aria-label={text.jump.label} className="sticky top-0 z-10 -mx-4 mt-6 overflow-x-auto border-y border-neutral-200 bg-white/95 px-4 backdrop-blur">
+        <ul className="flex gap-1 whitespace-nowrap text-sm font-semibold">
+          {(
+            [
+              [story.length > 0, "tom-tat", text.jump.summary],
+              [true, "so-lieu", text.layers.data],
+              [compared.length > 0, "so-sanh", text.jump.compare],
+              [past !== null, "doi-dau", text.jump.past],
+              [true, "mo-hinh", text.layers.model],
+              [true, "huyen-hoc", text.layers.mystic],
+              [Boolean(outcome && (forecast || mystic)), "cham-diem", text.jump.scoring],
+            ] as [boolean, string, string][]
+          ).filter(([shown]) => shown).map(([, id, label]) => (
+            <li key={id}>
+              <a href={`#${id}`} className="block px-2 py-2.5 hover:underline">{label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
       {story.length > 0 && (
         <section aria-labelledby="tom-tat" className="mx-auto mt-8 max-w-3xl border-l-4 border-neutral-900 pl-4">
-          <h2 id="tom-tat" className="text-sm font-bold uppercase">
+          <h2 id="tom-tat" className="scroll-mt-14 text-sm font-bold uppercase">
             {storyLabels(locale).label}
           </h2>
           <p className="mt-2 text-lg">{story.join(" ")}</p>
@@ -159,7 +181,7 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
         <p className="mt-2 text-sm text-neutral-600">{text.dataNote}</p>
         <DataTable home={homeSide} away={awaySide} rest={{ home: restDays(prior, home.id, match.kickoff_at), away: restDays(prior, away.id, match.kickoff_at) }} names={names} locale={locale} power={power} />
         {power && <p className="mt-3 max-w-3xl text-sm text-neutral-600">{text.strengthNote}</p>}
-        <Compare rows={compareSides(prior, home.id, away.id)} names={names} locale={locale} />
+        <Compare rows={compared} names={names} locale={locale} />
         <div className="mt-8 grid gap-8 lg:grid-cols-2">
           <Recent team={home} prior={prior} teams={league.teams} locale={locale} />
           <Recent team={away} prior={prior} teams={league.teams} locale={locale} />
@@ -224,7 +246,7 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
 function Layer({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className="mt-12">
-      <h2 id={id} className="border-t-2 border-neutral-900 pt-3 text-xl font-bold">
+      <h2 id={id} className="scroll-mt-12 border-t-2 border-neutral-900 pt-3 text-xl font-bold">
         {title}
       </h2>
       {children}
@@ -309,7 +331,7 @@ function Compare({ rows, names, locale }: { rows: CompareRow[]; names: Names; lo
   const wins = (r: CompareRow, mine: number, other: number) => mine !== other && (r.better === "high" ? mine > other : mine < other);
   return (
     <section aria-labelledby="so-sanh" className="mt-8 max-w-3xl">
-      <h3 id="so-sanh" className="text-lg font-bold">{text.title}</h3>
+      <h3 id="so-sanh" className="scroll-mt-14 text-lg font-bold">{text.title}</h3>
       <p className="mt-3 flex justify-between text-sm font-semibold">
         <span className="flex items-center gap-2"><span className="size-3 rounded-sm bg-neutral-900" aria-hidden />{names.home}</span>
         <span className="flex items-center gap-2">{names.away}<span className="size-3 rounded-sm bg-red-700" aria-hidden /></span>
@@ -391,7 +413,7 @@ function Past({ past, names, teams, locale }: { past: PastSummary; names: Names;
   );
   return (
     <section aria-labelledby="doi-dau" className="mt-8">
-      <h3 id="doi-dau" className="text-lg font-bold">{text.title(seasonLabel(past.first_year))}</h3>
+      <h3 id="doi-dau" className="scroll-mt-14 text-lg font-bold">{text.title(seasonLabel(past.first_year))}</h3>
       <p className="mt-2 max-w-3xl">
         {text.record(past.rows.length, names, past.home_wins, past.draws, past.away_wins, past.home_goals, past.away_goals)}
         {past.here.played >= 2 && past.here.played < past.rows.length && <> {text.here(names.home, past.here.played, past.here.won, past.here.drawn, past.here.lost)}</>}
