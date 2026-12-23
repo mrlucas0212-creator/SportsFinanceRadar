@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LocalTime } from "@/components/LocalTime";
-import { CUP_NAME, CUP_PATH, isLeaguePhase, matchdays, playoffGroups, zoneOf, type Zone } from "@/lib/cup-view";
-import { getChampionsLeague, getLeagues, getMatchModel, getPredictions } from "@/lib/football";
+import { chance, CUP_NAME, CUP_PATH, isLeaguePhase, matchdays, playoffGroups, zoneOf, type Zone } from "@/lib/cup-view";
+import { getChampionsLeague, getLeagues, getMatchModel, getPredictions, getSeasonForecast } from "@/lib/football";
 import { footballText } from "@/lib/football-text";
 import { alternatesOf, standings, teamPath, type Match } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
@@ -24,6 +24,8 @@ const TEXT = {
     order: (list: string) => `Bằng điểm thì xét lần lượt: ${list}. Sau đó điều lệ còn xét điểm kỷ luật (thẻ phạt) và hệ số câu lạc bộ; trang chưa có hai số này nên tới đó hai đội cùng hạng.`,
     pairs: "Play-off nếu bảng dừng ở đây", pairsNote: "Theo điều lệ, mỗi nhóm bốc thăm để chia cặp; đội xếp trên được đá lượt về trên sân nhà. Đây là hình dung từ bảng hiện tại, không phải dự đoán.",
     versus: "gặp", or: "hoặc", results: (r: string) => `Kết quả lượt ${r}`, fixtures: (r: string) => `Lịch lượt ${r}`, round: (r: string) => `Lượt ${r}`,
+    odds: "Cơ hội đi tiếp", oddsCols: { top8: (n: number) => `Tốp ${n}`, top24: (n: number) => `Tốp ${n}`, points: "Điểm dự kiến" },
+    oddsNote: (iterations: string, left: number, date: string) => `Mô phỏng ${iterations} lần ${left} trận còn lại của vòng phân hạng bằng mô hình trận, tính ngày ${date}. Tốp 8 vào thẳng vòng 1/8; tốp 24 gồm cả các đội đá play-off. Xếp theo cơ hội vào tốp 24, rồi tốp 8. Hai tiêu chí cuối của điều lệ (điểm kỷ luật, hệ số câu lạc bộ) chưa có dữ liệu nên khi bằng nhau tới đó, mô phỏng chia đều.`,
     model: "Mô hình", said: (h: number, d: number, a: number) => `Chủ nhà thắng ${h}% · hoà ${d}% · khách thắng ${a}%`,
     lockedAt: "Khoá lúc",
     modelNote: (b: { matches: number; seasons: string; accuracy: number; baseline_accuracy: number; brier: number; baseline_brier: number }) =>
@@ -43,6 +45,8 @@ const TEXT = {
     order: (list: string) => `Clubs level on points are separated by, in order: ${list}. The regulations then use disciplinary points (cards) and club coefficient; the site does not have those two figures, so clubs still level at that point share a position.`,
     pairs: "Play-offs as it stands", pairsNote: "Under the regulations each group is paired by a draw, and the higher-placed club plays the second leg at home. This is read off the current table; it is not a prediction.",
     versus: "v", or: "or", results: (r: string) => `Matchday ${r} results`, fixtures: (r: string) => `Matchday ${r} fixtures`, round: (r: string) => `Matchday ${r}`,
+    odds: "Chances of going through", oddsCols: { top8: (n: number) => `Top ${n}`, top24: (n: number) => `Top ${n}`, points: "Expected points" },
+    oddsNote: (iterations: string, left: number, date: string) => `The ${left} remaining league-phase matches simulated ${iterations} times with the match model, computed on ${date}. The top 8 go straight to the round of 16; the top 24 includes the play-off places. Sorted by top-24 chance, then top-8. The last two criteria in the regulations (disciplinary points, club coefficient) are not available, so ties that reach them are split evenly.`,
     model: "Model", said: (h: number, d: number, a: number) => `Home win ${h}% · draw ${d}% · away win ${a}%`,
     lockedAt: "Locked",
     modelNote: (b: { matches: number; seasons: string; accuracy: number; baseline_accuracy: number; brier: number; baseline_brier: number }) =>
@@ -86,6 +90,12 @@ export async function ChampionsLeagueView({ locale }: { locale: Locale }) {
   const tested = (await getMatchModel())?.backtest?.cup ?? null;
   const shown = [...(next?.matches ?? []), ...(last?.matches ?? [])];
   const predictions = tested ? await getPredictions(shown.map((m) => m.id)) : new Map();
+  // Cơ hội đi tiếp: chỉ khi mô hình đã được kiểm trên trận cúp, đã có lần mô phỏng và vòng phân hạng còn trận.
+  const left = phaseMatches.filter((m) => m.status !== "finished").length;
+  const forecast = tested && left > 0 ? await getSeasonForecast(cup.season_id) : null;
+  const odds = (forecast?.teams ?? []).filter((t) => t.top24 !== undefined && t.top8 !== undefined)
+    .sort((a, b) => b.top24! - a.top24! || b.top8! - a.top8! || (b.mean_points ?? 0) - (a.mean_points ?? 0));
+  const formatDay = (iso: string) => new Intl.DateTimeFormat(locale === "vi" ? "vi-VN" : "en-GB", { timeZone: "UTC", day: "numeric", month: locale === "vi" ? "numeric" : "long", year: "numeric" }).format(new Date(iso));
   const date = locale === "vi" ? "23/12/2026" : "23 December 2026";
   const said = (id: number) => {
     const p = predictions.get(id)?.model;
@@ -188,6 +198,34 @@ export async function ChampionsLeagueView({ locale }: { locale: Locale }) {
             ))}
           </ul>
           <p className="mt-3 text-sm text-neutral-600">{text.pairsNote}</p>
+        </section>
+      )}
+
+      {forecast && odds.length > 0 && (
+        <section aria-labelledby="co-hoi-c1" className="mt-12 max-w-3xl">
+          <p className="text-sm font-bold uppercase text-neutral-600">{text.model}</p>
+          <h2 id="co-hoi-c1" className="mt-1 text-xl font-bold">{text.odds}</h2>
+          <table className="mt-3 w-full border-collapse text-left tabular-nums">
+            <thead>
+              <tr className="border-b border-neutral-300 text-sm text-neutral-600">
+                <th scope="col" className="py-2 pr-2 font-semibold">{text.cols.team}</th>
+                <th scope="col" className="px-2 py-2 text-right font-semibold">{text.oddsCols.top8(cup.phase.direct_to_rank)}</th>
+                <th scope="col" className="px-2 py-2 text-right font-semibold">{text.oddsCols.top24(cup.phase.playoff_to_rank)}</th>
+                <th scope="col" className="hidden py-2 pl-2 text-right font-semibold sm:table-cell">{text.oddsCols.points}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {odds.map((t) => (
+                <tr key={t.team_id} className="border-b border-neutral-200">
+                  <th scope="row" className="py-2 pr-2 font-semibold">{name(t.team_id, true)}</th>
+                  <td className="px-2 py-2 text-right">{chance(t.top8!)}</td>
+                  <td className="px-2 py-2 text-right font-bold">{chance(t.top24!)}</td>
+                  <td className="hidden py-2 pl-2 text-right sm:table-cell">{t.mean_points === null ? "–" : t.mean_points.toFixed(1).replace(".", locale === "vi" ? "," : ".")}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-3 text-sm text-neutral-600">{text.oddsNote(forecast.iterations.toLocaleString(locale === "vi" ? "vi-VN" : "en-GB"), left, formatDay(forecast.as_of))}</p>
         </section>
       )}
 
