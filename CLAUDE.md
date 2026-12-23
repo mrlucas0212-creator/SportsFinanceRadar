@@ -31,6 +31,7 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 - `worker/pipeline/check-article.ts`: bộ kiểm bài tự sinh. Bài nào cũng phải qua trước khi tới người duyệt; sửa luật thì thêm test có lỗi cài sẵn
 - `app/[locale]/tai-chinh` và `app/[locale]/finance`: trang chỉ số, mỗi ngôn ngữ một đường dẫn, chung `components/Finance.tsx`
 - `lib/posts.ts`, `lib/indicators.ts`: nơi duy nhất đọc Supabase (qua `lib/db.ts`); thiếu env thì trả dữ liệu mẫu có nhãn. `lib/indicator-view.ts`: phép tính và cách viết số, có test
+- `app/manifest.ts` + `public/icons/`: cho phép thêm trang vào màn hình chính. Không có service worker: không lưu ngoại tuyến, không thông báo
 - `lib/text.ts`: xử lý chữ thuần, có test
 - `supabase/migrations/`: mỗi `NNNN_ten.sql` có `NNNN_ten.down.sql`, kiểm bằng `supabase/tests/run.sh`
 
@@ -38,7 +39,7 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 
 - `worker/jobs/ledger.ts` dựng sổ cái dự đoán; workflow `nap-bong-da.yml` ghi nó vào nhánh `so-cai` (chỉ nối thêm). Công thức mã băm ở đây phải khớp hàm `lock_prediction()` trong migration 0003; đổi một bên thì đổi cả hai.
 - Dự đoán của mô hình chưa công khai (`shadow`) không vào sổ cái.
-- `score_predictions()` (migration 0010) chấm dự đoán khi trận kết thúc; `prediction_score_totals` là bảng cộng dồn theo nguồn.
+- `score_predictions()` (migration 0010, sửa ở 0027) chấm dự đoán khi trận kết thúc, theo tỉ số sau 90 phút (`matches.extra.score_90`) vì dự đoán thắng–hoà–thua là cho 90 phút; `prediction_score_totals` là bảng cộng dồn theo nguồn.
 
 ## Độ quan trọng của trận
 
@@ -75,7 +76,7 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 - Trận chưa chốt giờ (`matches.kickoff_confirmed = false`): nguồn trả 00:00 UTC làm giờ tạm. Trang chỉ hiện ngày dự kiến qua `LocalTime confirmed={...}`; worker và trigger trong cơ sở dữ liệu đều không cho khoá dự đoán.
 - Dung lượng: `maintain_storage()` chạy cuối mỗi lượt nạp bóng đá. Bản thô giữ đủ 30 ngày, cũ hơn thì mỗi tháng một bản cho mỗi đường dẫn; worker cảnh báo khi cơ sở dữ liệu tới 70% của 500 MB. `raw_payloads` vẫn không xoá tay được.
 - Sân nhà lấy từ Wikidata (CC0), mỗi tuần một lần (`worker/jobs/ingest-venues.ts`). Bảng ghép đội với mã Q ở `worker/ingest/wikidata/teams.ts` đã soát bằng mắt: đội mới lên hạng phải thêm tay, không ghép tự động theo tên. Wikidata không chọn được đúng một sân thì bỏ trống. Trang trận ghi "sân nhà của đội chủ nhà", không khẳng định trận đá ở đó.
-- Đội yêu thích: thứ duy nhất trang ghi vào bộ nhớ trình duyệt là slug của đội (`lib/favourite.ts`, khoá `lucas-sport:doi-cua-toi`). Không gửi về máy chủ. Muốn lưu thêm gì trên máy người xem thì phải cập nhật trang quyền riêng tư trong cùng PR.
+- Đội yêu thích: thứ duy nhất trang ghi vào bộ nhớ trình duyệt là slug của đội (`lib/favourite.ts`, khoá `lucas-sport:doi-cua-toi`). Không gửi về máy chủ. Thứ hai là lựa chọn "Bạn đoán" (`lib/picks.ts`, khoá `lucas-sport:picks`). Muốn lưu thêm gì trên máy người xem thì phải cập nhật trang quyền riêng tư trong cùng PR.
 - Trước khi dùng mô hình cho giải mới: chạy `fit/kiem-nam-giai.ts` (kho riêng) và chỉ bật khi mô hình thắng mốc tần suất.
 
 ## Thuật ngữ
