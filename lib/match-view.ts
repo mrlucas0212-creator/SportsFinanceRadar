@@ -69,3 +69,36 @@ export function restDays(prior: Match[], teamId: number, kickoffAt: string): num
 /** Những lần hai đội đã gặp nhau trong mùa, mới nhất trước. */
 export const meetings = (prior: Match[], a: number, b: number) =>
   prior.filter((m) => (m.home_team_id === a && m.away_team_id === b) || (m.home_team_id === b && m.away_team_id === a)).sort((x, y) => y.kickoff_at.localeCompare(x.kickoff_at));
+
+export type PastResult = { season_year: number; played_on: string; home_team_id: number; away_team_id: number; home_score: number; away_score: number };
+export type PastSummary = {
+  /** Mới nhất trước. */
+  rows: PastResult[];
+  /** Tính theo hai đội của trận hôm nay: đội chủ nhà hôm nay thắng, hoà, đội khách hôm nay thắng. */
+  home_wins: number; draws: number; away_wins: number;
+  home_goals: number; away_goals: number;
+  /** Riêng những lần đội chủ nhà hôm nay cũng đá sân nhà. */
+  here: { played: number; won: number; drawn: number; lost: number };
+  first_year: number;
+};
+
+/** Gộp các lần hai đội gặp nhau ở giải trong những mùa trước. Không có lần nào thì null. */
+export function pastSummary(all: PastResult[], homeId: number, awayId: number): PastSummary | null {
+  const rows = all
+    .filter((m) => (m.home_team_id === homeId && m.away_team_id === awayId) || (m.home_team_id === awayId && m.away_team_id === homeId))
+    .sort((a, b) => b.played_on.localeCompare(a.played_on));
+  if (rows.length === 0) return null;
+  const out: PastSummary = { rows, home_wins: 0, draws: 0, away_wins: 0, home_goals: 0, away_goals: 0, here: { played: 0, won: 0, drawn: 0, lost: 0 }, first_year: Math.min(...rows.map((r) => r.season_year)) };
+  for (const m of rows) {
+    const same = m.home_team_id === homeId;
+    const [mine, theirs] = same ? [m.home_score, m.away_score] : [m.away_score, m.home_score];
+    out.home_goals += mine;
+    out.away_goals += theirs;
+    if (mine > theirs) out.home_wins++; else if (mine === theirs) out.draws++; else out.away_wins++;
+    if (same) {
+      out.here.played++;
+      if (mine > theirs) out.here.won++; else if (mine === theirs) out.here.drawn++; else out.here.lost++;
+    }
+  }
+  return out;
+}

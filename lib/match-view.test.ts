@@ -54,3 +54,15 @@ test("ngày nghỉ: số ngày trọn từ trận gần nhất của đội", ()
   assert.equal(restDays(prior, 2, "2026-12-26T15:00:00Z"), 6);
   assert.equal(restDays(prior, 9, "2026-12-26T15:00:00Z"), null);
 });
+
+test("lịch sử đối đầu các mùa trước: tính theo hai đội của trận hôm nay, tách riêng sân của chủ nhà", async () => {
+  const { pastSummary } = await import("./match-view.ts");
+  const r = (season_year: number, played_on: string, home_team_id: number, away_team_id: number, home_score: number, away_score: number) => ({ season_year, played_on, home_team_id, away_team_id, home_score, away_score });
+  const all = [r(2023, "2023-10-01", 1, 2, 2, 0), r(2023, "2024-03-01", 2, 1, 1, 1), r(2024, "2024-09-01", 2, 1, 3, 1), r(2025, "2025-11-01", 1, 2, 0, 1), r(2025, "2025-12-01", 1, 3, 5, 0)];
+  const s = pastSummary(all, 1, 2)!;
+  assert.deepEqual([s.rows.map((x) => x.played_on), s.home_wins, s.draws, s.away_wins, s.home_goals, s.away_goals, s.here, s.first_year],
+    [["2025-11-01", "2024-09-01", "2024-03-01", "2023-10-01"], 1, 1, 2, 4, 5, { played: 2, won: 1, drawn: 0, lost: 1 }, 2023]);
+  // Đổi vai chủ khách thì số đổi chiều; chưa gặp thì null.
+  assert.deepEqual([pastSummary(all, 2, 1)!.home_wins, pastSummary(all, 2, 1)!.here], [2, { played: 2, won: 1, drawn: 1, lost: 0 }]);
+  assert.equal(pastSummary(all, 2, 3), null);
+});
