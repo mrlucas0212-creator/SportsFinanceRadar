@@ -126,6 +126,7 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
         {match.status === "scheduled" && <ByKickoff iso={match.kickoff_at} confirmed={match.kickoff_confirmed} before={null} after={<span className="font-semibold text-neutral-900">{text.status.awaiting} · </span>} />}
         <LocalTime iso={match.kickoff_at} confirmed={match.kickoff_confirmed} locale={locale} />
       </p>
+      {home.venue && <p className="mt-1 text-center text-sm text-neutral-600">{footballText(locale).homeGround(home.short_name, home.venue.name)}</p>}
 
       {story.length > 0 && (
         <section aria-labelledby="tom-tat" className="mx-auto mt-8 max-w-3xl border-l-4 border-neutral-900 pl-4">
