@@ -5,6 +5,7 @@ import { declared, ingestFootball } from "./ingest-football.ts";
 import { fillExpectations } from "./expectations.ts";
 import { forecastSeasons } from "./forecast-season.ts";
 import { predictMatches } from "./predict-matches.ts";
+import { recordSharedIndex } from "./shared-index.ts";
 import { ingestFounded, ingestVenues } from "./ingest-venues.ts";
 import { ingestScorers } from "./ingest-scorers.ts";
 import { ingestPast } from "./ingest-past.ts";
@@ -40,6 +41,8 @@ try {
 } catch (error) {
   warnings.push(`score: ${error instanceof Error ? error.message : String(error)}`);
 }
+// Lucas Index chung giữa các giải, mỗi ngày một lần chụp. Lỗi chỉ là cảnh báo.
+warnings.push(...(await recordSharedIndex({ store, provider, cups })).warnings);
 // Danh sách ghi bàn, mỗi giải mỗi ngày một lần. Lỗi chỉ là cảnh báo.
 warnings.push(...(await ingestScorers({ store, provider, competitions })).warnings);
 // Kết quả các mùa trước cho lịch sử đối đầu, mỗi giải 30 ngày một lần. Lỗi chỉ là cảnh báo.

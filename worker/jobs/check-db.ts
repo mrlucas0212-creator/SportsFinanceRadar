@@ -137,6 +137,12 @@ for (const table of PRIVATE) {
   report(!rows.error, `0014 xác suất tính lại: ${rows.error?.message ?? "đọc được"}`);
 }
 {
+  const rows = await db.from("shared_ratings").select("team_id").limit(1);
+  report(!rows.error, `0032 Lucas Index chung: ${rows.error?.message ?? "đọc được"}`);
+  const { error } = await db.from("shared_ratings").insert({ model_version_id: 0, as_of: "2000-01-01", team_id: 0, rating: 1, rating_sd: 1, rank: 1 });
+  report(error?.code === DENIED, `0032 kín shared_ratings: ${error?.code === DENIED ? "người ngoài không ghi được" : (error?.message ?? "NGƯỜI NGOÀI GHI ĐƯỢC")}`);
+}
+{
   const { data } = await db.from("data_sources").select("key").eq("may_display", true).order("key");
   const shown = (data ?? []).map((s) => s.key).join(", ");
   report(shown === "bls, ecb, football-data-org, nyfed" || shown === "bls, ecb, football-data-org, nyfed, wikidata", `0006–0007, 0019 nguồn được hiện: ${shown || "chưa có"}`);
