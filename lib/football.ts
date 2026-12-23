@@ -15,6 +15,7 @@ import { ageOn, vietnamToday } from "@/packages/mystic/sports/day-reading";
 const SOURCE = "football-data-org";
 export type Position = "goalkeeper" | "defender" | "midfielder" | "forward";
 /** `born` rỗng với người chưa đủ 18 tuổi; khi đó `minor_age` là số tuổi. Cả hai rỗng khi nguồn không có ngày sinh. */
+import type { PastResult } from "./match-view.ts";
 import type { ScorerRow } from "./scorers-view";
 export type SquadPlayer = { slug: string; name: string; born: string | null; minor_age: number | null; position: Position | null };
 /** `tiebreakers`: thứ tự khi bằng điểm theo điều lệ đã khai báo; null khi mùa chưa có điều lệ. */
@@ -107,6 +108,23 @@ export const getSquad = cache(async (seasonId: number, teamId: number): Promise<
 });
 
 /** Danh sách ghi bàn mới nhất của mùa (migration 0023). Chưa có bảng thì trả danh sách rỗng. */
+/** Các lần hai đội gặp nhau ở giải trong những mùa trước (bảng past_results). Chưa có migration 0025 thì rỗng. */
+export const getPastMeetings = cache(async (a: number, b: number): Promise<PastResult[]> => {
+  if (!db) return [];
+  const { data, error } = await db
+    .from("past_results")
+    .select("season_year,played_on,home_team_id,away_team_id,home_score,away_score")
+    .or(`and(home_team_id.eq.${a},away_team_id.eq.${b}),and(home_team_id.eq.${b},away_team_id.eq.${a})`)
+    .order("played_on", { ascending: false })
+    .limit(40)
+    .overrideTypes<PastResult[], { merge: false }>();
+  if (error) {
+    if (error.code === "PGRST205" || error.code === "42P01") return [];
+    fail("kết quả mùa trước", error.message);
+  }
+  return data.map((r) => ({ season_year: Number(r.season_year), played_on: String(r.played_on), home_team_id: Number(r.home_team_id), away_team_id: Number(r.away_team_id), home_score: Number(r.home_score), away_score: Number(r.away_score) }));
+});
+
 export const getScorers = cache(async (seasonId: number): Promise<ScorerRow[]> => {
   if (!db) return [];
   const { data, error } = await db
