@@ -1,7 +1,7 @@
 // Vẽ một thẻ thành ảnh PNG. Chỉ chạy lúc dựng trang (Node), không nằm trong máy chủ.
 import { readFileSync } from "node:fs";
 import { ImageResponse } from "next/dist/compiled/@vercel/og/index.node.js";
-import { CARD_SIZE, type Card, type LeagueCard, type MatchCard, type SiteCard, type TeamCard } from "../../lib/cards.ts";
+import { CARD_SIZE, type Card, type LeagueCard, type MatchCard, type FinanceCard, type SiteCard, type TeamCard } from "../../lib/cards.ts";
 
 type Style = Record<string, string | number>;
 type Node = { type: string; key: null; props: { style: Style; children?: unknown } } | string;
@@ -81,13 +81,36 @@ function teamNode(c: TeamCard): Node {
     box({ fontSize: 24, color: MUTED }, c.caption));
 }
 
+const CHART = { width: 1072, height: 120 };
+
+function financeNode(c: FinanceCard): Node {
+  const y = (v: number) => Number((6 + (1 - v) * (CHART.height - 12)).toFixed(1));
+  const d = c.line.filter((part) => part.length > 1).map((part) => part.map((p, k) => `${k === 0 ? "M" : "L"}${(p.x * CHART.width).toFixed(1)} ${y(p.y)}`).join("")).join("");
+  const chart: Node = { type: "svg", key: null, props: { style: {}, ...({ width: CHART.width, height: CHART.height, viewBox: `0 0 ${CHART.width} ${CHART.height}` } as object),
+    children: [
+      { type: "path", key: null, props: { style: {}, ...({ d, stroke: INK, strokeWidth: 4, fill: "none", strokeLinejoin: "round", strokeLinecap: "round" } as object) } },
+      // Kỳ đứng lẻ giữa hai chỗ thiếu số: vẽ chấm, như biểu đồ trên trang.
+      ...c.line.filter((part) => part.length === 1).map((part) => ({ type: "circle", key: null, props: { style: {}, ...({ cx: Math.min(Math.max(part[0]!.x * CHART.width, 5), CHART.width - 5), cy: y(part[0]!.y), r: 5, fill: INK } as object) } })),
+    ] } };
+  return frame(c.section, c.tagline,
+    box({ flexDirection: "column" },
+      box({ fontSize: c.name.length > 30 ? 36 : 44, fontWeight: 700, lineHeight: 1.15 }, c.name),
+      box({ marginTop: 10, alignItems: "baseline" },
+        box({ fontSize: 72, fontWeight: 700, lineHeight: 1 }, c.value),
+        box({ marginLeft: 24, fontSize: 30, color: MUTED }, c.period)),
+      ...(c.yearAgo ? [box({ marginTop: 8, fontSize: 26 }, c.yearAgo)] : [])),
+    box({ flexDirection: "column" },
+      chart,
+      box({ marginTop: 6, fontSize: 22, color: MUTED }, `${c.range} · ${c.source}`)));
+}
+
 const siteNode = (c: SiteCard): Node =>
   frame(c.locale === "vi" ? "Thể thao · Tài chính" : "Sport · Finance", c.tagline,
     box({ fontSize: 60, fontWeight: 700, lineHeight: 1.15 }, c.title),
     box({ flexDirection: "column" }, ...c.lines.map((l) => box({ marginTop: 12, fontSize: 32, borderLeft: `8px solid ${INK}`, paddingLeft: 20 }, l))));
 
 export async function renderCard(card: Card): Promise<Buffer> {
-  const node = card.kind === "match" ? matchNode(card) : card.kind === "league" ? leagueNode(card) : card.kind === "team" ? teamNode(card) : siteNode(card);
+  const node = card.kind === "match" ? matchNode(card) : card.kind === "league" ? leagueNode(card) : card.kind === "team" ? teamNode(card) : card.kind === "finance" ? financeNode(card) : siteNode(card);
   const image = new ImageResponse(node as never, { ...CARD_SIZE, fonts: FONTS });
   return Buffer.from(await image.arrayBuffer());
 }

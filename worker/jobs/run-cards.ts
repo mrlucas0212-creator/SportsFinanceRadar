@@ -3,11 +3,12 @@
 // Thiếu khoá hoặc lỗi đọc dữ liệu thì vẫn vẽ thẻ chung của trang: thiếu ảnh không được làm hỏng việc dựng trang.
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
-import { cardFile, cardHash, EMPTY_MANIFEST, inCardWindow, leagueCard, matchCard, siteCard, teamCard, type Card, type CardManifest } from "../../lib/cards.ts";
+import { cardFile, cardHash, EMPTY_MANIFEST, financeCard, inCardWindow, leagueCard, matchCard, siteCard, teamCard, type Card, type CardManifest } from "../../lib/cards.ts";
 import { standings, type Match } from "../../lib/football-view.ts";
 import { TIEBREAKERS, type Tiebreaker } from "../../packages/engine/rules/league.ts";
 import { LOCALES, type Locale } from "../../lib/i18n.ts";
 import { LEAGUES } from "../../lib/leagues.ts";
+import { buildIndicators, fromDb } from "../../lib/indicator-load.ts";
 import { renderCard } from "../cards/render.ts";
 
 const root = new URL("../../", import.meta.url);
@@ -87,6 +88,20 @@ if (url && key) {
     await footballCards(url, key, Date.now());
   } catch (error) {
     console.log(`::warning::Thẻ ảnh bóng đá dừng giữa chừng: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  // Thẻ từng chỉ số tài chính: đọc đúng cách trang đọc, gồm cả chỉ số Lucas Sport tự tính.
+  try {
+    const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+    for (const item of buildIndicators(await fromDb(db), "live")) {
+      const entry: Partial<Record<Locale, string>> = {};
+      for (const locale of LOCALES) {
+        const card = financeCard(locale, item.indicator, item.points, (item.derived?.sources ?? []).map((s) => s.name));
+        if (card) entry[locale] = await draw(locale, `chi-so-${item.indicator.slug_en}`, card);
+      }
+      if (Object.keys(entry).length > 0) (manifest.indicators ??= {})[item.indicator.slug_en] = entry;
+    }
+  } catch (error) {
+    console.log(`::warning::Thẻ ảnh tài chính dừng giữa chừng: ${error instanceof Error ? error.message : String(error)}`);
   }
 } else console.log("Chưa nối cơ sở dữ liệu: chỉ vẽ thẻ chung của trang.");
 writeFileSync(new URL("lib/cards-manifest.json", root), `${JSON.stringify(manifest)}\n`);
