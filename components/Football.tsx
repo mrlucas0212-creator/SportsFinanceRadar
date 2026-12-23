@@ -81,6 +81,7 @@ export function Notes({ league, locale, className = "mt-10" }: { league: League;
         <ZoneNote locale={locale} /> {footballText(locale).delayed}
       </p>
       <p lang="en">{league.attribution}.</p>
+      {league.teams.some((t) => t.venue) && <p>{footballText(locale).venueCredit}</p>}
     </div>
   );
 }
@@ -237,6 +238,7 @@ export async function TeamView({ locale, slug }: { locale: Locale; slug: string 
         <p>{text.position(row.rank, row.points, row.played)}</p>
         <Form form={row.form} locale={locale} />
       </div>
+      {team.venue && <p className="mt-2 text-neutral-600">{text.venue(team.venue.name, team.venue.capacity === null ? null : team.venue.capacity.toLocaleString(locale === "vi" ? "vi-VN" : "en-GB"))}</p>}
       <TeamProfile league={league} teamId={team.id} locale={locale} />
       <div className="mt-10 grid gap-12 lg:grid-cols-2">
         <Matches title={text.upcoming} matches={upcoming.slice(0, 5)} league={league} locale={locale} teamId={team.id} />

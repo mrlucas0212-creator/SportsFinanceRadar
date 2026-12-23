@@ -6,6 +6,7 @@ import type { ForecastStore } from "./forecast-season.ts";
 import type { DbMatch, PredictStore } from "./predict-matches.ts";
 import type { Json } from "../../packages/engine/core/result.ts";
 
+import type { VenueStore } from "./ingest-venues.ts";
 import type { StorageReport } from "./storage.ts";
 
 function check(what: string, error: { message: string } | null): void {
@@ -80,7 +81,7 @@ export function createFootballStore(url: string, serviceKey: string): FootballSt
   };
 }
 
-export function createPredictStore(url: string, serviceKey: string): PredictStore & ForecastStore & ExpectStore & { scorePredictions(): Promise<number>; maintainStorage(): Promise<StorageReport | null> } {
+export function createPredictStore(url: string, serviceKey: string): PredictStore & ForecastStore & ExpectStore & VenueStore & { scorePredictions(): Promise<number>; maintainStorage(): Promise<StorageReport | null> } {
   const db = connect(url, serviceKey);
   return {
     ...jobStore(db),
@@ -124,6 +125,17 @@ export function createPredictStore(url: string, serviceKey: string): PredictStor
         .overrideTypes<{ team_id: number; player: { slug: string; full_name: string; birth_date: string } }[], { merge: false }>();
       check("đọc đội hình", error);
       return data!.map((r) => ({ team_id: r.team_id, slug: r.player.slug, name: r.player.full_name, born: r.player.birth_date }));
+    },
+    async lastSuccess(job) {
+      const { data, error } = await db.from("job_runs").select("started_at").eq("job", job).eq("status", "succeeded").order("started_at", { ascending: false }).limit(1);
+      check("đọc job_runs", error);
+      return data?.[0] ? Date.parse(String(data[0].started_at)) : null;
+    },
+    async ingestTeamVenue(venue) {
+      const { data, error } = await db.rpc("ingest_team_venue", { p: venue });
+      if (error?.code === "PGRST202") return null;
+      check(`ghi sân ${venue.name}`, error);
+      return data as "saved" | "unchanged" | "unknown";
     },
     async maintainStorage() {
       const { data, error } = await db.rpc("maintain_storage");
