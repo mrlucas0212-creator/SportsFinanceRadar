@@ -69,6 +69,7 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 - `getLeague(key)` cho một giải, `getLeagues()` cho mọi giải có dữ liệu. Trang đội, trận, cầu thủ tự tìm giải của mình; đừng giả định chỉ có Ngoại hạng Anh.
 - Dự báo cả mùa chỉ chạy khi `seasons.rules` đã có và điều lệ đã được đọc từ nguồn chính thức (`rules_source_url`, `rules_verified_at`). Không điền điều lệ theo trí nhớ.
 - Đối đầu chỉ được tính khi các đội đang bằng điểm đã gặp nhau đủ hai lượt (`rankTeams`); giữa mùa bảng tự xét tiêu chí kế tiếp.
+- Giải cho đá trận quyết định khi bằng điểm ở ngôi đầu hoặc suất trụ hạng (Serie A) ghi `"playoff": {"tie_decider": true}`; trang nói rõ mô phỏng không đá trận đó.
 - Giải có trận tranh suất trụ hạng ghi `"playoff": {"relegation_rank": N}` trong `seasons.rules`; mô phỏng không tính trận đó và trang phải nói rõ.
 - Trang của liên đoàn Đức (bundesliga.com, bundesliga-gruppe.de) cấm mọi chương trình tự động trong robots.txt: không tự tải điều lệ từ đó, nhờ anh Lucas gửi tệp.
 - Trận chưa chốt giờ (`matches.kickoff_confirmed = false`): nguồn trả 00:00 UTC làm giờ tạm. Trang chỉ hiện ngày dự kiến qua `LocalTime confirmed={...}`; worker và trigger trong cơ sở dữ liệu đều không cho khoá dự đoán.

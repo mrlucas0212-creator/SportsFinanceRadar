@@ -42,6 +42,7 @@ export async function SeasonOutlook({ league, locale }: { league: League; locale
             ))}
           </dl>
           <p className="mt-3 max-w-3xl text-sm text-neutral-600">{text.thresholdsNote}</p>
+          {summary.tie_decider && <p className="mt-2 max-w-3xl text-sm text-neutral-600">{text.tieDeciderNote}</p>}
           {summary.playoff_rank !== null && <p className="mt-2 max-w-3xl text-sm text-neutral-600">{text.playoffNote(summary.playoff_rank)}</p>}
         </section>
       )}
