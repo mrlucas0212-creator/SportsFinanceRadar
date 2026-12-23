@@ -17,8 +17,8 @@ const TEXT = {
     intro: (season: string, each: number, direct: number, playoff: number, teams: number) =>
       `Mùa ${season}: ${teams} đội xếp chung một bảng, mỗi đội đá ${each} trận với ${each} đối thủ khác nhau. Hạng 1–${direct} vào thẳng vòng 1/8, hạng ${direct + 1}–${playoff} đá play-off hai lượt, hạng ${playoff + 1}–${teams} bị loại.`,
     progress: (done: number, total: number, days: number, allDays: number) => `Đã đá ${done}/${total} trận vòng phân hạng (${days}/${allDays} lượt đã xong).`,
-    table: "Bảng vòng phân hạng", zone: { direct: "Vào thẳng vòng 1/8", playoff: "Đá play-off", out: "Bị loại" } satisfies Record<Zone, string>,
-    cols: { rank: "Hạng", team: "Đội", played: "Trận", won: "T", drawn: "H", lost: "B", goals: "Bàn", diff: "HS", points: "Điểm", state: "Nếu dừng ở đây" },
+    table: "Bảng vòng phân hạng", zone: { direct: (a: number, b: number) => `Hạng ${a}–${b}: vào thẳng vòng 1/8`, playoff: (a: number, b: number) => `Hạng ${a}–${b}: đá play-off`, out: (a: number, b: number) => `Hạng ${a}–${b}: bị loại` } satisfies Record<Zone, (a: number, b: number) => string>,
+    cols: { rank: "Hạng", team: "Đội", played: "Trận", won: "T", drawn: "H", lost: "B", goals: "Bàn", diff: "HS", points: "Điểm" },
     colsLong: { won: "Thắng", drawn: "Hoà", lost: "Thua", goals: "Bàn thắng–bàn thua", diff: "Hiệu số" },
     order: (list: string) => `Bằng điểm thì xét lần lượt: ${list}. Sau đó điều lệ còn xét điểm kỷ luật (thẻ phạt) và hệ số câu lạc bộ; trang chưa có hai số này nên tới đó hai đội cùng hạng.`,
     pairs: "Play-off nếu bảng dừng ở đây", pairsNote: "Theo điều lệ, mỗi nhóm bốc thăm để chia cặp; đội xếp trên được đá lượt về trên sân nhà. Đây là hình dung từ bảng hiện tại, không phải dự đoán.",
@@ -32,8 +32,8 @@ const TEXT = {
     intro: (season: string, each: number, direct: number, playoff: number, teams: number) =>
       `${season}: ${teams} clubs share one table and each plays ${each} matches against ${each} different opponents. Places 1–${direct} go straight to the round of 16, places ${direct + 1}–${playoff} enter two-legged play-offs, and places ${playoff + 1}–${teams} are eliminated.`,
     progress: (done: number, total: number, days: number, allDays: number) => `${done} of ${total} league-phase matches played (${days} of ${allDays} matchdays complete).`,
-    table: "League-phase table", zone: { direct: "Round of 16", playoff: "Play-offs", out: "Eliminated" } satisfies Record<Zone, string>,
-    cols: { rank: "Pos", team: "Club", played: "P", won: "W", drawn: "D", lost: "L", goals: "Goals", diff: "GD", points: "Pts", state: "As it stands" },
+    table: "League-phase table", zone: { direct: (a: number, b: number) => `${a}–${b}: straight to the round of 16`, playoff: (a: number, b: number) => `${a}–${b}: play-offs`, out: (a: number, b: number) => `${a}–${b}: eliminated` } satisfies Record<Zone, (a: number, b: number) => string>,
+    cols: { rank: "Pos", team: "Club", played: "P", won: "W", drawn: "D", lost: "L", goals: "Goals", diff: "GD", points: "Pts" },
     colsLong: { won: "Won", drawn: "Drawn", lost: "Lost", goals: "Goals for and against", diff: "Goal difference" },
     order: (list: string) => `Clubs level on points are separated by, in order: ${list}. The regulations then use disciplinary points (cards) and club coefficient; the site does not have those two figures, so clubs still level at that point share a position.`,
     pairs: "Play-offs as it stands", pairsNote: "Under the regulations each group is paired by a draw, and the higher-placed club plays the second leg at home. This is read off the current table; it is not a prediction.",
@@ -71,6 +71,7 @@ export async function ChampionsLeagueView({ locale }: { locale: Locale }) {
     const label = short ? t.short_name : t.name;
     return linked.has(t.slug) ? <Link href={teamPath(locale, t.slug)} className="hover:underline">{label}</Link> : label;
   };
+  const bounds: Record<Zone, [number, number]> = { direct: [1, cup.phase.direct_to_rank], playoff: [cup.phase.direct_to_rank + 1, cup.phase.playoff_to_rank], out: [cup.phase.playoff_to_rank + 1, cup.phase.teams] };
   const groups = table.every((r) => r.played > 0) ? playoffGroups(table, cup.phase) : [];
   const date = locale === "vi" ? "23/12/2026" : "23 December 2026";
   const list = (title: string, matches: Match[]) => (
@@ -101,45 +102,50 @@ export async function ChampionsLeagueView({ locale }: { locale: Locale }) {
 
       <section aria-labelledby="bang-c1" className="mt-10">
         <h2 id="bang-c1" className="text-xl font-bold">{text.table}</h2>
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full min-w-[34rem] border-collapse text-left tabular-nums">
-            <thead>
-              <tr className="border-b border-neutral-300 text-sm text-neutral-600">
-                <th scope="col" className="py-2 pr-2 font-semibold">{text.cols.rank}</th>
-                <th scope="col" className="py-2 pr-2 font-semibold">{text.cols.team}</th>
-                <th scope="col" className="px-2 py-2 text-right font-semibold">{text.cols.played}</th>
-                <th scope="col" className="px-2 py-2 text-right font-semibold"><abbr title={text.colsLong.won} className="no-underline">{text.cols.won}</abbr></th>
-                <th scope="col" className="px-2 py-2 text-right font-semibold"><abbr title={text.colsLong.drawn} className="no-underline">{text.cols.drawn}</abbr></th>
-                <th scope="col" className="px-2 py-2 text-right font-semibold"><abbr title={text.colsLong.lost} className="no-underline">{text.cols.lost}</abbr></th>
-                <th scope="col" className="px-2 py-2 text-right font-semibold"><abbr title={text.colsLong.goals} className="no-underline">{text.cols.goals}</abbr></th>
-                <th scope="col" className="px-2 py-2 text-right font-semibold"><abbr title={text.colsLong.diff} className="no-underline">{text.cols.diff}</abbr></th>
-                <th scope="col" className="px-2 py-2 text-right font-semibold">{text.cols.points}</th>
-                <th scope="col" className="py-2 pl-3 font-semibold">{text.cols.state}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {table.map((r, i) => {
-                // Vùng tính theo thứ tự dòng: hai đội cùng hạng vẫn nằm ở hai dòng khác nhau của bảng.
-                const zone = zoneOf(i + 1, cup.phase);
-                const firstOfZone = i === 0 || zoneOf(i, cup.phase) !== zone;
-                return (
-                  <tr key={r.team_id} className={`border-b border-neutral-200 ${firstOfZone && i > 0 ? "border-t-2 border-t-neutral-900" : ""}`}>
-                    <td className="py-2 pr-2">{r.rank}</td>
-                    <th scope="row" className="py-2 pr-2 font-semibold">{name(r.team_id)}</th>
-                    <td className="px-2 py-2 text-right">{r.played}</td>
-                    <td className="px-2 py-2 text-right">{r.won}</td>
-                    <td className="px-2 py-2 text-right">{r.drawn}</td>
-                    <td className="px-2 py-2 text-right">{r.lost}</td>
-                    <td className="px-2 py-2 text-right">{r.gf}–{r.ga}</td>
-                    <td className="px-2 py-2 text-right">{r.gf - r.ga > 0 ? "+" : r.gf - r.ga < 0 ? "−" : ""}{Math.abs(r.gf - r.ga)}</td>
-                    <td className="px-2 py-2 text-right font-bold">{r.points}</td>
-                    <td className="py-2 pl-3 text-sm"><span className={`rounded px-1.5 py-0.5 ${ZONE_STYLE[zone]}`}>{text.zone[zone]}</span></td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        {/* Điện thoại: chỉ giữ hạng, đội, số trận, hiệu số, điểm để không phải cuộn ngang; màn rộng hiện đủ cột. Vùng của bảng là dòng tiêu đề, không phải cột. */}
+        <table className="mt-3 w-full border-collapse text-left tabular-nums">
+          <thead>
+            <tr className="border-b border-neutral-300 text-sm text-neutral-600">
+              <th scope="col" className="w-10 py-2 pr-2 font-semibold">{text.cols.rank}</th>
+              <th scope="col" className="py-2 pr-2 font-semibold">{text.cols.team}</th>
+              <th scope="col" className="px-2 py-2 text-right font-semibold">{text.cols.played}</th>
+              <th scope="col" className="hidden px-2 py-2 text-right font-semibold sm:table-cell"><abbr title={text.colsLong.won} className="no-underline">{text.cols.won}</abbr></th>
+              <th scope="col" className="hidden px-2 py-2 text-right font-semibold sm:table-cell"><abbr title={text.colsLong.drawn} className="no-underline">{text.cols.drawn}</abbr></th>
+              <th scope="col" className="hidden px-2 py-2 text-right font-semibold sm:table-cell"><abbr title={text.colsLong.lost} className="no-underline">{text.cols.lost}</abbr></th>
+              <th scope="col" className="hidden px-2 py-2 text-right font-semibold sm:table-cell"><abbr title={text.colsLong.goals} className="no-underline">{text.cols.goals}</abbr></th>
+              <th scope="col" className="px-2 py-2 text-right font-semibold"><abbr title={text.colsLong.diff} className="no-underline">{text.cols.diff}</abbr></th>
+              <th scope="col" className="py-2 pl-2 text-right font-semibold">{text.cols.points}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {table.flatMap((r, i) => {
+              // Vùng tính theo thứ tự dòng: hai đội cùng hạng vẫn nằm ở hai dòng khác nhau của bảng.
+              const zone = zoneOf(i + 1, cup.phase);
+              const diff = r.gf - r.ga;
+              return [
+                ...(i === 0 || zoneOf(i, cup.phase) !== zone ? [
+                  <tr key={zone} className={ZONE_STYLE[zone]}>
+                    <th scope="colgroup" colSpan={9} className="px-2 py-1.5 text-left text-sm font-bold">{text.zone[zone](...bounds[zone])}</th>
+                  </tr>,
+                ] : []),
+                <tr key={r.team_id} className="border-b border-neutral-200">
+                  <td className="py-2 pr-2">{r.rank}</td>
+                  <th scope="row" className="py-2 pr-2 font-semibold">
+                    <span className="sm:hidden">{name(r.team_id, true)}</span>
+                    <span className="hidden sm:inline">{name(r.team_id)}</span>
+                  </th>
+                  <td className="px-2 py-2 text-right">{r.played}</td>
+                  <td className="hidden px-2 py-2 text-right sm:table-cell">{r.won}</td>
+                  <td className="hidden px-2 py-2 text-right sm:table-cell">{r.drawn}</td>
+                  <td className="hidden px-2 py-2 text-right sm:table-cell">{r.lost}</td>
+                  <td className="hidden whitespace-nowrap px-2 py-2 text-right sm:table-cell">{r.gf}–{r.ga}</td>
+                  <td className="whitespace-nowrap px-2 py-2 text-right">{diff > 0 ? "+" : diff < 0 ? "−" : ""}{Math.abs(diff)}</td>
+                  <td className="py-2 pl-2 text-right font-bold">{r.points}</td>
+                </tr>,
+              ];
+            })}
+          </tbody>
+        </table>
         <p className="mt-3 max-w-3xl text-sm text-neutral-600">{text.order((cup.tiebreakers ?? []).map((t) => names[t]).join(", "))}</p>
       </section>
 
