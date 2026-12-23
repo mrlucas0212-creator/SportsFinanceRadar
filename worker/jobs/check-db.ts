@@ -89,6 +89,11 @@ for (const table of PRIVATE) {
   report(!error, `0017 cột kickoff_confirmed: ${error?.message ?? `${count ?? 0} trận chưa chốt giờ`}`);
 }
 {
+  // anon không được gọi; hàm chưa có thì PostgREST trả PGRST202.
+  const { error } = await db.rpc("maintain_storage");
+  report(error?.code !== "PGRST202", `0018 hàm maintain_storage: ${error?.code === "PGRST202" ? "CHƯA CÓ" : "có"}`);
+}
+{
   const { error } = await db.rpc("record_match_expectations", { p_model_version_id: 0, p_rows: [] });
   report(error?.code === DENIED, `0014 kín record_match_expectations(): ${error?.code === DENIED ? "người ngoài bị từ chối" : (error?.message ?? "NGƯỜI NGOÀI GỌI ĐƯỢC")}`);
   const rows = await db.from("match_expectations").select("match_id").limit(1);
