@@ -3,10 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LocalTime } from "@/components/LocalTime";
 import { CUP_NAME, CUP_PATH, isLeaguePhase, matchdays, playoffGroups, zoneOf, type Zone } from "@/lib/cup-view";
-import { getChampionsLeague, getLeagues } from "@/lib/football";
+import { getChampionsLeague, getLeagues, getMatchModel, getPredictions } from "@/lib/football";
 import { footballText } from "@/lib/football-text";
 import { alternatesOf, standings, teamPath, type Match } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
+import { percents } from "@/lib/match-view";
 import { social } from "@/lib/social";
 
 
@@ -23,6 +24,10 @@ const TEXT = {
     order: (list: string) => `Bằng điểm thì xét lần lượt: ${list}. Sau đó điều lệ còn xét điểm kỷ luật (thẻ phạt) và hệ số câu lạc bộ; trang chưa có hai số này nên tới đó hai đội cùng hạng.`,
     pairs: "Play-off nếu bảng dừng ở đây", pairsNote: "Theo điều lệ, mỗi nhóm bốc thăm để chia cặp; đội xếp trên được đá lượt về trên sân nhà. Đây là hình dung từ bảng hiện tại, không phải dự đoán.",
     versus: "gặp", or: "hoặc", results: (r: string) => `Kết quả lượt ${r}`, fixtures: (r: string) => `Lịch lượt ${r}`, round: (r: string) => `Lượt ${r}`,
+    model: "Mô hình", said: (h: number, d: number, a: number) => `Chủ nhà thắng ${h}% · hoà ${d}% · khách thắng ${a}%`,
+    lockedAt: "Khoá lúc",
+    modelNote: (b: { matches: number; seasons: string; accuracy: number; baseline_accuracy: number; brier: number; baseline_brier: number }) =>
+      `Mô hình khoá dự đoán trong 48 giờ trước giờ bóng lăn và không sửa sau đó. Sức mạnh đội là Lucas Index tính chung một bảng cho năm giải quốc nội và Champions League, nên trận cúp chính là cầu nối giữa các giải. Kiểm lại trên ${b.matches} trận Champions League ${b.seasons}: đoán đúng kết quả ${Math.round(b.accuracy * 100)}% (luôn chọn chủ nhà: ${Math.round(b.baseline_accuracy * 100)}%), điểm Brier ${b.brier.toFixed(3).replace(".", ",")} so với ${b.baseline_brier.toFixed(3).replace(".", ",")} của mốc tần suất; càng thấp càng tốt. Đội ngoài năm giải có ít trận hơn nên Index của họ kém chắc hơn.`,
     noModel: "Trang này chỉ có lớp Số liệu. Mô hình của Lucas Sport chưa dự đoán các trận liên giải vì chưa có thước đo sức mạnh giữa các giải đã qua kiểm lại.",
     source: (date: string) => `Điều lệ: UEFA, Regulations of the UEFA Champions League, mùa 2026/27 (điều 17–19), đọc ngày ${date}.`,
   },
@@ -38,6 +43,10 @@ const TEXT = {
     order: (list: string) => `Clubs level on points are separated by, in order: ${list}. The regulations then use disciplinary points (cards) and club coefficient; the site does not have those two figures, so clubs still level at that point share a position.`,
     pairs: "Play-offs as it stands", pairsNote: "Under the regulations each group is paired by a draw, and the higher-placed club plays the second leg at home. This is read off the current table; it is not a prediction.",
     versus: "v", or: "or", results: (r: string) => `Matchday ${r} results`, fixtures: (r: string) => `Matchday ${r} fixtures`, round: (r: string) => `Matchday ${r}`,
+    model: "Model", said: (h: number, d: number, a: number) => `Home win ${h}% · draw ${d}% · away win ${a}%`,
+    lockedAt: "Locked",
+    modelNote: (b: { matches: number; seasons: string; accuracy: number; baseline_accuracy: number; brier: number; baseline_brier: number }) =>
+      `The model locks its forecast within 48 hours of kick-off and never edits it afterwards. Team strength is the Lucas Index computed in one table across the five domestic leagues and the Champions League, so the cup matches themselves link the leagues. Backtested on ${b.matches} Champions League matches (${b.seasons}): it picked the right result ${Math.round(b.accuracy * 100)}% of the time (always picking the home side: ${Math.round(b.baseline_accuracy * 100)}%), with a Brier score of ${b.brier.toFixed(3)} against ${b.baseline_brier.toFixed(3)} for the frequency baseline; lower is better. Clubs outside the five leagues have fewer matches, so their Index is less certain.`,
     noModel: "This page is the Data layer only. The Lucas Sport model does not yet predict cross-league matches: it has no tested measure of strength between leagues.",
     source: (date: string) => `Rules: UEFA, Regulations of the UEFA Champions League, 2026/27 season (articles 17–19), read on ${date}.`,
   },
@@ -73,7 +82,23 @@ export async function ChampionsLeagueView({ locale }: { locale: Locale }) {
   };
   const bounds: Record<Zone, [number, number]> = { direct: [1, cup.phase.direct_to_rank], playoff: [cup.phase.direct_to_rank + 1, cup.phase.playoff_to_rank], out: [cup.phase.playoff_to_rank + 1, cup.phase.teams] };
   const groups = table.every((r) => r.played > 0) ? playoffGroups(table, cup.phase) : [];
+  // Dự đoán chỉ hiện khi mô hình bản chính đã được kiểm trên trận cúp.
+  const tested = (await getMatchModel())?.backtest?.cup ?? null;
+  const shown = [...(next?.matches ?? []), ...(last?.matches ?? [])];
+  const predictions = tested ? await getPredictions(shown.map((m) => m.id)) : new Map();
   const date = locale === "vi" ? "23/12/2026" : "23 December 2026";
+  const said = (id: number) => {
+    const p = predictions.get(id)?.model;
+    if (!p) return null;
+    const [h, d, a] = percents([p.p_home, p.p_draw, p.p_away]) as [number, number, number];
+    return (
+      <p className="mt-2 text-center text-sm">
+        <span className="mr-2 font-bold uppercase text-neutral-600">{text.model}</span>
+        {text.said(h, d, a)}
+        <span className="block text-neutral-600">({text.lockedAt} <LocalTime iso={p.locked_at} confirmed locale={locale} time />)</span>
+      </p>
+    );
+  };
   const list = (title: string, matches: Match[]) => (
     <section>
       <h2 className="text-xl font-bold">{title}</h2>
@@ -88,6 +113,7 @@ export async function ChampionsLeagueView({ locale }: { locale: Locale }) {
               <span className="min-w-14 rounded bg-neutral-100 px-2 py-1 text-center font-bold tabular-nums">{m.home_score !== null ? `${m.home_score}–${m.away_score}` : "–"}</span>
               <span>{name(m.away_team_id, true)}</span>
             </div>
+            {said(m.id)}
           </li>
         ))}
       </ol>
@@ -171,7 +197,7 @@ export async function ChampionsLeagueView({ locale }: { locale: Locale }) {
       </div>
 
       <footer className="mt-12 max-w-3xl border-t border-neutral-200 pt-4 text-sm text-neutral-600">
-        <p>{text.noModel}</p>
+        {tested ? <p><span className="mr-2 font-bold uppercase">{text.model}</span>{text.modelNote(tested)}</p> : <p>{text.noModel}</p>}
         <p className="mt-2">{text.source(date)}</p>
         <p className="mt-2" lang="en">{cup.attribution}.</p>
       </footer>

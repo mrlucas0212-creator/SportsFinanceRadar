@@ -236,7 +236,9 @@ export const getPredictions = cache(async (ids: readonly number[]): Promise<Map<
   return out;
 });
 
-export type Backtest = { competition: string; seasons: string; matches: number; accuracy: number; baseline_accuracy: number; brier: number; baseline_brier: number };
+type BacktestNumbers = { competition: string; seasons: string; matches: number; accuracy: number; baseline_accuracy: number; brier: number; baseline_brier: number };
+/** `cup`: kết quả kiểm lại trên trận cúp liên giải; có thì mô hình mới khoá và hiện dự đoán các trận đó. */
+export type Backtest = BacktestNumbers & { cup?: BacktestNumbers };
 
 /** Kết quả kiểm lại của mô hình trận bản chính; tham số không đọc được từ web. */
 export const getMatchModel = cache(async (): Promise<{ version: string; backtest: Backtest | null } | null> => {
