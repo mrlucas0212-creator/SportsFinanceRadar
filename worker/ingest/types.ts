@@ -50,6 +50,9 @@ export interface FootballProvider {
 }
 
 /** Danh sách cầu thủ một đội đăng ký trong mùa. `born` dạng YYYY-MM-DD; nguồn không có thì null, không đoán. */
+/** Một dòng trong danh sách ghi bàn của giải. `penalties` là số bàn từ phạt đền, nằm trong `goals`. */
+export type NormalizedScorer = { player_key: string; team_key: string; played: number; goals: number; assists: number | null; penalties: number | null };
+
 export type NormalizedSquad = {
   team: ProviderRef & { short_name: string | null };
   players: { key: string; name: string; position: "goalkeeper" | "defender" | "midfielder" | "forward" | null; born: string | null; nationality: string | null }[];

@@ -32,6 +32,8 @@ type FootballText = {
   founded: (year: number) => string;
   squad: string;
   age: (n: number) => string;
+  scorers: { title: string; teamTitle: string; player: string; team: string; goals: string; played: string; perMatch: string; share: string; shareHelp: string;
+    bar: (goals: number, penalties: number | null) => string; penaltyKey: string; note: (date: string) => string; more: (n: number) => string };
   ages: (mean: string, count: number, youngest: string, youngestAge: number, oldest: string, oldestAge: number) => string;
   positions: Record<Position | "unknown", string>;
   position_one: Record<Position, string>;
@@ -79,6 +81,11 @@ const TEXT: Record<Locale, FootballText> = {
     founded: (year) => `Thành lập năm ${year}`,
     squad: "Đội hình",
     age: (n) => `${n} tuổi`,
+    scorers: { title: "Ghi bàn", teamTitle: "Ai ghi bàn cho đội", player: "Cầu thủ", team: "Đội", goals: "Bàn", played: "Trận", perMatch: "Bàn mỗi trận", share: "Phần bàn của đội",
+      shareHelp: "trong các bàn đội đã ghi mùa này, bao nhiêu phần là của cầu thủ này. Số càng cao, đội càng dựa vào một người.",
+      bar: (g, p) => (p ? `${g} bàn, trong đó ${p} từ phạt đền` : `${g} bàn`), penaltyKey: "Phần nhạt là bàn từ chấm phạt đền.",
+      note: (d) => `Số bàn và số trận theo football-data.org, cập nhật ${d}. Bàn mỗi trận và phần bàn của đội do Lucas Sport tính; số trận tính cả lần vào sân từ ghế dự bị nên bàn mỗi trận thiệt cho người hay đá dự bị.`,
+      more: (n) => `Xem thêm ${n} cầu thủ` },
     ages: (mean, count, y, ya, o, oa) => `Tuổi trung bình ${mean}, tính trên ${count} cầu thủ có ngày sinh. Trẻ nhất: ${y}, ${ya} tuổi. Lớn tuổi nhất: ${o}, ${oa} tuổi.`,
     positions: { goalkeeper: "Thủ môn", defender: "Hậu vệ", midfielder: "Tiền vệ", forward: "Tiền đạo", unknown: "Chưa rõ vị trí" },
     position_one: { goalkeeper: "Thủ môn", defender: "Hậu vệ", midfielder: "Tiền vệ", forward: "Tiền đạo" },
@@ -124,6 +131,11 @@ const TEXT: Record<Locale, FootballText> = {
     founded: (year) => `Founded in ${year}`,
     squad: "Squad",
     age: (n) => `age ${n}`,
+    scorers: { title: "Top scorers", teamTitle: "Who scores for the team", player: "Player", team: "Team", goals: "Goals", played: "Played", perMatch: "Goals per match", share: "Share of team goals",
+      shareHelp: "of all the goals the team has scored this season, the part scored by this player. The higher it is, the more the team leans on one person.",
+      bar: (g, p) => (p ? `${g} goals, ${p} of them penalties` : `${g} goals`), penaltyKey: "The lighter part is goals from the penalty spot.",
+      note: (d) => `Goals and appearances from football-data.org, updated ${d}. Goals per match and share of team goals are calculated by Lucas Sport; appearances include substitute appearances, so goals per match undersells players who often come off the bench.`,
+      more: (n) => `Show ${n} more players` },
     ages: (mean, count, y, ya, o, oa) => `Average age ${mean}, across ${count} players with a known birth date. Youngest: ${y}, ${ya}. Oldest: ${o}, ${oa}.`,
     positions: { goalkeeper: "Goalkeepers", defender: "Defenders", midfielder: "Midfielders", forward: "Forwards", unknown: "Position unknown" },
     position_one: { goalkeeper: "Goalkeeper", defender: "Defender", midfielder: "Midfielder", forward: "Forward" },
