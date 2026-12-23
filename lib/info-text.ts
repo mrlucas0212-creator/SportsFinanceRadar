@@ -17,7 +17,7 @@ export const infoAlternates = (page: InfoPage, locale: Locale) => ({
 });
 
 /** Kho mã công khai: nơi báo lỗi và góp ý cho tới khi có kênh liên hệ riêng. */
-export const FEEDBACK_URL = "https://github.com/mrlucas0212-creator/sportlucas/issues";
+export const FEEDBACK_URL = "https://github.com/mrlucas0212-creator/SportsFinanceRadar/issues";
 
 export type InfoText = { title: string; link: string; description: string; lead: string; updated: string; sections: Section[]; feedback: string };
 
