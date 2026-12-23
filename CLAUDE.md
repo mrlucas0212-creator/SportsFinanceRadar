@@ -67,6 +67,7 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 ## Nhiều giải bóng đá
 
 - Thêm một giải cần ba chỗ: `LEAGUES` trong `lib/leagues.ts` (web), `COMPETITIONS` trong `worker/jobs/ingest-football.ts` (nạp), và một migration khai báo giải, mùa, mã mùa của nguồn. Giải chưa có trong cơ sở dữ liệu thì worker bỏ qua và trang không hiện giải đó.
+- Giải đang gom dữ liệu (`ingest_only: true` trong `COMPETITIONS`, hiện là Champions League, migration 0028): chỉ nạp lịch, kết quả, đội hình. Không khoá dự đoán, không mô phỏng, không có trong `LEAGUES` nên trang không hiện. Muốn bật mô hình cho nó phải kiểm mô hình trên trận giữa các đội khác giải trước.
 - `getLeague(key)` cho một giải, `getLeagues()` cho mọi giải có dữ liệu. Trang đội, trận, cầu thủ tự tìm giải của mình; đừng giả định chỉ có Ngoại hạng Anh.
 - Dự báo cả mùa chỉ chạy khi `seasons.rules` đã có và điều lệ đã được đọc từ nguồn chính thức (`rules_source_url`, `rules_verified_at`). Không điền điều lệ theo trí nhớ.
 - Đối đầu chỉ được tính khi các đội đang bằng điểm đã gặp nhau đủ hai lượt (`rankTeams`); giữa mùa bảng tự xét tiêu chí kế tiếp.

@@ -105,6 +105,10 @@ for (const table of PRIVATE) {
   report(!goals.error, `0026 số bàn các mùa trước: ${goals.error ? (["PGRST205", "42P01"].includes(goals.error.code) ? "CHƯA CÓ bảng player_past_seasons" : goals.error.message) : `${goals.count ?? 0} dòng`}`);
   report(!error, `0024 mã ba chữ của đội: ${error?.code === "42703" ? "CHƯA CÓ cột teams.code" : (error?.message ?? `${count ?? 0} đội đã có mã`)}`);
 }
+{
+  const { data, error } = await db.from("competitions").select("format,is_focus").eq("slug_en", "champions-league").maybeSingle();
+  report(!error && data?.format === "cup" && data.is_focus === false, `0028 Champions League: ${error?.message ?? (data ? "đã khai báo, chỉ gom dữ liệu" : "CHƯA khai báo")}`);
+}
 // 0027 (chấm theo 90 phút) chỉ đổi thân hàm score_predictions(): khoá công khai không đọc được thân hàm nên không kiểm ở đây.
 {
   // anon không được gọi; hàm chưa có thì PostgREST trả PGRST202.

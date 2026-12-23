@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createFootballDataOrg } from "../ingest/football-data-org/client.ts";
-import { COMPETITIONS, declared, ingestFootball, type FootballStore } from "./ingest-football.ts";
+import { COMPETITIONS, MODELLED, declared, ingestFootball, type FootballStore } from "./ingest-football.ts";
 
 /** Các bài thử chạy với một giải; nhiều giải có bài riêng. */
 const ONE = COMPETITIONS.slice(0, 1);
@@ -80,7 +80,7 @@ test("giải chưa khai báo trong cơ sở dữ liệu thì xếp vào danh sá
   const known = new Map([["2021:2026", 7], ["2019:2026", 9]]);
   const { ready, waiting } = await declared({ seasonId: async (_source, key) => known.get(key) ?? null }, "football-data-org");
   assert.deepEqual(ready.map((c) => c.code), ["PL", "SA"]);
-  assert.deepEqual(waiting.map((c) => c.code), ["PD", "BL1", "FL1"]);
+  assert.deepEqual(waiting.map((c) => c.code), ["PD", "BL1", "FL1", "CL"]);
   assert.equal(new Set(COMPETITIONS.map((c) => c.key)).size, COMPETITIONS.length);
 });
 
@@ -92,4 +92,10 @@ test("mã ba chữ của đội được ghi cùng đội hình; chưa có migra
   old.state.codesReady = false;
   const out = await old.run();
   assert.deepEqual([old.state.codes, out.failures], [["1:DOI"], []]);
+});
+
+test("giải chỉ gom dữ liệu không nằm trong danh sách đi qua mô hình", () => {
+  assert.deepEqual(COMPETITIONS.filter((c) => c.ingest_only).map((c) => c.code), ["CL"]);
+  assert.equal(MODELLED.some((c) => c.ingest_only), false);
+  assert.equal(MODELLED.length, COMPETITIONS.length - 1);
 });
