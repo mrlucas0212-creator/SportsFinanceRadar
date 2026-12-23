@@ -98,6 +98,10 @@ for (const table of PRIVATE) {
   report(!error, `0023 số liệu ghi bàn: ${error?.message ?? `${count ?? 0} cầu thủ có số`}`);
 }
 {
+  const { count, error } = await db.from("teams").select("id", { count: "exact", head: true }).not("code", "is", null);
+  report(!error, `0024 mã ba chữ của đội: ${error?.code === "42703" ? "CHƯA CÓ cột teams.code" : (error?.message ?? `${count ?? 0} đội đã có mã`)}`);
+}
+{
   // anon không được gọi; hàm chưa có thì PostgREST trả PGRST202.
   const { error } = await db.rpc("maintain_storage");
   report(error?.code !== "PGRST202", `0018 hàm maintain_storage: ${error?.code === "PGRST202" ? "CHƯA CÓ" : "có"}`);

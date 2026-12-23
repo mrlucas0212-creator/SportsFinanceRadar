@@ -8,14 +8,14 @@ const ONE = COMPETITIONS.slice(0, 1);
 
 // Đội, cầu thủ, trận đều là giả.
 const HOUR = 3_600_000;
-const teams = { teams: [{ id: 1, name: "Đội Ø FC", shortName: "Ø", squad: [{ id: 5, name: "Người Một", position: "Midfield", dateOfBirth: "1999-01-02", nationality: null }] }] };
+const teams = { teams: [{ id: 1, name: "Đội Ø FC", shortName: "Ø", tla: "DOI", squad: [{ id: 5, name: "Người Một", position: "Midfield", dateOfBirth: "1999-01-02", nationality: null }] }] };
 const matches = { matches: Array.from({ length: 150 }, (_, i) => ({
   id: i, utcDate: "2026-08-21T19:00:00Z", status: "TIMED", matchday: 1, competition: { id: 2021, name: "G" }, season: { startDate: "2026-08-21" },
   homeTeam: { id: 1, name: "A" }, awayTeam: { id: 2, name: "B" }, score: { duration: "REGULAR", fullTime: { home: null, away: null } },
 })) };
 
 function setup(answer: (url: string) => Response = (u) => new Response(JSON.stringify(u.includes("/teams") ? teams : matches))) {
-  const state = { now: Date.parse("2027-01-10T00:00:00Z"), changed: 1, queued: 0, raws: 0, urls: [] as string[], batches: [] as number[], slugs: [] as string[], waits: 0 };
+  const state = { now: Date.parse("2027-01-10T00:00:00Z"), changed: 1, queued: 0, raws: 0, urls: [] as string[], batches: [] as number[], slugs: [] as string[], waits: 0, codes: [] as string[], codesReady: true };
   const jobs: { job: string; at: number; error?: string | null }[] = [];
   const store: FootballStore = {
     startJob: async (job) => jobs.push({ job, at: state.now }) - 1,
@@ -23,6 +23,7 @@ function setup(answer: (url: string) => Response = (u) => new Response(JSON.stri
     saveRaw: async () => void state.raws++,
     lastSuccess: async (job) => jobs.filter((j) => j.job === job && j.error === null).at(-1)?.at ?? null,
     ingestSquad: async (_s, _k, squad) => (state.slugs.push(squad.team.slug, squad.players[0]!.slug), { queued: false, added: 1, changed: 0, left: 0, skipped: 0 }),
+    ingestTeamCode: async (_s, key, code) => (state.codes.push(`${key}:${code}`), state.codesReady ? "saved" : null),
     ingestMatches: async (_s, rows) => (state.batches.push(rows.length), { queued: state.queued, changed: state.changed }),
   };
   const run = () =>
@@ -81,4 +82,14 @@ test("giải chưa khai báo trong cơ sở dữ liệu thì xếp vào danh sá
   assert.deepEqual(ready.map((c) => c.code), ["PL", "SA"]);
   assert.deepEqual(waiting.map((c) => c.code), ["PD", "BL1", "FL1"]);
   assert.equal(new Set(COMPETITIONS.map((c) => c.key)).size, COMPETITIONS.length);
+});
+
+test("mã ba chữ của đội được ghi cùng đội hình; chưa có migration thì thôi, không làm hỏng lượt nạp", async () => {
+  const s = setup();
+  await s.run();
+  assert.deepEqual(s.state.codes, ["1:DOI"]);
+  const old = setup((u) => new Response(JSON.stringify(u.includes("/teams") ? { teams: [teams.teams[0], { ...teams.teams[0]!, id: 2, tla: "HAI" }] } : matches)));
+  old.state.codesReady = false;
+  const out = await old.run();
+  assert.deepEqual([old.state.codes, out.failures], [["1:DOI"], []]);
 });

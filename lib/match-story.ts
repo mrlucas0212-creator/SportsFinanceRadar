@@ -14,6 +14,10 @@ export type StoryFacts = {
   forecast: Shares | null;
   /** Dòng độ quan trọng lớn nhất của trận và tên đội của nó. */
   stake: { team: string; atHome: boolean; line: StakeLine } | null;
+  /** Thứ hạng sức công và sức thủ của hai đội trong giải (1 = tốt nhất), tính từ các trận trước trận này. */
+  matchup?: { home: { attack: number; defence: number }; away: { attack: number; defence: number }; size: number } | null;
+  /** Tỉ số dễ xảy ra nhất trong bản dự đoán đã khoá. */
+  topScore?: { home: number; away: number; p: number } | null;
   /** Kết quả, khi trận đã xong. */
   result: { outcome: Outcome; home_score: number; away_score: number } | null;
 };
@@ -30,6 +34,9 @@ type Words = {
   form: (n: number, home: string, h: number[], away: string, a: number[]) => string;
   balanced: (names: StoryFacts["names"], p: number[]) => string;
   favourite: (fav: string, other: string, pFav: number, pDraw: number, pOther: number) => string;
+  matchup: (home: string, away: string, m: NonNullable<StoryFacts["matchup"]>) => string;
+  mismatch: (strong: string, weak: string, attack: number, defence: number, size: number) => string;
+  topScore: (score: string, p: number) => string;
   stakeBefore: (team: string, line: StakeLine) => string;
   won: (winner: string, loser: string, score: string, atHome: boolean) => string;
   drew: (names: StoryFacts["names"], score: string) => string;
@@ -51,6 +58,9 @@ const WORDS: Record<Locale, Words> = {
     form: (n, home, h, away, a) => `${n} trận gần nhất: ${home} thắng ${h[0]}, hoà ${h[1]}, thua ${h[2]}; ${away} thắng ${a[0]}, hoà ${a[1]}, thua ${a[2]}.`,
     balanced: (n, p) => `Mô hình coi đây là trận cân bằng: ${n.home} thắng ${p[0]}%, hoà ${p[1]}%, ${n.away} thắng ${p[2]}%.`,
     favourite: (fav, other, a, d, b) => `Mô hình nghiêng về ${fav} với ${a}% khả năng thắng; hoà ${d}%, ${other} thắng ${b}%.`,
+    matchup: (h, a, m) => `Tính theo bàn thắng đã chỉnh theo đối thủ, hàng công của ${h} xếp thứ ${m.home.attack}/${m.size} giải và gặp hàng thủ thứ ${m.away.defence} của ${a}; chiều ngược lại, hàng công thứ ${m.away.attack} của ${a} gặp hàng thủ thứ ${m.home.defence}.`,
+    mismatch: (s, wk, att, def, n) => `Chỗ lệch rõ nhất: hàng công thứ ${att}/${n} của ${s} đối mặt hàng thủ thứ ${def}/${n} của ${wk}.`,
+    topScore: (score, p) => `Tỉ số mô hình cho là dễ xảy ra nhất là ${score}, nhưng cũng chỉ ${p}%.`,
     stakeBefore: (team, l) => `Điều đáng chú ý nhất: khả năng ${team} ${KIND_VI[l.kind]} là ${stakePercent(l.win)} nếu thắng và ${stakePercent(l.lose)} nếu thua.`,
     won: (w, l, score, atHome) => `${w} thắng ${l} ${score}${atHome ? " trên sân nhà" : " trên sân khách"}.`,
     drew: (n, score) => `${n.home} và ${n.away} hoà ${score}.`,
@@ -66,6 +76,9 @@ const WORDS: Record<Locale, Words> = {
     form: (n, home, h, away, a) => `Last ${n} matches: ${home} won ${h[0]}, drew ${h[1]}, lost ${h[2]}; ${away} won ${a[0]}, drew ${a[1]}, lost ${a[2]}.`,
     balanced: (n, p) => `The model sees an even match: ${n.home} win ${p[0]}%, draw ${p[1]}%, ${n.away} win ${p[2]}%.`,
     favourite: (fav, other, a, d, b) => `The model leans towards ${fav} at ${a}% to win; draw ${d}%, ${other} win ${b}%.`,
+    matchup: (h, a, m) => `On goals adjusted for opponents, ${h}'s attack ranks ${ordinal(m.home.attack)} of ${m.size} in the league and meets ${a}'s ${ordinal(m.away.defence)}-ranked defence; the other way, ${a}'s ${ordinal(m.away.attack)}-ranked attack meets the ${ordinal(m.home.defence)}-ranked defence.`,
+    mismatch: (s, wk, att, def, n) => `The clearest mismatch: ${s}'s attack, ${ordinal(att)} of ${n}, against ${wk}'s defence, ${ordinal(def)} of ${n}.`,
+    topScore: (score, p) => `The single most likely score in the model is ${score}, and even that is only ${p}%.`,
     stakeBefore: (team, l) => `What matters most: ${team}'s chance of ${KIND_EN[l.kind]} is ${stakePercent(l.win)} with a win and ${stakePercent(l.lose)} with a defeat.`,
     won: (w, l, score, atHome) => `${w} beat ${l} ${score} ${atHome ? "at home" : "away"}.`,
     drew: (n, score) => `${n.home} and ${n.away} drew ${score}.`,
@@ -117,6 +130,18 @@ export function matchStory(locale: Locale, f: StoryFacts): string[] {
     else if (p_home > p_away) out.push(w.favourite(f.names.home, f.names.away, shares[0]!, shares[1]!, shares[2]!));
     else out.push(w.favourite(f.names.away, f.names.home, shares[2]!, shares[1]!, shares[0]!));
   }
+  if (f.matchup) {
+    const m = f.matchup;
+    out.push(w.matchup(f.names.home, f.names.away, m));
+    // Lệch rõ: hàng công thuộc phần tư tốt nhất gặp hàng thủ thuộc phần tư kém nhất.
+    const top = Math.ceil(m.size / 4), bottom = m.size - top + 1;
+    const gaps = [
+      { strong: f.names.home, weak: f.names.away, attack: m.home.attack, defence: m.away.defence },
+      { strong: f.names.away, weak: f.names.home, attack: m.away.attack, defence: m.home.defence },
+    ].filter((g) => g.attack <= top && g.defence >= bottom).sort((a, b) => b.defence - b.attack - (a.defence - a.attack));
+    if (gaps[0]) out.push(w.mismatch(gaps[0].strong, gaps[0].weak, gaps[0].attack, gaps[0].defence, m.size));
+  }
+  if (f.forecast && f.topScore) out.push(w.topScore(`${f.topScore.home}–${f.topScore.away}`, Math.round(f.topScore.p * 100)));
   if (f.stake) out.push(w.stakeBefore(f.stake.team, f.stake.line));
   return out;
 }

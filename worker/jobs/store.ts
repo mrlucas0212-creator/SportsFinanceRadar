@@ -74,6 +74,12 @@ export function createFootballStore(url: string, serviceKey: string): FootballSt
       check(`ghi đội hình ${squad.team.name}`, error);
       return data as Awaited<ReturnType<FootballStore["ingestSquad"]>>;
     },
+    async ingestTeamCode(source, teamKey, code) {
+      const { data, error } = await db.rpc("ingest_team_code", { p_source: source, p_team_key: teamKey, p_code: code });
+      if (error?.code === "PGRST202") return null;
+      check(`ghi mã đội ${teamKey}`, error);
+      return String(data);
+    },
     async ingestMatches(source, rows) {
       const { data, error } = await db.rpc("ingest_matches", { p_source: source, p_rows: rows });
       check("ghi trận", error);

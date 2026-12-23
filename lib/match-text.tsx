@@ -12,11 +12,13 @@ type MatchText = {
   draw: string;
   layers: { data: string; model: string; mystic: string; scoring: string };
   dataNote: string;
-  rows: { rank: string; points: string; form: string; scored: string; conceded: string; homeRecord: string; awayRecord: string; rest: string };
+  rows: { rank: string; points: string; form: string; scored: string; conceded: string; attack: string; defence: string; homeRecord: string; awayRecord: string; rest: string };
   days: (n: number) => string;
   noRank: string;
   record: (v: { won: number; drawn: number; lost: number }) => string;
   perMatch: (goals: number, played: number) => string;
+  strength: (percent: number, rank: number, size: number) => string;
+  strengthNote: string;
   meetings: string;
   noMeetings: string;
   barLabel: (n: Names, p: number[]) => string;
@@ -61,11 +63,13 @@ const TEXT: Record<Locale, MatchText> = {
     draw: "Hoà",
     layers: { data: "Số liệu", model: "Mô hình", mystic: "Huyền học", scoring: "Chấm điểm sau trận" },
     dataNote: "Tính từ các trận của mùa này đã xong trước giờ bóng lăn.",
-    rows: { rank: "Hạng", points: "Điểm", form: "5 trận gần nhất", scored: "Bàn thắng", conceded: "Bàn thua", homeRecord: "Trên sân nhà", awayRecord: "Trên sân khách", rest: "Số ngày từ trận gần nhất ở giải" },
+    rows: { rank: "Hạng", points: "Điểm", form: "5 trận gần nhất", scored: "Bàn thắng", conceded: "Bàn thua", attack: "Sức công", defence: "Thủng lưới", homeRecord: "Trên sân nhà", awayRecord: "Trên sân khách", rest: "Số ngày từ trận gần nhất ở giải" },
     days: (n) => `${n} ngày`,
     noRank: "Chưa đá",
     record: (v) => `${v.won} thắng, ${v.drawn} hoà, ${v.lost} thua`,
     perMatch: (goals, played) => (played === 0 ? "0" : `${goals} (${fixed(goals / played, "vi")} mỗi trận)`),
+    strength: (p, r, n) => `${p}% mức trung bình, hạng ${r}/${n}`,
+    strengthNote: "Sức công và thủng lưới là số bàn đã chỉnh theo độ mạnh của đối thủ và sân nhà: 100% là đội trung bình của giải; sức công càng cao càng tốt, thủng lưới càng thấp càng tốt. Lucas Sport tính từ tỉ số các trận trước trận này.",
     meetings: "Đã gặp nhau mùa này",
     noMeetings: "Hai đội chưa gặp nhau mùa này.",
     barLabel: (n, p) => `${n.home} thắng ${p[0]}%, hoà ${p[1]}%, ${n.away} thắng ${p[2]}%`,
@@ -121,11 +125,13 @@ const TEXT: Record<Locale, MatchText> = {
     draw: "Draw",
     layers: { data: "Data", model: "Model", mystic: "Mystic layer", scoring: "Scored after the match" },
     dataNote: "From this season's matches that finished before kick-off.",
-    rows: { rank: "Rank", points: "Points", form: "Last 5", scored: "Goals for", conceded: "Goals against", homeRecord: "At home", awayRecord: "Away", rest: "Days since last league match" },
+    rows: { rank: "Rank", points: "Points", form: "Last 5", scored: "Goals for", conceded: "Goals against", attack: "Attack", defence: "Conceding", homeRecord: "At home", awayRecord: "Away", rest: "Days since last league match" },
     days: (n) => (n === 1 ? "1 day" : `${n} days`),
     noRank: "Yet to play",
     record: (v) => `${v.won} won, ${v.drawn} drawn, ${v.lost} lost`,
     perMatch: (goals, played) => (played === 0 ? "0" : `${goals} (${fixed(goals / played, "en")} a match)`),
+    strength: (p, r, n) => `${p}% of average, ranked ${r} of ${n}`,
+    strengthNote: "Attack and conceding are goals adjusted for opponent strength and home advantage: 100% is the league's average team; higher attack is better, lower conceding is better. Calculated by Lucas Sport from scores before this match.",
     meetings: "Already met this season",
     noMeetings: "The teams have not met this season.",
     barLabel: (n, p) => `${n.home} win ${p[0]}%, draw ${p[1]}%, ${n.away} win ${p[2]}%`,

@@ -54,6 +54,7 @@ export interface FootballProvider {
 export type NormalizedScorer = { player_key: string; team_key: string; played: number; goals: number; assists: number | null; penalties: number | null };
 
 export type NormalizedSquad = {
-  team: ProviderRef & { short_name: string | null };
+  /** `code`: mã ba chữ của đội (ARS), nếu nguồn có. */
+  team: ProviderRef & { short_name: string | null; code?: string | null };
   players: { key: string; name: string; position: "goalkeeper" | "defender" | "midfielder" | "forward" | null; born: string | null; nationality: string | null }[];
 };
