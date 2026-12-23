@@ -1,3 +1,4 @@
+import { social } from "@/lib/social";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -115,7 +116,8 @@ export function financeMetadata(locale: Locale): Metadata {
 
 export async function indicatorMetadata(locale: Locale, slug: string): Promise<Metadata> {
   const { indicator: i } = await find(locale, slug);
-  return { title: nameOf(i, locale), description: describe(i, locale), alternates: financeAlternates(locale, i) };
+  const page = { title: nameOf(i, locale), description: describe(i, locale), path: financePath(locale, i) };
+  return { title: page.title, description: page.description, alternates: financeAlternates(locale, i), ...social(locale, page, { indicator: i.slug_en }) };
 }
 
 export async function FinanceList({ locale }: { locale: Locale }) {

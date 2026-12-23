@@ -1,5 +1,6 @@
 import type { Match, Result, Standing } from "./football-view.ts";
 import type { Locale } from "./i18n.ts";
+import { formatPeriod, MAX_GAP_DAYS, pointYearAgo, withUnit, type Indicator, type Point } from "./indicator-view.ts";
 import type { LeagueKey } from "./leagues.ts";
 import { percents, type Shares } from "./match-view.ts";
 
@@ -39,7 +40,13 @@ export type LeagueCard = { kind: "league"; locale: Locale; title: string; subtit
 export type SiteCard = { kind: "site"; locale: Locale; title: string; lines: string[]; tagline: string };
 /** Thẻ của một đội: vị trí, điểm, số trận và năm kết quả gần nhất (cũ trước, mới sau). Chỉ là số liệu từ bảng xếp hạng, không có dự đoán. */
 export type TeamCard = { kind: "team"; locale: Locale; league: string; name: string; stats: { label: string; value: string }[]; form: { letter: string; result: Result }[]; formLabel: string; caption: string; tagline: string };
-export type Card = MatchCard | LeagueCard | SiteCard | TeamCard;
+/** Thẻ của một chỉ số tài chính: số mới nhất, số một năm trước và đường diễn biến. Chỉ là số đã công bố, không nhận định. */
+export type FinanceCard = {
+  kind: "finance"; locale: Locale; section: string; name: string; value: string; period: string; yearAgo: string | null;
+  /** Các đoạn liền của đường diễn biến, toạ độ 0–1 (y = 1 là cao nhất). Đứt ở chỗ thiếu số như biểu đồ trên trang. */
+  line: { x: number; y: number }[][]; range: string; source: string; tagline: string;
+};
+export type Card = MatchCard | LeagueCard | SiteCard | TeamCard | FinanceCard;
 
 const TEXT = {
   vi: {
@@ -54,6 +61,7 @@ const TEXT = {
     finished: (day: string) => `Đã đá ngày ${day}`,
     when: (time: string, day: string) => `${time} ${day}, giờ Việt Nam`,
     titleOdds: "Khả năng vô địch theo mô hình",
+    finance: { section: "Chỉ số tài chính", yearAgo: (period: string, value: string) => `Một năm trước (${period}): ${value}`, range: (from: string, to: string) => `Từ ${from} tới ${to}`, source: (name: string) => `Nguồn: ${name}`, own: (names: string) => `Lucas Sport tính từ số của ${names}`, tagline: "Số đã công bố từ nguồn chính thức. Không phải khuyến nghị đầu tư." },
     team: { rank: "Hạng", points: "Điểm", played: "Trận", diff: "Hiệu số", form: "5 trận gần nhất", letters: { win: "T", draw: "H", loss: "B" }, caption: (season: string) => `Mùa ${season}. Lucas Sport tính từ kết quả các trận đã xong; dữ liệu trận: Football-Data.org.` },
     simulations: (n: string) => `${n} lần mô phỏng phần còn lại của mùa`,
     site: ["Năm giải bóng đá hàng đầu châu Âu", "Dự đoán khoá trước trận, chấm điểm công khai", "Chỉ số kinh tế từ nguồn chính thức"],
@@ -71,6 +79,7 @@ const TEXT = {
     finished: (day: string) => `Played on ${day}`,
     when: (time: string, day: string) => `${day}, ${time} UTC`,
     titleOdds: "Title chances, by the model",
+    finance: { section: "Financial indicators", yearAgo: (period: string, value: string) => `A year earlier (${period}): ${value}`, range: (from: string, to: string) => `${from} to ${to}`, source: (name: string) => `Source: ${name}`, own: (names: string) => `Worked out by Lucas Sport from ${names} figures`, tagline: "Published figures from official sources. Not investment advice." },
     team: { rank: "Position", points: "Points", played: "Played", diff: "Goal diff.", form: "Last 5 matches", letters: { win: "W", draw: "D", loss: "L" }, caption: (season: string) => `${season} season. Worked out by Lucas Sport from finished matches; match data: Football-Data.org.` },
     simulations: (n: string) => `${n} simulations of the rest of the season`,
     site: ["Europe's five leading football leagues", "Forecasts locked before kick-off, scored in public", "Economic indicators from official sources"],
@@ -123,6 +132,30 @@ export function teamCard(locale: Locale, league: string, season: string, name: s
   };
 }
 
+/** Thẻ chỉ ghi tên nguồn cho gọn; câu ghi nguồn đầy đủ theo điều khoản nằm trên trang mà thẻ dẫn tới. */
+/** Chuỗi dưới hai kỳ thì không có thẻ. `sources`: các nguồn gốc khi chỉ số do Lucas Sport tự tính. */
+export function financeCard(locale: Locale, i: Indicator, points: Point[], sources: string[] = []): FinanceCard | null {
+  if (points.length < 2) return null;
+  const text = TEXT[locale].finance;
+  const last = points.at(-1)!;
+  const ago = pointYearAgo(points, MAX_GAP_DAYS[i.frequency]);
+  const times = points.map((p) => Date.parse(p.period));
+  const low = Math.min(...points.map((p) => p.value)), high = Math.max(...points.map((p) => p.value));
+  const span = times.at(-1)! - times[0]! || 1;
+  const line: FinanceCard["line"] = [];
+  points.forEach((p, k) => {
+    if (k === 0 || times[k]! - times[k - 1]! > MAX_GAP_DAYS[i.frequency] * 86_400_000) line.push([]);
+    line.at(-1)!.push({ x: Number(((times[k]! - times[0]!) / span).toFixed(4)), y: Number((high === low ? 0.5 : (p.value - low) / (high - low)).toFixed(4)) });
+  });
+  return {
+    kind: "finance", locale, section: text.section, name: locale === "vi" ? i.name_vi : i.name_en,
+    value: withUnit(last.value, i, locale), period: formatPeriod(last.period, i.frequency, locale),
+    yearAgo: ago ? text.yearAgo(formatPeriod(ago.period, i.frequency, locale), withUnit(ago.value, i, locale)) : null,
+    line, range: text.range(formatPeriod(points[0]!.period, i.frequency, locale), formatPeriod(last.period, i.frequency, locale)),
+    source: sources.length > 0 ? text.own(sources.join(locale === "vi" ? " và " : " and ")) : text.source(i.source.name), tagline: text.tagline,
+  };
+}
+
 export const siteCard = (locale: Locale): SiteCard => ({ kind: "site", locale, title: TEXT[locale].siteTitle, lines: [...TEXT[locale].site], tagline: TEXT[locale].tagline });
 
 /** Dấu vân tay của nội dung thẻ (FNV-1a 32 bit): nội dung đổi thì tên tệp đổi, mạng xã hội không giữ ảnh cũ. */
@@ -136,15 +169,17 @@ export function cardHash(card: Card): string {
 }
 
 /** Danh sách ảnh đã vẽ trong lần dựng trang này: khoá là mã trận hoặc mã giải, giá trị là dấu vân tay theo từng ngôn ngữ. */
-export type CardManifest = { matches: Record<string, Partial<Record<Locale, string>>>; leagues: Record<string, Partial<Record<Locale, string>>>; teams?: Record<string, Partial<Record<Locale, string>>>; site: Partial<Record<Locale, string>> };
+export type CardManifest = { matches: Record<string, Partial<Record<Locale, string>>>; leagues: Record<string, Partial<Record<Locale, string>>>; teams?: Record<string, Partial<Record<Locale, string>>>; indicators?: Record<string, Partial<Record<Locale, string>>>; site: Partial<Record<Locale, string>> };
 export const EMPTY_MANIFEST: CardManifest = { matches: {}, leagues: {}, site: {} };
 export const CARD_DIR = "/the";
 export const cardFile = (locale: Locale, name: string, hash: string) => `${CARD_DIR}/${locale}/${name}-${hash}.png`;
 
 /** Ảnh cho một trang: thẻ của trận hoặc của đội, không có thì thẻ của giải, không có nữa thì thẻ chung của trang. null = chưa vẽ ảnh nào. */
-export function cardImage(manifest: CardManifest, locale: Locale, target: { match?: number; team?: number; league?: LeagueKey } = {}): string | null {
+export function cardImage(manifest: CardManifest, locale: Locale, target: { match?: number; team?: number; league?: LeagueKey; indicator?: string } = {}): string | null {
   const match = target.match === undefined ? undefined : manifest.matches[String(target.match)]?.[locale];
   if (match) return cardFile(locale, `tran-${target.match}`, match);
+  const indicator = target.indicator === undefined ? undefined : manifest.indicators?.[target.indicator]?.[locale];
+  if (indicator) return cardFile(locale, `chi-so-${target.indicator}`, indicator);
   const team = target.team === undefined ? undefined : manifest.teams?.[String(target.team)]?.[locale];
   if (team) return cardFile(locale, `doi-${target.team}`, team);
   const league = target.league === undefined ? undefined : manifest.leagues[target.league]?.[locale];
