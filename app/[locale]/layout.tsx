@@ -56,7 +56,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
     // Trang nào không khai báo riêng thì dùng thẻ ảnh chung của trang.
     ...social(locale, { title: `${SITE_NAME} – ${text.tagline}`, description: text.description, path: `/${locale}` }),
-    ...(!isIndexable && { robots: { index: false, follow: false } }),
+    // Khi mở cho công cụ tìm kiếm: cho phép ảnh xem trước cỡ lớn và đoạn trích dài (Google Discover cần).
+    robots: isIndexable ? { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } : { index: false, follow: false },
   };
 }
 
