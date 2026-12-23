@@ -1,0 +1,5 @@
+# Tệp có mã băm trong tên không bao giờ đổi nội dung: cho trình duyệt giữ một năm.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+/the/*
+  Cache-Control: public, max-age=31536000, immutable

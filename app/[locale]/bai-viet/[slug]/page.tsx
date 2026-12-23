@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/social";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -22,10 +23,12 @@ export async function generateStaticParams() {
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const p = await find(props);
   const path = `/vi/bai-viet/${p.slug}`;
+  const shared = pageMeta("vi", p.title, p.excerpt, { canonical: path });
+  const cover = p.cover_url ? [{ url: p.cover_url, alt: p.cover_alt ?? p.title }] : undefined;
   return {
-    title: p.title,
-    description: p.excerpt,
-    alternates: { canonical: path },
+    ...shared,
+    // Bài có ảnh bìa thì thẻ chia sẻ dùng ảnh bìa; không có thì dùng thẻ chung của trang.
+    ...(cover && { twitter: { ...shared.twitter, images: cover.map((c) => c.url) } }),
     openGraph: {
       type: "article",
       siteName: SITE_NAME,
@@ -35,7 +38,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
       description: p.excerpt,
       publishedTime: p.published_at,
       modifiedTime: p.updated_at,
-      images: p.cover_url ? [{ url: p.cover_url, alt: p.cover_alt ?? "" }] : undefined,
+      images: cover ?? shared.openGraph?.images,
     },
   };
 }

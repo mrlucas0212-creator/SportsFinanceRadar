@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/social";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PostList } from "@/components/PostList";
@@ -18,7 +19,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const c = await find(props);
-  return { title: c.name, description: c.description, alternates: { canonical: `/vi/chuyen-muc/${c.slug}` } };
+  return pageMeta("vi", c.name, c.description, { canonical: `/vi/chuyen-muc/${c.slug}` });
 }
 
 export default async function CategoryPage(props: Props) {
