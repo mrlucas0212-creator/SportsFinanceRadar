@@ -1,3 +1,4 @@
+import { europeBand, europeLabel, europeNote } from "@/lib/europe-places";
 import { SITE_URL } from "@/lib/site";
 import { calendarLinkText, calendarPath, teamCalendar } from "@/lib/calendar";
 import type { Metadata } from "next";
@@ -355,6 +356,9 @@ function RankSection({ league, teamId, locale }: { league: League; teamId: numbe
   const ranks = steps.map((s) => s.rank);
   const columns = footballText(locale).season.columns;
   const zones = league.zones.flatMap((z): RankZone[] => (z.key === "top4" ? [{ from: 1, to: z.to, label: columns.top4, tone: "up" }] : z.key === "relegation" ? [{ from: z.from, to: z.to, label: columns.relegation, tone: "down" }] : []));
+  const band = europeBand(league.europe);
+  if (band) zones.push({ ...band, label: europeLabel(locale), tone: "mid" });
+  const note = europeNote(locale, league.europe, league.conference_by_league_cup);
   return (
     <section aria-labelledby="vi-tri" className="mt-12 max-w-3xl">
       <h2 id="vi-tri" className="text-xl font-bold">{text.title}</h2>
@@ -362,6 +366,7 @@ function RankSection({ league, teamId, locale }: { league: League; teamId: numbe
       <div className="mt-4">
         <RankChart points={points} size={league.teams.length} zones={zones} label={text.title} help={text.help} first={text.first} last={text.last(steps.length)} />
       </div>
+      {note && <p className="mt-3 text-sm text-neutral-600">{note}</p>}
     </section>
   );
 }
