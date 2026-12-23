@@ -157,6 +157,12 @@ export function createPredictStore(url: string, serviceKey: string): PredictStor
       check(`ghi kết quả mùa trước ${seasonKey}`, error);
       return data as { added: number; unchanged: number; skipped: number };
     },
+    async ingestPastScorers(source, seasonKey, year, rows) {
+      const { data, error } = await db.rpc("ingest_past_scorers", { p_source: source, p_season_key: seasonKey, p_year: year, p_rows: rows });
+      if (error?.code === "PGRST202") return null;
+      check(`ghi số bàn mùa ${year} của ${seasonKey}`, error);
+      return data as { added: number; unchanged: number; skipped: number };
+    },
     async ingestTeamFounded(founded) {
       const { data, error } = await db.rpc("ingest_team_founded", { p: founded });
       if (error?.code === "PGRST202") return null;

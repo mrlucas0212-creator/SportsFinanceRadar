@@ -101,6 +101,8 @@ for (const table of PRIVATE) {
   const { count, error } = await db.from("teams").select("id", { count: "exact", head: true }).not("code", "is", null);
   const past = await db.from("past_results").select("id", { count: "exact", head: true });
   report(!past.error, `0025 kết quả mùa trước: ${past.error ? (["PGRST205", "42P01"].includes(past.error.code) ? "CHƯA CÓ bảng past_results" : past.error.message) : `${past.count ?? 0} trận`}`);
+  const goals = await db.from("player_past_seasons").select("id", { count: "exact", head: true });
+  report(!goals.error, `0026 số bàn các mùa trước: ${goals.error ? (["PGRST205", "42P01"].includes(goals.error.code) ? "CHƯA CÓ bảng player_past_seasons" : goals.error.message) : `${goals.count ?? 0} dòng`}`);
   report(!error, `0024 mã ba chữ của đội: ${error?.code === "42703" ? "CHƯA CÓ cột teams.code" : (error?.message ?? `${count ?? 0} đội đã có mã`)}`);
 }
 {
