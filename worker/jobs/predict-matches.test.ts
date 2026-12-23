@@ -94,3 +94,46 @@ test("trận chưa chốt giờ không được khoá, dù giờ tạm rơi vào
   assert.deepEqual(await s.run(), { failures: [], warnings: [] });
   assert.deepEqual(s.state.locked.map((r) => `${r.match_id}:${r.source}`), ["2:model", "2:mystic"]);
 });
+
+test("cúp liên giải: Index chung với các giải quốc nội, chỉ khoá khi mô hình đã kiểm trên trận cúp", async () => {
+  const cup = COMPETITIONS.find((c) => c.shared_with)!;
+  const game = (id: number, home: number, away: number, hours: number, score?: [number, number]): DbMatch => ({
+    id, home_team_id: home, away_team_id: away, kickoff_at: new Date(NOW + hours * HOUR).toISOString(), kickoff_confirmed: true,
+    status: score ? "finished" : "scheduled", home_score: score?.[0] ?? null, away_score: score?.[1] ?? null,
+  });
+  const run = async (backtest: unknown) => {
+    const locked: PredictionRow[] = [];
+    const asked: string[] = [];
+    const store: PredictStore = {
+      startJob: async () => 0, finishJob: async () => {}, saveRaw: async () => {},
+      seasonId: async (_s, key) => COMPETITIONS.findIndex((c) => c.key === key) + 1,
+      // Mùa này: mỗi giải quốc nội một trận đã đá; cúp có một trận đã đá và một trận sắp đá giữa đội 1 và đội 2.
+      matches: async (id) => (COMPETITIONS[id - 1] === cup ? [game(900, 1, 3, -100, [1, 0]), game(901, 1, 2, 20)] : [game(id * 10, 1, 2, -50 - id, [2, 0])]),
+      teamKeys: async () => new Map(TEAMS.map((t) => [String(t), t])),
+      locked: async () => [],
+      primaryModel: async () => ({ id: 3, version: "thu-1", params: { index: { mean: 1500, initial_sd: 100, min_sd: 30, drift_per_day: 1, home_advantage: 50 }, per_point: 0.002, rho: -0.03 }, backtest: backtest as never }),
+      squads: async () => [{ team_id: 1, slug: "a", name: "A", born: "1996-07-01" }],
+      lock: async (rows) => void locked.push(...rows),
+    };
+    const fetcher = (async (u: string) => (asked.push(new URL(u).pathname.split("/")[3]!), new Response(JSON.stringify(season(Number(new URL(u).searchParams.get("season"))))))) as unknown as typeof fetch;
+    const out = await predictMatches({ competitions: [cup], store, now: () => NOW, log: () => {}, provider: createFootballDataOrg({ api_key: "k", acquire: async () => {}, fetch: fetcher }) });
+    return { out, locked, asked };
+  };
+
+  // Chưa có kết quả kiểm lại cho cúp: không khoá, không gọi nguồn, không báo gì.
+  const off = await run({ matches: 10 });
+  assert.deepEqual([off.out, off.locked, off.asked], [{ failures: [], warnings: [] }, [], []]);
+
+  const on = await run({ matches: 10, cup: { matches: 5 } });
+  assert.deepEqual(on.out, { failures: [], warnings: [] });
+  // Chỉ mô hình, không có bài đọc ngày.
+  assert.deepEqual(on.locked.map((r) => `${r.match_id}:${r.source}`), ["901:model"]);
+  // Ba mùa cũ của năm giải và của cúp.
+  assert.deepEqual([...new Set(on.asked)].sort(), ["BL1", "CL", "FL1", "PD", "PL", "SA"]);
+  assert.equal(on.asked.length, 18);
+  const reasons = on.locked[0]!.reasons as { home: { rating: number }; away: { rating: number }; shared: { leagues: number; cup_matches: number }; history: { seasons: number; matches: number } };
+  assert.deepEqual(reasons.shared, { leagues: 5, cup_matches: 3 * 110 + 1 });
+  assert.equal(reasons.history.matches, 18 * 110 + 5 + 1);
+  // Đội 1 thắng mọi trận ở mọi giải nên phải mạnh hơn đội 2.
+  assert.ok(reasons.home.rating > reasons.away.rating && on.locked[0]!.p_home > 0.5);
+});
