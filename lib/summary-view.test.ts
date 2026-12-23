@@ -36,3 +36,11 @@ test("chữ: dấu, số thứ tự tiếng Anh, khoảng trùng nhau", () => {
   assert.equal(summaryText("en").cell("A", 11, "3%"), "A finishing 11th: 3%");
   assert.equal(summaryText("vi").range(40, 40), "gần như chắc chắn 40");
 });
+
+test("giải có trận tranh suất trụ hạng: mốc an toàn lùi lên một bậc", () => {
+  const points = [14, 15, 16, 17].map((rank) => ({ rank, mean: 50 - rank, p10: 45 - rank, p50: 50 - rank, p90: 55 - rank }));
+  const slots = [{ label_key: "relegation", from_rank: 17, to_rank: 18 }];
+  assert.deepEqual(thresholds(points, slots).map((t) => [t.kind, t.rank]), [["safety", 16]]);
+  assert.deepEqual(thresholds(points, slots, 16).map((t) => [t.kind, t.rank]), [["safety", 15]]);
+  assert.deepEqual(thresholds(points, slots, 12).map((t) => [t.kind, t.rank]), [["safety", 16]]);
+});
