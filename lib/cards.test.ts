@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { cardHash, cardImage, EMPTY_MANIFEST, inCardWindow, leagueCard, matchCard, siteCard, type CardManifest } from "./cards.ts";
+import { cardHash, cardImage, EMPTY_MANIFEST, inCardWindow, leagueCard, matchCard, siteCard, teamCard, type CardManifest } from "./cards.ts";
 import type { Match } from "./football-view.ts";
 
 const match = (over: Partial<Match> = {}): Match => ({ id: 7, round: "19", kickoff_at: "2026-12-26T12:30:00Z", kickoff_confirmed: true, status: "scheduled", home_team_id: 1, away_team_id: 2, home_score: null, away_score: null, slug_vi: "a", slug_en: "b", ...over });
@@ -64,4 +64,18 @@ test("dấu vân tay đổi khi nội dung đổi; ảnh lùi dần từ trận 
 
 test("danh sách ảnh trong kho phải rỗng: ảnh chỉ được vẽ lúc dựng trang", () => {
   assert.deepEqual(JSON.parse(readFileSync(new URL("./cards-manifest.json", import.meta.url), "utf8")), EMPTY_MANIFEST);
+});
+
+test("thẻ đội: vị trí, điểm, hiệu số có dấu, phong độ theo chữ của từng ngôn ngữ; chưa đá thì không có thẻ; ảnh ưu tiên thẻ đội", () => {
+  const row = { rank: 3, points: 30, played: 17, gf: 28, ga: 31, form: ["win", "draw", "loss"] as const };
+  const vi = teamCard("vi", "Ngoại hạng Anh", "2026/27", "Brighton", { ...row, form: [...row.form] })!;
+  assert.deepEqual(vi.stats.map((s) => `${s.label} ${s.value}`), ["Hạng 3", "Điểm 30", "Trận 17", "Hiệu số −3"]);
+  assert.deepEqual(vi.form.map((f) => f.letter), ["T", "H", "B"]);
+  const en = teamCard("en", "Premier League", "2026/27", "Brighton", { ...row, gf: 31, ga: 28, form: [...row.form] })!;
+  assert.deepEqual([en.stats[3]!.value, en.form.map((f) => f.letter).join("")], ["+3", "WDL"]);
+  assert.equal(teamCard("vi", "x", "y", "z", { rank: 1, points: 0, played: 0, gf: 0, ga: 0, form: [] }), null);
+  const manifest = { matches: {}, leagues: { "premier-league": { vi: "aaaa" } }, teams: { "7": { vi: "bbbb" } }, site: { vi: "cccc" } };
+  assert.equal(cardImage(manifest, "vi", { team: 7, league: "premier-league" }), "/the/vi/doi-7-bbbb.png");
+  assert.equal(cardImage(manifest, "vi", { team: 8, league: "premier-league" }), "/the/vi/giai-premier-league-aaaa.png");
+  assert.equal(cardImage({ matches: {}, leagues: {}, site: { vi: "cccc" } }, "vi", { team: 7 }), "/the/vi/trang-cccc.png");
 });
