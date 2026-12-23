@@ -5,6 +5,7 @@ import type { ModelReasons } from "@/packages/engine/match/predict";
 import type { MysticReasons } from "@/packages/mystic/sports/match-reading";
 import type { Match, Team } from "./football-view";
 import { conferenceByLeagueCup, parseEuropePlaces, type EuropePlace } from "./europe-places";
+import { parseLeaguePhase, type LeaguePhase } from "./cup-view";
 import { TIEBREAKERS, type Tiebreaker } from "../packages/engine/rules/league";
 import { DEFAULT_LEAGUE, LEAGUES, type LeagueKey } from "./leagues";
 import type { Expectation, Total } from "./scoreboard-view";
@@ -25,8 +26,8 @@ export type PlayerRow = SquadPlayer & { born_source: string | null; team: Team |
 
 type TeamCols = { id: number; slug_en: string; name_en: string; short_name: string | null; code?: string | null; founded_on: string | null; venue: { name: string; capacity: number | null } | null };
 
-/** null = chưa nối cơ sở dữ liệu, chưa khai báo giải, hoặc nguồn chưa được duyệt hiển thị. Không có dữ liệu mẫu: không bịa tỉ số. */
-export const getLeague = cache(async (key: LeagueKey = DEFAULT_LEAGUE): Promise<League | null> => {
+/** Đọc một giải theo `competitions.slug_en`. `rules` trả nguyên để nơi gọi đọc phần riêng của mình. */
+const loadCompetition = cache(async (key: string): Promise<(Omit<League, "key"> & { rules: unknown }) | null> => {
   if (!db) return null;
   const [source, season] = await Promise.all([
     db.from("data_sources").select("attribution").eq("key", SOURCE).eq("may_display", true).maybeSingle(),
@@ -57,7 +58,7 @@ export const getLeague = cache(async (key: LeagueKey = DEFAULT_LEAGUE): Promise<
   const zones = (Array.isArray(slots) ? slots : []).flatMap((s: { label_key?: unknown; from_rank?: unknown; to_rank?: unknown }) =>
     typeof s?.label_key === "string" && Number.isInteger(s.from_rank) && Number.isInteger(s.to_rank) ? [{ key: s.label_key, from: Number(s.from_rank), to: Number(s.to_rank) }] : []);
   return {
-    key,
+    rules: season.data.rules,
     tiebreakers: Array.isArray(order) ? order.filter((v): v is Tiebreaker => TIEBREAKERS.some((known) => known === v)) : null,
     zones,
     europe: parseEuropePlaces(season.data.rules),
@@ -71,6 +72,28 @@ export const getLeague = cache(async (key: LeagueKey = DEFAULT_LEAGUE): Promise<
 });
 
 /** Mọi giải đã khai báo và có trận, theo thứ tự trong `LEAGUES`. */
+function withoutRules<T extends { rules: unknown }>(loaded: T): Omit<T, "rules"> {
+  const copy: Partial<T> = { ...loaded };
+  delete copy.rules;
+  return copy as Omit<T, "rules">;
+}
+
+/** null = chưa nối cơ sở dữ liệu, chưa khai báo giải, hoặc nguồn chưa được duyệt hiển thị. Không có dữ liệu mẫu: không bịa tỉ số. */
+export const getLeague = cache(async (key: LeagueKey = DEFAULT_LEAGUE): Promise<League | null> => {
+  const loaded = await loadCompetition(key);
+  if (!loaded) return null;
+  return { ...withoutRules(loaded), key };
+});
+
+export type CupLeague = Omit<League, "key"> & { phase: LeaguePhase };
+/** Champions League: chỉ có khi điều lệ vòng phân hạng đã khai báo (migration 0031); chưa có thì trang giải trả 404. */
+export const getChampionsLeague = cache(async (): Promise<CupLeague | null> => {
+  const loaded = await loadCompetition("champions-league");
+  const phase = loaded && parseLeaguePhase(loaded.rules);
+  if (!loaded || !phase) return null;
+  return { ...withoutRules(loaded), phase };
+});
+
 export const getLeagues = cache(async (): Promise<League[]> => (await Promise.all(LEAGUES.map((l) => getLeague(l.key)))).filter((l) => l !== null));
 
 type PlayerCols = { id: number; slug: string; full_name: string; birth_date_source: string | null; position: Position | null };
