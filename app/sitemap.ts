@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
 import { athletePath } from "@/lib/athlete-text";
 import { fanPath } from "@/lib/fan-text";
-import { getLeagues, getPlayerSlugs } from "@/lib/football";
+import { CUP_PATH } from "@/lib/cup-view";
+import { getChampionsLeague, getLeagues, getPlayerSlugs } from "@/lib/football";
 import { leaguePath, teamPath } from "@/lib/football-view";
 import { matchPath } from "@/lib/match-view";
 import { INFO_PAGES, infoPath } from "@/lib/info-text";
@@ -19,8 +20,8 @@ export const revalidate = 300;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Supabase trả tối đa 1.000 dòng mỗi lượt; vượt số này thì cần chia trang sitemap.
-  const [categories, posts, indicators, leagues, players] = await Promise.all([
-    getCategories(), getPosts({ limit: 1000 }), getIndicators(), getLeagues(), getPlayerSlugs(),
+  const [categories, posts, indicators, leagues, players, cup] = await Promise.all([
+    getCategories(), getPosts({ limit: 1000 }), getIndicators(), getLeagues(), getPlayerSlugs(), getChampionsLeague(),
   ]);
   return [
     ...LOCALES.map((l) => ({
@@ -63,7 +64,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         alternates: { languages: Object.fromEntries(LOCALES.map((x) => [x, `${SITE_URL}${athletePath(x, slug)}`])) },
       })),
     ),
-    ...leagues.flatMap((league) => [(l: Locale) => leaguePath(l, league.key), ...league.teams.map((team) => (l: Locale) => teamPath(l, team.slug)), ...league.matches.map((m) => (l: Locale) => matchPath(l, m))]).flatMap((path) =>
+    ...leagues.flatMap((league) => [...(league === leagues[0] && cup ? [CUP_PATH] : []), (l: Locale) => leaguePath(l, league.key), ...league.teams.map((team) => (l: Locale) => teamPath(l, team.slug)), ...league.matches.map((m) => (l: Locale) => matchPath(l, m))]).flatMap((path) =>
       LOCALES.map((l) => ({ url: `${SITE_URL}${path(l)}`, alternates: { languages: Object.fromEntries(LOCALES.map((x) => [x, `${SITE_URL}${path(x)}`])) } })),
     ),
     ...categories.map((c) => ({ url: `${SITE_URL}/vi/chuyen-muc/${c.slug}` })),

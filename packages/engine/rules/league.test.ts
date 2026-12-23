@@ -26,3 +26,22 @@ test("điều lệ: nhận hai tiêu chí bàn sân khách, vẫn từ chối ti
   assert.deepEqual(parseLeagueRules(json).tiebreakers, ["goal_diff", "head_to_head_away_goals", "away_goals"]);
   assert.throws(() => parseLeagueRules({ ...json, tiebreakers: ["points", "fair_play"] }));
 });
+
+test("vòng phân hạng một bảng chung: thắng sân khách rồi thành tích gộp của đối thủ tách hai đội bằng nhau", () => {
+  // Bốn đội, mỗi đội đá hai trận với hai đối thủ khác nhau. Đội 1 và 2 cùng 4 điểm, hiệu số +1, 2 bàn, 1 trận thắng.
+  const teams = [1, 2, 3, 4];
+  const ms = [m(3, 1, 0, 1), m(1, 4, 1, 1), m(2, 4, 1, 0), m(3, 2, 1, 1)];
+  const rank = (t: LeagueRules["tiebreakers"]) => rankTeams(teams, ms, rules(t)).map((g) => g.map((x) => x.team_id));
+  assert.deepEqual(rank(["goal_diff", "goals_for", "wins"])[0], [1, 2]);
+  // Đội 1 thắng trên sân khách, đội 2 thắng trên sân nhà.
+  assert.deepEqual(rank(["goal_diff", "goals_for", "wins", "away_wins"]).slice(0, 2), [[1], [2]]);
+  // Bỏ tiêu chí sân khách: đối thủ của cả hai đều là đội 3 và 4 nên tổng điểm đối thủ bằng nhau, vẫn cùng hạng.
+  assert.deepEqual(rank(["goal_diff", "goals_for", "wins", "opponent_points", "opponent_goal_diff", "opponent_goals_for"])[0], [1, 2]);
+});
+
+test("tổng điểm của đối thủ: đội gặp đối thủ mạnh hơn đứng trên", () => {
+  // Đội 1 và 2 cùng thắng 1–0 một trận sân nhà; đối thủ của đội 1 (đội 3) có thêm một trận thắng, đối thủ của đội 2 (đội 4) thì không.
+  const ms = [m(1, 3, 1, 0), m(2, 4, 1, 0), m(3, 5, 2, 0)];
+  const out = rankTeams([1, 2, 3, 4, 5], ms, rules(["goal_diff", "goals_for", "away_goals", "wins", "away_wins", "opponent_points"])).map((g) => g.map((x) => x.team_id));
+  assert.deepEqual(out.slice(0, 3), [[3], [1], [2]]);
+});

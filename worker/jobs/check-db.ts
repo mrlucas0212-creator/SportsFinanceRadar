@@ -119,6 +119,11 @@ for (const table of PRIVATE) {
   const done = (data ?? []).filter((c) => c.seasons.some((s) => s.rules?.europe?.europa_rank)).length;
   report(!error && done === 5, `0030 suất cúp châu Âu: ${error?.message ?? (done === 5 ? "đã khai báo cho năm giải" : `CHƯA chạy (mới có ${done} giải)`)}`);
 }
+{
+  const { data, error } = await db.from("competitions").select("seasons(rules,rules_source_url)").eq("slug_en", "champions-league").maybeSingle().overrideTypes<{ seasons: { rules: { league_phase?: unknown } | null; rules_source_url: string | null }[] }, { merge: false }>();
+  const ok = (data?.seasons ?? []).some((s) => s.rules?.league_phase && s.rules_source_url);
+  report(!error && ok, `0031 điều lệ Champions League: ${error?.message ?? (ok ? "đã khai báo, có nguồn" : "CHƯA chạy")}`);
+}
 // 0027 (chấm theo 90 phút) chỉ đổi thân hàm score_predictions(): khoá công khai không đọc được thân hàm nên không kiểm ở đây.
 {
   // anon không được gọi; hàm chưa có thì PostgREST trả PGRST202.
