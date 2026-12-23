@@ -32,6 +32,13 @@ type FootballText = {
   founded: (year: number) => string;
   squad: string;
   age: (n: number) => string;
+  views: { label: string; all: string; home: string; away: string; venueNote: string };
+  rank: { title: string; help: string; first: string; last: (n: number) => string; none: string;
+    read: (n: number, date: string, result: "win" | "draw" | "loss", score: string, opponent: string, atHome: boolean, rank: number, points: number) => string;
+    summary: (best: number, worst: number, now: number) => string };
+  strength: { title: string; teamTitle: string; help: string; axisX: [string, string]; axisY: [string, string]; corners: [string, string, string, string];
+    read: (name: string, attack: number, concede: number, attackRank: number, defenceRank: number, size: number) => string;
+    table: string; team: string; attack: string; defence: string; note: (matches: number, home: string, away: string) => string };
   scorers: { title: string; teamTitle: string; player: string; team: string; goals: string; played: string; perMatch: string; share: string; shareHelp: string;
     bar: (goals: number, penalties: number | null) => string; penaltyKey: string; note: (date: string) => string; more: (n: number) => string };
   ages: (mean: string, count: number, youngest: string, youngestAge: number, oldest: string, oldestAge: number) => string;
@@ -81,6 +88,16 @@ const TEXT: Record<Locale, FootballText> = {
     founded: (year) => `Thành lập năm ${year}`,
     squad: "Đội hình",
     age: (n) => `${n} tuổi`,
+    views: { label: "Cách xem bảng", all: "Tất cả", home: "Sân nhà", away: "Sân khách", venueNote: "Bảng sân nhà và sân khách xếp theo điểm, hiệu số, rồi bàn thắng; không xét đối đầu vì mỗi đội chỉ được tính một nửa số trận." },
+    rank: { title: "Vị trí qua từng trận", help: "Trỏ vào đồ thị hoặc dùng phím mũi tên để xem từng trận.", first: "Trận 1", last: (n) => `Trận ${n}`, none: "",
+      read: (n, date, r, score, opp, home, rank, pts) => `Sau trận ${n} (${date}, ${r === "win" ? "thắng" : r === "draw" ? "hoà" : "thua"} ${opp} ${score}${home ? " trên sân nhà" : " trên sân khách"}): hạng ${rank}, ${pts} điểm.`,
+      summary: (best, worst, now) => `Mùa này đội từng lên cao nhất hạng ${best}, xuống thấp nhất hạng ${worst}, hiện đứng hạng ${now}. Hạng tính trên bảng của đúng ngày hôm đó, nên đội đá bù muộn có thể tạm tụt.` },
+    strength: { title: "Bản đồ công–thủ", teamTitle: "Sức công và sức thủ", help: "Mỗi chấm là một đội. Trỏ vào chấm hoặc bấm Tab để đọc đội đó.",
+      axisX: ["ghi ít bàn", "ghi nhiều bàn"], axisY: ["thủng ít", "thủng nhiều"],
+      corners: ["Thủ chắc, công yếu", "Công mạnh, thủ chắc", "Yếu cả hai mặt", "Công mạnh, thủ hở"],
+      read: (name, a, c, ar, dr, n) => `${name}: ${pctWord(a, "ghi nhiều hơn", "ghi ít hơn", "ghi bàn ngang")} đội trung bình${pctTail(a)} (công hạng ${ar}/${n}), ${pctWord(c, "thủng nhiều hơn", "thủng ít hơn", "thủng lưới ngang mức trung bình")}${pctTail(c)} (thủ hạng ${dr}/${n}).`,
+      table: "Xem số của mọi đội", team: "Đội", attack: "Sức công", defence: "Thủng lưới",
+      note: (m, h, a) => `Lucas Sport tính từ tỉ số ${m} trận đã xong: mỗi con số đã chỉnh theo độ mạnh của đối thủ và lợi thế sân nhà (chủ nhà ghi trung bình ${h} bàn, khách ${a}). 100% là đội trung bình của giải. Đầu mùa ít trận nên con số được kéo về mức trung bình; nó tả những gì đã xảy ra, chưa tính may rủi trong dứt điểm.` },
     scorers: { title: "Ghi bàn", teamTitle: "Ai ghi bàn cho đội", player: "Cầu thủ", team: "Đội", goals: "Bàn", played: "Trận", perMatch: "Bàn mỗi trận", share: "Phần bàn của đội",
       shareHelp: "trong các bàn đội đã ghi mùa này, bao nhiêu phần là của cầu thủ này. Số càng cao, đội càng dựa vào một người.",
       bar: (g, p) => (p ? `${g} bàn, trong đó ${p} từ phạt đền` : `${g} bàn`), penaltyKey: "Phần nhạt là bàn từ chấm phạt đền.",
@@ -131,6 +148,16 @@ const TEXT: Record<Locale, FootballText> = {
     founded: (year) => `Founded in ${year}`,
     squad: "Squad",
     age: (n) => `age ${n}`,
+    views: { label: "Table view", all: "All", home: "Home", away: "Away", venueNote: "Home and away tables are ordered by points, goal difference, then goals scored; head-to-head is not applied because each side has only half its matches counted." },
+    rank: { title: "Position match by match", help: "Point at the chart or use the arrow keys to step through matches.", first: "Match 1", last: (n) => `Match ${n}`, none: "",
+      read: (n, date, r, score, opp, home, rank, pts) => `After match ${n} (${date}, ${r === "win" ? "beat" : r === "draw" ? "drew with" : "lost to"} ${opp} ${score} ${home ? "at home" : "away"}): position ${rank}, ${pts} points.`,
+      summary: (best, worst, now) => `This season the team has been as high as position ${best} and as low as ${worst}, and is now ${now}. Positions use the table as it stood that day, so a side with a game in hand can dip for a while.` },
+    strength: { title: "Attack and defence map", teamTitle: "Attack and defence", help: "Each dot is a team. Point at a dot or press Tab to read it.",
+      axisX: ["scores less", "scores more"], axisY: ["concedes less", "concedes more"],
+      corners: ["Tight defence, weak attack", "Strong attack, tight defence", "Weak on both", "Strong attack, open defence"],
+      read: (name, a, c, ar, dr, n) => `${name}: ${pctWord(a, "scores", "scores", "scores about as much as")}${pctTailEn(a)} the average side (attack ranked ${ar} of ${n}), ${pctWord(c, "concedes", "concedes", "concedes about as much as the average")}${pctTailEn(c, false)} (defence ranked ${dr} of ${n}).`,
+      table: "Show every team's figures", team: "Team", attack: "Attack", defence: "Goals conceded",
+      note: (m, h, a) => `Calculated by Lucas Sport from the scores of ${m} finished matches: each figure is adjusted for opponent strength and home advantage (home sides average ${h} goals, away sides ${a}). 100% is the league's average team. Early in the season figures are pulled towards the average; they describe what has happened and do not separate skill from finishing luck.` },
     scorers: { title: "Top scorers", teamTitle: "Who scores for the team", player: "Player", team: "Team", goals: "Goals", played: "Played", perMatch: "Goals per match", share: "Share of team goals",
       shareHelp: "of all the goals the team has scored this season, the part scored by this player. The higher it is, the more the team leans on one person.",
       bar: (g, p) => (p ? `${g} goals, ${p} of them penalties` : `${g} goals`), penaltyKey: "The lighter part is goals from the penalty spot.",
@@ -155,5 +182,10 @@ const TEXT: Record<Locale, FootballText> = {
     },
   },
 };
+
+const near = (v: number) => Math.abs(v - 1) < 0.005;
+const pctWord = (v: number, more: string, less: string, same: string) => (near(v) ? same : v > 1 ? more : less);
+const pctTail = (v: number) => (near(v) ? "" : ` ${Math.round(Math.abs(v - 1) * 100)}%`);
+const pctTailEn = (v: number, than = true) => (near(v) ? "" : ` ${Math.round(Math.abs(v - 1) * 100)}% ${v > 1 ? "more" : "less"}${than ? " than" : ""}`);
 
 export const footballText = (locale: Locale) => TEXT[locale];

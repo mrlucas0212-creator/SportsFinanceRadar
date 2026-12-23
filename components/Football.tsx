@@ -18,6 +18,8 @@ import { footballText } from "@/lib/football-text";
 import { alternatesOf, buildRace, DEFAULT_ORDER, SERIES_COLORS, leaguePath, resultFor, schedule, squadAges, standings, teamPath, type Match, type Result, type Standing } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
 import { goalsByTeam, rankScorers } from "@/lib/scorers-view";
+import { rankHistory, strengthPoints, venueStandings } from "@/lib/table-view";
+import { RankChart, StrengthChart, Tabs } from "@/components/TableCharts";
 import { matchText } from "@/lib/match-text";
 import { matchPath } from "@/lib/match-view";
 import { parseDate } from "@/packages/mystic/sports/athletes";
@@ -72,9 +74,14 @@ export async function LeagueView({ locale, leagueKey }: { locale: Locale; league
         <h2 id="bang" className="text-xl font-bold">
           {text.table}
         </h2>
-        <Table rows={standings(league.teams, league.matches, league.tiebreakers)} league={league} locale={locale} />
-        <p className="mt-3 text-sm text-neutral-600">{text.tableNote((league.tiebreakers ?? DEFAULT_ORDER).map((t) => text.tiebreakers[t]).join(locale === "vi" ? ", rồi " : ", then "))}</p>
+        <Tabs label={text.views.label} labels={[text.views.all, text.views.home, text.views.away]}>
+          <Table rows={standings(league.teams, league.matches, league.tiebreakers)} league={league} locale={locale} />
+          <Table rows={venueStandings(league.teams, league.matches, "home")} league={league} locale={locale} />
+          <Table rows={venueStandings(league.teams, league.matches, "away")} league={league} locale={locale} />
+        </Tabs>
+        <p className="mt-3 text-sm text-neutral-600">{text.tableNote((league.tiebreakers ?? DEFAULT_ORDER).map((t) => text.tiebreakers[t]).join(locale === "vi" ? ", rồi " : ", then "))} {text.views.venueNote}</p>
       </section>
+      <Strength league={league} locale={locale} />
       <Notes league={league} locale={locale} />
     </>
   );
@@ -92,7 +99,8 @@ export function Notes({ league, locale, className = "mt-10" }: { league: League;
   );
 }
 
-function Table({ rows, league, locale }: { rows: Standing[]; league: League; locale: Locale }) {
+function Table({ rows, league, locale }: { rows: (Omit<Standing, "form"> & { form?: Result[] })[]; league: League; locale: Locale }) {
+  const withForm = rows.some((r) => r.form);
   const { columns: c } = footballText(locale);
   const wide = "hidden px-2 text-right sm:table-cell";
   return (
@@ -108,7 +116,7 @@ function Table({ rows, league, locale }: { rows: Standing[]; league: League; loc
           <th scope="col" className={wide}>{c.goals}</th>
           <th scope="col" className="px-2 text-right whitespace-nowrap">{c.diff}</th>
           <th scope="col" className="px-2 text-right">{c.points}</th>
-          <th scope="col" className="hidden pl-4 whitespace-nowrap md:table-cell">{c.form}</th>
+          {withForm && <th scope="col" className="hidden pl-4 whitespace-nowrap md:table-cell">{c.form}</th>}
         </tr>
       </thead>
       <tbody>
@@ -132,9 +140,11 @@ function Table({ rows, league, locale }: { rows: Standing[]; league: League; loc
               </td>
               <td className="px-2 text-right">{diff > 0 ? `+${diff}` : String(diff).replace("-", "−")}</td>
               <td className="px-2 text-right font-bold">{r.points}</td>
-              <td className="hidden pl-4 md:table-cell">
-                <Form form={r.form} locale={locale} />
-              </td>
+              {r.form && (
+                <td className="hidden pl-4 md:table-cell">
+                  <Form form={r.form} locale={locale} />
+                </td>
+              )}
             </tr>
           );
         })}
@@ -252,11 +262,80 @@ export async function TeamView({ locale, slug }: { locale: Locale; slug: string 
         <Matches title={text.upcoming} matches={upcoming.slice(0, 5)} league={league} locale={locale} teamId={team.id} />
         <Matches title={text.results} matches={results.slice(0, 5)} league={league} locale={locale} teamId={team.id} />
       </div>
+      <RankSection league={league} teamId={team.id} locale={locale} />
+      <Strength league={league} locale={locale} teamId={team.id} />
       <TeamIndex league={league} teamId={team.id} locale={locale} />
       <Scorers league={league} locale={locale} teamId={team.id} />
       {squad.length > 0 && <Squad squad={squad} locale={locale} />}
       <Notes league={league} locale={locale} />
     </>
+  );
+}
+
+/** Hạng của đội sau từng trận đã đá. Cần ít nhất ba trận mới vẽ. */
+function RankSection({ league, teamId, locale }: { league: League; teamId: number; locale: Locale }) {
+  const text = footballText(locale).rank;
+  const steps = rankHistory(league.teams, league.matches, league.tiebreakers, teamId);
+  if (steps.length < 3) return null;
+  const tag = locale === "vi" ? "vi-VN" : "en-GB";
+  const name = (id: number) => league.teams.find((t) => t.id === id)?.short_name ?? "";
+  const points = steps.map((s) => ({
+    rank: s.rank,
+    read: text.read(s.n, new Date(s.date).toLocaleDateString(tag, { day: "numeric", month: "numeric", timeZone: "Asia/Ho_Chi_Minh" }), s.result, s.score, name(s.opponent_id), s.at_home, s.rank, s.points),
+  }));
+  const ranks = steps.map((s) => s.rank);
+  return (
+    <section aria-labelledby="vi-tri" className="mt-12 max-w-3xl">
+      <h2 id="vi-tri" className="text-xl font-bold">{text.title}</h2>
+      <p className="mt-2">{text.summary(Math.min(...ranks), Math.max(...ranks), ranks.at(-1)!)}</p>
+      <div className="mt-4">
+        <RankChart points={points} size={league.teams.length} label={text.title} help={text.help} first={text.first} last={text.last(steps.length)} />
+      </div>
+    </section>
+  );
+}
+
+/** Bản đồ công–thủ của giải; trên trang đội thì tô nổi đội đó. */
+function Strength({ league, locale, teamId }: { league: League; locale: Locale; teamId?: number }) {
+  const text = footballText(locale).strength;
+  const fit = strengthPoints(league.teams, league.matches);
+  if (!fit) return null;
+  const tag = locale === "vi" ? "vi-VN" : "en-GB";
+  const size = fit.points.length;
+  const pct = (v: number) => `${Math.round(v * 100)}%`;
+  const two = (v: number) => v.toLocaleString(tag, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const dots = fit.points.map((p) => ({ id: p.team_id, short: p.short_name, href: teamPath(locale, p.slug), attack: p.attack, concede: p.concede, read: text.read(p.name, p.attack, p.concede, p.attack_rank, p.defence_rank, size) }));
+  const id = teamId === undefined ? "cong-thu" : "cong-thu-doi";
+  return (
+    <section aria-labelledby={id} className="mt-12">
+      <h2 id={id} className="text-xl font-bold">{teamId === undefined ? text.title : text.teamTitle}</h2>
+      <div className="mt-3">
+        <StrengthChart dots={dots} highlight={teamId} label={text.title} help={text.help} axisX={text.axisX} axisY={text.axisY} corners={text.corners}>
+          <details className="mt-3 max-w-xl">
+            <summary className="cursor-pointer py-1 underline">{text.table}</summary>
+            <table className="mt-2 w-full text-neutral-900 tabular-nums">
+              <thead className="border-b border-neutral-900 text-left">
+                <tr>
+                  <th scope="col" className="py-1 pr-3">{text.team}</th>
+                  <th scope="col" className="px-2 py-1 text-right">{text.attack}</th>
+                  <th scope="col" className="py-1 pl-2 text-right">{text.defence}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[...fit.points].sort((a, b) => b.attack / b.concede - a.attack / a.concede).map((p) => (
+                  <tr key={p.team_id} className={`border-b border-neutral-200 ${p.team_id === teamId ? "font-bold" : ""}`}>
+                    <th scope="row" className="py-1 pr-3 text-left font-[inherit]">{p.name}</th>
+                    <td className="px-2 py-1 text-right">{pct(p.attack)}</td>
+                    <td className="py-1 pl-2 text-right">{pct(p.concede)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </details>
+          <p className="mt-3 max-w-3xl">{text.note(fit.matches, two(fit.home_goals), two(fit.away_goals))}</p>
+        </StrengthChart>
+      </div>
+    </section>
   );
 }
 
