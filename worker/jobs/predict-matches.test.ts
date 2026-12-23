@@ -20,13 +20,13 @@ const season = (year: number) => ({
   }))),
 });
 
-function setup(options: { model?: boolean; fail?: boolean } = {}) {
+function setup(options: { model?: boolean; fail?: boolean; unconfirmed?: number[] } = {}) {
   const game = (id: number, home: number, away: number, hours: number, score?: [number, number]): DbMatch => ({
     id, home_team_id: home, away_team_id: away, kickoff_at: new Date(NOW + hours * HOUR).toISOString(),
     status: score ? "finished" : "scheduled", home_score: score?.[0] ?? null, away_score: score?.[1] ?? null,
   });
   const state = { now: NOW, calls: 0, locked: [] as PredictionRow[], jobs: [] as (string | null)[] };
-  const matches = [game(1, 1, 11, -200, [3, 0]), game(2, 1, 11, 20), game(3, 2, 3, 47), game(4, 4, 5, 60), game(5, 6, 7, -30)];
+  const matches = [game(1, 1, 11, -200, [3, 0]), game(2, 1, 11, 20), game(3, 2, 3, 47), game(4, 4, 5, 60), game(5, 6, 7, -30)].map((m) => ({ ...m, kickoff_confirmed: !options.unconfirmed?.includes(m.id) }));
   const store: PredictStore = {
     startJob: async () => state.jobs.push(null) - 1,
     finishJob: async (id, r) => void (state.jobs[id] = r.error ?? "ok"),
@@ -87,4 +87,10 @@ test("nguồn lỗi: còn xa giờ đá thì cảnh báo, sát giờ thì báo �
   assert.equal(out.failures.length, 1);
   assert.equal(s.state.locked.length, 0);
   assert.ok(s.state.jobs.every((j) => j !== null && j !== "ok"));
+});
+
+test("trận chưa chốt giờ không được khoá, dù giờ tạm rơi vào 48 giờ tới", async () => {
+  const s = setup({ unconfirmed: [3] });
+  assert.deepEqual(await s.run(), { failures: [], warnings: [] });
+  assert.deepEqual(s.state.locked.map((r) => `${r.match_id}:${r.source}`), ["2:model", "2:mystic"]);
 });

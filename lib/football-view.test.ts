@@ -6,7 +6,7 @@ import { formOf, isAwaiting, resultFor, schedule, standings, type Match, type Te
 const teams: Team[] = [1, 2, 3].map((id) => ({ id, slug: `d${id}`, name: `Đội ${id}`, short_name: `D${id}` }));
 let id = 0;
 const game = (home: number, away: number, day: number, score?: [number, number], status: Match["status"] = score ? "finished" : "scheduled"): Match => ({
-  id: ++id, round: "1", kickoff_at: `2027-01-${String(day).padStart(2, "0")}T15:00:00Z`, status, home_team_id: home, away_team_id: away,
+  id: ++id, round: "1", kickoff_at: `2027-01-${String(day).padStart(2, "0")}T15:00:00Z`, kickoff_confirmed: true, status, home_team_id: home, away_team_id: away,
   home_score: score?.[0] ?? null, away_score: score?.[1] ?? null, slug_vi: "a-b", slug_en: "a-vs-b",
 });
 
