@@ -200,3 +200,52 @@ test("tính lại từng tuần: mốc đã mô phỏng nhưng thiếu Index th�
   assert.equal(s.state.runs.length, runs, "không mô phỏng lại");
   assert.equal(s.state.ratings.length, dates);
 });
+
+test("cúp liên giải: mô phỏng vòng phân hạng bằng Index chung, không ghi Index từng giải, không tính lại lịch sử", async () => {
+  const cup = COMPETITIONS.find((c) => c.shared_with)!;
+  const game = (id: number, round: string, home: number, away: number, done: boolean): DbMatch => ({
+    id, round, home_team_id: home, away_team_id: away, kickoff_at: new Date(Date.UTC(2026, 8, 1) + id * 86_400_000).toISOString(), kickoff_confirmed: true,
+    status: done ? "finished" : "scheduled", home_score: done ? (home < away ? 2 : 0) : null, away_score: done ? (home < away ? 0 : 2) : null,
+  });
+  // Vòng phân hạng: bốn đội, ba trận đã đá, ba trận còn lại. Một trận đấu loại đã lên lịch không được đưa vào mô phỏng.
+  const cupMatches = [game(1, "1", 1, 2, true), game(2, "1", 3, 4, true), game(3, "2", 1, 3, true), game(4, "2", 2, 4, false), game(5, "3", 4, 1, false), game(6, "3", 3, 2, false), game(7, "last-16", 1, 4, false)];
+  const run = async (backtest: unknown, slots: unknown[]) => {
+    const state = { runs: [] as { rows: ForecastRow[]; as_of: string | null }[], ratings: 0, stakes: 0, summaries: [] as Summary[], calls: 0 };
+    const store: ForecastStore = {
+      startJob: async () => 0, finishJob: async () => {},
+      seasonId: async (_s, key) => COMPETITIONS.findIndex((c) => c.key === key) + 1,
+      matches: async (id) => (COMPETITIONS[id - 1] === cup ? cupMatches : [game(id * 10, "1", 1, 2, true)]),
+      teamKeys: async () => new Map(TEAMS.map((t) => [String(t), t])),
+      primaryModel: async () => ({ id: 3, version: "thu-1", params: { index: { mean: 1500, initial_sd: 100, min_sd: 30, drift_per_day: 1, home_advantage: 50 }, per_point: 0.002, rho: -0.03 }, backtest: backtest as never }),
+      rules: async () => ({ ...RULES, slots }) as never,
+      runs: async () => [], record: async (r) => void state.runs.push(r),
+      stakeMatches: async () => [], recordStakes: async () => void state.stakes++,
+      hasSummary: async () => false, recordSummary: async (_s, _m, _h, summary) => void state.summaries.push(summary),
+      ratingDates: async () => (state.ratings++, []), recordRatings: async () => void state.ratings++,
+    };
+    const fetcher = (async (u: string) => (state.calls++, new Response(JSON.stringify(season(Number(new URL(u).searchParams.get("season"))))))) as unknown as typeof fetch;
+    const out = await forecastSeasons({ competitions: [cup], store, backfill: true, now: new Date("2026-12-01T12:00:00Z"), iterations: 300, log: () => {}, provider: createFootballDataOrg({ api_key: "k", acquire: async () => {}, fetch: fetcher }) });
+    return { out, state };
+  };
+  const SLOTS = [{ label_key: "top8", from_rank: 1, to_rank: 1 }, { label_key: "top24", from_rank: 1, to_rank: 3 }];
+
+  // Mô hình chưa kiểm trên trận cúp, hoặc chưa khai báo suất: không làm gì, không gọi nguồn.
+  for (const off of [await run({ matches: 1 }, SLOTS), await run({ cup: { matches: 1 } }, [])]) assert.deepEqual([off.out, off.state.runs.length, off.state.calls], [{ failures: [], warnings: [] }, 0, 0]);
+
+  const on = await run({ cup: { matches: 1 } }, SLOTS);
+  assert.deepEqual(on.out, { failures: [], warnings: [] });
+  // Một lần mô phỏng cho hiện tại; `backfill` không áp dụng cho cúp.
+  assert.deepEqual(on.state.runs.map((r) => r.as_of), [null]);
+  const rows = on.state.runs[0]!.rows;
+  assert.deepEqual([...new Set(rows.map((r) => r.kind))].sort(), ["top24", "top8"]);
+  // Chỉ bốn đội của vòng phân hạng; mỗi lần mô phỏng có đúng một đội đầu bảng và ba đội trong tốp ba.
+  assert.deepEqual([...new Set(rows.map((r) => r.team_id))].sort(), [1, 2, 3, 4]);
+  const sum = (kind: string) => Math.round(rows.filter((r) => r.kind === kind).reduce((s, r) => s + r.probability, 0) * 1000) / 1000;
+  assert.deepEqual([sum("top8"), sum("top24")], [1, 3]);
+  // Đội 1 thắng mọi trận trong lịch sử chung nên có cơ hội đầu bảng cao nhất; điểm dự kiến ghi ở suất đầu tiên.
+  const top = rows.filter((r) => r.kind === "top8").sort((a, b) => b.probability - a.probability)[0]!;
+  assert.equal(top.team_id, 1);
+  assert.ok((top.cause as { mean_points: number }).mean_points > 6);
+  // Không đụng tới bảng Index từng giải, không tính độ quan trọng; có tóm tắt hạng.
+  assert.deepEqual([on.state.ratings, on.state.stakes, on.state.summaries.length], [0, 0, 1]);
+});

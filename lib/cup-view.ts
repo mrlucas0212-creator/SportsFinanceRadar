@@ -18,6 +18,15 @@ export function parseLeaguePhase(rules: unknown): LeaguePhase | null {
 
 export const zoneOf = (rank: number, phase: LeaguePhase): Zone => (rank <= phase.direct_to_rank ? "direct" : rank <= phase.playoff_to_rank ? "playoff" : "out");
 
+/** Ghi một xác suất thành phần trăm: không làm tròn thành 0% hay 100% khi mô phỏng vẫn còn thấy khả năng ngược lại. */
+export function chance(p: number): string {
+  if (p <= 0) return "0%";
+  if (p >= 1) return "100%";
+  if (p < 0.01) return "<1%";
+  if (p > 0.99) return ">99%";
+  return `${Math.round(p * 100)}%`;
+}
+
 /** Trận vòng phân hạng có `round` là số lượt; trận đấu loại mang tên vòng (`last-16`…). */
 export const isLeaguePhase = (m: Pick<Match, "round">) => m.round !== null && /^\d+$/.test(m.round);
 

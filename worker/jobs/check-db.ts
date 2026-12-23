@@ -124,6 +124,11 @@ for (const table of PRIVATE) {
   const ok = (data?.seasons ?? []).some((s) => s.rules?.league_phase && s.rules_source_url);
   report(!error && ok, `0031 điều lệ Champions League: ${error?.message ?? (ok ? "đã khai báo, có nguồn" : "CHƯA chạy")}`);
 }
+{
+  const { data, error } = await db.from("questions").select("kind").in("kind", ["top8", "top24"]);
+  const ok = new Set((data ?? []).map((q) => q.kind)).size === 2;
+  report(!error && ok, `0033 cơ hội vòng phân hạng Champions League: ${error?.message ?? (ok ? "đã khai báo hai câu hỏi" : "CHƯA chạy")}`);
+}
 // 0027 (chấm theo 90 phút) chỉ đổi thân hàm score_predictions(): khoá công khai không đọc được thân hàm nên không kiểm ở đây.
 {
   // anon không được gọi; hàm chưa có thì PostgREST trả PGRST202.

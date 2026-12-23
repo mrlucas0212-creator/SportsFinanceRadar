@@ -10,6 +10,8 @@ import type { JobStore } from "./ingest-finance.ts";
 
 export type DbMatch = {
   id: number;
+  /** Số lượt ở giải và ở vòng phân hạng của cúp; tên vòng ở vòng đấu loại. Nơi không cần thì không đọc. */
+  round?: string | null;
   kickoff_at: string;
   kickoff_confirmed?: boolean;
   status: string;

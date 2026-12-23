@@ -14,6 +14,6 @@ begin
   assert (select count(*) from public.questions where season_id = r.id) = 3, 'đủ ba câu hỏi';
   -- Chỉ xét giải trọng tâm: giải đang gom dữ liệu (0028) chưa có điều lệ là đúng.
   assert (select count(*) from public.seasons s join public.competitions c on c.id = s.competition_id where c.is_focus and s.rules is null) = 0, 'cả năm giải đã có điều lệ';
-  assert (select count(*) from public.questions) = 15, 'năm giải, mỗi giải ba câu';
+  assert (select count(*) from public.questions q join public.seasons s on s.id = q.season_id join public.competitions c on c.id = s.competition_id where c.is_focus) = 15, 'năm giải, mỗi giải ba câu';
 end $$;
 rollback;
