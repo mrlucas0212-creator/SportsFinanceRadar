@@ -56,6 +56,8 @@ export function mapMatch(x: FdoMatch): NormalizedMatch {
     away: { key: String(x.awayTeam.id), name: x.awayTeam.name },
     venue: null,
     kickoff_at: new Date(kickoff).toISOString(),
+    // SCHEDULED: nguồn mới có ngày dự kiến và trả 00:00 UTC; TIMED trở đi mới là giờ thật.
+    kickoff_confirmed: x.status !== "SCHEDULED",
     status,
     minute: null, // gói miễn phí không có phút thi đấu
     score,

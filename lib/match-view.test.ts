@@ -7,7 +7,7 @@ import { before, brier, matchPath, meetings, outcomeOf, percents, restDays, shar
 const teams: Team[] = [1, 2, 3].map((id) => ({ id, slug: `d${id}`, name: `Đội ${id}`, short_name: `D${id}` }));
 let id = 0;
 const game = (home: number, away: number, day: number, score?: [number, number]): Match => ({
-  id: ++id, round: "1", kickoff_at: `2027-01-${String(day).padStart(2, "0")}T15:00:00Z`, status: score ? "finished" : "scheduled", home_team_id: home, away_team_id: away,
+  id: ++id, round: "1", kickoff_at: `2027-01-${String(day).padStart(2, "0")}T15:00:00Z`, kickoff_confirmed: true, status: score ? "finished" : "scheduled", home_team_id: home, away_team_id: away,
   home_score: score?.[0] ?? null, away_score: score?.[1] ?? null, slug_vi: `a-b-${day}`, slug_en: `a-vs-b-${day}`,
 });
 
@@ -48,7 +48,7 @@ test("kết quả và đường dẫn theo ngôn ngữ", () => {
 });
 
 test("ngày nghỉ: số ngày trọn từ trận gần nhất của đội", () => {
-  const m = (id: number, home: number, away: number, at: string) => ({ id, round: null, kickoff_at: at, status: "finished" as const, home_team_id: home, away_team_id: away, home_score: 1, away_score: 0, slug_vi: `a${id}`, slug_en: `a${id}` });
+  const m = (id: number, home: number, away: number, at: string) => ({ id, round: null, kickoff_at: at, kickoff_confirmed: true, status: "finished" as const, home_team_id: home, away_team_id: away, home_score: 1, away_score: 0, slug_vi: `a${id}`, slug_en: `a${id}` });
   const prior = [m(1, 1, 2, "2026-12-20T15:00:00Z"), m(2, 3, 1, "2026-12-23T20:00:00Z")];
   assert.equal(restDays(prior, 1, "2026-12-26T15:00:00Z"), 2); // 2 ngày 19 giờ
   assert.equal(restDays(prior, 2, "2026-12-26T15:00:00Z"), 6);

@@ -71,6 +71,7 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 - Đối đầu chỉ được tính khi các đội đang bằng điểm đã gặp nhau đủ hai lượt (`rankTeams`); giữa mùa bảng tự xét tiêu chí kế tiếp.
 - Giải có trận tranh suất trụ hạng ghi `"playoff": {"relegation_rank": N}` trong `seasons.rules`; mô phỏng không tính trận đó và trang phải nói rõ.
 - Trang của liên đoàn Đức (bundesliga.com, bundesliga-gruppe.de) cấm mọi chương trình tự động trong robots.txt: không tự tải điều lệ từ đó, nhờ anh Lucas gửi tệp.
+- Trận chưa chốt giờ (`matches.kickoff_confirmed = false`): nguồn trả 00:00 UTC làm giờ tạm. Trang chỉ hiện ngày dự kiến qua `LocalTime confirmed={...}`; worker và trigger trong cơ sở dữ liệu đều không cho khoá dự đoán.
 - Trước khi dùng mô hình cho giải mới: chạy `fit/kiem-nam-giai.ts` (kho riêng) và chỉ bật khi mô hình thắng mốc tần suất.
 
 ## Thuật ngữ

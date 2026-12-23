@@ -11,6 +11,7 @@ import type { JobStore } from "./ingest-finance.ts";
 export type DbMatch = {
   id: number;
   kickoff_at: string;
+  kickoff_confirmed?: boolean;
   status: string;
   home_team_id: number;
   away_team_id: number;
@@ -117,7 +118,8 @@ export async function predictMatches(deps: PredictDeps): Promise<{ failures: str
     }
     const all = await store.matches(seasonId);
     const at = now();
-    const due = all.filter((m) => m.status === "scheduled" && Date.parse(m.kickoff_at) > at && Date.parse(m.kickoff_at) <= at + window_hours * HOUR);
+    // Trận chưa chốt giờ mang giờ tạm của nguồn: khoá theo giờ đó là khoá sai thời điểm.
+    const due = all.filter((m) => m.status === "scheduled" && m.kickoff_confirmed !== false && Date.parse(m.kickoff_at) > at && Date.parse(m.kickoff_at) <= at + window_hours * HOUR);
     if (due.length === 0) continue;
     const done = new Set((await store.locked(due.map((m) => m.id))).map((r) => `${r.match_id}:${r.source}`));
     const model = await store.primaryModel("match");
