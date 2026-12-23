@@ -16,6 +16,7 @@ import type { Locale } from "@/lib/i18n";
 import { matchStory, storyLabels } from "@/lib/match-story";
 import { matchText, oneDecimal } from "@/lib/match-text";
 import { stakeLines } from "@/lib/stakes-view";
+import { strengthPoints, type StrengthPoint } from "@/lib/table-view";
 import { before, brier, matchPath, meetings, outcomeOf, percents, restDays, shareOf, sideSummary, type Shares, type Side } from "@/lib/match-view";
 import { SITE_URL } from "@/lib/site";
 import { social } from "@/lib/social";
@@ -90,8 +91,12 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
   const homeSide = sideSummary(league.teams, prior, home.id, true, league.tiebreakers);
   const awaySide = sideSummary(league.teams, prior, away.id, false, league.tiebreakers);
   const topStake = stakeLines(worth.stakes.get(match.id) ?? [], home.id)[0];
+  const strength = strengthPoints(league.teams, prior);
+  const power = strength && { home: strength.points.find((p) => p.team_id === home.id)!, away: strength.points.find((p) => p.team_id === away.id)!, size: strength.points.length };
   const story = matchStory(locale, {
     names, home: homeSide, away: awaySide, forecast,
+    matchup: power && { home: { attack: power.home.attack_rank, defence: power.home.defence_rank }, away: { attack: power.away.attack_rank, defence: power.away.defence_rank }, size: power.size },
+    topScore: forecast?.scoreline[0] ?? null,
     stake: topStake ? { team: topStake.team_id === home.id ? home.short_name : away.short_name, atHome: topStake.team_id === home.id, line: topStake } : null,
     result: outcome && match.home_score !== null && match.away_score !== null ? { outcome, home_score: match.home_score, away_score: match.away_score } : null,
   });
@@ -147,7 +152,8 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
 
       <Layer id="so-lieu" title={text.layers.data}>
         <p className="mt-2 text-sm text-neutral-600">{text.dataNote}</p>
-        <DataTable home={homeSide} away={awaySide} rest={{ home: restDays(prior, home.id, match.kickoff_at), away: restDays(prior, away.id, match.kickoff_at) }} names={names} locale={locale} />
+        <DataTable home={homeSide} away={awaySide} rest={{ home: restDays(prior, home.id, match.kickoff_at), away: restDays(prior, away.id, match.kickoff_at) }} names={names} locale={locale} power={power} />
+        {power && <p className="mt-3 max-w-3xl text-sm text-neutral-600">{text.strengthNote}</p>}
         <Meetings matches={meetings(prior, home.id, away.id)} teams={league.teams} locale={locale} />
       </Layer>
 
@@ -212,7 +218,7 @@ function Layer({ id, title, children }: { id: string; title: string; children: R
   );
 }
 
-function DataTable({ home, away, rest, names, locale }: { home: Side; away: Side; rest: { home: number | null; away: number | null }; names: Names; locale: Locale }) {
+function DataTable({ home, away, rest, names, locale, power }: { home: Side; away: Side; rest: { home: number | null; away: number | null }; names: Names; locale: Locale; power: { home: StrengthPoint; away: StrengthPoint; size: number } | null }) {
   const text = matchText(locale);
   const rows: [string, (s: Side, atHome: boolean) => ReactNode][] = [
     [text.rows.rank, (s) => s.rank ?? text.noRank],
@@ -220,6 +226,10 @@ function DataTable({ home, away, rest, names, locale }: { home: Side; away: Side
     [text.rows.form, (s) => (s.form.length > 0 ? <Form form={s.form} locale={locale} /> : "–")],
     [text.rows.scored, (s) => text.perMatch(s.goals_for, s.played)],
     [text.rows.conceded, (s) => text.perMatch(s.goals_against, s.played)],
+    ...(power ? ([
+      [text.rows.attack, (_s, atHome) => { const p = atHome ? power.home : power.away; return text.strength(Math.round(p.attack * 100), p.attack_rank, power.size); }],
+      [text.rows.defence, (_s, atHome) => { const p = atHome ? power.home : power.away; return text.strength(Math.round(p.concede * 100), p.defence_rank, power.size); }],
+    ] satisfies [string, (s: Side, atHome: boolean) => ReactNode][]) : []),
   ];
   return (
     <table className="mt-4 w-full max-w-3xl">

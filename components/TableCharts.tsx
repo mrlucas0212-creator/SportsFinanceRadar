@@ -36,9 +36,10 @@ export function Tabs({ label, labels, children }: { label: string; labels: strin
 }
 
 export type RankPoint = { rank: number; read: string };
+export type RankZone = { from: number; to: number; label: string; tone: "up" | "down" };
 
 /** Hạng của một đội sau từng trận. Hạng 1 ở trên cùng. Trỏ hoặc dùng phím mũi tên để đọc từng trận. */
-export function RankChart({ points, size, label, help, first, last }: { points: RankPoint[]; size: number; label: string; help: string; first: string; last: string }) {
+export function RankChart({ points, size, zones = [], label, help, first, last }: { points: RankPoint[]; size: number; zones?: RankZone[]; label: string; help: string; first: string; last: string }) {
   const [active, setActive] = useState<number | null>(null);
   const x = (i: number) => (points.length === 1 ? 50 : (i / (points.length - 1)) * 100);
   const y = (rank: number) => ((rank - 1) / Math.max(1, size - 1)) * 100;
@@ -66,6 +67,13 @@ export function RankChart({ points, size, label, help, first, last }: { points: 
         <div className="min-w-0 flex-1">
           <div role="slider" tabIndex={0} aria-label={`${label}. ${help}`} aria-valuemin={0} aria-valuemax={points.length - 1} aria-valuenow={shown} aria-valuetext={points[shown]!.read}
             onPointerMove={onMove} onPointerDown={onMove} onPointerLeave={() => setActive(null)} onBlur={() => setActive(null)} onKeyDown={onKey} className="relative mx-1.5 my-1.5 h-48 touch-pan-y sm:h-56">
+            {/* Dải hạng theo điều lệ: nền nhạt có chữ, không chỉ dựa vào màu. Mỗi dải rộng thêm nửa hạng về hai phía. */}
+            {zones.map((z) => (
+              <div key={z.label} className={`absolute inset-x-0 flex items-center justify-end pr-1.5 text-xs ${z.tone === "up" ? "bg-[#257de0]/10" : "bg-[#f47230]/12"}`}
+                style={{ top: `${Math.max(-3, y(z.from - 0.5))}%`, bottom: `${Math.max(-3, 100 - y(z.to + 0.5))}%` }}>
+                <span className="rounded-sm bg-white/70 px-1 text-neutral-600">{z.label}</span>
+              </div>
+            ))}
             {ticks.map((t) => (
               <div key={t} className="absolute inset-x-0 h-px bg-neutral-200" style={{ top: `${y(t)}%` }} />
             ))}
@@ -148,7 +156,7 @@ export function StrengthChart({ dots, highlight, label, help, axisX, axisY, corn
             const tag = placed.has(d.id);
             return (
               <Link key={d.id} href={d.href} aria-label={d.read} onPointerEnter={() => setActive(d.id)} onFocus={() => setActive(d.id)} onBlur={() => setActive(null)}
-                className="group absolute flex size-8 -translate-1/2 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-neutral-900" style={{ left: `${x(d.attack)}%`, top: `${y(d.concede)}%`, zIndex: on ? 2 : 1 }}>
+                className="group absolute flex size-6 -translate-1/2 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-neutral-900" style={{ left: `${x(d.attack)}%`, top: `${y(d.concede)}%`, zIndex: on ? 2 : 1 }}>
                 <span className={`rounded-full ring-2 ring-white ${on ? "size-3.5 bg-[#257de0]" : "size-2.5 bg-neutral-900"}`} />
                 {(tag || on) && (
                   <span className={`pointer-events-none absolute whitespace-nowrap rounded-sm bg-white/85 px-0.5 text-xs leading-4 ${on ? "font-bold text-neutral-900" : "text-neutral-600"} ${SIDE[side]}`}>
