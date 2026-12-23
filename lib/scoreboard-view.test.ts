@@ -4,7 +4,7 @@ import type { Match } from "./football-view.ts";
 import { luckTable, retroScore, scoreboardPath, upsets } from "./scoreboard-view.ts";
 
 // Trận và xác suất là giả.
-const m = (id: number, home: number, away: number, hs: number, as: number): Match => ({ id, round: "1", kickoff_at: new Date(Date.UTC(2026, 8, 1) + id * 86_400_000).toISOString(), status: "finished", home_team_id: home, away_team_id: away, home_score: hs, away_score: as, slug_vi: `t${id}`, slug_en: `t${id}` });
+const m = (id: number, home: number, away: number, hs: number, as: number): Match => ({ id, round: "1", kickoff_at: new Date(Date.UTC(2026, 8, 1) + id * 86_400_000).toISOString(), kickoff_confirmed: true, status: "finished", home_team_id: home, away_team_id: away, home_score: hs, away_score: as, slug_vi: `t${id}`, slug_en: `t${id}` });
 const e = (match_id: number, p_home: number, p_draw: number) => ({ match_id, p_home, p_draw, p_away: 1 - p_home - p_draw });
 
 test("điểm kỳ vọng và chênh lệch: tổng chênh lệch của hai đội trong một trận không vượt quá phần điểm thật", () => {

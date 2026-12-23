@@ -6,6 +6,8 @@ export type Match = {
   id: number;
   round: string | null;
   kickoff_at: string;
+  /** false: mới có ngày dự kiến, giờ trong `kickoff_at` là giờ tạm của nguồn. */
+  kickoff_confirmed: boolean;
   status: "scheduled" | "live" | "halftime" | "finished" | "postponed" | "cancelled";
   home_team_id: number;
   away_team_id: number;
@@ -61,7 +63,7 @@ export function standings(teams: Team[], matches: Match[], tiebreakers: Tiebreak
 }
 
 /** Đã tới giờ bóng lăn mà nguồn chưa báo gì thêm: không được hiện như trận chưa đá. */
-export const isAwaiting = (m: Match, now: number) => m.status === "scheduled" && Date.parse(m.kickoff_at) <= now;
+export const isAwaiting = (m: Match, now: number) => m.status === "scheduled" && m.kickoff_confirmed && Date.parse(m.kickoff_at) <= now;
 
 /** Trận chưa xong từ sớm tới muộn, và trận đã xong từ mới tới cũ. Trận hoãn hay huỷ không có giờ chắc chắn nên không nằm ở "sắp tới". */
 export function schedule(matches: Match[], teamId?: number) {

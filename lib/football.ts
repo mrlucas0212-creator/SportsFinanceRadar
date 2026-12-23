@@ -30,14 +30,15 @@ export const getLeague = cache(async (key: LeagueKey = DEFAULT_LEAGUE): Promise<
   if (source.error) fail("nguồn dữ liệu", source.error.message);
   if (season.error) fail("mùa giải", season.error.message);
   if (!source.data || !season.data) return null;
-  const { data: matches, error } = await db
-    .from("matches")
-    .select("id,round,kickoff_at,status,home_team_id,away_team_id,home_score,away_score,slug_vi,slug_en")
-    .eq("season_id", season.data.id)
-    .order("kickoff_at")
-    .limit(1000)
-    .overrideTypes<Match[], { merge: false }>();
-  if (error) fail("lịch đấu", error.message);
+  const cols = "id,round,kickoff_at,status,home_team_id,away_team_id,home_score,away_score,slug_vi,slug_en";
+  const client = db;
+  const seasonId = season.data.id;
+  const read = (c: string) => client.from("matches").select(c).eq("season_id", seasonId).order("kickoff_at").limit(1000).overrideTypes<Match[], { merge: false }>();
+  let { data: rows, error } = await read(`${cols},kickoff_confirmed`);
+  // Trước migration 0017 chưa có cột này: đọc như cũ, mọi trận coi như đã chốt giờ.
+  if (error?.code === "42703") ({ data: rows, error } = await read(cols));
+  if (error || !rows) fail("lịch đấu", error?.message ?? "không có dữ liệu");
+  const matches = rows.map((m) => ({ ...m, kickoff_confirmed: m.kickoff_confirmed ?? true }));
   const ids = [...new Set(matches.flatMap((m) => [m.home_team_id, m.away_team_id]))];
   if (ids.length === 0) return null;
   const teams = await db.from("teams").select("id,slug_en,name_en,short_name").in("id", ids).order("name_en");
