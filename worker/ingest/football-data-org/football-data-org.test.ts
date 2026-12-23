@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ProviderBlocked } from "../api-football/client.ts";
 import { createFootballDataOrg, MAX_RATE_WAITS } from "./client.ts";
-import { mapMatch, mapSquad, type FdoMatch } from "./map.ts";
+import { mapMatch, mapSquad, teamsKnown, type FdoMatch } from "./map.ts";
 
 // Con số và tên giả; chỉ hình dạng giống phản hồi thật.
 const match = (over: Partial<FdoMatch> = {}): FdoMatch => ({
@@ -26,6 +26,14 @@ test("chuẩn hoá trận: mùa theo năm bắt đầu, tỉ số 90 phút", () 
 test("trận luân lưu: tỉ số cuối tính hiệp phụ, không tính luân lưu", () => {
   const m = mapMatch(match({ score: { duration: "PENALTY_SHOOTOUT", fullTime: { home: 6, away: 5 }, regularTime: { home: 1, away: 1 }, extraTime: { home: 1, away: 1 } } }));
   assert.deepEqual([m.score, m.score_90], [{ home: 2, away: 2 }, { home: 1, away: 1 }]);
+});
+
+test("cúp: vòng đấu loại ghi tên giai đoạn; vòng phân hạng giữ số vòng; trận chưa biết đội thì chưa nạp", () => {
+  assert.equal(mapMatch(match({ stage: "LEAGUE_STAGE", matchday: 6 })).round, "6");
+  assert.equal(mapMatch(match({ stage: "LAST_16", matchday: 1 })).round, "last-16");
+  assert.equal(mapMatch(match({ stage: "REGULAR_SEASON", matchday: 18 })).round, "18");
+  assert.equal(teamsKnown(match({})), true);
+  assert.equal(teamsKnown(match({ homeTeam: { id: null, name: null } })), false);
 });
 
 test("dữ liệu lạ thì báo lỗi, không đoán", () => {
