@@ -98,6 +98,7 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
     names, home: homeSide, away: awaySide, forecast,
     matchup: power && { home: { attack: power.home.attack_rank, defence: power.home.defence_rank }, away: { attack: power.away.attack_rank, defence: power.away.defence_rank }, size: power.size },
     topScore: forecast?.scoreline[0] ?? null,
+    past: past && { meetings: past.rows.length, home_wins: past.home_wins, draws: past.draws, away_wins: past.away_wins, since: seasonLabel(past.first_year) },
     stake: topStake ? { team: topStake.team_id === home.id ? home.short_name : away.short_name, atHome: topStake.team_id === home.id, line: topStake } : null,
     result: outcome && match.home_score !== null && match.away_score !== null ? { outcome, home_score: match.home_score, away_score: match.away_score } : null,
   });

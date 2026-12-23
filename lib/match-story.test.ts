@@ -59,3 +59,17 @@ test("đối đầu công–thủ và tỉ số dễ xảy ra nhất: chỉ nói
   assert.ok(!matchStory("vi", facts({ forecast: null, topScore: { home: 1, away: 0, p: 0.1 } })).some((x) => x.includes("dễ xảy ra nhất")));
   assert.ok(!matchStory("vi", facts({ result: { outcome: "home", home_score: 2, away_score: 0 }, matchup: { home: { attack: 1, defence: 1 }, away: { attack: 20, defence: 20 }, size: 20 } })).some((x) => x.includes("hàng công")));
 });
+
+test("đoạn trước trận dài nhất năm câu: bỏ câu kém quan trọng trước, có chỗ lệch thì thay câu công–thủ dài", () => {
+  const full = facts({ matchup: { home: { attack: 9, defence: 8 }, away: { attack: 11, defence: 10 }, size: 20 }, topScore: { home: 1, away: 1, p: 0.114 }, past: { meetings: 6, home_wins: 3, draws: 2, away_wins: 1, since: "2023/24" } });
+  const out = matchStory("vi", full);
+  assert.equal(out.length, 5);
+  assert.ok(out[0]!.startsWith("Everton đứng thứ") && out[1]!.startsWith("Mô hình") && out[2]!.startsWith("Tính theo bàn thắng"));
+  assert.equal(out[3], "Ở giải từ mùa 2023/24, hai đội gặp nhau 6 lần: Everton thắng 3, hoà 2, Sunderland thắng 1.");
+  assert.ok(out[4]!.startsWith("Điều đáng chú ý nhất") && !out.some((x) => x.includes("trận gần nhất") || x.includes("dễ xảy ra nhất")));
+  // Dưới ba lần gặp thì không kể; khi đó câu phong độ được giữ lại.
+  const few = matchStory("en", { ...full, past: { meetings: 2, home_wins: 1, draws: 1, away_wins: 0, since: "2025/26" } });
+  assert.ok(!few.some((x) => x.includes("have met")) && few.some((x) => x.startsWith("Last 5 matches")));
+  const gap = matchStory("vi", facts({ stake: null, matchup: { home: { attack: 12, defence: 18 }, away: { attack: 2, defence: 9 }, size: 20 } }));
+  assert.ok(gap.some((x) => x.startsWith("Chỗ lệch rõ nhất")) && !gap.some((x) => x.startsWith("Tính theo bàn thắng")));
+});

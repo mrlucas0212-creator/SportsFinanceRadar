@@ -15,6 +15,7 @@ import { FavouriteButton, MyTeam } from "@/components/Favourite";
 import { social } from "@/lib/social";
 import { teamCards } from "@/lib/favourite";
 import { teamStory, teamStoryLabels } from "@/lib/team-summary";
+import { leagueFacts, leagueStory, leagueStoryLabels } from "@/lib/league-summary";
 import { footballText } from "@/lib/football-text";
 import { alternatesOf, buildRace, DEFAULT_ORDER, SERIES_COLORS, leaguePath, resultFor, schedule, squadAges, standings, teamPath, type Match, type Result, type Standing } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
@@ -58,11 +59,23 @@ export async function LeagueView({ locale, leagueKey }: { locale: Locale; league
   const { upcoming, results } = schedule(league.matches);
   const now = new Date().getTime();
   const open = upcoming.filter((m) => m.status === "scheduled" && Date.parse(m.kickoff_at) > now);
-  const [forecast, { stakes }] = await Promise.all([getSeasonForecast(league.season_id), getMatchStakes(open.map((m) => m.id))]);
+  const [forecast, { stakes }, scorers] = await Promise.all([getSeasonForecast(league.season_id), getMatchStakes(open.map((m) => m.id)), getScorers(league.season_id)]);
+  const topScorer = rankScorers(scorers, goalsByTeam(league.matches), 1)[0];
+  const facts = leagueFacts({ teams: league.teams, matches: league.matches, tiebreakers: league.tiebreakers, zones: league.zones, title: (forecast?.teams ?? []).map((t) => ({ team_id: t.team_id, p: t.title })), scorer: topScorer ?? null });
+  const story = facts ? leagueStory(locale, facts) : [];
   return (
     <>
       <h1 className="text-3xl font-bold">{nameOf(league, locale)}</h1>
       <p className="mt-3 text-lg">{text.leagueIntro(league.season)}</p>
+      {story.length > 1 && (
+        <section aria-labelledby="tom-tat-giai" className="mt-8 max-w-3xl border-l-4 border-neutral-900 pl-4">
+          <h2 id="tom-tat-giai" className="text-sm font-bold uppercase">
+            {leagueStoryLabels(locale).label}
+          </h2>
+          <p className="mt-2 text-lg">{story.join(" ")}</p>
+          <p className="mt-2 text-sm text-neutral-600">{leagueStoryLabels(locale).note}</p>
+        </section>
+      )}
       <div className="mt-10 grid gap-12 lg:grid-cols-2">
         <Matches title={text.upcoming} matches={upcoming.slice(0, SHOWN)} league={league} locale={locale} />
         <Matches title={text.results} matches={results.slice(0, SHOWN)} league={league} locale={locale} />
