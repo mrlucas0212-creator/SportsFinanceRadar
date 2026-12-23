@@ -137,6 +137,12 @@ export function createPredictStore(url: string, serviceKey: string): PredictStor
       check(`ghi sân ${venue.name}`, error);
       return data as "saved" | "unchanged" | "unknown";
     },
+    async ingestTeamFounded(founded) {
+      const { data, error } = await db.rpc("ingest_team_founded", { p: founded });
+      if (error?.code === "PGRST202") return null;
+      check(`ghi năm thành lập ${founded.team_slug}`, error);
+      return data as "saved" | "unchanged" | "unknown";
+    },
     async maintainStorage() {
       const { data, error } = await db.rpc("maintain_storage");
       // Trước migration 0018 chưa có hàm này: bỏ qua, không báo lỗi.

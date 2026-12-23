@@ -5,7 +5,7 @@ import { declared, ingestFootball } from "./ingest-football.ts";
 import { fillExpectations } from "./expectations.ts";
 import { forecastSeasons } from "./forecast-season.ts";
 import { predictMatches } from "./predict-matches.ts";
-import { ingestVenues } from "./ingest-venues.ts";
+import { ingestFounded, ingestVenues } from "./ingest-venues.ts";
 import { describeStorage } from "./storage.ts";
 import { createFootballStore, createPredictStore } from "./store.ts";
 
@@ -36,6 +36,7 @@ try {
 }
 // Sân nhà từ Wikidata, mỗi tuần một lần. Lỗi chỉ là cảnh báo.
 warnings.push(...(await ingestVenues({ store, force: process.env.VENUES_FORCE === "true" })).warnings);
+warnings.push(...(await ingestFounded({ store, force: process.env.VENUES_FORCE === "true" })).warnings);
 // Dọn bản thô cũ và báo dung lượng: gói Supabase miễn phí có trần 500 MB.
 try {
   const report = await store.maintainStorage();

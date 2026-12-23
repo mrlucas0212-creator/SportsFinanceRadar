@@ -29,6 +29,7 @@ type FootballText = {
   venue: (name: string, capacity: string | null) => string;
   homeGround: (team: string, name: string) => string;
   venueCredit: string;
+  founded: (year: number) => string;
   squad: string;
   age: (n: number) => string;
   ages: (mean: string, count: number, youngest: string, youngestAge: number, oldest: string, oldestAge: number) => string;
@@ -74,7 +75,8 @@ const TEXT: Record<Locale, FootballText> = {
     position: (r, p, n) => `Hạng ${r}, ${p} điểm sau ${n} trận`,
     venue: (name, capacity) => `Sân nhà: ${name}${capacity ? `, sức chứa ${capacity} chỗ` : ""}`,
     homeGround: (team, name) => `Sân nhà của ${team}: ${name}`,
-    venueCredit: "Tên sân và sức chứa: Wikidata (CC0).",
+    venueCredit: "Tên sân, sức chứa và năm thành lập: Wikidata (CC0).",
+    founded: (year) => `Thành lập năm ${year}`,
     squad: "Đội hình",
     age: (n) => `${n} tuổi`,
     ages: (mean, count, y, ya, o, oa) => `Tuổi trung bình ${mean}, tính trên ${count} cầu thủ có ngày sinh. Trẻ nhất: ${y}, ${ya} tuổi. Lớn tuổi nhất: ${o}, ${oa} tuổi.`,
@@ -118,7 +120,8 @@ const TEXT: Record<Locale, FootballText> = {
     position: (r, p, n) => `Ranked ${r} with ${p} points from ${n} matches`,
     venue: (name, capacity) => `Home ground: ${name}${capacity ? `, capacity ${capacity}` : ""}`,
     homeGround: (team, name) => `${team}'s home ground: ${name}`,
-    venueCredit: "Stadium names and capacities: Wikidata (CC0).",
+    venueCredit: "Stadium names, capacities and founding years: Wikidata (CC0).",
+    founded: (year) => `Founded in ${year}`,
     squad: "Squad",
     age: (n) => `age ${n}`,
     ages: (mean, count, y, ya, o, oa) => `Average age ${mean}, across ${count} players with a known birth date. Youngest: ${y}, ${ya}. Oldest: ${o}, ${oa}.`,

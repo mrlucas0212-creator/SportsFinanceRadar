@@ -20,7 +20,7 @@ export type SquadPlayer = { slug: string; name: string; born: string | null; min
 export type League = { key: LeagueKey; season_id: number; season: string; teams: Team[]; matches: Match[]; attribution: string; tiebreakers: Tiebreaker[] | null };
 export type PlayerRow = SquadPlayer & { born_source: string | null; team: Team | null; attribution: string };
 
-type TeamCols = { id: number; slug_en: string; name_en: string; short_name: string | null; venue: { name: string; capacity: number | null } | null };
+type TeamCols = { id: number; slug_en: string; name_en: string; short_name: string | null; founded_on: string | null; venue: { name: string; capacity: number | null } | null };
 
 /** null = chưa nối cơ sở dữ liệu, chưa khai báo giải, hoặc nguồn chưa được duyệt hiển thị. Không có dữ liệu mẫu: không bịa tỉ số. */
 export const getLeague = cache(async (key: LeagueKey = DEFAULT_LEAGUE): Promise<League | null> => {
@@ -43,7 +43,7 @@ export const getLeague = cache(async (key: LeagueKey = DEFAULT_LEAGUE): Promise<
   const matches = rows.map((m) => ({ ...m, kickoff_confirmed: m.kickoff_confirmed ?? true }));
   const ids = [...new Set(matches.flatMap((m) => [m.home_team_id, m.away_team_id]))];
   if (ids.length === 0) return null;
-  const teams = await db.from("teams").select("id,slug_en,name_en,short_name,venue:venues(name,capacity)").in("id", ids).order("name_en").overrideTypes<TeamCols[], { merge: false }>();
+  const teams = await db.from("teams").select("id,slug_en,name_en,short_name,founded_on,venue:venues(name,capacity)").in("id", ids).order("name_en").overrideTypes<TeamCols[], { merge: false }>();
   if (teams.error) fail("đội bóng", teams.error.message);
   const order = (season.data.rules as { tiebreakers?: unknown } | null)?.tiebreakers;
   return {
@@ -51,7 +51,7 @@ export const getLeague = cache(async (key: LeagueKey = DEFAULT_LEAGUE): Promise<
     tiebreakers: Array.isArray(order) ? order.filter((v): v is Tiebreaker => TIEBREAKERS.some((known) => known === v)) : null,
     season_id: Number(season.data.id),
     season: String(season.data.label),
-    teams: teams.data.map((t) => ({ id: Number(t.id), slug: String(t.slug_en), name: String(t.name_en), short_name: String(t.short_name ?? t.name_en), venue: t.venue ? { name: String(t.venue.name), capacity: t.venue.capacity } : null })),
+    teams: teams.data.map((t) => ({ id: Number(t.id), slug: String(t.slug_en), name: String(t.name_en), short_name: String(t.short_name ?? t.name_en), founded: t.founded_on ? Number(String(t.founded_on).slice(0, 4)) : null, venue: t.venue ? { name: String(t.venue.name), capacity: t.venue.capacity } : null })),
     matches,
     attribution: String(source.data.attribution),
   };

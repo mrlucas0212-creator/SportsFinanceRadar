@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { TEAM_QIDS } from "../ingest/wikidata/teams.ts";
 import type { TeamVenue } from "../ingest/wikidata/venues.ts";
-import { ingestVenues, type VenueStore } from "./ingest-venues.ts";
+import { ingestFounded, ingestVenues, type VenueStore } from "./ingest-venues.ts";
 
 // Sân và con số là giả, chỉ để kiểm luồng chạy.
 const NOW = Date.UTC(2027, 0, 10);
@@ -19,6 +19,7 @@ function setup(options: { last?: number | null; migrated?: boolean; status?: num
     finishJob: async (id, r) => void (state.jobs[id] = r.error ?? `ok:${r.records}`),
     saveRaw: async () => void state.raw++,
     lastSuccess: async () => options.last ?? null,
+    ingestTeamFounded: async () => "unchanged",
     ingestTeamVenue: async (v) => (options.migrated === false ? null : (state.saved.push(v), v.team_slug === "arsenal" ? "saved" : "unchanged")),
   };
   const fetcher = (async () => (state.calls++, new Response(JSON.stringify(body), { status: options.status ?? 200 }))) as unknown as typeof fetch;
@@ -51,4 +52,33 @@ test("Wikidata lỗi: chỉ cảnh báo", async () => {
   const { warnings } = await s.run();
   assert.match(warnings[0] ?? "", /ingest-venues: Wikidata trả 503/);
   assert.equal(s.state.saved.length, 0);
+});
+
+test("năm thành lập: ghi năm sớm nhất của từng đội; chưa có migration thì bỏ qua và thử lại lượt sau; mỗi tháng một lần", async () => {
+  const date = (club: string, year: number) => ({ club: u(club), date: { value: `${year}-01-01T00:00:00Z` }, prec: { value: "9" } });
+  const founded = { results: { bindings: [date(TEAM_QIDS.arsenal!, 1886), date(TEAM_QIDS.chelsea!, 2005), date(TEAM_QIDS.chelsea!, 1905)] } };
+  const make = (options: { last?: number | null; migrated?: boolean } = {}) => {
+    const state = { calls: 0, got: [] as string[], raw: 0, jobs: [] as (string | null)[] };
+    const store: VenueStore = {
+      startJob: async () => state.jobs.push(null) - 1,
+      finishJob: async (id, r) => void (state.jobs[id] = r.error ?? `ok:${r.records}`),
+      saveRaw: async () => void state.raw++,
+      lastSuccess: async () => options.last ?? null,
+      ingestTeamVenue: async () => "unchanged",
+      ingestTeamFounded: async (f) => (options.migrated === false ? null : (state.got.push(`${f.team_slug}:${f.year}`), "saved")),
+    };
+    const fetcher = (async () => (state.calls++, new Response(JSON.stringify(founded)))) as unknown as typeof fetch;
+    return { state, run: () => ingestFounded({ store, fetch: fetcher, now: () => NOW, log: () => {} }) };
+  };
+  const ok = make();
+  assert.deepEqual(await ok.run(), { warnings: [] });
+  assert.deepEqual(ok.state.got, ["arsenal:1886", "chelsea:1905"]);
+  assert.deepEqual(ok.state.jobs, ["ok:2"]);
+  assert.equal(ok.state.raw, 1);
+  const early = make({ migrated: false });
+  await early.run();
+  assert.deepEqual(early.state.jobs, ["chưa có migration 0022"]);
+  const recent = make({ last: NOW - 3 * 24 * 3_600_000 });
+  await recent.run();
+  assert.equal(recent.state.calls, 0);
 });
