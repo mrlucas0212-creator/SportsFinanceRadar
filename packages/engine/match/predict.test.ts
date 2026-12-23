@@ -78,3 +78,9 @@ test("cúp liên giải: trận cúp nối hai giải vào một bảng điểm"
   assert.ok(f.p_home > f.p_away);
   assert.throws(() => rateTogether(domestic, cup.slice(0, 8), params), /Cần ít nhất 100 trận/);
 });
+
+test("tham số: rho ngoài khoảng an toàn của mô phỏng thì từ chối", () => {
+  const params = (rho: number) => ({ index: { mean: 1500, initial_sd: 100, min_sd: 30, drift_per_day: 1, home_advantage: 50 }, per_point: 0.002, rho });
+  assert.equal(parseMatchModelParams(params(-0.1)).rho, -0.1);
+  for (const bad of [-0.13, 0.02]) assert.throws(() => parseMatchModelParams(params(bad)), /rho/);
+});
