@@ -16,11 +16,14 @@ import type { Locale } from "@/lib/i18n";
 import { matchStory, storyLabels } from "@/lib/match-story";
 import { matchText, oneDecimal } from "@/lib/match-text";
 import { stakeLines } from "@/lib/stakes-view";
+import { compareSides, recentMatches, type CompareRow } from "@/lib/match-compare";
 import { strengthPoints, type StrengthPoint } from "@/lib/table-view";
 import { before, brier, matchPath, meetings, outcomeOf, pastSummary, percents, restDays, shareOf, sideSummary, type PastSummary, type Shares, type Side } from "@/lib/match-view";
 import { SITE_URL } from "@/lib/site";
 import { social } from "@/lib/social";
 import { ShareButton } from "@/components/ShareButton";
+import { YourPick } from "@/components/YourPick";
+import { modelPick } from "@/lib/picks";
 
 type Names = { home: string; away: string };
 const TONES = {
@@ -156,6 +159,11 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
         <p className="mt-2 text-sm text-neutral-600">{text.dataNote}</p>
         <DataTable home={homeSide} away={awaySide} rest={{ home: restDays(prior, home.id, match.kickoff_at), away: restDays(prior, away.id, match.kickoff_at) }} names={names} locale={locale} power={power} />
         {power && <p className="mt-3 max-w-3xl text-sm text-neutral-600">{text.strengthNote}</p>}
+        <Compare rows={compareSides(prior, home.id, away.id)} names={names} locale={locale} />
+        <div className="mt-8 grid gap-8 lg:grid-cols-2">
+          <Recent team={home} prior={prior} teams={league.teams} locale={locale} />
+          <Recent team={away} prior={prior} teams={league.teams} locale={locale} />
+        </div>
         <Meetings matches={meetings(prior, home.id, away.id)} teams={league.teams} locale={locale} />
         {past && <Past past={past} names={names} teams={league.teams} locale={locale} />}
       </Layer>
@@ -165,6 +173,9 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
           <Model forecast={forecast} names={names} locale={locale} trust={model?.backtest ? text.trust(model.backtest) : null} />
         ) : (
           <p className="mt-4">{match.status === "scheduled" ? <ByKickoff iso={match.kickoff_at} confirmed={match.kickoff_confirmed} before={text.modelPending} after={text.modelMissed} /> : text.modelMissed}</p>
+        )}
+        {match.status !== "postponed" && match.status !== "cancelled" && (
+          <YourPick matchId={match.id} kickoff={match.kickoff_at} confirmed={match.kickoff_confirmed} names={names} outcome={outcome} model={modelPick(forecast)} locale={locale} />
         )}
         <MatchStakes match={match} rows={worth.stakes.get(match.id) ?? []} iterations={worth.iterations} teams={league.teams} locale={locale} />
       </Layer>
@@ -286,6 +297,68 @@ function Meetings({ matches, teams, locale }: { matches: Match[]; teams: Team[];
         </span>
       ))}
     </p>
+  );
+}
+
+/** So sánh hai đội bằng thanh đối xứng: chủ nhà mọc sang trái, khách mọc sang phải, số nằm ngoài thanh. Màu theo đội như thanh xác suất. */
+function Compare({ rows, names, locale }: { rows: CompareRow[]; names: Names; locale: Locale }) {
+  const text = matchText(locale).compare;
+  if (rows.length === 0) return null;
+  const tag = locale === "vi" ? "vi-VN" : "en-GB";
+  const show = (r: CompareRow, v: number) => (r.kind === "share" ? `${Math.round(v * 100)}%` : v.toLocaleString(tag, { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+  const wins = (r: CompareRow, mine: number, other: number) => mine !== other && (r.better === "high" ? mine > other : mine < other);
+  return (
+    <section aria-labelledby="so-sanh" className="mt-8 max-w-3xl">
+      <h3 id="so-sanh" className="text-lg font-bold">{text.title}</h3>
+      <p className="mt-3 flex justify-between text-sm font-semibold">
+        <span className="flex items-center gap-2"><span className="size-3 rounded-sm bg-neutral-900" aria-hidden />{names.home}</span>
+        <span className="flex items-center gap-2">{names.away}<span className="size-3 rounded-sm bg-red-700" aria-hidden /></span>
+      </p>
+      <ul className="mt-2">
+        {rows.map((r) => {
+          const max = Math.max(r.home, r.away, r.kind === "share" ? 0.1 : 0.5);
+          return (
+            <li key={r.key} className="border-b border-neutral-200 py-2" aria-label={text.read(text.rows[r.key], names.home, show(r, r.home), names.away, show(r, r.away))}>
+              <p className="text-center text-sm text-neutral-600">
+                {text.rows[r.key]}
+                {r.better === "low" && <> ({text.lowBetter})</>}
+              </p>
+              <div className="mt-1 grid grid-cols-[3.25rem_1fr_1fr_3.25rem] items-center gap-x-1 tabular-nums" aria-hidden>
+                <span className={wins(r, r.home, r.away) ? "font-bold" : ""}>{show(r, r.home)}</span>
+                <span className="flex h-3 justify-end"><span className="rounded-l-sm bg-neutral-900" style={{ width: `${(r.home / max) * 100}%` }} /></span>
+                <span className="flex h-3"><span className="rounded-r-sm bg-red-700" style={{ width: `${(r.away / max) * 100}%` }} /></span>
+                <span className={`text-right ${wins(r, r.away, r.home) ? "font-bold" : ""}`}>{show(r, r.away)}</span>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-3 text-sm text-neutral-600">{text.note}</p>
+    </section>
+  );
+}
+
+/** Năm trận gần nhất của một đội: kết quả, ngày, sân, đối thủ, tỉ số nhìn từ phía đội. */
+function Recent({ team, prior, teams, locale }: { team: Team; prior: Match[]; teams: Team[]; locale: Locale }) {
+  const text = matchText(locale).recent;
+  const rows = recentMatches(prior, team.id);
+  if (rows.length === 0) return null;
+  return (
+    <section>
+      <h3 className="text-lg font-bold">{text.title(team.short_name)}</h3>
+      <ul className="mt-2">
+        {rows.map((r) => (
+          <li key={r.match.id} className="flex items-center gap-3 border-b border-neutral-200 py-2">
+            <Form form={[r.result]} locale={locale} />
+            <span className="w-12 shrink-0 text-sm tabular-nums text-neutral-600">{new Date(r.match.kickoff_at).toLocaleDateString(locale === "vi" ? "vi-VN" : "en-GB", { day: "numeric", month: "numeric", timeZone: "Asia/Ho_Chi_Minh" })}</span>
+            <Link href={matchPath(locale, r.match)} className="min-w-0 flex-1 hover:underline">
+              <span className="font-semibold tabular-nums">{r.goals_for}–{r.goals_against}</span> {teams.find((t) => t.id === r.opponent_id)?.short_name}
+            </Link>
+            <span className="shrink-0 text-sm text-neutral-600">{r.at_home ? text.home : text.away}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
