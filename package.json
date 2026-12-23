@@ -15,6 +15,7 @@
     "check:db": "node --experimental-strip-types worker/jobs/check-db.ts",
     "ingest:finance": "node --experimental-strip-types worker/jobs/run-finance.ts",
     "ingest:football": "node --experimental-strip-types worker/jobs/run-football.ts",
+    "cards": "node --experimental-strip-types worker/jobs/run-cards.ts",
     "export:ledger": "node --experimental-strip-types worker/jobs/run-ledger.ts",
     "test": "node --experimental-strip-types --test \"{lib,packages,worker}/**/*.test.ts\""
   },
