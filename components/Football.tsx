@@ -12,6 +12,8 @@ import { athletePath } from "@/lib/athlete-text";
 import { leagueInfo, type LeagueKey } from "@/lib/leagues";
 import { getLeague, getLeagues, getMatchStakes, getPredictions, getSeasonForecast, getSeasonTrend, getPastScorers, getScorers, getSquad, type SeasonForecast, type League, type SquadPlayer } from "@/lib/football";
 import { FavouriteButton, MyTeam } from "@/components/Favourite";
+import { WhatIf } from "@/components/WhatIf";
+import { nextRound } from "@/lib/what-if";
 import { social } from "@/lib/social";
 import { teamCards } from "@/lib/favourite";
 import { teamStory, teamStoryLabels } from "@/lib/team-summary";
@@ -95,6 +97,7 @@ export async function LeagueView({ locale, leagueKey }: { locale: Locale; league
         </Tabs>
         <p className="mt-3 text-sm text-neutral-600">{text.tableNote((league.tiebreakers ?? DEFAULT_ORDER).map((t) => text.tiebreakers[t]).join(locale === "vi" ? ", rồi " : ", then "))} {text.views.venueNote}</p>
       </section>
+      <WhatIfSection league={league} now={now} locale={locale} />
       <Strength league={league} locale={locale} />
       <Notes league={league} locale={locale} />
     </>
@@ -110,6 +113,19 @@ export function Notes({ league, locale, className = "mt-10" }: { league: League;
       <p lang="en">{league.attribution}.</p>
       {league.teams.some((t) => t.venue || t.founded) && <p>{footballText(locale).venueCredit}</p>}
     </div>
+  );
+}
+
+/** "Giả sử": chọn trận ở máy chủ lúc dựng trang, tính lại bảng ở máy người đọc. Chỉ gửi xuống các trường phép xếp hạng cần. */
+function WhatIfSection({ league, now, locale }: { league: League; now: number; locale: Locale }) {
+  const fixtures = nextRound(league.matches, now);
+  if (fixtures.length === 0) return null;
+  const keep = new Set(fixtures.map((m) => m.id));
+  const slim = league.matches.filter((m) => m.status === "finished" || keep.has(m.id)).map((m) => ({ ...m, slug_vi: "", slug_en: "" }));
+  const day = new Intl.DateTimeFormat(locale === "vi" ? "vi-VN" : "en-GB", { weekday: "short", day: "numeric", month: "numeric", timeZone: locale === "vi" ? "Asia/Ho_Chi_Minh" : "Europe/London" });
+  return (
+    <WhatIf teams={league.teams.map((t) => ({ id: t.id, slug: t.slug, name: t.name, short_name: t.short_name }))} matches={slim} fixtures={fixtures.map((m) => m.id)}
+      tiebreakers={league.tiebreakers} dates={Object.fromEntries(fixtures.map((m) => [m.id, day.format(new Date(m.kickoff_at))]))} locale={locale} />
   );
 }
 

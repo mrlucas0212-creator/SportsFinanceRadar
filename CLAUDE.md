@@ -80,6 +80,10 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 - Đội yêu thích: thứ duy nhất trang ghi vào bộ nhớ trình duyệt là slug của đội (`lib/favourite.ts`, khoá `lucas-sport:doi-cua-toi`). Không gửi về máy chủ. Thứ hai là lựa chọn "Bạn đoán" (`lib/picks.ts`, khoá `lucas-sport:picks`). Muốn lưu thêm gì trên máy người xem thì phải cập nhật trang quyền riêng tư trong cùng PR.
 - Trước khi dùng mô hình cho giải mới: chạy `fit/kiem-nam-giai.ts` (kho riêng) và chỉ bật khi mô hình thắng mốc tần suất.
 
+## Giả sử
+
+- `lib/what-if.ts` + `components/WhatIf.tsx` (trang giải): người đọc chọn kết quả vòng tới, bảng xếp lại trên máy họ bằng `standings()`. Không dùng mô hình, không lưu, không gửi đi. Thắng tính 1–0, hoà 0–0 và lời chú thích phải giữ ý đó. Không biến nó thành dự đoán hay xác suất: tham số mô hình không được xuống trình duyệt.
+
 ## Thuật ngữ
 
 - `lib/glossary.ts` giữ toàn bộ thuật ngữ (hai ngôn ngữ viết riêng). Thêm thuật ngữ: thêm một mục vào `TERMS` với `related` trỏ tới mã có thật; bài thử kiểm trùng mã, trùng đường dẫn và liên kết chéo.
