@@ -64,7 +64,7 @@ const TEXT: Record<Locale, FootballText> = {
   vi: {
     football: "Bóng đá",
     allLeagues: "Các giải",
-    tiebreakers: { goal_diff: "hiệu số", goals_for: "bàn thắng", wins: "số trận thắng", head_to_head_points: "điểm đối đầu", head_to_head_goal_diff: "hiệu số đối đầu", head_to_head_goals_for: "bàn thắng đối đầu" },
+    tiebreakers: { goal_diff: "hiệu số", goals_for: "bàn thắng", wins: "số trận thắng", head_to_head_points: "điểm đối đầu", head_to_head_goal_diff: "hiệu số đối đầu", head_to_head_away_goals: "bàn sân khách khi đối đầu", away_goals: "bàn sân khách", head_to_head_goals_for: "bàn thắng đối đầu" },
     leagueIntro: (s) => `Mùa ${s}: bảng xếp hạng, trận sắp tới và kết quả mới nhất.`,
     empty: "Chưa có dữ liệu giải đấu.",
     table: "Bảng xếp hạng",
@@ -124,7 +124,7 @@ const TEXT: Record<Locale, FootballText> = {
   en: {
     football: "Football",
     allLeagues: "Leagues",
-    tiebreakers: { goal_diff: "goal difference", goals_for: "goals scored", wins: "wins", head_to_head_points: "head-to-head points", head_to_head_goal_diff: "head-to-head goal difference", head_to_head_goals_for: "head-to-head goals" },
+    tiebreakers: { goal_diff: "goal difference", goals_for: "goals scored", wins: "wins", head_to_head_points: "head-to-head points", head_to_head_goal_diff: "head-to-head goal difference", head_to_head_away_goals: "head-to-head away goals", away_goals: "away goals", head_to_head_goals_for: "head-to-head goals" },
     leagueIntro: (s) => `The ${s} season: table, upcoming matches and latest results.`,
     empty: "No competition data yet.",
     table: "Table",
