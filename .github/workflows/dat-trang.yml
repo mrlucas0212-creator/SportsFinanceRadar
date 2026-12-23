@@ -41,6 +41,13 @@ jobs:
       - if: steps.ready.outputs.ok == 'true'
         run: npm ci
       - if: steps.ready.outputs.ok == 'true'
+        name: Vẽ thẻ ảnh chia sẻ
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        # Ảnh là tệp tĩnh vẽ trước khi dựng trang; máy chủ không vẽ ảnh. Lỗi ở bước này không chặn việc đặt trang.
+        run: npm run -s cards || echo "::warning::Không vẽ được thẻ ảnh, trang vẫn dựng với ảnh cũ trong danh sách trống"
+      - if: steps.ready.outputs.ok == 'true'
         name: Dựng trang
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}

@@ -1,0 +1,76 @@
+// Vẽ một thẻ thành ảnh PNG. Chỉ chạy lúc dựng trang (Node), không nằm trong máy chủ.
+import { readFileSync } from "node:fs";
+import { ImageResponse } from "next/dist/compiled/@vercel/og/index.node.js";
+import { CARD_SIZE, type Card, type LeagueCard, type MatchCard, type SiteCard } from "../../lib/cards.ts";
+
+type Style = Record<string, string | number>;
+type Node = { type: string; key: null; props: { style: Style; children?: unknown } } | string;
+/** Mọi khối đều là flex: bộ vẽ yêu cầu khối có nhiều con phải khai báo cách xếp. */
+const box = (style: Style, ...children: Node[]): Node => ({ type: "div", key: null, props: { style: { display: "flex", ...style }, children: children.length === 1 ? children[0] : children } });
+
+const font = (file: string) => readFileSync(new URL(`./fonts/BeVietnamPro-${file}.ttf`, import.meta.url));
+const FONTS = [
+  { name: "Be Vietnam Pro", data: font("Regular"), weight: 400 as const, style: "normal" as const },
+  { name: "Be Vietnam Pro", data: font("SemiBold"), weight: 600 as const, style: "normal" as const },
+  { name: "Be Vietnam Pro", data: font("Bold"), weight: 700 as const, style: "normal" as const },
+];
+// Cùng màu với thanh xác suất lớp Mô hình trên trang: chủ nhà đen, hoà xám, khách đỏ.
+const INK = "#171717", MUTED = "#525252", LINE = "#e5e5e5", BAR = ["#171717", "#d4d4d4", "#b91c1c"] as const;
+const BRAND = "Sport Lucas";
+
+const frame = (right: string, tagline: string, ...body: Node[]) =>
+  box({ width: "100%", height: "100%", flexDirection: "column", justifyContent: "space-between", background: "#ffffff", color: INK, fontFamily: "Be Vietnam Pro", padding: "52px 64px" },
+    box({ justifyContent: "space-between", alignItems: "center", borderBottom: `2px solid ${LINE}`, paddingBottom: 22 },
+      box({ fontSize: 34, fontWeight: 700 }, BRAND),
+      box({ fontSize: 28, fontWeight: 600, color: MUTED }, right)),
+    ...body,
+    box({ fontSize: 24, color: MUTED }, tagline));
+
+/** Tên dài thì thu chữ để vẫn nằm trong nửa thẻ. */
+const nameSize = (name: string) => (name.length > 22 ? 40 : name.length > 15 ? 48 : 60);
+
+function matchNode(c: MatchCard): Node {
+  const size = Math.min(nameSize(c.home), nameSize(c.away));
+  const side = (name: string, align: "flex-start" | "flex-end") => box({ width: 430, justifyContent: align, textAlign: align === "flex-end" ? "right" : "left", fontSize: size, fontWeight: 700, lineHeight: 1.1 }, name);
+  const labels = [c.home, c.draw, c.away];
+  return frame(c.league, c.tagline,
+    box({ flexDirection: "column", alignItems: "center" },
+      box({ width: "100%", justifyContent: "space-between", alignItems: "center" },
+        side(c.home, "flex-start"),
+        box({ fontSize: c.score ? 92 : 56, fontWeight: 700, color: c.score ? INK : MUTED }, c.score ? `${c.score.home}–${c.score.away}` : "vs"),
+        side(c.away, "flex-end")),
+      box({ marginTop: 14, fontSize: 28, color: MUTED }, c.when)),
+    c.shares
+      ? box({ flexDirection: "column" },
+          box({ justifyContent: "space-between", alignItems: "flex-end" },
+            ...c.shares.map((share, i) => box({ flexDirection: "column", alignItems: i === 0 ? "flex-start" : i === 1 ? "center" : "flex-end" },
+              box({ fontSize: 44, fontWeight: 700 }, `${share}%`)))),
+          box({ marginTop: 8, height: 26, width: "100%" },
+            ...c.shares.map((share, i) => box({ width: `${share}%`, height: "100%", background: BAR[i]!, borderRadius: 6, marginLeft: i === 0 ? 0 : 6 }, ""))),
+          box({ marginTop: 8, justifyContent: "space-between", fontSize: 22, color: MUTED }, ...labels.map((l) => box({}, l))),
+          box({ marginTop: 14, fontSize: 26, fontWeight: 600 }, c.caption))
+      : box({ fontSize: 30, fontWeight: 600, borderLeft: `8px solid ${INK}`, paddingLeft: 20 }, c.caption));
+}
+
+function leagueNode(c: LeagueCard): Node {
+  const top = Math.max(...c.rows.map((r) => r.percent), 1);
+  return frame(c.subtitle, c.tagline,
+    box({ fontSize: 60, fontWeight: 700 }, c.title),
+    box({ flexDirection: "column" },
+      ...c.rows.map((r) => box({ alignItems: "center", marginTop: 14 },
+        box({ width: 440, fontSize: r.name.length > 20 ? 28 : 34, fontWeight: 600 }, r.name),
+        box({ width: 500, height: 30 }, box({ width: `${Math.max((r.percent / top) * 100, 1)}%`, height: "100%", background: INK, borderRadius: 6 }, "")),
+        box({ width: 132, justifyContent: "flex-end", fontSize: 38, fontWeight: 700 }, r.percent < 1 ? "<1%" : `${r.percent}%`))),
+      box({ marginTop: 20, fontSize: 24, color: MUTED }, c.caption)));
+}
+
+const siteNode = (c: SiteCard): Node =>
+  frame(c.locale === "vi" ? "Thể thao · Tài chính" : "Sport · Finance", c.tagline,
+    box({ fontSize: 60, fontWeight: 700, lineHeight: 1.15 }, c.title),
+    box({ flexDirection: "column" }, ...c.lines.map((l) => box({ marginTop: 12, fontSize: 32, borderLeft: `8px solid ${INK}`, paddingLeft: 20 }, l))));
+
+export async function renderCard(card: Card): Promise<Buffer> {
+  const node = card.kind === "match" ? matchNode(card) : card.kind === "league" ? leagueNode(card) : siteNode(card);
+  const image = new ImageResponse(node as never, { ...CARD_SIZE, fonts: FONTS });
+  return Buffer.from(await image.arrayBuffer());
+}
