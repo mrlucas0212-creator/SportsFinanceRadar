@@ -21,6 +21,14 @@ type MatchText = {
   strengthNote: string;
   meetings: string;
   noMeetings: string;
+  past: {
+    title: (season: string) => string;
+    record: (n: number, names: { home: string; away: string }, w: number, d: number, l: number, gf: number, ga: number) => string;
+    here: (home: string, n: number, w: number, d: number, l: number) => string;
+    columns: { season: string; date: string; match: string };
+    more: (n: number) => string;
+    note: string;
+  };
   barLabel: (n: Names, p: number[]) => string;
   why: string;
   reasonIndex: (n: Names, home: { rating: number; sd: number }, away: { rating: number; sd: number }) => string;
@@ -72,6 +80,14 @@ const TEXT: Record<Locale, MatchText> = {
     strengthNote: "Sức công và thủng lưới là số bàn đã chỉnh theo độ mạnh của đối thủ và sân nhà: 100% là đội trung bình của giải; sức công càng cao càng tốt, thủng lưới càng thấp càng tốt. Lucas Sport tính từ tỉ số các trận trước trận này.",
     meetings: "Đã gặp nhau mùa này",
     noMeetings: "Hai đội chưa gặp nhau mùa này.",
+    past: {
+      title: (season) => `Đối đầu ở giải từ mùa ${season}`,
+      record: (n, names, w, d, l, gf, ga) => `${n} lần gặp: ${names.home} thắng ${w}, hoà ${d}, ${names.away} thắng ${l}; tổng tỉ số ${gf}–${ga}.`,
+      here: (home, n, w, d, l) => `Riêng ${n} lần trên sân của ${home}: chủ nhà thắng ${w}, hoà ${d}, thua ${l}.`,
+      columns: { season: "Mùa", date: "Ngày", match: "Trận" },
+      more: (n) => `Xem thêm ${n} trận cũ hơn`,
+      note: "Chỉ tính các trận ở giải này, tỉ số 90 phút, không gồm mùa đang đá. Vài trận là mẫu rất nhỏ, và đội hình đã thay đổi qua từng mùa.",
+    },
     barLabel: (n, p) => `${n.home} thắng ${p[0]}%, hoà ${p[1]}%, ${n.away} thắng ${p[2]}%`,
     why: "Vì sao ra con số này",
     reasonIndex: (n, h, a) =>
@@ -134,6 +150,14 @@ const TEXT: Record<Locale, MatchText> = {
     strengthNote: "Attack and conceding are goals adjusted for opponent strength and home advantage: 100% is the league's average team; higher attack is better, lower conceding is better. Calculated by Lucas Sport from scores before this match.",
     meetings: "Already met this season",
     noMeetings: "The teams have not met this season.",
+    past: {
+      title: (season) => `League meetings since ${season}`,
+      record: (n, names, w, d, l, gf, ga) => `${n} ${n === 1 ? "meeting" : "meetings"}: ${names.home} won ${w}, ${d} drawn, ${names.away} won ${l}; aggregate score ${gf}–${ga}.`,
+      here: (home, n, w, d, l) => `In the ${n} at ${home}'s ground: the hosts won ${w}, drew ${d}, lost ${l}.`,
+      columns: { season: "Season", date: "Date", match: "Match" },
+      more: (n) => `Show ${n} older ${n === 1 ? "match" : "matches"}`,
+      note: "League matches in this competition only, 90-minute scores, current season excluded. A handful of matches is a very small sample, and squads change from season to season.",
+    },
     barLabel: (n, p) => `${n.home} win ${p[0]}%, draw ${p[1]}%, ${n.away} win ${p[2]}%`,
     why: "Where the numbers come from",
     reasonIndex: (n, h, a) =>

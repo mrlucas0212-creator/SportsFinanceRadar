@@ -8,6 +8,7 @@ import type { Json } from "../../packages/engine/core/result.ts";
 
 import type { VenueStore } from "./ingest-venues.ts";
 import type { ScorerStore } from "./ingest-scorers.ts";
+import type { PastStore } from "./ingest-past.ts";
 import type { StorageReport } from "./storage.ts";
 
 function check(what: string, error: { message: string } | null): void {
@@ -88,7 +89,7 @@ export function createFootballStore(url: string, serviceKey: string): FootballSt
   };
 }
 
-export function createPredictStore(url: string, serviceKey: string): PredictStore & ForecastStore & ExpectStore & VenueStore & ScorerStore & { scorePredictions(): Promise<number>; maintainStorage(): Promise<StorageReport | null> } {
+export function createPredictStore(url: string, serviceKey: string): PredictStore & ForecastStore & ExpectStore & VenueStore & ScorerStore & PastStore & { scorePredictions(): Promise<number>; maintainStorage(): Promise<StorageReport | null> } {
   const db = connect(url, serviceKey);
   return {
     ...jobStore(db),
@@ -148,6 +149,12 @@ export function createPredictStore(url: string, serviceKey: string): PredictStor
       const { data, error } = await db.rpc("ingest_scorers", { p_source: source, p_season_key: seasonKey, p_rows: rows });
       if (error?.code === "PGRST202") return null;
       check(`ghi danh sách ghi bàn ${seasonKey}`, error);
+      return data as { added: number; unchanged: number; skipped: number };
+    },
+    async ingestPastResults(source, seasonKey, rows) {
+      const { data, error } = await db.rpc("ingest_past_results", { p_source: source, p_season_key: seasonKey, p_rows: rows });
+      if (error?.code === "PGRST202") return null;
+      check(`ghi kết quả mùa trước ${seasonKey}`, error);
       return data as { added: number; unchanged: number; skipped: number };
     },
     async ingestTeamFounded(founded) {
