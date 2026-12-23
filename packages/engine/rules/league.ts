@@ -4,9 +4,11 @@ export const TIEBREAKERS = [
   "head_to_head_points",
   "head_to_head_goal_diff",
   "head_to_head_goals_for",
+  "head_to_head_away_goals",
   "goal_diff",
   "goals_for",
   "wins",
+  "away_goals",
 ] as const;
 export type Tiebreaker = (typeof TIEBREAKERS)[number];
 
@@ -95,6 +97,13 @@ function buildRows(teamIds: Iterable<number>, matches: Iterable<PlayedMatch>, ru
   return rows;
 }
 
+/** Số bàn mỗi đội ghi khi đá sân khách trong các trận đã cho. */
+function awayGoals(matches: Iterable<PlayedMatch>): Map<number, number> {
+  const goals = new Map<number, number>();
+  for (const m of matches) goals.set(m.away_team_id, (goals.get(m.away_team_id) ?? 0) + m.away_score);
+  return goals;
+}
+
 function splitBy<T>(items: T[], value: (item: T) => number): T[][] {
   const groups: { v: number; items: T[] }[] = [];
   for (const item of [...items].sort((a, b) => value(b) - value(a))) {
@@ -125,6 +134,7 @@ export function rankTeams(teamIds: number[], matches: PlayedMatch[], rules: Leag
     if (rule === "goal_diff") value = (r) => r.gf - r.ga;
     else if (rule === "goals_for") value = (r) => r.gf;
     else if (rule === "wins") value = (r) => r.won;
+    else if (rule === "away_goals") value = (r) => awayGoals(matches).get(r.team_id) ?? 0;
     else {
       const ids = new Set(group.map((r) => r.team_id));
       const between = matches.filter((m) => ids.has(m.home_team_id) && ids.has(m.away_team_id));
@@ -135,6 +145,7 @@ export function rankTeams(teamIds: number[], matches: PlayedMatch[], rules: Leag
       const mini = buildRows(ids, between, rules);
       value = (r) => {
         const h = mini.get(r.team_id)!;
+        if (rule === "head_to_head_away_goals") return awayGoals(between).get(r.team_id) ?? 0;
         return rule === "head_to_head_points" ? h.points : rule === "head_to_head_goal_diff" ? h.gf - h.ga : h.gf;
       };
     }
