@@ -16,7 +16,7 @@ export async function SeasonOutlook({ league, locale }: { league: League; locale
   const text = summaryText(locale);
   const [summary, ratings] = await Promise.all([getSeasonSummary(league.season_id), getRatings(league.teams.map((t) => t.id))]);
   const team = (id: number) => league.teams.find((t) => t.id === id);
-  const marks = summary ? thresholds(summary.rank_points, summary.slots) : [];
+  const marks = summary ? thresholds(summary.rank_points, summary.slots, summary.playoff_rank) : [];
   const rows = summary ? rankRows(summary.team_ranks).filter((r) => team(r.team_id)) : [];
   const moved = movers(ratings).filter((m) => team(m.team_id) && Math.round(m.change) !== 0);
   const run = schedules(league.matches, latestRatings(ratings)).filter((s) => team(s.team_id) && s.fixtures.length === RUN);
@@ -42,6 +42,7 @@ export async function SeasonOutlook({ league, locale }: { league: League; locale
             ))}
           </dl>
           <p className="mt-3 max-w-3xl text-sm text-neutral-600">{text.thresholdsNote}</p>
+          {summary.playoff_rank !== null && <p className="mt-2 max-w-3xl text-sm text-neutral-600">{text.playoffNote(summary.playoff_rank)}</p>}
         </section>
       )}
       {rows.length > 0 && (

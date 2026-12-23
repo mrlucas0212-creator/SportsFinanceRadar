@@ -68,6 +68,9 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 - Thêm một giải cần ba chỗ: `LEAGUES` trong `lib/leagues.ts` (web), `COMPETITIONS` trong `worker/jobs/ingest-football.ts` (nạp), và một migration khai báo giải, mùa, mã mùa của nguồn. Giải chưa có trong cơ sở dữ liệu thì worker bỏ qua và trang không hiện giải đó.
 - `getLeague(key)` cho một giải, `getLeagues()` cho mọi giải có dữ liệu. Trang đội, trận, cầu thủ tự tìm giải của mình; đừng giả định chỉ có Ngoại hạng Anh.
 - Dự báo cả mùa chỉ chạy khi `seasons.rules` đã có và điều lệ đã được đọc từ nguồn chính thức (`rules_source_url`, `rules_verified_at`). Không điền điều lệ theo trí nhớ.
+- Đối đầu chỉ được tính khi các đội đang bằng điểm đã gặp nhau đủ hai lượt (`rankTeams`); giữa mùa bảng tự xét tiêu chí kế tiếp.
+- Giải có trận tranh suất trụ hạng ghi `"playoff": {"relegation_rank": N}` trong `seasons.rules`; mô phỏng không tính trận đó và trang phải nói rõ.
+- Trang của liên đoàn Đức (bundesliga.com, bundesliga-gruppe.de) cấm mọi chương trình tự động trong robots.txt: không tự tải điều lệ từ đó, nhờ anh Lucas gửi tệp.
 - Trước khi dùng mô hình cho giải mới: chạy `fit/kiem-nam-giai.ts` (kho riêng) và chỉ bật khi mô hình thắng mốc tần suất.
 
 ## Thuật ngữ
