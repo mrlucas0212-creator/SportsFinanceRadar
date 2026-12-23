@@ -7,7 +7,7 @@
 --
 -- Serie A. Nguồn: FIGC, Norme Organizzative Interne (NOIF), điều 49 (20 đội, hạng 18, 19, 20 xuống hạng) và điều 51 (xếp hạng).
 -- "Classifica avulsa": điểm đối đầu, hiệu số đối đầu, hiệu số chung, bàn thắng, bốc thăm.
--- Điều 51 còn quy định: bằng điểm ở ngôi vô địch hoặc suất trụ hạng thì đá trận quyết định (spareggio). Mô phỏng không đá trận
+-- Điều 51 (khoản 3, 7) còn quy định: bằng điểm ở ngôi vô địch, suất trụ hạng hoặc suất dự cúp UEFA thì đá trận quyết định (spareggio). Mô phỏng không đá trận
 -- đó mà dùng thứ tự trên; `playoff.tie_decider` để trang nói rõ điều này.
 --
 -- Bundesliga chưa đổi: thứ tự xếp hạng nằm trong Ligastatut của DFL, trang của DFL cấm chương trình tự động.
