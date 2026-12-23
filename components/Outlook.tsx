@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { LineChart } from "@/components/LineChart";
-import { getRatings, getSeasonForecast, getSeasonSummary, type League } from "@/lib/football";
+import { getRatings, ratingsSince, getSeasonForecast, getSeasonSummary, type League } from "@/lib/football";
 import { standings, teamPath } from "@/lib/football-view";
 import { schedules, teamStory, teamStoryLabels, type Schedule } from "@/lib/team-story";
 import type { Locale } from "@/lib/i18n";
@@ -14,7 +14,7 @@ const pct = (p: number) => (p < 0.01 ? "" : `${Math.round(p * 100)}`);
 /** Ba khối tự tính của trang giải: mốc điểm cuối mùa, phân bố thứ hạng, và đội nào đang lên hay xuống theo Lucas Index. */
 export async function SeasonOutlook({ league, locale }: { league: League; locale: Locale }) {
   const text = summaryText(locale);
-  const [summary, ratings] = await Promise.all([getSeasonSummary(league.season_id), getRatings(league.teams.map((t) => t.id))]);
+  const [summary, ratings] = await Promise.all([getSeasonSummary(league.season_id), getRatings(league.teams.map((t) => t.id), ratingsSince(league))]);
   const team = (id: number) => league.teams.find((t) => t.id === id);
   const marks = summary ? thresholds(summary.rank_points, summary.slots, summary.playoff_rank) : [];
   const rows = summary ? rankRows(summary.team_ranks).filter((r) => team(r.team_id)) : [];
@@ -164,7 +164,7 @@ const latestRatings = (points: { team_id: number; as_of: string; rating: number 
 /** Dữ kiện và câu chữ của hồ sơ nhanh; dùng cho cả đoạn trên trang lẫn thẻ mô tả. */
 export async function teamProfile(league: League, teamId: number, locale: Locale) {
   const ids = league.teams.map((t) => t.id);
-  const [ratings, forecast, summary] = await Promise.all([getRatings(ids), getSeasonForecast(league.season_id), getSeasonSummary(league.season_id)]);
+  const [ratings, forecast, summary] = await Promise.all([getRatings(ids, ratingsSince(league)), getSeasonForecast(league.season_id), getSeasonSummary(league.season_id)]);
   const row = standings(league.teams, league.matches, league.tiebreakers).find((r) => r.team_id === teamId)!;
   const schedule = schedules(league.matches, latestRatings(ratings)).find((s) => s.team_id === teamId) ?? null;
   const odds = forecast?.teams.find((t) => t.team_id === teamId) ?? null;

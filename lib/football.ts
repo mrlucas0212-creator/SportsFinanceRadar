@@ -349,9 +349,18 @@ export const getSeasonSummary = cache(async (seasonId: number): Promise<SeasonSu
 });
 
 /** Lịch sử Lucas Index của các đội, mới nhất trước khi cắt: quá 1.000 dòng thì mất phần cũ, không mất phần mới. */
-export const getRatings = cache(async (teamIds: readonly number[]): Promise<RatingPoint[]> => {
+/** Mốc đủ cho mức đổi 28 ngày của cả giải, tính từ trận đã xong gần nhất (không đọc đồng hồ). */
+export const ratingsSince = (league: Pick<League, "matches">): string | undefined => {
+  const last = league.matches.filter((m) => m.status === "finished").map((m) => Date.parse(m.kickoff_at)).sort((a, b) => b - a)[0];
+  return last === undefined ? undefined : new Date(last - 40 * 86_400_000).toISOString();
+};
+
+export const getRatings = cache(async (teamIds: readonly number[], since?: string): Promise<RatingPoint[]> => {
   if (!db || teamIds.length === 0) return [];
-  const { data, error } = await db.from("ratings").select("team_id,as_of,rating,rank_in_competition").in("team_id", [...teamIds]).order("as_of", { ascending: false }).limit(1000);
+  let query = db.from("ratings").select("team_id,as_of,rating,rank_in_competition").in("team_id", [...teamIds]);
+  // Cả giải thì chỉ hỏi khoảng cần dùng: 20 đội, mỗi lần mô phỏng một điểm, 1.000 dòng chỉ là 50 lần gần nhất.
+  if (since) query = query.gte("as_of", since);
+  const { data, error } = await query.order("as_of", { ascending: false }).limit(1000);
   if (error) fail("Lucas Index", error.message);
   return data.toReversed().map((r) => ({ team_id: Number(r.team_id), as_of: String(r.as_of), rating: Number(r.rating), rank: r.rank_in_competition === null ? null : Number(r.rank_in_competition) }));
 });

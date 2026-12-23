@@ -19,6 +19,8 @@ export type DbMatch = {
   away_team_id: number;
   home_score: number | null;
   away_score: number | null;
+  /** `extra.score_90`: tỉ số sau 90 phút, khác tỉ số cuối khi trận có hiệp phụ. */
+  extra?: { score_90?: { home: number; away: number } | null } | null;
 };
 export type PredictionRow = {
   match_id: number;
@@ -97,8 +99,9 @@ export function currentSeason(all: DbMatch[]): SeasonHistory {
     team_ids: [...new Set(all.flatMap((m) => [m.home_team_id, m.away_team_id]))],
     start: all.map((m) => m.kickoff_at).sort()[0]!,
     matches: all.flatMap((m) =>
+      // Mô hình học theo tỉ số 90 phút, như các mùa cũ đọc từ nhà cung cấp (`score_90`).
       m.status === "finished" && m.home_score !== null && m.away_score !== null
-        ? [{ match_id: m.id, kickoff_at: m.kickoff_at, home_team_id: m.home_team_id, away_team_id: m.away_team_id, home_score: m.home_score, away_score: m.away_score, neutral: false }]
+        ? [{ match_id: m.id, kickoff_at: m.kickoff_at, home_team_id: m.home_team_id, away_team_id: m.away_team_id, home_score: m.extra?.score_90?.home ?? m.home_score, away_score: m.extra?.score_90?.away ?? m.away_score, neutral: false }]
         : [],
     ),
   };
