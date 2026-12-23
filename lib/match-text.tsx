@@ -21,6 +21,8 @@ type MatchText = {
   strengthNote: string;
   meetings: string;
   noMeetings: string;
+  compare: { title: string; rows: Record<"ppg" | "venue_ppg" | "scored" | "conceded" | "clean" | "blank", string>; lowBetter: string; note: string; read: (label: string, home: string, a: string, away: string, b: string) => string };
+  recent: { title: (team: string) => string; home: string; away: string };
   past: {
     title: (season: string) => string;
     record: (n: number, names: { home: string; away: string }, w: number, d: number, l: number, gf: number, ga: number) => string;
@@ -80,6 +82,14 @@ const TEXT: Record<Locale, MatchText> = {
     strengthNote: "Sức công và thủng lưới là số bàn đã chỉnh theo độ mạnh của đối thủ và sân nhà: 100% là đội trung bình của giải; sức công càng cao càng tốt, thủng lưới càng thấp càng tốt. Lucas Sport tính từ tỉ số các trận trước trận này.",
     meetings: "Đã gặp nhau mùa này",
     noMeetings: "Hai đội chưa gặp nhau mùa này.",
+    compare: {
+      title: "So sánh hai đội mùa này",
+      rows: { ppg: "Điểm mỗi trận", venue_ppg: "Điểm mỗi trận: chủ nhà ở sân nhà, khách ở sân khách", scored: "Bàn ghi mỗi trận", conceded: "Bàn thủng mỗi trận", clean: "Tỉ lệ trận giữ sạch lưới", blank: "Tỉ lệ trận không ghi bàn" },
+      lowBetter: "thấp hơn là tốt",
+      note: "Thanh dài hơn là số lớn hơn, mỗi dòng có thang riêng. Số in đậm là bên tốt hơn ở dòng đó. Tính từ tỉ số các trận của mùa này đã xong trước giờ bóng lăn.",
+      read: (label, home, a, away, b) => `${label}: ${home} ${a}, ${away} ${b}`,
+    },
+    recent: { title: (t) => `5 trận gần nhất của ${t}`, home: "sân nhà", away: "sân khách" },
     past: {
       title: (season) => `Đối đầu ở giải từ mùa ${season}`,
       record: (n, names, w, d, l, gf, ga) => `${n} lần gặp: ${names.home} thắng ${w}, hoà ${d}, ${names.away} thắng ${l}; tổng tỉ số ${gf}–${ga}.`,
@@ -150,6 +160,14 @@ const TEXT: Record<Locale, MatchText> = {
     strengthNote: "Attack and conceding are goals adjusted for opponent strength and home advantage: 100% is the league's average team; higher attack is better, lower conceding is better. Calculated by Lucas Sport from scores before this match.",
     meetings: "Already met this season",
     noMeetings: "The teams have not met this season.",
+    compare: {
+      title: "The two sides this season",
+      rows: { ppg: "Points per match", venue_ppg: "Points per match: hosts at home, visitors away", scored: "Goals scored per match", conceded: "Goals conceded per match", clean: "Share of matches with a clean sheet", blank: "Share of matches without scoring" },
+      lowBetter: "lower is better",
+      note: "A longer bar is a bigger number; each row has its own scale. The bold figure is the better side on that row. From this season's scores before kick-off.",
+      read: (label, home, a, away, b) => `${label}: ${home} ${a}, ${away} ${b}`,
+    },
+    recent: { title: (t) => `${t}: last 5 matches`, home: "home", away: "away" },
     past: {
       title: (season) => `League meetings since ${season}`,
       record: (n, names, w, d, l, gf, ga) => `${n} ${n === 1 ? "meeting" : "meetings"}: ${names.home} won ${w}, ${d} drawn, ${names.away} won ${l}; aggregate score ${gf}–${ga}.`,
