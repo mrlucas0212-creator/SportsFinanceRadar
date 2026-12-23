@@ -10,17 +10,18 @@ const facts = (over: Partial<LeagueFacts> = {}): LeagueFacts => ({
   climber: { name: "C", from: 9, to: 4 }, faller: { name: "D", from: 6, to: 12 }, attack: "A", defence: "B", scorer: { name: "Người Một", team: "A", goals: 15 }, ...over,
 });
 
-test("đủ dữ kiện: tám câu theo thứ tự", () => {
+test("đủ dữ kiện: dài nhất sáu câu, hai câu đội lên và tụt nhường chỗ trước", () => {
   assert.deepEqual(leagueStory("vi", facts()), [
     "A dẫn đầu với 37 điểm sau 16 trận, hơn B 3 điểm.",
     "Mô phỏng cả mùa cho đội này 62% khả năng vô địch.",
     "Ở cuối bảng, X đứng thứ 18 với 11 điểm, kém vị trí an toàn của Y 3 điểm.",
     "Trong 5 trận gần nhất, C lấy nhiều điểm nhất (13), X ít nhất (1).",
-    "C lên nhiều nhất trong 5 trận qua, từ hạng 9 lên hạng 4.",
-    "D tụt sâu nhất, từ hạng 6 xuống hạng 12.",
     "Tính theo bàn thắng đã chỉnh theo đối thủ, hàng công mạnh nhất là A, hàng thủ chắc nhất là B.",
     "Người Một (A) dẫn đầu danh sách ghi bàn với 15 bàn.",
   ]);
+  // Còn chỗ thì đội lên nhiều nhất được nói trước đội tụt.
+  const roomy = leagueStory("vi", facts({ favourite: null, hot: null, cold: null }));
+  assert.deepEqual([roomy.length, roomy[2], roomy[3]], [6, "C lên nhiều nhất trong 5 trận qua, từ hạng 9 lên hạng 4.", "D tụt sâu nhất, từ hạng 6 xuống hạng 12."]);
 });
 
 test("các nhánh: bằng điểm, mô phỏng nghiêng về đội khác, một đội giữ cả công lẫn thủ, tiếng Anh", () => {
