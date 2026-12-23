@@ -1,11 +1,11 @@
 import { hashInputs, type Json } from "../../packages/engine/core/result.ts";
 import type { RatedMatch } from "../../packages/engine/index/lucas-index.ts";
-import { forecastMatch, outcomeFrequencies, parseMatchModelParams, rateSeasons, type ModelReasons, type SeasonHistory } from "../../packages/engine/match/predict.ts";
+import { forecastMatch, outcomeFrequencies, parseMatchModelParams, rateSeasons, rateTogether, type ModelReasons, type SeasonHistory } from "../../packages/engine/match/predict.ts";
 import { parseDate } from "../../packages/mystic/sports/athletes.ts";
 import { localDate, matchReading, type MysticReasons, type SquadMember } from "../../packages/mystic/sports/match-reading.ts";
 import { ProviderBlocked } from "../ingest/api-football/client.ts";
 import type { createFootballDataOrg } from "../ingest/football-data-org/client.ts";
-import { MODELLED, type Competition } from "./ingest-football.ts";
+import { COMPETITIONS, MODELLED, type Competition } from "./ingest-football.ts";
 import type { JobStore } from "./ingest-finance.ts";
 
 export type DbMatch = {
@@ -34,7 +34,8 @@ export type PredictStore = JobStore & {
   /** Mã đội của nguồn → mã đội Lucas. */
   teamKeys(source: string): Promise<Map<string, number>>;
   locked(matchIds: number[]): Promise<{ match_id: number; source: string }[]>;
-  primaryModel(engine: "match"): Promise<{ id: number; version: string; params: Json } | null>;
+  /** `backtest.cup` có thì mô hình đã được kiểm trên trận cúp liên giải. */
+  primaryModel(engine: "match"): Promise<{ id: number; version: string; params: Json; backtest?: Json } | null>;
   /** Cầu thủ đang có tên trong đội hình mùa này và có ngày sinh. */
   squads(seasonId: number): Promise<{ team_id: number; slug: string; name: string; born: string }[]>;
   /** Giờ khoá và mã băm do cơ sở dữ liệu đóng dấu; trận đã tới giờ đá thì bị từ chối. */
@@ -68,9 +69,10 @@ export async function loadPast(
   store: Pick<PredictStore, "teamKeys">,
   provider: PredictDeps["provider"],
   c: Competition,
+  /** Dùng chung giữa nhiều giải để một đội ngoài bảng đội của Lucas có cùng một mã ở mọi giải. */
+  outsiders = new Map<string, number>(),
 ): Promise<SeasonHistory[]> {
   const keys = await store.teamKeys(provider.name);
-  const outsiders = new Map<string, number>();
   const teamId = (key: string) => keys.get(key) ?? outsiders.get(key) ?? (outsiders.set(key, -(outsiders.size + 1)), outsiders.get(key)!);
   let nextId = -1;
   const seasons: SeasonHistory[] = [];
@@ -104,6 +106,25 @@ export async function loadSeasons(store: Pick<PredictStore, "teamKeys">, provide
   return [...(await loadPast(store, provider, c)), currentSeason(all)];
 }
 
+/** Kết quả kiểm lại cho cúp liên giải trong `backtest` của mô hình; không có thì chưa được khoá trận cúp. */
+export const cupBacktest = (backtest: Json | undefined): Json | null =>
+  backtest && typeof backtest === "object" && !Array.isArray(backtest) && backtest.cup && typeof backtest.cup === "object" ? backtest.cup : null;
+
+/** Lịch sử cho một giải cúp: các mùa cũ và mùa này của từng giải quốc nội, cùng các mùa cũ và mùa này của cúp. */
+export async function loadShared(store: Pick<PredictStore, "teamKeys" | "seasonId" | "matches">, provider: PredictDeps["provider"], c: Competition, all: DbMatch[], known: readonly Competition[] = COMPETITIONS): Promise<{ domestic: RatedMatch[]; cup: RatedMatch[]; leagues: number }> {
+  const outsiders = new Map<string, number>();
+  const domestic: RatedMatch[] = [];
+  const leagues = known.filter((l) => c.shared_with?.includes(l.code));
+  if (leagues.length !== c.shared_with?.length) throw new Error(`Giải ${c.code} cần các giải ${c.shared_with?.join(", ")}`);
+  for (const l of leagues) {
+    const seasonId = await store.seasonId(provider.name, l.key);
+    if (seasonId === null) throw new Error(`Chưa khai báo mùa ${l.key}`);
+    domestic.push(...(await loadPast(store, provider, l, outsiders)).flatMap((s) => s.matches), ...currentSeason(await store.matches(seasonId)).matches);
+  }
+  const cup = [...(await loadPast(store, provider, c, outsiders)).flatMap((s) => s.matches), ...currentSeason(all).matches];
+  return { domestic, cup, leagues: leagues.length };
+}
+
 /** Khoá dự đoán của mô hình và bài đọc ngày cho các trận sắp đá. Mỗi trận, mỗi nguồn chỉ khoá một lần. */
 export async function predictMatches(deps: PredictDeps): Promise<{ failures: string[]; warnings: string[] }> {
   const { store, provider, competitions = MODELLED, window_hours = 48, now = Date.now, log = console.log } = deps;
@@ -123,8 +144,11 @@ export async function predictMatches(deps: PredictDeps): Promise<{ failures: str
     if (due.length === 0) continue;
     const done = new Set((await store.locked(due.map((m) => m.id))).map((r) => `${r.match_id}:${r.source}`));
     const model = await store.primaryModel("match");
+    // Cúp liên giải: chỉ mô hình, và chỉ khi mô hình đã được kiểm trên trận cúp. Chưa kiểm thì im lặng bỏ qua.
+    const cup = Boolean(c.shared_with);
+    if (cup && !(model && cupBacktest(model.backtest))) continue;
     const forModel = model ? due.filter((m) => !done.has(`${m.id}:model`)) : [];
-    const forMystic = due.filter((m) => !done.has(`${m.id}:mystic`));
+    const forMystic = cup ? [] : due.filter((m) => !done.has(`${m.id}:mystic`));
     if (!model) warnings.push(`predict:${c.code}: chưa có mô hình trận bản chính, chỉ khoá bài đọc ngày`);
     if (forModel.length + forMystic.length === 0) continue;
 
@@ -132,13 +156,14 @@ export async function predictMatches(deps: PredictDeps): Promise<{ failures: str
     let records = 0;
     let failure: string | null = null;
     try {
-      const seasons = await loadSeasons(store, provider, c, all);
-      const played = seasons.flatMap((s) => s.matches);
+      const shared = cup ? await loadShared(store, provider, c, all) : null;
+      const seasons = shared ? [] : await loadSeasons(store, provider, c, all);
+      const played = shared ? [...shared.domestic, ...shared.cup] : seasons.flatMap((s) => s.matches);
       const rows: PredictionRow[] = [];
 
       if (model && forModel.length > 0) {
         const params = parseMatchModelParams(model.params);
-        const strength = rateSeasons(seasons, params);
+        const strength = shared ? rateTogether(shared.domestic, shared.cup, params, { team_ids: [...new Set(all.flatMap((m) => [m.home_team_id, m.away_team_id]))], as_of: new Date(at).toISOString() }) : rateSeasons(seasons, params);
         const history = await hashInputs(played.map((m) => [m.kickoff_at, m.home_team_id, m.away_team_id, m.home_score, m.away_score]));
         for (const m of forModel) {
           const f = forecastMatch(strength, m.home_team_id, m.away_team_id, params);
@@ -146,7 +171,8 @@ export async function predictMatches(deps: PredictDeps): Promise<{ failures: str
           const reasons: ModelReasons = {
             home: side(f.home), away: side(f.away),
             expected_goals: { home: Math.round(f.expected_goals.home * 100) / 100, away: Math.round(f.expected_goals.away * 100) / 100 },
-            history: { seasons: seasons.length, matches: played.length },
+            history: { seasons: shared ? c.history.length + 1 : seasons.length, matches: played.length },
+            ...(shared ? { shared: { leagues: shared.leagues, cup_matches: shared.cup.length } } : {}),
             inputs_hash: await hashInputs({ history, model: model.version, home: m.home_team_id, away: m.away_team_id }),
           };
           rows.push({ match_id: m.id, source: "model", model_version_id: model.id, ...shares(f), scoreline: f.scorelines.map((s) => ({ ...s, p: round6(s.p) })), reasons });

@@ -118,9 +118,9 @@ export function createPredictStore(url: string, serviceKey: string): PredictStor
       return data as { match_id: number; source: string }[];
     },
     async primaryModel(engine) {
-      const { data, error } = await db.from("model_versions").select("id,version,params").eq("engine", engine).eq("status", "primary").maybeSingle();
+      const { data, error } = await db.from("model_versions").select("id,version,params,backtest").eq("engine", engine).eq("status", "primary").maybeSingle();
       check("đọc phiên bản mô hình", error);
-      return data ? { id: Number(data.id), version: String(data.version), params: data.params as Json } : null;
+      return data ? { id: Number(data.id), version: String(data.version), params: data.params as Json, backtest: (data.backtest ?? undefined) as Json | undefined } : null;
     },
     async squads(seasonId) {
       const { data, error } = await db
