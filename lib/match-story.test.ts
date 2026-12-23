@@ -47,3 +47,15 @@ test("sau trận: kết quả, mô hình đã nói gì, hệ quả theo đúng n
   assert.deepEqual(draw, ["Everton and Sunderland drew 1–1.", "Before kick-off the model gave this result 30%.", "In the pre-match simulation, this result put Sunderland's chance of relegation at 39%."]);
   assert.equal(matchStory("vi", facts({ forecast: null, stake: null, result: { outcome: "draw", home_score: 0, away_score: 0 } })).length, 1);
 });
+
+test("đối đầu công–thủ và tỉ số dễ xảy ra nhất: chỉ nói chỗ lệch khi thật sự lệch", () => {
+  const even = matchStory("vi", facts({ stake: null, matchup: { home: { attack: 9, defence: 8 }, away: { attack: 11, defence: 10 }, size: 20 }, topScore: { home: 1, away: 1, p: 0.114 } }));
+  assert.ok(even.some((x) => x.includes("hàng công của Everton xếp thứ 9/20") && x.includes("hàng thủ thứ 10 của Sunderland")));
+  assert.ok(!even.some((x) => x.startsWith("Chỗ lệch")));
+  assert.ok(even.includes("Tỉ số mô hình cho là dễ xảy ra nhất là 1–1, nhưng cũng chỉ 11%."));
+  const gap = matchStory("en", facts({ matchup: { home: { attack: 12, defence: 18 }, away: { attack: 2, defence: 9 }, size: 20 } }));
+  assert.ok(gap.includes("The clearest mismatch: Sunderland's attack, 2nd of 20, against Everton's defence, 18th of 20."));
+  // Không có bản khoá thì không nói tỉ số; trận đã xong thì không nói đối đầu.
+  assert.ok(!matchStory("vi", facts({ forecast: null, topScore: { home: 1, away: 0, p: 0.1 } })).some((x) => x.includes("dễ xảy ra nhất")));
+  assert.ok(!matchStory("vi", facts({ result: { outcome: "home", home_score: 2, away_score: 0 }, matchup: { home: { attack: 1, defence: 1 }, away: { attack: 20, defence: 20 }, size: 20 } })).some((x) => x.includes("hàng công")));
+});

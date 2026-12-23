@@ -3,7 +3,7 @@ import { DEFAULT_LOCALE, LOCALES, type Locale } from "./i18n.ts";
 
 export type Venue = { name: string; capacity: number | null };
 /** `founded`: năm thành lập, khi đã nạp. */
-export type Team = { id: number; slug: string; name: string; short_name: string; venue?: Venue | null; founded?: number | null };
+export type Team = { id: number; slug: string; name: string; short_name: string; /** Mã ba chữ (ARS); chưa có thì dùng tên ngắn. */ code?: string | null; venue?: Venue | null; founded?: number | null };
 export type Match = {
   id: number;
   round: string | null;
