@@ -36,7 +36,7 @@ export function Tabs({ label, labels, children }: { label: string; labels: strin
 }
 
 export type RankPoint = { rank: number; read: string };
-export type RankZone = { from: number; to: number; label: string; tone: "up" | "down" };
+export type RankZone = { from: number; to: number; label: string; tone: "up" | "mid" | "down" };
 
 /** Hạng của một đội sau từng trận. Hạng 1 ở trên cùng. Trỏ hoặc dùng phím mũi tên để đọc từng trận. */
 export function RankChart({ points, size, zones = [], label, help, first, last }: { points: RankPoint[]; size: number; zones?: RankZone[]; label: string; help: string; first: string; last: string }) {
@@ -67,15 +67,16 @@ export function RankChart({ points, size, zones = [], label, help, first, last }
         <div className="min-w-0 flex-1">
           <div role="slider" tabIndex={0} aria-label={`${label}. ${help}`} aria-valuemin={0} aria-valuemax={points.length - 1} aria-valuenow={shown} aria-valuetext={points[shown]!.read}
             onPointerMove={onMove} onPointerDown={onMove} onPointerLeave={() => setActive(null)} onBlur={() => setActive(null)} onKeyDown={onKey} className="relative mx-1.5 my-1.5 h-48 touch-pan-y sm:h-56">
-            {/* Dải hạng theo điều lệ: nền nhạt có chữ, không chỉ dựa vào màu. Mỗi dải rộng thêm nửa hạng về hai phía. */}
-            {zones.map((z) => (
-              <div key={z.label} className={`absolute inset-x-0 flex items-center justify-end pr-1.5 text-xs ${z.tone === "up" ? "bg-[#257de0]/10" : "bg-[#f47230]/12"}`}
-                style={{ top: `${Math.max(-3, y(z.from - 0.5))}%`, bottom: `${Math.max(-3, 100 - y(z.to + 0.5))}%` }}>
-                <span className="rounded-sm bg-white/70 px-1 text-neutral-600">{z.label}</span>
-              </div>
-            ))}
+            {/* Vạch hạng vẽ trước để nhãn của dải nằm đè lên vạch, không bị vạch gạch ngang chữ. */}
             {ticks.map((t) => (
               <div key={t} className="absolute inset-x-0 h-px bg-neutral-200" style={{ top: `${y(t)}%` }} />
+            ))}
+            {/* Dải hạng theo điều lệ: nền nhạt có chữ, không chỉ dựa vào màu. Mỗi dải rộng thêm nửa hạng về hai phía. */}
+            {zones.map((z) => (
+              <div key={z.label} className={`absolute inset-x-0 flex items-center justify-end pr-1.5 text-xs ${z.tone === "up" ? "bg-[#257de0]/10" : z.tone === "mid" ? "bg-[#257de0]/5" : "bg-[#f47230]/12"}`}
+                style={{ top: `${Math.max(-3, y(z.from - 0.5))}%`, bottom: `${Math.max(-3, 100 - y(z.to + 0.5))}%` }}>
+                <span className="rounded-sm bg-white/85 px-1 text-neutral-600">{z.label}</span>
+              </div>
             ))}
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden className="absolute inset-0 h-full w-full overflow-visible">
               <path d={points.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(2)} ${y(p.rank).toFixed(2)}`).join("")} fill="none" stroke="#171717" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />

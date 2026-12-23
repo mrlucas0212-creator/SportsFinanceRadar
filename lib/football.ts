@@ -4,6 +4,7 @@ import { db, fail } from "./db";
 import type { ModelReasons } from "@/packages/engine/match/predict";
 import type { MysticReasons } from "@/packages/mystic/sports/match-reading";
 import type { Match, Team } from "./football-view";
+import { conferenceByLeagueCup, parseEuropePlaces, type EuropePlace } from "./europe-places";
 import { TIEBREAKERS, type Tiebreaker } from "../packages/engine/rules/league";
 import { DEFAULT_LEAGUE, LEAGUES, type LeagueKey } from "./leagues";
 import type { Expectation, Total } from "./scoreboard-view";
@@ -19,7 +20,7 @@ import type { PastResult } from "./match-view.ts";
 import type { PastSeason, ScorerRow } from "./scorers-view";
 export type SquadPlayer = { slug: string; name: string; born: string | null; minor_age: number | null; position: Position | null };
 /** `tiebreakers`: thứ tự khi bằng điểm theo điều lệ đã khai báo; null khi mùa chưa có điều lệ. */
-export type League = { key: LeagueKey; season_id: number; season: string; teams: Team[]; matches: Match[]; attribution: string; tiebreakers: Tiebreaker[] | null; /** Các nhóm hạng theo điều lệ (vô địch, top 4, xuống hạng); rỗng khi mùa chưa có điều lệ. */ zones: { key: string; from: number; to: number }[] };
+export type League = { key: LeagueKey; season_id: number; season: string; teams: Team[]; matches: Match[]; attribution: string; tiebreakers: Tiebreaker[] | null; /** Các nhóm hạng theo điều lệ (vô địch, top 4, xuống hạng); rỗng khi mùa chưa có điều lệ. */ zones: { key: string; from: number; to: number }[]; /** Suất Europa League, Conference League theo bảng phân suất của UEFA; rỗng khi chưa khai báo. */ europe: EuropePlace[]; conference_by_league_cup: boolean };
 export type PlayerRow = SquadPlayer & { born_source: string | null; team: Team | null; attribution: string };
 
 type TeamCols = { id: number; slug_en: string; name_en: string; short_name: string | null; code?: string | null; founded_on: string | null; venue: { name: string; capacity: number | null } | null };
@@ -59,6 +60,8 @@ export const getLeague = cache(async (key: LeagueKey = DEFAULT_LEAGUE): Promise<
     key,
     tiebreakers: Array.isArray(order) ? order.filter((v): v is Tiebreaker => TIEBREAKERS.some((known) => known === v)) : null,
     zones,
+    europe: parseEuropePlaces(season.data.rules),
+    conference_by_league_cup: conferenceByLeagueCup(season.data.rules),
     season_id: Number(season.data.id),
     season: String(season.data.label),
     teams: teams.data.map((t) => ({ id: Number(t.id), slug: String(t.slug_en), name: String(t.name_en), short_name: String(t.short_name ?? t.name_en), code: t.code ?? null, founded: t.founded_on ? Number(String(t.founded_on).slice(0, 4)) : null, venue: t.venue ? { name: String(t.venue.name), capacity: t.venue.capacity } : null })),
