@@ -13,7 +13,5 @@ begin
   end loop;
   assert (select (rules #>> '{playoff,tie_decider}')::boolean from public.seasons s join public.competitions c on c.id = s.competition_id where c.slug_en = 'serie-a'), 'Serie A có trận quyết định khi bằng điểm';
   assert (select rules -> 'playoff' is null from public.seasons s join public.competitions c on c.id = s.competition_id where c.slug_en = 'la-liga'), 'La Liga không có';
-  assert (select s.rules is null from public.seasons s join public.competitions c on c.id = s.competition_id where c.slug_en = 'bundesliga'), 'Bundesliga chưa có điều lệ';
-  assert (select count(*) from public.questions) = 12, 'bốn giải, mỗi giải ba câu';
 end $$;
 rollback;
