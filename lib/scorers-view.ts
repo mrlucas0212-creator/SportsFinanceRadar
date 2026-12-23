@@ -37,3 +37,32 @@ export function goalsByTeam(matches: { status: string; home_team_id: number; awa
   }
   return out;
 }
+
+export type PastSeason = { slug: string; played: number; goals: number };
+
+/** Gộp số mùa trước theo cầu thủ: người đổi giải giữa mùa có hai dòng thì cộng lại. */
+export function pastBySlug(rows: PastSeason[]): Map<string, { played: number; goals: number }> {
+  const out = new Map<string, { played: number; goals: number }>();
+  for (const r of rows) {
+    const old = out.get(r.slug) ?? { played: 0, goals: 0 };
+    out.set(r.slug, { played: old.played + r.played, goals: old.goals + r.goals });
+  }
+  return out;
+}
+
+export type GoalPoint = { date: string; played: number; goals: number };
+
+/**
+ * Đường bàn thắng tích luỹ của một cầu thủ, dựng từ các lần chụp của bảng chỉ-thêm: mỗi ngày giữ lần chụp cuối, bỏ ngày không đổi gì.
+ * Nguồn không cho bàn theo từng trận nên đường này chỉ có từ ngày bắt đầu chụp. `ready`: đủ dày để vẽ (từ bốn mốc trở lên).
+ */
+export function goalTimeline(snapshots: { recorded_at: string; played: number; goals: number }[]): { points: GoalPoint[]; ready: boolean } {
+  const byDay = new Map<string, GoalPoint>();
+  for (const s of [...snapshots].sort((a, b) => a.recorded_at.localeCompare(b.recorded_at))) byDay.set(s.recorded_at.slice(0, 10), { date: s.recorded_at.slice(0, 10), played: s.played, goals: s.goals });
+  const points: GoalPoint[] = [];
+  for (const p of byDay.values()) {
+    const last = points.at(-1);
+    if (!last || last.goals !== p.goals || last.played !== p.played) points.push(p);
+  }
+  return { points, ready: points.length >= 4 };
+}

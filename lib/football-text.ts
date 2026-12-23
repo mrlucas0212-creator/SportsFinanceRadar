@@ -39,7 +39,7 @@ type FootballText = {
   strength: { title: string; teamTitle: string; help: string; axisX: [string, string]; axisY: [string, string]; corners: [string, string, string, string];
     read: (name: string, attack: number, concede: number, attackRank: number, defenceRank: number, size: number) => string;
     table: string; team: string; attack: string; defence: string; note: (matches: number, home: string, away: string) => string };
-  scorers: { title: string; teamTitle: string; player: string; team: string; goals: string; played: string; perMatch: string; share: string; shareHelp: string;
+  scorers: { title: string; teamTitle: string; player: string; team: string; goals: string; played: string; perMatch: string; share: string; shareHelp: string; last: (season: string) => string; lastHelp: string; lastCell: (goals: number, played: number) => string;
     bar: (goals: number, penalties: number | null) => string; penaltyKey: string; note: (date: string) => string; more: (n: number) => string };
   ages: (mean: string, count: number, youngest: string, youngestAge: number, oldest: string, oldestAge: number) => string;
   positions: Record<Position | "unknown", string>;
@@ -98,7 +98,7 @@ const TEXT: Record<Locale, FootballText> = {
       read: (name, a, c, ar, dr, n) => `${name}: ${pctWord(a, "ghi nhiều hơn", "ghi ít hơn", "ghi bàn ngang")} đội trung bình${pctTail(a)} (công hạng ${ar}/${n}), ${pctWord(c, "thủng nhiều hơn", "thủng ít hơn", "thủng lưới ngang mức trung bình")}${pctTail(c)} (thủ hạng ${dr}/${n}).`,
       table: "Xem số của mọi đội", team: "Đội", attack: "Sức công", defence: "Thủng lưới",
       note: (m, h, a) => `Lucas Sport tính từ tỉ số ${m} trận đã xong: mỗi con số đã chỉnh theo độ mạnh của đối thủ và lợi thế sân nhà (chủ nhà ghi trung bình ${h} bàn, khách ${a}). 100% là đội trung bình của giải. Đầu mùa ít trận nên con số được kéo về mức trung bình; nó tả những gì đã xảy ra, chưa tính may rủi trong dứt điểm.` },
-    scorers: { title: "Ghi bàn", teamTitle: "Ai ghi bàn cho đội", player: "Cầu thủ", team: "Đội", goals: "Bàn", played: "Trận", perMatch: "Bàn mỗi trận", share: "Phần bàn của đội",
+    scorers: { title: "Ghi bàn", teamTitle: "Ai ghi bàn cho đội", player: "Cầu thủ", team: "Đội", goals: "Bàn", played: "Trận", perMatch: "Bàn mỗi trận", share: "Phần bàn của đội", last: (s) => `Mùa ${s}`, lastHelp: "số bàn và số trận ở giải vô địch quốc gia mùa trước, trong năm giải Lucas Sport theo dõi. Trống: cầu thủ không có tên trong danh sách ghi bàn mùa đó.", lastCell: (g, p) => `${g} bàn, ${p} trận`,
       shareHelp: "trong các bàn đội đã ghi mùa này, bao nhiêu phần là của cầu thủ này. Số càng cao, đội càng dựa vào một người.",
       bar: (g, p) => (p ? `${g} bàn, trong đó ${p} từ phạt đền` : `${g} bàn`), penaltyKey: "Phần nhạt là bàn từ chấm phạt đền.",
       note: (d) => `Số bàn và số trận theo football-data.org, cập nhật ${d}. Bàn mỗi trận và phần bàn của đội do Lucas Sport tính; số trận tính cả lần vào sân từ ghế dự bị nên bàn mỗi trận thiệt cho người hay đá dự bị.`,
@@ -158,7 +158,7 @@ const TEXT: Record<Locale, FootballText> = {
       read: (name, a, c, ar, dr, n) => `${name}: ${pctWord(a, "scores", "scores", "scores about as much as")}${pctTailEn(a)} the average side (attack ranked ${ar} of ${n}), ${pctWord(c, "concedes", "concedes", "concedes about as much as the average")}${pctTailEn(c, false)} (defence ranked ${dr} of ${n}).`,
       table: "Show every team's figures", team: "Team", attack: "Attack", defence: "Goals conceded",
       note: (m, h, a) => `Calculated by Lucas Sport from the scores of ${m} finished matches: each figure is adjusted for opponent strength and home advantage (home sides average ${h} goals, away sides ${a}). 100% is the league's average team. Early in the season figures are pulled towards the average; they describe what has happened and do not separate skill from finishing luck.` },
-    scorers: { title: "Top scorers", teamTitle: "Who scores for the team", player: "Player", team: "Team", goals: "Goals", played: "Played", perMatch: "Goals per match", share: "Share of team goals",
+    scorers: { title: "Top scorers", teamTitle: "Who scores for the team", player: "Player", team: "Team", goals: "Goals", played: "Played", perMatch: "Goals per match", share: "Share of team goals", last: (s) => `${s} season`, lastHelp: "league goals and appearances last season, across the five leagues Lucas Sport follows. Blank: the player was not on that season's scoring list.", lastCell: (g, p) => `${g} in ${p}`,
       shareHelp: "of all the goals the team has scored this season, the part scored by this player. The higher it is, the more the team leans on one person.",
       bar: (g, p) => (p ? `${g} goals, ${p} of them penalties` : `${g} goals`), penaltyKey: "The lighter part is goals from the penalty spot.",
       note: (d) => `Goals and appearances from football-data.org, updated ${d}. Goals per match and share of team goals are calculated by Lucas Sport; appearances include substitute appearances, so goals per match undersells players who often come off the bench.`,
