@@ -1,3 +1,4 @@
+import { scoreGrid } from "@/lib/score-grid";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -295,6 +296,7 @@ function Model({ forecast, names, locale, trust }: { forecast: ModelPrediction; 
         <li>{text.reasonScores(scores)}</li>
         <li>{text.reasonHistory(r.history.seasons, r.history.matches)}</li>
       </ul>
+      <ScoreGridView forecast={forecast} names={names} locale={locale} />
       {trust && (
         <p className="mt-4 max-w-3xl">
           {trust}{" "}
@@ -305,6 +307,57 @@ function Model({ forecast, names, locale, trust }: { forecast: ModelPrediction; 
       )}
       <Locked at={forecast.locked_at} hash={forecast.content_hash} locale={locale} />
     </>
+  );
+}
+
+/** Bảng tỉ số dạng ô màu: một sắc, đậm dần theo xác suất. Số nằm trong ô nên không cần đọc màu mới hiểu. */
+function ScoreGridView({ forecast, names, locale }: { forecast: ModelPrediction; names: Names; locale: Locale }) {
+  const text = matchText(locale).grid;
+  const grid = scoreGrid({ p_draw: forecast.p_draw, expected: forecast.reasons.expected_goals, scoreline: forecast.scoreline });
+  if (!grid) return null;
+  const top = grid.cells[grid.best.home]![grid.best.away]!;
+  const pct = (v: number) => (v < 0.005 ? "<1" : String(Math.round(v * 100)));
+  const goals = Array.from({ length: grid.max + 1 }, (_, i) => i);
+  return (
+    <div className="mt-8">
+      <h3 className="font-bold">{text.title}</h3>
+      <p className="mt-1 max-w-3xl text-sm text-neutral-600">{text.caption(names.home, names.away)}</p>
+      <div className="mt-3 overflow-x-auto">
+        <table className="border-separate border-spacing-0.5 text-center tabular-nums">
+          <thead>
+            <tr>
+              <td />
+              <th scope="colgroup" colSpan={grid.max + 1} className="pb-1 text-left text-sm font-semibold">{names.away} →</th>
+            </tr>
+            <tr>
+              <th scope="col" className="pr-2 text-left text-sm font-semibold">{names.home} ↓</th>
+              {goals.map((a) => <th key={a} scope="col" className="w-11 pb-1 text-sm font-semibold sm:w-14">{a}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {goals.map((h) => (
+              <tr key={h}>
+                <th scope="row" className="pr-2 text-right text-sm font-semibold">{h}</th>
+                {goals.map((a) => {
+                  const v = grid.cells[h]![a]!;
+                  const strength = v / top;
+                  // Hai đoạn thang: ô nhạt giữ chữ đen, ô đậm giữ chữ trắng, không có ô xám vừa làm chữ khó đọc.
+                  const best = h === grid.best.home && a === grid.best.away;
+                  return (
+                    <td key={a} title={text.cell(names.home, h, names.away, a, `${pct(v)}%`)}
+                      className={`h-10 w-11 rounded-sm text-sm sm:h-11 sm:w-14 ${strength >= 0.6 ? "text-white" : "text-neutral-900"} ${best ? "font-bold outline outline-2 outline-offset-1 outline-neutral-900" : ""}`}
+                      style={{ backgroundColor: `rgba(23, 23, 23, ${(strength >= 0.6 ? 0.6 + 0.36 * strength : 0.04 + 0.65 * strength).toFixed(3)})` }}>
+                      {pct(v)}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-3 max-w-3xl text-sm text-neutral-600">{text.note(grid.beyond < 0.005 ? (locale === "vi" ? "dưới 1%" : "under 1%") : `${Math.round(grid.beyond * 100)}%`)}</p>
+    </div>
   );
 }
 

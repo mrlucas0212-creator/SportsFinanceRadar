@@ -24,6 +24,7 @@ type MatchText = {
   reasonIndex: (n: Names, home: { rating: number; sd: number }, away: { rating: number; sd: number }) => string;
   reasonGoals: (n: Names, home: string, away: string) => string;
   reasonScores: (list: string) => string;
+  grid: { title: string; caption: (home: string, away: string) => string; cell: (home: string, h: number, away: string, a: number, pct: string) => string; note: (beyond: string) => string };
   reasonHistory: (seasons: number, matches: number) => string;
   trust: (b: Backtest) => string;
   notAdvice: string;
@@ -75,6 +76,12 @@ const TEXT: Record<Locale, MatchText> = {
       `; ${n.home} được cộng thêm lợi thế sân nhà.`,
     reasonGoals: (n, h, a) => `Số bàn kỳ vọng: ${n.home} ${h}, ${n.away} ${a}.`,
     reasonScores: (list) => `Ba tỉ số dễ xảy ra nhất: ${list}.`,
+    grid: {
+      title: "Mọi tỉ số, theo mô hình",
+      caption: (h, a) => `Hàng là số bàn của ${h}, cột là số bàn của ${a}. Ô càng đậm, tỉ số càng dễ xảy ra.`,
+      cell: (home, h, away, a, pct) => `${home} ${h}–${a} ${away}: ${pct}`,
+      note: (b) => `Số trong ô là phần trăm, làm tròn. Ô viền đậm là tỉ số dễ xảy ra nhất. Các tỉ số có đội ghi từ 6 bàn chiếm ${b} còn lại. Bảng tính từ đúng bản dự đoán đã khoá ở trên, không tính lại sau giờ bóng lăn.`,
+    },
     reasonHistory: (s, m) => `Tính từ ${whole(m, "vi")} trận của ${s} mùa gần nhất, gồm cả mùa này.`,
     trust: (b) =>
       `Độ tin cậy: trên ${whole(b.matches, "vi")} trận ${b.competition} của các mùa ${b.seasons}, mô hình chọn đúng kết quả ${pct(b.accuracy, "vi")} số trận, ` +
@@ -129,6 +136,12 @@ const TEXT: Record<Locale, MatchText> = {
       `; ${n.home} also get home advantage.`,
     reasonGoals: (n, h, a) => `Expected goals: ${n.home} ${h}, ${n.away} ${a}.`,
     reasonScores: (list) => `The three most likely scores: ${list}.`,
+    grid: {
+      title: "Every scoreline, according to the model",
+      caption: (h, a) => `Rows are goals for ${h}, columns are goals for ${a}. The darker the cell, the more likely the score.`,
+      cell: (home, h, away, a, pct) => `${home} ${h}–${a} ${away}: ${pct}`,
+      note: (b) => `Figures are rounded percentages. The outlined cell is the most likely score. Scores where a side gets six or more make up the remaining ${b}. The grid comes from the same locked prediction shown above and is not recalculated after kick-off.`,
+    },
     reasonHistory: (s, m) => `Built from ${whole(m, "en")} matches across the last ${s} seasons, this one included.`,
     trust: (b) =>
       `How far to trust it: over ${whole(b.matches, "en")} ${b.competition} matches in ${b.seasons}, the model picked the right result ${pct(b.accuracy, "en")} of the time, ` +
