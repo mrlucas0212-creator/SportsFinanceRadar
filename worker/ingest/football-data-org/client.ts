@@ -16,7 +16,13 @@ export type FootballDataOrgOptions = {
   /** Hàm chờ tới lượt. Mọi lời gọi của một khoá phải dùng chung một hàm. */
   acquire: () => Promise<void>;
   fetch?: typeof fetch;
+  /** Chờ chừng ấy mili giây; kiểm thử thay bằng hàm không chờ. */
+  sleep?: (ms: number) => Promise<void>;
 };
+
+/** Quá hạn mức (429): chờ rồi gọi lại, nhiều nhất chừng này lần trong một lượt chạy. Hạn mức tính theo phút nên chờ một phút là đủ. */
+export const MAX_RATE_WAITS = 3;
+const RATE_WAIT_MS = 61_000;
 
 /**
  * Trong một lượt chạy, mỗi (giải, mùa) chỉ hỏi nguồn một lần: ba việc (khoá dự đoán, dự báo mùa, xác suất tính lại)
@@ -39,15 +45,25 @@ export function rememberSeasons<P extends { matchesBySeason(competition: string,
   } as P;
 }
 
-export function createFootballDataOrg({ api_key, acquire, fetch: doFetch = fetch }: FootballDataOrgOptions) {
+export function createFootballDataOrg({ api_key, acquire, fetch: doFetch = fetch, sleep = (ms) => new Promise((done) => setTimeout(done, ms)) }: FootballDataOrgOptions) {
   if (!api_key) throw new Error("Thiếu khoá football-data.org");
   let blocked: ProviderBlocked | null = null;
+  let rateWaits = 0;
 
   async function call<K extends string, T>(endpoint: string, params: Record<string, string>, key: K): Promise<{ raw: unknown; items: T[] }> {
     if (blocked) throw blocked;
     await acquire();
     if (blocked) throw blocked;
-    const res = await doFetch(`${BASE}/${endpoint}?${new URLSearchParams(params)}`, { headers: { "X-Auth-Token": api_key }, signal: AbortSignal.timeout(30_000) });
+    const ask = () => doFetch(`${BASE}/${endpoint}?${new URLSearchParams(params)}`, { headers: { "X-Auth-Token": api_key }, signal: AbortSignal.timeout(30_000) });
+    let res = await ask();
+    // Khoá còn dùng ở nơi khác (một lượt chạy tay, một lượt nạp trùng giờ) thì hạn mức phút có thể hết dù ta đã tự giãn.
+    if (res.status === 429 && rateWaits < MAX_RATE_WAITS) {
+      rateWaits += 1;
+      const hinted = Number(res.headers.get("retry-after"));
+      await sleep(Number.isFinite(hinted) && hinted > 0 ? Math.min(hinted * 1000 + 1000, RATE_WAIT_MS) : RATE_WAIT_MS);
+      if (blocked) throw blocked;
+      res = await ask();
+    }
     if ([401, 403, 429].includes(res.status)) throw (blocked = new ProviderBlocked(`football-data.org trả ${res.status}`));
     if (!res.ok) throw new Error(`football-data.org trả ${res.status}`);
     const raw = (await res.json()) as Record<K, unknown>;

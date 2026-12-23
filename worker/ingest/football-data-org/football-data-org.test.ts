@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ProviderBlocked } from "../api-football/client.ts";
-import { createFootballDataOrg } from "./client.ts";
+import { createFootballDataOrg, MAX_RATE_WAITS } from "./client.ts";
 import { mapMatch, mapSquad, type FdoMatch } from "./map.ts";
 
 // Con số và tên giả; chỉ hình dạng giống phản hồi thật.
@@ -68,4 +68,28 @@ test("gọi đúng địa chỉ, qua cửa giới hạn; bị từ chối thì k
   const before = calls.length;
   await assert.rejects(refused.matchesBySeason("PL", "2026"), ProviderBlocked);
   assert.equal(calls.length, before);
+});
+
+test("quá hạn mức phút: chờ rồi gọi lại, có giới hạn số lần chờ", async () => {
+  const slept: number[] = [];
+  let answers: number[] = [];
+  let asked = 0;
+  const provider = createFootballDataOrg({
+    api_key: "khoa-thu", acquire: async () => {}, sleep: async (ms) => { slept.push(ms); },
+    fetch: (async () => {
+      asked += 1;
+      const status = answers.shift() ?? 200;
+      return new Response(JSON.stringify({ matches: [] }), { status, headers: status === 429 ? { "retry-after": "20" } : {} });
+    }) as unknown as typeof fetch,
+  });
+  answers = [429, 200];
+  assert.equal((await provider.matchesBySeason("PD", "2025")).data.length, 0);
+  assert.deepEqual(slept, [21_000]);
+  assert.equal(asked, 2);
+  // Chờ rồi vẫn bị từ chối: dừng hẳn nguồn này trong lượt chạy, không gọi thêm.
+  answers = [429, 429];
+  await assert.rejects(provider.matchesBySeason("SA", "2025"), ProviderBlocked);
+  await assert.rejects(provider.matchesBySeason("BL1", "2025"), ProviderBlocked);
+  assert.equal(asked, 4);
+  assert.ok(MAX_RATE_WAITS <= 3, "ba lần chờ là tối đa ba phút, vẫn trong hạn 30 phút của lượt nạp");
 });
