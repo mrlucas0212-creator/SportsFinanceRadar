@@ -1,0 +1,65 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { realRate } from "../packages/engine/finance/derived.ts";
+import { yearOnYear, type Indicator, type Point } from "./indicator-view.ts";
+
+/**
+ * Đọc chỉ số từ cơ sở dữ liệu và dựng các chuỗi hiển thị. Tách khỏi `indicators.ts` để việc vẽ thẻ ảnh lúc dựng trang
+ * (chạy bằng Node, ngoài Next.js) dùng chung đúng một cách đọc với trang.
+ */
+/** sample: số bịa có nhãn; snapshot: số thật chụp một lần để xem thử; live: từ cơ sở dữ liệu. */
+/** `derived` = chỉ số Lucas Sport tự tính từ các chuỗi khác; khi đó `sources` liệt kê các nguồn gốc. */
+export type IndicatorData = { indicator: Indicator; points: Point[]; fetched_at: string; mode: "sample" | "snapshot" | "live"; derived?: { sources: Indicator["source"][] } };
+export type Raw = Omit<IndicatorData, "mode">;
+
+const ROWS = 400; // đủ hơn một năm dữ liệu ngày
+function fail(what: string, message: string): never {
+  throw new Error(`Supabase: không đọc được ${what}: ${message}`);
+}
+
+export async function fromDb(client: SupabaseClient): Promise<Raw[]> {
+  const { data, error } = await client
+    .from("indicators")
+    .select("id,slug_vi,slug_en,name_vi,name_en,description_vi,description_en,unit,decimals,frequency,transform,source:data_sources!inner(name,terms_url,attribution)")
+    .order("id")
+    .overrideTypes<(Indicator & { id: number })[], { merge: false }>();
+  if (error) fail("chỉ số", error.message);
+  return Promise.all(
+    data.map(async (indicator) => {
+      const { data: rows, error: e } = await client
+        .from("current_observations")
+        .select("period,value,fetched_at")
+        .eq("indicator_id", indicator.id)
+        .order("period", { ascending: false })
+        .limit(ROWS);
+      if (e) fail(`số liệu ${indicator.slug_vi}`, e.message);
+      const points = rows.map((r) => ({ period: String(r.period), value: Number(r.value) })).reverse();
+      return { indicator, points, fetched_at: rows.map((r) => String(r.fetched_at)).sort().at(-1) ?? "" };
+    }),
+  );
+}
+
+/** Chỉ số tự tính. Chỉ có khi cả hai chuỗi gốc đều có mặt; không lưu vào cơ sở dữ liệu vì dựng lại được bất cứ lúc nào. */
+function derivedIndicators(items: IndicatorData[]): IndicatorData[] {
+  const rate = items.find((x) => x.indicator.slug_en === "fed-funds-rate");
+  const inflation = items.find((x) => x.indicator.slug_en === "us-inflation");
+  if (!rate || !inflation) return [];
+  return [{
+    indicator: {
+      slug_vi: "lai-suat-thuc-my", slug_en: "us-real-interest-rate", name_vi: "Lãi suất thực của Mỹ", name_en: "US real interest rate",
+      description_vi: "Lãi suất quỹ liên bang trung bình của tháng trừ lạm phát so với cùng kỳ của tháng đó. Số dương nghĩa là lãi suất đang cao hơn tốc độ tăng giá. Đây là phép trừ nhìn lại, không phải lãi suất thực theo kỳ vọng lạm phát.",
+      description_en: "The month's average federal funds rate minus that month's year-on-year inflation. A positive figure means rates are above the pace of price rises. This is a backward-looking subtraction, not a real rate based on expected inflation.",
+      unit: "%", decimals: 1, frequency: "monthly", transform: "none",
+      source: { name: "Lucas Sport", terms_url: rate.indicator.source.terms_url, attribution: null },
+    },
+    points: realRate(rate.points, inflation.points),
+    fetched_at: [rate.fetched_at, inflation.fetched_at].sort().at(-1) ?? "",
+    mode: rate.mode,
+    derived: { sources: [rate.indicator.source, inflation.indicator.source] },
+  }];
+}
+
+/** Từ chuỗi thô ra chuỗi hiển thị: đổi sang so với cùng kỳ nếu chỉ số khai báo vậy, thêm chỉ số tự tính, bỏ chuỗi quá ngắn. */
+export function buildIndicators(raw: Raw[], mode: IndicatorData["mode"]): IndicatorData[] {
+  const direct = raw.map((x) => ({ ...x, mode, points: x.indicator.transform === "yoy" ? yearOnYear(x.points) : x.points }) as IndicatorData);
+  return [...direct, ...derivedIndicators(direct)].filter((x) => x.points.length >= 2);
+}
