@@ -16,7 +16,7 @@ const SOURCE = "football-data-org";
 export type Position = "goalkeeper" | "defender" | "midfielder" | "forward";
 /** `born` rỗng với người chưa đủ 18 tuổi; khi đó `minor_age` là số tuổi. Cả hai rỗng khi nguồn không có ngày sinh. */
 import type { PastResult } from "./match-view.ts";
-import type { ScorerRow } from "./scorers-view";
+import type { PastSeason, ScorerRow } from "./scorers-view";
 export type SquadPlayer = { slug: string; name: string; born: string | null; minor_age: number | null; position: Position | null };
 /** `tiebreakers`: thứ tự khi bằng điểm theo điều lệ đã khai báo; null khi mùa chưa có điều lệ. */
 export type League = { key: LeagueKey; season_id: number; season: string; teams: Team[]; matches: Match[]; attribution: string; tiebreakers: Tiebreaker[] | null; /** Các nhóm hạng theo điều lệ (vô địch, top 4, xuống hạng); rỗng khi mùa chưa có điều lệ. */ zones: { key: string; from: number; to: number }[] };
@@ -123,6 +123,22 @@ export const getPastMeetings = cache(async (a: number, b: number): Promise<PastR
     fail("kết quả mùa trước", error.message);
   }
   return data.map((r) => ({ season_year: Number(r.season_year), played_on: String(r.played_on), home_team_id: Number(r.home_team_id), away_team_id: Number(r.away_team_id), home_score: Number(r.home_score), away_score: Number(r.away_score) }));
+});
+
+/** Tổng số bàn của một mùa đã khép lại (mọi giải đã nạp), theo cầu thủ. Chưa có migration 0026 thì rỗng. */
+export const getPastScorers = cache(async (seasonYear: number): Promise<PastSeason[]> => {
+  if (!db) return [];
+  const { data, error } = await db
+    .from("player_past_seasons")
+    .select("played,goals,player:players!inner(slug)")
+    .eq("season_year", seasonYear)
+    .limit(1000)
+    .overrideTypes<{ played: number; goals: number; player: { slug: string } }[], { merge: false }>();
+  if (error) {
+    if (error.code === "PGRST205" || error.code === "42P01") return [];
+    fail("số bàn mùa trước", error.message);
+  }
+  return data.map((r) => ({ slug: r.player.slug, played: Number(r.played), goals: Number(r.goals) }));
 });
 
 export const getScorers = cache(async (seasonId: number): Promise<ScorerRow[]> => {

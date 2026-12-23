@@ -21,3 +21,12 @@ test("bàn của đội chỉ tính trận đã xong", () => {
   const m = (h: number, a: number, hs: number | null, as: number | null, status = "finished") => ({ status, home_team_id: h, away_team_id: a, home_score: hs, away_score: as });
   assert.deepEqual([...goalsByTeam([m(1, 2, 3, 1), m(2, 1, 2, 2), m(1, 2, 1, 0, "live"), m(1, 2, null, null, "scheduled")])], [[1, 5], [2, 3]]);
 });
+
+test("mùa trước gộp theo cầu thủ; đường bàn thắng giữ lần chụp cuối mỗi ngày và bỏ ngày không đổi", async () => {
+  const { pastBySlug, goalTimeline } = await import("./scorers-view.ts");
+  assert.deepEqual([...pastBySlug([{ slug: "a", played: 20, goals: 9 }, { slug: "b", played: 30, goals: 4 }, { slug: "a", played: 14, goals: 6 }])], [["a", { played: 34, goals: 15 }], ["b", { played: 30, goals: 4 }]]);
+  const shot = (recorded_at: string, played: number, goals: number) => ({ recorded_at, played, goals });
+  const t = goalTimeline([shot("2026-12-27T09:00:00Z", 17, 16), shot("2026-12-23T09:00:00Z", 16, 15), shot("2026-12-27T21:00:00Z", 17, 17), shot("2026-12-28T09:00:00Z", 17, 17), shot("2026-12-30T09:00:00Z", 18, 17)]);
+  assert.deepEqual(t, { points: [{ date: "2026-12-23", played: 16, goals: 15 }, { date: "2026-12-27", played: 17, goals: 17 }, { date: "2026-12-30", played: 18, goals: 17 }], ready: false });
+  assert.equal(goalTimeline([...Array(4)].map((_, i) => shot(`2027-01-0${i + 1}T09:00:00Z`, 20 + i, 18 + i))).ready, true);
+});

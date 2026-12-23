@@ -10,7 +10,7 @@ import { SeasonOutlook, TeamIndex, TeamProfile, teamProfile } from "@/components
 import { ProbabilityBar } from "@/components/MatchPage";
 import { athletePath } from "@/lib/athlete-text";
 import { leagueInfo, type LeagueKey } from "@/lib/leagues";
-import { getLeague, getLeagues, getMatchStakes, getPredictions, getSeasonForecast, getSeasonTrend, getScorers, getSquad, type SeasonForecast, type League, type SquadPlayer } from "@/lib/football";
+import { getLeague, getLeagues, getMatchStakes, getPredictions, getSeasonForecast, getSeasonTrend, getPastScorers, getScorers, getSquad, type SeasonForecast, type League, type SquadPlayer } from "@/lib/football";
 import { FavouriteButton, MyTeam } from "@/components/Favourite";
 import { social } from "@/lib/social";
 import { teamCards } from "@/lib/favourite";
@@ -19,7 +19,7 @@ import { leagueFacts, leagueStory, leagueStoryLabels } from "@/lib/league-summar
 import { footballText } from "@/lib/football-text";
 import { alternatesOf, buildRace, DEFAULT_ORDER, SERIES_COLORS, leaguePath, resultFor, schedule, squadAges, standings, teamPath, type Match, type Result, type Standing } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
-import { goalsByTeam, rankScorers } from "@/lib/scorers-view";
+import { goalsByTeam, rankScorers, pastBySlug } from "@/lib/scorers-view";
 import { rankHistory, strengthPoints, venueStandings } from "@/lib/table-view";
 import { RankChart, StrengthChart, Tabs, type RankZone } from "@/components/TableCharts";
 import { matchText } from "@/lib/match-text";
@@ -385,10 +385,15 @@ const SCORERS_SHOWN = 10;
 /** Bảng ghi bàn của giải, hoặc của một đội khi có `teamId`. Thanh ngang cùng một thang trong bảng; phần nhạt là phạt đền. */
 async function Scorers({ league, locale, teamId }: { league: League; locale: Locale; teamId?: number }) {
   const text = footballText(locale).scorers;
-  const all = await getScorers(league.season_id);
+  const year = Number.parseInt(league.season, 10);
+  const [all, lastRows] = await Promise.all([getScorers(league.season_id), Number.isInteger(year) ? getPastScorers(year - 1) : []]);
+  const last = pastBySlug(lastRows);
+  const lastSeason = `${year - 1}/${String(year % 100).padStart(2, "0")}`;
   const lines = rankScorers(teamId === undefined ? all : all.filter((r) => r.team_id === teamId), goalsByTeam(league.matches), teamId === undefined ? 30 : 10);
   if (lines.length === 0) return null;
   const top = lines[0]!.goals;
+  // Cột mùa trước chỉ hiện khi ít nhất một người trong bảng có số.
+  const showLast = lines.some((l) => last.has(l.slug));
   const tag = locale === "vi" ? "vi-VN" : "en-GB";
   const pct = (v: number | null) => (v === null ? "–" : `${Math.round(v * 100)}%`);
   const updated = new Date(Math.max(...lines.map((l) => Date.parse(l.recorded_at)))).toLocaleDateString(tag, { day: "numeric", month: "numeric", year: "numeric", timeZone: "Asia/Ho_Chi_Minh" });
@@ -419,7 +424,8 @@ async function Scorers({ league, locale, teamId }: { league: League; locale: Loc
         </td>
         <td className="py-2 pr-3 text-right tabular-nums">{l.played}</td>
         <td className="py-2 pr-3 text-right tabular-nums">{l.per_match === null ? "–" : l.per_match.toLocaleString(tag, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-        <td className="py-2 text-right tabular-nums">{pct(l.team_share)}</td>
+        <td className={`py-2 text-right tabular-nums ${showLast ? "pr-3" : ""}`}>{pct(l.team_share)}</td>
+        {showLast && <td className="py-2 text-right tabular-nums text-neutral-600">{last.has(l.slug) ? text.lastCell(last.get(l.slug)!.goals, last.get(l.slug)!.played) : "–"}</td>}
       </tr>
     );
   };
@@ -431,7 +437,8 @@ async function Scorers({ league, locale, teamId }: { league: League; locale: Loc
         <th scope="col" className="py-2 pr-3 text-left font-bold">{text.goals}</th>
         <th scope="col" className="py-2 pr-3 text-right font-bold">{text.played}</th>
         <th scope="col" className="py-2 pr-3 text-right font-bold">{text.perMatch}</th>
-        <th scope="col" className="py-2 text-right font-bold"><abbr title={text.shareHelp} className="no-underline">{text.share}</abbr></th>
+        <th scope="col" className={`py-2 text-right font-bold ${showLast ? "pr-3" : ""}`}><abbr title={text.shareHelp} className="no-underline">{text.share}</abbr></th>
+        {showLast && <th scope="col" className="py-2 text-right font-bold"><abbr title={text.lastHelp} className="no-underline">{text.last(lastSeason)}</abbr></th>}
       </tr>
     </thead>
   );
@@ -456,7 +463,7 @@ async function Scorers({ league, locale, teamId }: { league: League; locale: Loc
           </div>
         </details>
       )}
-      <p className="mt-3 max-w-3xl text-sm text-neutral-600">{text.penaltyKey} {text.share}: {text.shareHelp} {text.note(updated)}</p>
+      <p className="mt-3 max-w-3xl text-sm text-neutral-600">{text.penaltyKey} {text.share}: {text.shareHelp} {text.note(updated)}{showLast && <> {text.last(lastSeason)}: {text.lastHelp}</>}</p>
     </section>
   );
 }
