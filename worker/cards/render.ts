@@ -1,7 +1,7 @@
 // Vẽ một thẻ thành ảnh PNG. Chỉ chạy lúc dựng trang (Node), không nằm trong máy chủ.
 import { readFileSync } from "node:fs";
 import { ImageResponse } from "next/dist/compiled/@vercel/og/index.node.js";
-import { CARD_SIZE, type Card, type LeagueCard, type MatchCard, type SiteCard } from "../../lib/cards.ts";
+import { CARD_SIZE, type Card, type LeagueCard, type MatchCard, type SiteCard, type TeamCard } from "../../lib/cards.ts";
 
 type Style = Record<string, string | number>;
 type Node = { type: string; key: null; props: { style: Style; children?: unknown } } | string;
@@ -64,13 +64,30 @@ function leagueNode(c: LeagueCard): Node {
       box({ marginTop: 20, fontSize: 24, color: MUTED }, c.caption)));
 }
 
+// Cùng màu với ô thắng–hoà–thua trên trang; chữ trong ô nói rõ kết quả nên không chỉ dựa vào màu.
+const RESULT = { win: { background: "#15803d", color: "#ffffff" }, draw: { background: "#e5e5e5", color: INK }, loss: { background: "#b91c1c", color: "#ffffff" } } as const;
+
+function teamNode(c: TeamCard): Node {
+  return frame(c.league, c.tagline,
+    box({ fontSize: c.name.length > 24 ? 60 : 76, fontWeight: 700, lineHeight: 1.1 }, c.name),
+    box({ justifyContent: "space-between", alignItems: "flex-end" },
+      box({},
+        ...c.stats.map((s, i) => box({ flexDirection: "column", marginLeft: i === 0 ? 0 : 56 },
+          box({ fontSize: 76, fontWeight: 700, lineHeight: 1 }, s.value),
+          box({ marginTop: 8, fontSize: 26, color: MUTED }, s.label)))),
+      box({ flexDirection: "column", alignItems: "flex-end" },
+        box({}, ...c.form.map((f, i) => box({ width: 60, height: 60, marginLeft: i === 0 ? 0 : 10, borderRadius: 8, alignItems: "center", justifyContent: "center", fontSize: 32, fontWeight: 700, ...RESULT[f.result] }, f.letter))),
+        box({ marginTop: 8, fontSize: 26, color: MUTED }, c.formLabel))),
+    box({ fontSize: 24, color: MUTED }, c.caption));
+}
+
 const siteNode = (c: SiteCard): Node =>
   frame(c.locale === "vi" ? "Thể thao · Tài chính" : "Sport · Finance", c.tagline,
     box({ fontSize: 60, fontWeight: 700, lineHeight: 1.15 }, c.title),
     box({ flexDirection: "column" }, ...c.lines.map((l) => box({ marginTop: 12, fontSize: 32, borderLeft: `8px solid ${INK}`, paddingLeft: 20 }, l))));
 
 export async function renderCard(card: Card): Promise<Buffer> {
-  const node = card.kind === "match" ? matchNode(card) : card.kind === "league" ? leagueNode(card) : siteNode(card);
+  const node = card.kind === "match" ? matchNode(card) : card.kind === "league" ? leagueNode(card) : card.kind === "team" ? teamNode(card) : siteNode(card);
   const image = new ImageResponse(node as never, { ...CARD_SIZE, fonts: FONTS });
   return Buffer.from(await image.arrayBuffer());
 }

@@ -3,8 +3,9 @@
 // Thiếu khoá hoặc lỗi đọc dữ liệu thì vẫn vẽ thẻ chung của trang: thiếu ảnh không được làm hỏng việc dựng trang.
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
-import { cardFile, cardHash, EMPTY_MANIFEST, inCardWindow, leagueCard, matchCard, siteCard, type Card, type CardManifest } from "../../lib/cards.ts";
-import type { Match } from "../../lib/football-view.ts";
+import { cardFile, cardHash, EMPTY_MANIFEST, inCardWindow, leagueCard, matchCard, siteCard, teamCard, type Card, type CardManifest } from "../../lib/cards.ts";
+import { standings, type Match } from "../../lib/football-view.ts";
+import { TIEBREAKERS, type Tiebreaker } from "../../packages/engine/rules/league.ts";
 import { LOCALES, type Locale } from "../../lib/i18n.ts";
 import { LEAGUES } from "../../lib/leagues.ts";
 import { renderCard } from "../cards/render.ts";
@@ -30,7 +31,7 @@ async function footballCards(url: string, key: string, now: number) {
   const source = await db.from("data_sources").select("key").eq("key", "football-data-org").eq("may_display", true).maybeSingle();
   if (!source.data) return;
   for (const league of LEAGUES) {
-    const season = (await db.from("seasons").select("id,label,competitions!inner(slug_en)").eq("competitions.slug_en", league.key).lte("start_date", new Date(now).toISOString().slice(0, 10)).order("start_date", { ascending: false }).limit(1).maybeSingle()).data;
+    const season = (await db.from("seasons").select("id,label,rules,competitions!inner(slug_en)").eq("competitions.slug_en", league.key).lte("start_date", new Date(now).toISOString().slice(0, 10)).order("start_date", { ascending: false }).limit(1).maybeSingle()).data;
     if (!season) continue;
     const matches = await read("lịch đấu", db.from("matches").select("id,round,kickoff_at,kickoff_confirmed,status,home_team_id,away_team_id,home_score,away_score,slug_vi,slug_en").eq("season_id", season.id).order("kickoff_at").limit(1000).overrideTypes<Match[], { merge: false }>());
     const ids = [...new Set(matches.flatMap((m) => [m.home_team_id, m.away_team_id]))];
@@ -47,6 +48,19 @@ async function footballCards(url: string, key: string, now: number) {
       const entry: Partial<Record<Locale, string>> = {};
       for (const locale of LOCALES) entry[locale] = await draw(locale, `tran-${m.id}`, matchCard(locale, league.name[locale], m, names, model.get(Number(m.id)) ?? null));
       manifest.matches[String(m.id)] = entry;
+    }
+
+    // Thẻ từng đội: vị trí và phong độ từ bảng xếp hạng, cùng tiêu chí với trang giải.
+    const order = (season as { rules?: { tiebreakers?: unknown } | null }).rules?.tiebreakers;
+    const tiebreakers = Array.isArray(order) ? order.filter((v): v is Tiebreaker => TIEBREAKERS.some((known) => known === v)) : null;
+    const members = [...teams].map(([id, name]) => ({ id, slug: "", name, short_name: name }));
+    for (const row of standings(members, matches, tiebreakers)) {
+      const entry: Partial<Record<Locale, string>> = {};
+      for (const locale of LOCALES) {
+        const card = teamCard(locale, league.name[locale], String(season.label), teams.get(row.team_id) ?? "", row);
+        if (card) entry[locale] = await draw(locale, `doi-${row.team_id}`, card);
+      }
+      if (Object.keys(entry).length > 0) (manifest.teams ??= {})[String(row.team_id)] = entry;
     }
 
     const run = (await db.from("simulation_runs").select("id,iterations").eq("season_id", season.id).order("as_of", { ascending: false }).limit(1).maybeSingle()).data;

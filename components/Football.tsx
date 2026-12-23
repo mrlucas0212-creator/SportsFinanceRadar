@@ -263,7 +263,7 @@ export async function teamMetadata(locale: Locale, slug: string): Promise<Metada
   // Mô tả lấy từ hồ sơ nhanh khi đã có Index; chưa có thì dùng câu giới thiệu chung.
   const { sentences } = await teamProfile(league, team.id, locale);
   const description = sentences.length >= 2 ? sentences.slice(0, 2).join(" ") : footballText(locale).teamIntro(team.name, league.season);
-  return { title: team.name, description, alternates: alternatesOf(locale, (l) => teamPath(l, slug)), ...social(locale, { title: team.name, description, path: teamPath(locale, slug) }, { league: league.key }) };
+  return { title: team.name, description, alternates: alternatesOf(locale, (l) => teamPath(l, slug)), ...social(locale, { title: team.name, description, path: teamPath(locale, slug) }, { team: team.id, league: league.key }) };
 }
 
 export async function TeamView({ locale, slug }: { locale: Locale; slug: string }) {
