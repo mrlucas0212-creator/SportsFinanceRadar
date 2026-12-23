@@ -94,6 +94,10 @@ for (const table of PRIVATE) {
   report(!error && fn.error?.code !== "PGRST202", `0019 sân từ Wikidata: ${fn.error?.code === "PGRST202" ? "CHƯA CÓ hàm ingest_team_venue" : `${count ?? 0} đội đã có sân`}`);
 }
 {
+  const { count, error } = await db.from("current_player_season_stats").select("player_id", { count: "exact", head: true });
+  report(!error, `0023 số liệu ghi bàn: ${error?.message ?? `${count ?? 0} cầu thủ có số`}`);
+}
+{
   // anon không được gọi; hàm chưa có thì PostgREST trả PGRST202.
   const { error } = await db.rpc("maintain_storage");
   report(error?.code !== "PGRST202", `0018 hàm maintain_storage: ${error?.code === "PGRST202" ? "CHƯA CÓ" : "có"}`);
