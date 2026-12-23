@@ -94,7 +94,7 @@ set local role anon;
 do $$ begin
   assert (select count(*) from public.observations) = 3, 'nguồn đã duyệt thì hiện';
   assert (select count(*) from public.current_observations) = 2, 'người đọc xem được giá trị hiện hành';
-  assert (select array_agg(key order by key) from public.data_sources where may_display) = array['bls', 'ecb', 'football-data-org', 'nyfed', 'worldbank'], 'chỉ các nguồn đã duyệt được hiện';
+  assert (select array_agg(key order by key) from public.data_sources where may_display) = array['bls', 'ecb', 'football-data-org', 'nyfed', 'wikidata', 'worldbank'], 'chỉ các nguồn đã duyệt được hiện';
 end $$;
 reset role;
 rollback;

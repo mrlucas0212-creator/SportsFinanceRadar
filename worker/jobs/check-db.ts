@@ -89,6 +89,11 @@ for (const table of PRIVATE) {
   report(!error, `0017 cột kickoff_confirmed: ${error?.message ?? `${count ?? 0} trận chưa chốt giờ`}`);
 }
 {
+  const { count, error } = await db.from("teams").select("id", { count: "exact", head: true }).not("venue_id", "is", null);
+  const fn = await db.rpc("ingest_team_venue", { p: {} });
+  report(!error && fn.error?.code !== "PGRST202", `0019 sân từ Wikidata: ${fn.error?.code === "PGRST202" ? "CHƯA CÓ hàm ingest_team_venue" : `${count ?? 0} đội đã có sân`}`);
+}
+{
   // anon không được gọi; hàm chưa có thì PostgREST trả PGRST202.
   const { error } = await db.rpc("maintain_storage");
   report(error?.code !== "PGRST202", `0018 hàm maintain_storage: ${error?.code === "PGRST202" ? "CHƯA CÓ" : "có"}`);
@@ -102,7 +107,7 @@ for (const table of PRIVATE) {
 {
   const { data } = await db.from("data_sources").select("key").eq("may_display", true).order("key");
   const shown = (data ?? []).map((s) => s.key).join(", ");
-  report(shown === "bls, ecb, football-data-org, nyfed", `0006–0007 nguồn được hiện: ${shown || "chưa có"}`);
+  report(shown === "bls, ecb, football-data-org, nyfed" || shown === "bls, ecb, football-data-org, nyfed, wikidata", `0006–0007, 0019 nguồn được hiện: ${shown || "chưa có"}`);
 }
 console.log(failed === 0 ? "Tất cả đạt" : `${failed} mục lỗi`);
 if (failed > 0) process.exitCode = 1;

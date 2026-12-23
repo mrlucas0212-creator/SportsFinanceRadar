@@ -25,6 +25,10 @@ type FootballText = {
   result: Record<Result, { short: string; long: string }>;
   teamIntro: (name: string, season: string) => string;
   position: (rank: number, points: number, played: number) => string;
+  /** `capacity` đã định dạng theo ngôn ngữ, hoặc null khi nguồn không rõ. */
+  venue: (name: string, capacity: string | null) => string;
+  homeGround: (team: string, name: string) => string;
+  venueCredit: string;
   squad: string;
   age: (n: number) => string;
   ages: (mean: string, count: number, youngest: string, youngestAge: number, oldest: string, oldestAge: number) => string;
@@ -68,6 +72,9 @@ const TEXT: Record<Locale, FootballText> = {
     result: { win: { short: "T", long: "Thắng" }, draw: { short: "H", long: "Hoà" }, loss: { short: "B", long: "Thua" } },
     teamIntro: (name, s) => `${name} mùa ${s}: thứ hạng, lịch đấu, kết quả và đội hình.`,
     position: (r, p, n) => `Hạng ${r}, ${p} điểm sau ${n} trận`,
+    venue: (name, capacity) => `Sân nhà: ${name}${capacity ? `, sức chứa ${capacity} chỗ` : ""}`,
+    homeGround: (team, name) => `Sân nhà của ${team}: ${name}`,
+    venueCredit: "Tên sân và sức chứa: Wikidata (CC0).",
     squad: "Đội hình",
     age: (n) => `${n} tuổi`,
     ages: (mean, count, y, ya, o, oa) => `Tuổi trung bình ${mean}, tính trên ${count} cầu thủ có ngày sinh. Trẻ nhất: ${y}, ${ya} tuổi. Lớn tuổi nhất: ${o}, ${oa} tuổi.`,
@@ -109,6 +116,9 @@ const TEXT: Record<Locale, FootballText> = {
     result: { win: { short: "W", long: "Win" }, draw: { short: "D", long: "Draw" }, loss: { short: "L", long: "Loss" } },
     teamIntro: (name, s) => `${name} in ${s}: league position, fixtures, results and squad.`,
     position: (r, p, n) => `Ranked ${r} with ${p} points from ${n} matches`,
+    venue: (name, capacity) => `Home ground: ${name}${capacity ? `, capacity ${capacity}` : ""}`,
+    homeGround: (team, name) => `${team}'s home ground: ${name}`,
+    venueCredit: "Stadium names and capacities: Wikidata (CC0).",
     squad: "Squad",
     age: (n) => `age ${n}`,
     ages: (mean, count, y, ya, o, oa) => `Average age ${mean}, across ${count} players with a known birth date. Youngest: ${y}, ${ya}. Oldest: ${o}, ${oa}.`,
