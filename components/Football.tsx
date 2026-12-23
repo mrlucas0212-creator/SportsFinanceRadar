@@ -179,14 +179,14 @@ function Matches({ title, matches, league, locale, teamId }: { title: string; ma
           return (
             <li key={m.id} className="border-b border-neutral-200 py-3">
               <p className="text-sm text-neutral-600">
-                <LocalTime iso={m.kickoff_at} locale={locale} time={m.status !== "finished"} />
+                <LocalTime iso={m.kickoff_at} confirmed={m.kickoff_confirmed} locale={locale} time={m.status !== "finished"} />
                 {m.round && <> · {text.round(m.round)}</>}
               </p>
               <div className="mt-1 grid grid-cols-[1fr_auto_1fr_auto] items-center gap-x-3">
                 {name(m.home_team_id, "text-right")}
                 <Link href={matchPath(locale, m)} aria-label={text.matchLink(teamName(m.home_team_id), teamName(m.away_team_id))}
                   className="min-w-14 rounded bg-neutral-100 px-2 py-1 text-center font-bold tabular-nums hover:bg-neutral-900 hover:text-white">
-                  {m.home_score !== null ? `${m.home_score}–${m.away_score}` : m.status === "scheduled" ? <ByKickoff iso={m.kickoff_at} before={text.versus} after={text.awaiting} /> : text.live}
+                  {m.home_score !== null ? `${m.home_score}–${m.away_score}` : m.status === "scheduled" ? <ByKickoff iso={m.kickoff_at} confirmed={m.kickoff_confirmed} before={text.versus} after={text.awaiting} /> : text.live}
                 </Link>
                 {name(m.away_team_id, "")}
                 {result ? <Badge result={result} locale={locale} /> : <span />}
@@ -317,7 +317,7 @@ export async function UpcomingCards({ locale }: { locale: Locale }) {
             <li key={m.id}>
               <Link href={matchPath(locale, m)} className="block h-full rounded border border-neutral-300 p-4 hover:border-neutral-900">
                 <p className="text-sm text-neutral-600">
-                  {nameOf(leagueOf(m), locale)} · <LocalTime iso={m.kickoff_at} locale={locale} />
+                  {nameOf(leagueOf(m), locale)} · <LocalTime iso={m.kickoff_at} confirmed={m.kickoff_confirmed} locale={locale} />
                 </p>
                 <p className="mt-1 text-lg font-bold">{text.title(names)}</p>
                 <div className="mt-3">

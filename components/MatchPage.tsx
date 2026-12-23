@@ -97,7 +97,7 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
     : match.status === "cancelled" ? text.status.cancelled
     : match.status === "scheduled" ? null : text.status.live;
   const event = {
-    "@context": "https://schema.org", "@type": "SportsEvent", name: text.title({ home: home.name, away: away.name }), startDate: match.kickoff_at,
+    "@context": "https://schema.org", "@type": "SportsEvent", name: text.title({ home: home.name, away: away.name }), startDate: match.kickoff_confirmed ? match.kickoff_at : match.kickoff_at.slice(0, 10),
     url: `${SITE_URL}${matchPath(locale, match)}`,
     eventStatus: `https://schema.org/${match.status === "postponed" ? "EventPostponed" : match.status === "cancelled" ? "EventCancelled" : "EventScheduled"}`,
     homeTeam: { "@type": "SportsTeam", name: home.name }, awayTeam: { "@type": "SportsTeam", name: away.name },
@@ -123,8 +123,8 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
       </h1>
       <p className="mt-3 text-center text-neutral-600">
         {status && <span className="font-semibold text-neutral-900">{status} · </span>}
-        {match.status === "scheduled" && <ByKickoff iso={match.kickoff_at} before={null} after={<span className="font-semibold text-neutral-900">{text.status.awaiting} · </span>} />}
-        <LocalTime iso={match.kickoff_at} locale={locale} />
+        {match.status === "scheduled" && <ByKickoff iso={match.kickoff_at} confirmed={match.kickoff_confirmed} before={null} after={<span className="font-semibold text-neutral-900">{text.status.awaiting} · </span>} />}
+        <LocalTime iso={match.kickoff_at} confirmed={match.kickoff_confirmed} locale={locale} />
       </p>
 
       {story.length > 0 && (
@@ -147,14 +147,14 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
         {forecast ? (
           <Model forecast={forecast} names={names} locale={locale} trust={model?.backtest ? text.trust(model.backtest) : null} />
         ) : (
-          <p className="mt-4">{match.status === "scheduled" ? <ByKickoff iso={match.kickoff_at} before={text.modelPending} after={text.modelMissed} /> : text.modelMissed}</p>
+          <p className="mt-4">{match.status === "scheduled" ? <ByKickoff iso={match.kickoff_at} confirmed={match.kickoff_confirmed} before={text.modelPending} after={text.modelMissed} /> : text.modelMissed}</p>
         )}
         <MatchStakes match={match} rows={worth.stakes.get(match.id) ?? []} iterations={worth.iterations} teams={league.teams} locale={locale} />
       </Layer>
 
       <Layer id="huyen-hoc" title={text.layers.mystic}>
         <p className="mt-3 bg-amber-100 px-3 py-2 text-sm">{text.mysticLabel}</p>
-        {mystic ? <Mystic reading={mystic} names={names} locale={locale} /> : <p className="mt-4">{match.status === "scheduled" ? <ByKickoff iso={match.kickoff_at} before={text.mysticPending} after={text.mysticMissed} /> : text.mysticMissed}</p>}
+        {mystic ? <Mystic reading={mystic} names={names} locale={locale} /> : <p className="mt-4">{match.status === "scheduled" ? <ByKickoff iso={match.kickoff_at} confirmed={match.kickoff_confirmed} before={text.mysticPending} after={text.mysticMissed} /> : text.mysticMissed}</p>}
       </Layer>
 
       {outcome && (forecast || mystic) && (

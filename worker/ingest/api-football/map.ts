@@ -48,6 +48,7 @@ export function mapMatch(x: ApiFixture): NormalizedMatch {
     away: { key: String(x.teams.away.id), name: x.teams.away.name },
     venue: ref(x.fixture.venue),
     kickoff_at: new Date(kickoff).toISOString(),
+    kickoff_confirmed: x.fixture.status.short !== "TBD",
     status,
     minute: status === "live" || status === "halftime" ? x.fixture.status.elapsed : null,
     score,

@@ -17,7 +17,9 @@ test("chuẩn hoá trận: mùa theo năm bắt đầu, tỉ số 90 phút", () 
   const m = mapMatch(match());
   assert.deepEqual([m.provider_key, m.season_key, m.round, m.status, m.kickoff_at], ["7", "2026", "1", "finished", "2026-08-21T19:00:00.000Z"]);
   assert.deepEqual([m.score, m.score_90], [{ home: 3, away: 0 }, { home: 3, away: 0 }]);
+  assert.equal(mapMatch(match({ status: "SCHEDULED", utcDate: "2027-03-20T00:00:00Z", score: { duration: "REGULAR", fullTime: { home: null, away: null } } })).kickoff_confirmed, false, "mới có ngày dự kiến");
   const later = mapMatch(match({ status: "TIMED", score: { duration: "REGULAR", fullTime: { home: null, away: null } } }));
+  assert.equal(later.kickoff_confirmed, true, "TIMED là đã chốt giờ");
   assert.deepEqual([later.status, later.score, later.score_90], ["scheduled", null, null]);
 });
 

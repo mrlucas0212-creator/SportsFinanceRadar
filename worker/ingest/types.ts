@@ -13,6 +13,8 @@ export type NormalizedMatch = {
   away: ProviderRef;
   venue: ProviderRef | null;
   kickoff_at: string;
+  /** false: nguồn mới biết ngày dự kiến, `kickoff_at` mang giờ tạm. Không hiện giờ, không khoá dự đoán. */
+  kickoff_confirmed: boolean;
   status: MatchStatus;
   minute: number | null;
   /** Tỉ số cuối, tính cả hiệp phụ, không tính luân lưu. */
