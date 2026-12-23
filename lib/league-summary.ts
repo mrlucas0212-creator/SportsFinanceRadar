@@ -25,6 +25,7 @@ export type LeagueFacts = {
 };
 
 const SPAN = 5;
+const MAX_SENTENCES = 6;
 const MOVE = 3; // lên hoặc tụt từ ngần này bậc trong 5 trận mới đáng nêu
 
 /** Rút dữ kiện từ bảng, lịch sử hạng, sức công–thủ, mô phỏng và danh sách ghi bàn. Chưa đá trận nào thì null. */
@@ -126,9 +127,11 @@ export function leagueStory(locale: Locale, f: LeagueFacts): string[] {
   if (f.favourite) out.push(w.favourite(f.favourite.name, percent(f.favourite.p), f.favourite.is_leader));
   if (f.drop) out.push(w.drop(f.drop));
   if (f.hot && f.cold) out.push(w.form(f.hot, f.cold));
-  if (f.climber) out.push(w.climber(f.climber));
-  if (f.faller) out.push(w.faller(f.faller));
-  if (f.attack && f.defence) out.push(w.strength(f.attack, f.defence));
-  if (f.scorer) out.push(w.scorer(f.scorer));
-  return out;
+  const tail: string[] = [];
+  if (f.attack && f.defence) tail.push(w.strength(f.attack, f.defence));
+  if (f.scorer) tail.push(w.scorer(f.scorer));
+  // Dài nhất sáu câu: hai câu đội lên và tụt là thứ bỏ trước, câu tụt bỏ đầu tiên.
+  const movers = [f.climber && w.climber(f.climber), f.faller && w.faller(f.faller)].filter((x): x is string => Boolean(x));
+  const room = Math.max(0, MAX_SENTENCES - out.length - tail.length);
+  return [...out, ...movers.slice(0, room), ...tail];
 }
