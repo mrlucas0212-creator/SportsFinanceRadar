@@ -33,7 +33,7 @@ export const getArticle = cache(async (locale: Locale, slug: string): Promise<Ar
       const sides = await db.from("teams").select("id,short_name,name_en").in("id", [m.data.home_team_id, m.data.away_team_id]);
       if (sides.error) fail("hai đội của trận gắn với bài", sides.error.message);
       const name = (id: number) => { const t = sides.data.find((x) => Number(x.id) === Number(id)); return String(t?.short_name ?? t?.name_en ?? ""); };
-      match = { slug_vi: String(m.data.slug_vi), slug_en: String(m.data.slug_en), home: name(m.data.home_team_id), away: name(m.data.away_team_id) };
+      match = { id: Number(data.match_id), slug_vi: String(m.data.slug_vi), slug_en: String(m.data.slug_en), home: name(m.data.home_team_id), away: name(m.data.away_team_id) };
     }
   }
   const { competition, team, match_id: _match, ...rest } = data;

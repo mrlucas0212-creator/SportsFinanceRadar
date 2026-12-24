@@ -5,7 +5,10 @@ import { ARTICLE_TEXT, articleAlternates, articleLd, articlePath, authorAlternat
 import { getArticle, getArticles, getAuthor, getArticlesAbout } from "@/lib/articles";
 import type { Locale } from "@/lib/i18n";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
-import { pageMeta } from "@/lib/social";
+import { pageMeta, social } from "@/lib/social";
+import { ArticleCover, ArticleMatch } from "@/components/ArticleMatch";
+import manifest from "@/lib/cards-manifest.json";
+import { cardImage, type CardManifest } from "@/lib/cards";
 import { jsonLd } from "@/lib/text";
 import { leaguePath, teamPath } from "@/lib/football-view";
 import { LEAGUES } from "@/lib/leagues";
@@ -60,10 +63,13 @@ export async function ArticlesIndex({ locale }: { locale: Locale }) {
 
 export function articleMetadata(a: Article): Metadata {
   const shared = pageMeta(a.lang, a.seo_title || a.title, a.seo_description || a.summary, articleAlternates(a));
+  // Bài gắn trận dùng thẻ ảnh của trận khi chia sẻ; bài khác giữ thẻ chung của trang.
+  const card = a.links.match ? social(a.lang, { title: a.title, description: a.summary, path: articleAlternates(a).canonical }, { match: a.links.match.id }) : shared;
   return {
     ...shared,
+    twitter: card.twitter,
     ...(a.noindex && { robots: { index: false, follow: true } }),
-    openGraph: { ...shared.openGraph, type: "article", publishedTime: a.published_at, modifiedTime: a.updated_at, authors: [a.author.name] },
+    openGraph: { ...shared.openGraph, images: card.openGraph?.images ?? shared.openGraph?.images, type: "article", publishedTime: a.published_at, modifiedTime: a.updated_at, authors: [a.author.name] },
   };
 }
 
@@ -80,7 +86,7 @@ export function ArticleView({ article: a }: { article: Article }) {
   ];
   return (
     <article className="mx-auto max-w-2xl">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(articleLd(a, { name: SITE_NAME, url: SITE_URL })) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(articleLd(a, { name: SITE_NAME, url: SITE_URL }, a.links.match ? cardImage(manifest as CardManifest, a.lang, { match: a.links.match.id }) : null)) }} />
       {crumbs(locale, a.title)}
       <p className="mt-4 text-sm font-semibold uppercase tracking-wide text-accent">{text.kind[a.kind]}</p>
       <h1 className="mt-1 font-display text-3xl font-semibold leading-tight sm:text-4xl">{a.title}</h1>
@@ -90,25 +96,14 @@ export function ArticleView({ article: a }: { article: Article }) {
         {a.updated_at.slice(0, 10) !== a.published_at.slice(0, 10) && <>{" · "}{text.updated} <time dateTime={a.updated_at}>{formatDay(a.updated_at, locale)}</time></>}
       </p>
       <p className="mt-5 text-lg font-semibold leading-relaxed">{a.summary}</p>
+      {a.links.match && <ArticleCover matchId={a.links.match.id} locale={locale} alt={a.title} />}
       {a.body.answer_box && (
         <aside aria-label={text.answer} className="mt-6 rounded-xl border border-neutral-200 bg-neutral-50 p-4">
           <p className="text-xs font-semibold uppercase tracking-wide text-neutral-600">{text.answer}</p>
           <p className="mt-1 text-lg leading-relaxed">{a.body.answer_box}</p>
         </aside>
       )}
-      {a.body.key_numbers.length > 0 && (
-        <section aria-labelledby="facts" className="mt-8">
-          <h2 id="facts" className="font-display text-xl font-semibold">{text.facts}</h2>
-          <table className="mt-3 w-full text-left">
-            <thead className="sr-only"><tr><th scope="col">{text.fact}</th><th scope="col">{text.value}</th></tr></thead>
-            <tbody className="divide-y divide-neutral-200 border-y border-neutral-200">
-              {a.body.key_numbers.map((k, i) => (
-                <tr key={i}><th scope="row" className="py-2 pr-4 font-normal text-neutral-700">{k.label}</th><td className="py-2 text-right font-semibold tabular-nums">{k.value}</td></tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
-      )}
+      {a.links.match && <ArticleMatch matchId={a.links.match.id} locale={locale} />}
       {a.body.sections.map((s, i) => (
         <section key={i} className="mt-8">
           <p className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide ${LAYER_STYLE[s.layer]}`}>{text.layer[s.layer]}</p>
@@ -117,6 +112,19 @@ export function ArticleView({ article: a }: { article: Article }) {
           {s.paragraphs.map((p, j) => <p key={j} className="mt-4 text-lg leading-relaxed">{p}</p>)}
         </section>
       ))}
+      {a.body.key_numbers.length > 0 && (
+        <details className="mt-10 rounded-xl border border-neutral-200 px-4">
+          <summary className="flex min-h-11 cursor-pointer items-center"><h2 id="facts" className="font-display text-xl font-semibold">{text.facts}</h2><span aria-hidden="true" className="ml-auto text-neutral-600">▾</span></summary>
+          <table className="mt-1 mb-3 w-full text-left">
+            <thead className="sr-only"><tr><th scope="col">{text.fact}</th><th scope="col">{text.value}</th></tr></thead>
+            <tbody className="divide-y divide-neutral-200 border-y border-neutral-200">
+              {a.body.key_numbers.map((k, i) => (
+                <tr key={i}><th scope="row" className="py-2 pr-4 font-normal text-neutral-700">{k.label}</th><td className="py-2 text-right font-semibold tabular-nums">{k.value}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
+      )}
       {a.body.faq.length > 0 && (
         <section aria-labelledby="faq" className="mt-10">
           <h2 id="faq" className="font-display text-xl font-semibold">{text.faq}</h2>
