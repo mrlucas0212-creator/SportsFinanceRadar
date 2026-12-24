@@ -17,6 +17,7 @@ import { breadcrumbLd } from "@/lib/schema";
 import { SEARCH_TEXT } from "@/lib/search";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { jsonLd } from "@/lib/text";
+import { CalibrationChart } from "@/components/CalibrationChart";
 
 export function scoreboardMetadata(locale: Locale): Metadata {
   const text = scoreboardText(locale);
@@ -121,6 +122,7 @@ export async function ScoreboardView({ locale }: { locale: Locale }) {
               <>
                 <h3 className="mt-6 font-bold">{text.calibrationTitle}</h3>
                 <p className="mt-1 max-w-3xl text-sm text-neutral-600">{text.calibrationIntro}</p>
+                {retro.bins.length >= 2 && <CalibrationChart bins={retro.bins} labels={{ said: text.said, happened: text.happened, perfect: text.perfect, point: text.point }} />}
                 <table className="mt-3 w-full max-w-xl text-left tabular-nums">
                   <thead className="border-b-2 border-neutral-900 text-sm">
                     <tr>

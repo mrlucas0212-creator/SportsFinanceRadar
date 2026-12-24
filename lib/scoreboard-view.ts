@@ -94,7 +94,7 @@ type Words = {
   calibrationTitle: string;
   calibrationIntro: string;
   binRange: (from: number, to: number) => string;
-  said: string; happened: string; calls: string;
+  said: string; happened: string; calls: string; perfect: string; point: (said: number, happened: number, count: number) => string;
   upsetsTitle: string;
   upsetsIntro: string;
   upset: (winner: string | null, pct: string) => string;
@@ -125,7 +125,7 @@ const WORDS: Record<Locale, Words> = {
     calibrationTitle: "Nói 30% thì có xảy ra 30% không",
     calibrationIntro: "Gom mọi xác suất mô hình đưa ra (thắng, hoà, thua của từng trận) theo từng khoảng, rồi so với tần suất thật. Hai cột càng gần nhau thì mô hình càng đáng tin.",
     binRange: (from, to) => `${from}–${to}%`,
-    said: "Mô hình nói", happened: "Thực tế", calls: "Số lần",
+    said: "Mô hình nói", happened: "Thực tế", calls: "Số lần", perfect: "Nói đúng", point: (said, happened, count) => `Mô hình nói ${said}%, thực tế ${happened}% (${count} lần)`,
     upsetsTitle: "Kết quả bất ngờ nhất mùa",
     upsetsIntro: "Những kết quả mô hình cho ít khả năng nhất mà vẫn xảy ra.",
     upset: (winner, pct) => (winner ? `${winner} thắng: mô hình cho ${pct}` : `Hoà: mô hình cho ${pct}`),
@@ -154,7 +154,7 @@ const WORDS: Record<Locale, Words> = {
     calibrationTitle: "When it says 30%, does it happen 30% of the time?",
     calibrationIntro: "Every probability the model gave (home win, draw, away win for each match) grouped by range and compared with how often it happened. The closer the two columns, the more the model can be trusted.",
     binRange: (from, to) => `${from}–${to}%`,
-    said: "Model said", happened: "Happened", calls: "Calls",
+    said: "Model said", happened: "Happened", calls: "Calls", perfect: "Spot on", point: (said, happened, count) => `Model said ${said}%, happened ${happened}% (${count} calls)`,
     upsetsTitle: "Biggest surprises of the season",
     upsetsIntro: "The results the model rated least likely that happened anyway.",
     upset: (winner, pct) => (winner ? `${winner} won: the model gave ${pct}` : `Draw: the model gave ${pct}`),
