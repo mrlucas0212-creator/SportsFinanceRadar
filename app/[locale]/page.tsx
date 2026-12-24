@@ -7,6 +7,10 @@ import { Home } from "@/components/Home";
 import { PostList } from "@/components/PostList";
 import { isLocale, localizedAlternates, t } from "@/lib/i18n";
 import { getPosts } from "@/lib/posts";
+import { siteLd } from "@/lib/schema";
+import { searchPath } from "@/lib/search";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { jsonLd } from "@/lib/text";
 import { ArticleList } from "@/components/Articles";
 import { ARTICLE_TEXT, articlePath } from "@/lib/article-view";
 import { getArticles } from "@/lib/articles";
@@ -34,6 +38,7 @@ export default async function HomePage(props: Props) {
   const [posts, articles] = await Promise.all([locale === "vi" ? getPosts() : [], getArticles(locale, 4)]);
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(siteLd({ name: SITE_NAME, url: SITE_URL }, { locale, description: t(locale).description, logo: "/icons/icon-512.png", searchPath: searchPath(locale) })) }} />
       <h1 className="mb-8 text-3xl font-bold">{t(locale).homeTitle}</h1>
       <MyTeamCard locale={locale} />
       <Home locale={locale} />
