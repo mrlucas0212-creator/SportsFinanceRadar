@@ -1,6 +1,6 @@
 import "server-only";
 import { db, fail } from "./db";
-import { getPredictions } from "./football";
+import { getPredictions, getRatings } from "./football";
 import type { Match } from "./football-view";
 import type { Faces, Side } from "./news-view";
 import { remember } from "./remember";
@@ -36,3 +36,18 @@ const load = remember(60_000, async (key: string): Promise<{ faces: Faces; attri
   return { faces, attribution: String(source.data.attribution) };
 });
 export const getMatchFaces = (ids: readonly (number | null)[]) => load([...new Set(ids.filter((id) => id !== null))].sort((a, b) => a - b).join(","));
+
+/**
+ * Mọi thứ khối số liệu trong bài cần về một trận: trận và hai đội, dự đoán đã khoá, Radar Index từ hai tuần trước mùa.
+ * Nhớ một phút như `load`: các số này chỉ đổi sau mỗi lượt nạp, nên lượt xem kế tiếp không phải hỏi lại cơ sở dữ liệu.
+ */
+export const getMatchBlock = remember(60_000, async (key: string) => {
+  const id = Number(key);
+  const found = (await load(key)).faces.get(id);
+  if (!found) return null;
+  const [predictions, ratings] = await Promise.all([
+    getPredictions([id]),
+    getRatings([found.home.id, found.away.id], new Date(Date.parse(found.season_start) - 14 * 86_400_000).toISOString()),
+  ]);
+  return { found, forecast: predictions.get(id)?.model ?? null, ratings };
+});

@@ -64,3 +64,14 @@ jobs:
           SITE_INDEXABLE: ${{ vars.SITE_INDEXABLE }}
         run: |
           npx wrangler deploy --var "SUPABASE_URL:$SUPABASE_URL" --var "SUPABASE_ANON_KEY:$SUPABASE_ANON_KEY" --var "SITE_INDEXABLE:${SITE_INDEXABLE:-false}"
+      - if: steps.ready.outputs.ok == 'true'
+        name: Kiểm trang vừa đặt
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://lucas-sport.radarss.workers.dev' }}
+        # Bản mới cần ít giây để tới mọi máy chủ biên, nên thử lại vài lần trước khi báo đỏ. Chỉ đọc trang công khai.
+        run: |
+          for i in 1 2 3 4 5; do
+            if node --experimental-strip-types worker/jobs/check-live.ts; then exit 0; fi
+            sleep 20
+          done
+          exit 1
