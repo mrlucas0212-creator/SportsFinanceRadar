@@ -349,7 +349,7 @@ export const getSeasonSummary = cache(async (seasonId: number): Promise<SeasonSu
   return row ? { iterations: Number(row.run.iterations), as_of: String(row.run.as_of), team_ranks: row.team_ranks, rank_points: row.rank_points, slots, playoff_rank, tie_decider: rules?.playoff?.tie_decider === true } : null;
 });
 
-/** Lịch sử Lucas Index của các đội, mới nhất trước khi cắt: quá 1.000 dòng thì mất phần cũ, không mất phần mới. */
+/** Lịch sử Radar Index của các đội, mới nhất trước khi cắt: quá 1.000 dòng thì mất phần cũ, không mất phần mới. */
 /** Mốc đủ cho mức đổi 28 ngày của cả giải, tính từ trận đã xong gần nhất (không đọc đồng hồ). */
 export const ratingsSince = (league: Pick<League, "matches">): string | undefined => {
   const last = league.matches.filter((m) => m.status === "finished").map((m) => Date.parse(m.kickoff_at)).sort((a, b) => b - a)[0];
@@ -362,17 +362,17 @@ export const getRatings = cache(async (teamIds: readonly number[], since?: strin
   // Cả giải thì chỉ hỏi khoảng cần dùng: 20 đội, mỗi lần mô phỏng một điểm, 1.000 dòng chỉ là 50 lần gần nhất.
   if (since) query = query.gte("as_of", since);
   const { data, error } = await query.order("as_of", { ascending: false }).limit(1000);
-  if (error) fail("Lucas Index", error.message);
+  if (error) fail("Radar Index", error.message);
   return data.toReversed().map((r) => ({ team_id: Number(r.team_id), as_of: String(r.as_of), rating: Number(r.rating), rank: r.rank_in_competition === null ? null : Number(r.rank_in_competition) }));
 });
 
-/** Lucas Index chung giữa các giải (migration 0032): lần chụp mới nhất và một lần chụp cũ hơn ít nhất 7 ngày, ưu tiên gần mốc 28 ngày. null = chưa có bảng hoặc chưa có lần chụp. */
+/** Radar Index chung giữa các giải (migration 0032): lần chụp mới nhất và một lần chụp cũ hơn ít nhất 7 ngày, ưu tiên gần mốc 28 ngày. null = chưa có bảng hoặc chưa có lần chụp. */
 export const getSharedIndex = cache(async (): Promise<SharedIndex | null> => {
   if (!db) return null;
   const latest = await db.from("shared_ratings").select("model_version_id,as_of").order("as_of", { ascending: false }).order("created_at", { ascending: false }).limit(1).maybeSingle();
   if (latest.error) {
     if (missing(latest.error.code)) return null;
-    fail("Lucas Index chung", latest.error.message);
+    fail("Radar Index chung", latest.error.message);
   }
   if (!latest.data) return null;
   const model = Number(latest.data.model_version_id);
@@ -380,7 +380,7 @@ export const getSharedIndex = cache(async (): Promise<SharedIndex | null> => {
   const daysAgo = (n: number) => new Date(Date.parse(as_of) - n * 86_400_000).toISOString().slice(0, 10);
   const rowsAt = async (day: string) => {
     const { data, error } = await db!.from("shared_ratings").select("team_id,rating,rating_sd,rank").eq("model_version_id", model).eq("as_of", day).limit(1000);
-    if (error) fail("Lucas Index chung", error.message);
+    if (error) fail("Radar Index chung", error.message);
     return data.map((r) => ({ team_id: Number(r.team_id), rating: Number(r.rating), sd: Number(r.rating_sd), rank: Number(r.rank) }));
   };
   // Lần chụp cũ: mới nhất trong các lần cách ít nhất 28 ngày; chưa có thì lần cũ nhất cách ít nhất 7 ngày.
@@ -388,7 +388,7 @@ export const getSharedIndex = cache(async (): Promise<SharedIndex | null> => {
     let q = db!.from("shared_ratings").select("as_of").eq("model_version_id", model).lte("as_of", to);
     if (from) q = q.gt("as_of", from);
     const { data, error } = await q.order("as_of", { ascending }).limit(1).maybeSingle();
-    if (error) fail("Lucas Index chung", error.message);
+    if (error) fail("Radar Index chung", error.message);
     return data ? String(data.as_of) : null;
   };
   const old = (await pick(null, daysAgo(28), false)) ?? (await pick(daysAgo(28), daysAgo(7), true));

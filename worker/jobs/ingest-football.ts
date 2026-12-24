@@ -7,9 +7,9 @@ import type { NormalizedMatch, NormalizedSquad } from "../ingest/types.ts";
 import type { JobStore } from "./ingest-finance.ts";
 
 /** Mùa đang theo dõi. `key` là khoá mùa trong provider_ids; mùa mới cần khai báo bằng migration trước. */
-/** `history`: các mùa trước dùng để khởi động Lucas Index. `zone`: múi giờ nơi đá, để biết trận rơi vào ngày nào. */
+/** `history`: các mùa trước dùng để khởi động Radar Index. `zone`: múi giờ nơi đá, để biết trận rơi vào ngày nào. */
 /** `key` = "<mã giải của nguồn>:<năm bắt đầu mùa>". Giải chưa được khai báo trong cơ sở dữ liệu thì cả lượt chạy bỏ qua nó (xem `declared`). */
-/** `shared_with`: giải cúp liên giải; Lucas Index tính chung một bảng với các giải này (xem `rateTogether`). Chỉ khoá dự đoán của mô hình, và chỉ khi mô hình bản chính có kết quả kiểm lại cho cúp. */
+/** `shared_with`: giải cúp liên giải; Radar Index tính chung một bảng với các giải này (xem `rateTogether`). Chỉ khoá dự đoán của mô hình, và chỉ khi mô hình bản chính có kết quả kiểm lại cho cúp. */
 /** `ingest_only`: chỉ nạp lịch, kết quả, đội hình. Không khoá dự đoán, không mô phỏng: dùng cho giải mô hình chưa được kiểm. Trang chỉ hiện giải nào có trong `LEAGUES` (web), và chỉ lớp Số liệu. */
 export type Competition = { code: string; season: string; key: string; history: readonly string[]; zone: string; ingest_only?: boolean; shared_with?: readonly string[] };
 const HISTORY = ["2023", "2024", "2025"] as const;

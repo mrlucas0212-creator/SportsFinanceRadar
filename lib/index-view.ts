@@ -1,6 +1,6 @@
 import type { Locale } from "./i18n.ts";
 
-export const INDEX_PATH = (locale: Locale) => `/${locale}/lucas-index`;
+export const INDEX_PATH = (locale: Locale) => `/${locale}/radar-index`;
 
 export type SharedPoint = { team_id: number; rating: number; sd: number; rank: number };
 export type SharedIndex = { as_of: string; rows: SharedPoint[]; /** Lần chụp cũ để so; null khi chưa có lần nào đủ xa. */ before: { as_of: string; ratings: Map<number, number> } | null };

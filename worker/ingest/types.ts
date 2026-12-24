@@ -19,7 +19,7 @@ export type NormalizedMatch = {
   minute: number | null;
   /** Tỉ số cuối, tính cả hiệp phụ, không tính luân lưu. */
   score: { home: number; away: number } | null;
-  /** Tỉ số sau 90 phút: đầu vào của Lucas Index và mô hình. */
+  /** Tỉ số sau 90 phút: đầu vào của Radar Index và mô hình. */
   score_90: { home: number; away: number } | null;
 };
 

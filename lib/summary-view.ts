@@ -1,6 +1,6 @@
 import type { Locale } from "./i18n.ts";
 
-/** Đọc tóm tắt mô phỏng mùa và lịch sử Lucas Index thành thứ người xem hiểu được. Hàm thuần. */
+/** Đọc tóm tắt mô phỏng mùa và lịch sử Radar Index thành thứ người xem hiểu được. Hàm thuần. */
 export type RankPoints = { rank: number; mean: number; p10: number; p50: number; p90: number };
 export type TeamRanks = { team_id: number; ranks: number[] };
 export type Slot = { label_key: string; from_rank: number; to_rank: number };
@@ -140,19 +140,19 @@ const WORDS: Record<Locale, Words> = {
     rankHead: (k) => `Hạng ${k}`,
     cell: (team, rank, pct) => `${team} về hạng ${rank}: ${pct}`,
     spanValue: (low, high) => (low === high ? `${low}` : `${low}–${high}`),
-    moversTitle: "Lucas Index: ai lên, ai xuống",
+    moversTitle: "Radar Index: ai lên, ai xuống",
     moversIntro: (since) => `Thay đổi sức mạnh ước tính của từng đội kể từ ${since}.`,
     up: "Tăng nhiều nhất", down: "Giảm nhiều nhất",
     indexPoints: (n) => `${n} điểm`,
-    indexTitle: "Lucas Index theo thời gian",
-    indexNow: (rating, rank, total) => `Lucas Index hiện tại: ${rating}${rank ? `, đứng thứ ${rank} trong ${total} đội của giải` : ""}.`,
+    indexTitle: "Radar Index theo thời gian",
+    indexNow: (rating, rank, total) => `Radar Index hiện tại: ${rating}${rank ? `, đứng thứ ${rank} trong ${total} đội của giải` : ""}.`,
     indexChange: (change, since) => `Thay đổi ${change} điểm kể từ ${since}.`,
     indexHelp: "Dùng phím mũi tên trái phải để xem từng mốc.",
-    indexNote: "Lucas Index là sức mạnh ước tính của đội, cập nhật sau mỗi kết quả. Trung bình giải quanh 1500; cao hơn là mạnh hơn.",
+    indexNote: "Radar Index là sức mạnh ước tính của đội, cập nhật sau mỗi kết quả. Trung bình giải quanh 1500; cao hơn là mạnh hơn.",
     method: "Cách tính",
     scheduleTitle: "Lịch sắp tới: ai khó, ai nhẹ",
-    scheduleIntro: (n) => `Lucas Index trung bình của đối thủ trong ${n} trận sắp tới của mỗi đội. Chưa tính lợi thế sân nhà.`,
-    hardest: "Lịch khó nhất", easiest: "Lịch nhẹ nhất", opponents: "Đối thủ sắp tới", next: "Đối thủ sắp tới và Lucas Index của họ", home: "sân nhà", away: "sân khách",
+    scheduleIntro: (n) => `Radar Index trung bình của đối thủ trong ${n} trận sắp tới của mỗi đội. Chưa tính lợi thế sân nhà.`,
+    hardest: "Lịch khó nhất", easiest: "Lịch nhẹ nhất", opponents: "Đối thủ sắp tới", next: "Đối thủ sắp tới và Radar Index của họ", home: "sân nhà", away: "sân khách",
   },
   en: {
     thresholdsTitle: "Points targets",
@@ -169,19 +169,19 @@ const WORDS: Record<Locale, Words> = {
     rankHead: (k) => `Position ${k}`,
     cell: (team, rank, pct) => `${team} finishing ${ordinal(rank)}: ${pct}`,
     spanValue: (low, high) => (low === high ? `${low}` : `${low}–${high}`),
-    moversTitle: "Lucas Index: risers and fallers",
+    moversTitle: "Radar Index: risers and fallers",
     moversIntro: (since) => `Change in each team's estimated strength since ${since}.`,
     up: "Biggest risers", down: "Biggest fallers",
     indexPoints: (n) => `${n} pts`,
-    indexTitle: "Lucas Index over time",
-    indexNow: (rating, rank, total) => `Current Lucas Index: ${rating}${rank ? `, ${ordinal(rank)} of ${total} teams in the league` : ""}.`,
+    indexTitle: "Radar Index over time",
+    indexNow: (rating, rank, total) => `Current Radar Index: ${rating}${rank ? `, ${ordinal(rank)} of ${total} teams in the league` : ""}.`,
     indexChange: (change, since) => `A change of ${change} points since ${since}.`,
     indexHelp: "Use the left and right arrow keys to step through the readings.",
-    indexNote: "The Lucas Index is the team's estimated strength, updated after every result. The league average sits around 1500; higher is stronger.",
+    indexNote: "The Radar Index is the team's estimated strength, updated after every result. The league average sits around 1500; higher is stronger.",
     method: "How it is calculated",
     scheduleTitle: "The run ahead: who has it hard",
-    scheduleIntro: (n) => `Average Lucas Index of each team's next ${n} opponents. Home advantage is not included.`,
-    hardest: "Hardest runs", easiest: "Easiest runs", opponents: "Next opponents", next: "Next opponents and their Lucas Index", home: "home", away: "away",
+    scheduleIntro: (n) => `Average Radar Index of each team's next ${n} opponents. Home advantage is not included.`,
+    hardest: "Hardest runs", easiest: "Easiest runs", opponents: "Next opponents", next: "Next opponents and their Radar Index", home: "home", away: "away",
   },
 };
 

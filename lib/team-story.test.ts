@@ -27,17 +27,17 @@ const facts: TeamFacts = {
 test("hồ sơ đội: đủ dữ kiện thì đủ năm câu, hai ngôn ngữ", () => {
   assert.deepEqual(teamStory("vi", facts), [
     "Đội A đang đứng thứ 3 trong 20 đội với 30 điểm sau 16 trận.",
-    "Lucas Index của đội là 1.612, xếp thứ 4 trong 20 đội; tăng 12 điểm kể từ 15/12.",
+    "Radar Index của đội là 1.612, xếp thứ 4 trong 20 đội; tăng 12 điểm kể từ 15/12.",
     "Mô phỏng phần còn lại của mùa cho đội 61% khả năng vào top 4.",
     "Thứ hạng cuối mùa dễ xảy ra nhất là 3; 8 trên 10 lần mô phỏng nằm trong khoảng 2–6.",
-    "5 trận sắp tới gặp các đối thủ có Lucas Index trung bình 1.583: lịch thuộc nhóm khó nhất giải (khó thứ 2 trong 20 đội).",
+    "5 trận sắp tới gặp các đối thủ có Radar Index trung bình 1.583: lịch thuộc nhóm khó nhất giải (khó thứ 2 trong 20 đội).",
   ]);
   assert.deepEqual(teamStory("en", facts), [
     "Đội A are 3rd of 20 with 30 points from 16 matches.",
-    "Their Lucas Index is 1,612, ranked 4th of 20; up 12 points since 15 December.",
+    "Their Radar Index is 1,612, ranked 4th of 20; up 12 points since 15 December.",
     "Simulating the rest of the season gives them a 61% chance of a top-four finish.",
     "Their likeliest finish is 3rd; 8 simulations in 10 put them between 2nd and 6th.",
-    "Their next 5 opponents average a Lucas Index of 1,583: among the hardest runs in the league (2nd hardest of 20).",
+    "Their next 5 opponents average a Radar Index of 1,583: among the hardest runs in the league (2nd hardest of 20).",
   ]);
 });
 
