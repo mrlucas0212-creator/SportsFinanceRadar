@@ -8,13 +8,12 @@ import { INFO_PAGES, infoPath, infoText } from "@/lib/info-text";
 import { glossaryPath, glossaryText } from "@/lib/glossary";
 import { methodPath, methodText } from "@/lib/method-text";
 import { scoreboardPath, scoreboardText } from "@/lib/scoreboard-view";
-import { hasEuropeIndex } from "@/components/EuropeIndex";
 import { CUP_NAME, CUP_PATH } from "@/lib/cup-view";
 import { INDEX_PATH } from "@/lib/index-view";
-import { getChampionsLeague, getLeagues } from "@/lib/football";
+import { getNavFacts } from "@/lib/football";
 import { social } from "@/lib/social";
 import { footballText } from "@/lib/football-text";
-import { isFeatured, leagueInfo, leaguePath } from "@/lib/leagues";
+import { isFeatured, leagueInfo, leaguePath, LEAGUES } from "@/lib/leagues";
 import { DEFAULT_LOCALE, isLocale, LOCALES, t } from "@/lib/i18n";
 import { financePath } from "@/lib/indicator-view";
 import { getCategories, getPosts, isIndexable, isSample } from "@/lib/posts";
@@ -71,7 +70,10 @@ export default async function RootLayout({ children, params }: Props) {
   const locale = await resolveLocale(params);
   const text = t(locale);
   // Bài viết và chuyên mục hiện chỉ có tiếng Việt.
-  const [allCategories, posts, leagues, cup, europe, articles] = await Promise.all([locale === "vi" ? getCategories() : [], locale === "vi" ? getPosts() : [], getLeagues(), getChampionsLeague(), hasEuropeIndex(), getArticles(locale, 1)]);
+  const [allCategories, posts, facts, articles] = await Promise.all([locale === "vi" ? getCategories() : [], locale === "vi" ? getPosts() : [], getNavFacts(), getArticles(locale, 1)]);
+  const leagues = LEAGUES.filter((l) => facts.leagues.has(l.key));
+  const cup = facts.leagues.has("champions-league");
+  const europe = facts.index;
   // Chuyên mục chưa có bài thì chưa hiện trên thanh điều hướng: bấm vào chỉ thấy trang trống.
   const categories = allCategories.filter((c) => posts.some((p) => p.category.slug === c.slug));
   const nav = SEARCH_TEXT[locale].nav;
