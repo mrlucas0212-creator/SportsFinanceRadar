@@ -1,0 +1,40 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { footballStatus, judge, type Status } from "./status.ts";
+
+const now = new Date("2026-12-24T12:00:00Z");
+const ok: Status = {
+  built_at: "2026-12-24T10:00:00Z",
+  football: [{ league: "premier-league", matches: 380, finished: 180, last_result_at: "2026-12-22T20:00:00Z", next_kickoff_at: "2026-12-26T12:30:00Z", overdue: 0 }],
+  finance: [{ slug: "ty-gia", frequency: "daily", latest_period: "2026-12-23", fetched_at: "2026-12-24T09:00:00Z", mode: "live" }, { slug: "cpi", frequency: "monthly", latest_period: "2026-11", fetched_at: "2026-12-24T09:00:00Z", mode: "live" }, { slug: "gdp", frequency: "yearly", latest_period: "2025", fetched_at: "2026-12-24T09:00:00Z", mode: "live" }],
+};
+
+test("mọi thứ còn tươi thì không có vấn đề", () => {
+  assert.deepEqual(judge(ok, now), []);
+});
+
+test("trang dựng quá lâu, trận quá giờ chưa có kết quả, chuỗi số cũ hoặc số mẫu đều bị nêu", () => {
+  const bad: Status = { built_at: "2026-12-23T20:00:00Z", football: [{ ...ok.football[0]!, overdue: 2 }], finance: [{ ...ok.finance[0]!, latest_period: "2026-12-01" }, { ...ok.finance[1]!, mode: "sample" }] };
+  const problems = judge(bad, now);
+  assert.equal(problems.length, 4);
+  assert.match(problems[0]!, /16\.0 giờ/);
+  assert.match(problems[1]!, /2 trận/);
+  assert.match(problems[2]!, /ty-gia/);
+  assert.match(problems[3]!, /số mẫu/);
+});
+
+test("tình trạng rỗng hoặc ngày dựng ở tương lai cũng là vấn đề", () => {
+  assert.equal(judge({ built_at: "2026-12-25T00:00:00Z", football: [], finance: [] }, now).length, 3);
+});
+
+test("đếm trận quá giờ: chỉ trận đã chốt giờ, quá 6 tiếng, còn ở trạng thái sắp đá; trận hoãn không tính", () => {
+  const s = footballStatus("x", [
+    { kickoff_at: "2026-12-24T03:00:00Z", kickoff_confirmed: true, status: "scheduled" },
+    { kickoff_at: "2026-12-24T09:00:00Z", kickoff_confirmed: true, status: "scheduled" },
+    { kickoff_at: "2026-12-20T03:00:00Z", kickoff_confirmed: false, status: "scheduled" },
+    { kickoff_at: "2026-12-20T03:00:00Z", kickoff_confirmed: true, status: "postponed" },
+    { kickoff_at: "2026-12-22T20:00:00Z", kickoff_confirmed: true, status: "finished" },
+    { kickoff_at: "2026-12-26T12:30:00Z", kickoff_confirmed: true, status: "scheduled" },
+  ], now);
+  assert.deepEqual(s, { league: "x", matches: 6, finished: 1, last_result_at: "2026-12-22T20:00:00Z", next_kickoff_at: "2026-12-26T12:30:00Z", overdue: 1 });
+});
