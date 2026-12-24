@@ -1,3 +1,6 @@
+import { questionSlugs } from "@/components/Questions";
+import { questionPath } from "@/lib/question-view";
+import { getQuestions } from "@/lib/questions";
 import type { MetadataRoute } from "next";
 import { athletePath } from "@/lib/athlete-text";
 import { fanPath } from "@/lib/fan-text";
@@ -27,9 +30,10 @@ const langs = (url: (l: Locale) => string) => ({ ...Object.fromEntries(LOCALES.m
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Supabase trả tối đa 1.000 dòng mỗi lượt; vượt số này thì cần chia trang sitemap.
-  const [categories, posts, indicators, leagues, cup, europe, authors, ...articles] = await Promise.all([
-    getCategories(), getPosts({ limit: 1000 }), getIndicators(), getLeagues(), getChampionsLeague(), hasEuropeIndex(), getAuthors(), ...LOCALES.map((l) => getArticles(l, 1000)),
+  const [categories, posts, indicators, leagues, cup, europe, authors, questions, ...articles] = await Promise.all([
+    getCategories(), getPosts({ limit: 1000 }), getIndicators(), getLeagues(), getChampionsLeague(), hasEuropeIndex(), getAuthors(), getQuestions(), ...LOCALES.map((l) => getArticles(l, 1000)),
   ]);
+  const shown = new Set((await questionSlugs("vi")).map((x) => x.slug));
   // Bài có cấu trúc: mỗi ngôn ngữ một danh sách riêng; ngôn ngữ chưa có bài thì chưa đưa trang danh sách và trang tác giả vào.
   const written = LOCALES.flatMap((l, i) => {
     const list = (articles[i] ?? []).filter((a) => !a.noindex);
@@ -60,6 +64,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       LOCALES.map((l) => ({
         url: `${SITE_URL}${glossaryPath(l, term)}`,
         alternates: { languages: langs((x) => `${SITE_URL}${glossaryPath(x, term)}`) },
+      })),
+    ),
+    // Trang dự báo chỉ có khi giải của câu hỏi đang có số liệu; `questionSlugs` đã lọc đúng như trang.
+    ...(shown.size > 0 ? [undefined, ...questions.filter((q) => shown.has(q.slug.vi))] : []).flatMap((q) =>
+      LOCALES.map((l) => ({
+        url: `${SITE_URL}${questionPath(l, q)}`,
+        alternates: { languages: langs((x) => `${SITE_URL}${questionPath(x, q)}`) },
       })),
     ),
     ...LOCALES.map((l) => ({
