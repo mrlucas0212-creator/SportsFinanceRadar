@@ -28,6 +28,7 @@ import { YourPick } from "@/components/YourPick";
 import { modelPick } from "@/lib/picks";
 import { ArticlesAbout } from "@/components/Articles";
 import { trackRecord, type Track } from "@/lib/scoreboard-view";
+import { currentRuns, RUN_TITLE, runText } from "@/lib/streaks";
 
 type Names = { home: string; away: string };
 const TONES = {
@@ -97,6 +98,7 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
   const names = { home: home.short_name, away: away.short_name };
   const prior = before(league.matches, match);
   const outcome = outcomeOf(match);
+  const runs = [...runText(locale, home.short_name, currentRuns(prior, home.id)), ...runText(locale, away.short_name, currentRuns(prior, away.id))];
   const homeSide = sideSummary(league.teams, prior, home.id, true, league.tiebreakers);
   const awaySide = sideSummary(league.teams, prior, away.id, false, league.tiebreakers);
   const topStake = stakeLines(worth.stakes.get(match.id) ?? [], home.id)[0];
@@ -200,6 +202,12 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
         <DataTable home={homeSide} away={awaySide} rest={{ home: restDays(prior, home.id, match.kickoff_at), away: restDays(prior, away.id, match.kickoff_at) }} names={names} locale={locale} power={power} />
         {power && <p className="mt-3 max-w-3xl text-sm text-neutral-600">{text.strengthNote}</p>}
         <Compare rows={compared} names={names} locale={locale} />
+        {runs.length > 0 && (
+          <>
+            <h3 className="mt-8 font-bold">{RUN_TITLE[locale]}</h3>
+            <ul className="mt-2 max-w-3xl list-disc space-y-1 pl-5">{runs.map((line) => <li key={line}>{line}</li>)}</ul>
+          </>
+        )}
         <div className="mt-8 grid gap-8 lg:grid-cols-2">
           <Recent team={home} prior={prior} teams={league.teams} locale={locale} />
           <Recent team={away} prior={prior} teams={league.teams} locale={locale} />
