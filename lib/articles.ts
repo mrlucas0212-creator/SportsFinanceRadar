@@ -3,6 +3,7 @@ import { cache } from "react";
 import type { Article, ArticleLinks, ArticleSummary, Author, NewsItem } from "./article-view";
 import { db, fail } from "./db";
 import type { Locale } from "./i18n";
+import { getMatchFaces } from "./match-faces";
 
 /** Bài đã đăng, đọc bằng quyền của người đọc ẩn danh: RLS chỉ trả bài đã đăng và đã tới giờ. */
 const SUMMARY = "lang,kind,slug,title,summary,published_at,updated_at,noindex,author:authors!inner(slug,name,bio_vi,bio_en)";
@@ -22,20 +23,14 @@ export const getArticle = cache(async (locale: Locale, slug: string): Promise<Ar
   const { data, error } = await db.from("articles").select(`${SUMMARY},translation_group,body,sources,seo_title,seo_description,competition:competitions(slug_en,name_vi,name_en),team:teams(slug_en,name_en),match_id`).eq("lang", locale).eq("slug", slug).eq("status", "published").maybeSingle().overrideTypes<Row, { merge: false }>();
   if (error) fail("bài viết", error.message);
   if (!data) return null;
-  const twin = await db.from("articles").select("slug").eq("translation_group", data.translation_group).neq("lang", locale).eq("status", "published").maybeSingle();
+  // Hai lượt hỏi đi cùng lúc; trận đọc qua `getMatchFaces` để khối số liệu trong bài dùng lại, không hỏi lần hai.
+  const [twin, { faces }] = await Promise.all([
+    db.from("articles").select("slug").eq("translation_group", data.translation_group).neq("lang", locale).eq("status", "published").maybeSingle(),
+    getMatchFaces([data.match_id === null ? null : Number(data.match_id)]),
+  ]);
   if (twin.error) fail("bản ngôn ngữ kia của bài", twin.error.message);
-  // Trận có hai khoá ngoại tới bảng đội, nên đọc riêng thay vì nhúng.
-  let match: ArticleLinks["match"] = null;
-  if (data.match_id !== null) {
-    const m = await db.from("matches").select("slug_vi,slug_en,home_team_id,away_team_id").eq("id", data.match_id).maybeSingle();
-    if (m.error) fail("trận gắn với bài", m.error.message);
-    if (m.data) {
-      const sides = await db.from("teams").select("id,short_name,name_en").in("id", [m.data.home_team_id, m.data.away_team_id]);
-      if (sides.error) fail("hai đội của trận gắn với bài", sides.error.message);
-      const name = (id: number) => { const t = sides.data.find((x) => Number(x.id) === Number(id)); return String(t?.short_name ?? t?.name_en ?? ""); };
-      match = { id: Number(data.match_id), slug_vi: String(m.data.slug_vi), slug_en: String(m.data.slug_en), home: name(m.data.home_team_id), away: name(m.data.away_team_id) };
-    }
-  }
+  const face = data.match_id === null ? undefined : faces.get(Number(data.match_id));
+  const match: ArticleLinks["match"] = face ? { id: face.match.id, slug_vi: face.match.slug_vi, slug_en: face.match.slug_en, home: face.home.short_name, away: face.away.short_name } : null;
   const { competition, team, match_id: _match, ...rest } = data;
   void _match;
   return { ...rest, links: { competition, team, match }, twin_slug: twin.data?.slug ?? null };
