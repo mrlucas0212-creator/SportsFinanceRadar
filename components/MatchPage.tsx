@@ -9,7 +9,7 @@ import { ByKickoff, LocalTime } from "@/components/LocalTime";
 import { MatchStakes } from "@/components/Stakes";
 import { athletePath, athleteText } from "@/lib/athlete-text";
 import { leagueInfo, isFeatured } from "@/lib/leagues";
-import { getLeagues, getMatchModel, getMatchStakes, getPastMeetings, getPredictions, getRatings, type ModelPrediction, type MysticPrediction, getFavourites } from "@/lib/football";
+import { getLeagues, getMatchModel, getMatchStakes, getPastMeetings, getExpectations, getPredictions, getRatings, type ModelPrediction, type MysticPrediction, getFavourites } from "@/lib/football";
 import { footballText } from "@/lib/football-text";
 import { alternatesOf, leaguePath, schedule, teamPath, type Match, type Team } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
@@ -31,6 +31,8 @@ import { trackRecord, type Track } from "@/lib/scoreboard-view";
 import { currentRuns, RUN_TITLE, runText } from "@/lib/streaks";
 import { H2H_TITLE, h2hFacts, h2hText } from "@/lib/h2h-facts";
 import { IndexTrend } from "@/components/IndexTrend";
+import { CONTEXT_TEXT, luckLine, recentLoad, scheduleLines, shortRestRecord } from "@/lib/match-context";
+import { luckTable } from "@/lib/scoreboard-view";
 import { afterLine, aroundMatch, trendLine, trendSeries, TREND_TEXT, verdict } from "@/lib/index-trend";
 
 type Names = { home: string; away: string };
@@ -97,9 +99,10 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
   // Các trận khác cùng vòng: người đọc xong trận này có chỗ đi tiếp, kèm lựa chọn hàng đầu của mô hình.
   const sameRound = match.round === null ? [] : league.matches.filter((m) => m.round === match.round && m.id !== match.id).toSorted((a, b) => a.kickoff_at.localeCompare(b.kickoff_at));
   const seasonStart = league.matches.map((m) => m.kickoff_at).sort()[0];
-  const [predictions, model, worth, pastRows, ratingRows] = await Promise.all([
+  const [predictions, model, worth, pastRows, ratingRows, expectations] = await Promise.all([
     getPredictions([match.id, ...sameRound.map((m) => m.id)]), getMatchModel(), getMatchStakes([match.id]), getPastMeetings(home.id, away.id),
     getRatings([home.id, away.id], seasonStart && new Date(Date.parse(seasonStart) - 14 * 86_400_000).toISOString()),
+    getExpectations(league.season_id),
   ]);
   const trend = { home: trendSeries(ratingRows, home.id), away: trendSeries(ratingRows, away.id) };
   const trendText = TREND_TEXT[locale];
@@ -112,6 +115,10 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
   const trendLines = [trendLine(locale, home.short_name, trend.home), trendLine(locale, away.short_name, trend.away)].filter((l): l is string => l !== null);
   const moved = outcome ? ([[home.short_name, aroundMatch(trend.home, match.kickoff_at)], [away.short_name, aroundMatch(trend.away, match.kickoff_at)]] as const).flatMap(([name, move]) => (move ? [afterLine(locale, name, move)] : [])) : [];
   const runs = [...runText(locale, home.short_name, currentRuns(prior, home.id)), ...runText(locale, away.short_name, currentRuns(prior, away.id))];
+  const context = CONTEXT_TEXT[locale];
+  const scheduleNotes = [home, away].flatMap((team) => scheduleLines(locale, team.short_name, { rest: restDays(prior, team.id, match.kickoff_at), load: recentLoad(prior, team.id, match.kickoff_at), record: shortRestRecord(prior, team.id) }));
+  const luck = luckTable(prior, expectations);
+  const luckNotes = [home, away].map((team) => luckLine(locale, team.short_name, luck.find((r) => r.team_id === team.id))).filter((l): l is string => l !== null);
   const homeSide = sideSummary(league.teams, prior, home.id, true, league.tiebreakers);
   const awaySide = sideSummary(league.teams, prior, away.id, false, league.tiebreakers);
   const topStake = stakeLines(worth.stakes.get(match.id) ?? [], home.id)[0];
@@ -221,6 +228,13 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
             <ul className="mt-2 max-w-3xl list-disc space-y-1 pl-5">{runs.map((line) => <li key={line}>{line}</li>)}</ul>
           </>
         )}
+        {scheduleNotes.length > 0 && (
+          <>
+            <h3 className="mt-8 font-bold">{context.schedule}</h3>
+            <ul className="mt-2 max-w-3xl list-disc space-y-1 pl-5">{scheduleNotes.map((line) => <li key={line}>{line}</li>)}</ul>
+            <p className="mt-2 max-w-3xl text-sm text-neutral-600">{context.scheduleNote}</p>
+          </>
+        )}
         <div className="mt-8 grid gap-8 lg:grid-cols-2">
           <Recent team={home} prior={prior} teams={league.teams} locale={locale} />
           <Recent team={away} prior={prior} teams={league.teams} locale={locale} />
@@ -240,6 +254,13 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
           <YourPick matchId={match.id} kickoff={match.kickoff_at} confirmed={match.kickoff_confirmed} names={names} outcome={outcome} model={modelPick(forecast)} locale={locale} />
         )}
         <MatchStakes match={match} rows={worth.stakes.get(match.id) ?? []} iterations={worth.iterations} teams={league.teams} locale={locale} />
+        {luckNotes.length > 0 && (
+          <div className="mt-8">
+            <h3 className="font-bold">{context.luck}</h3>
+            <ul className="mt-2 max-w-3xl list-disc space-y-1 pl-5">{luckNotes.map((line) => <li key={line}>{line}</li>)}</ul>
+            <p className="mt-2 max-w-3xl text-sm text-neutral-600">{context.luckNote}</p>
+          </div>
+        )}
         {trend.home.length >= 2 && trend.away.length >= 2 && (
           <div className="mt-8">
             <h3 className="font-bold">{trendText.title}</h3>
