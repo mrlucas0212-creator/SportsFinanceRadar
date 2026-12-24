@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Match } from "./football-view.ts";
-import { luckTable, retroScore, scoreboardPath, upsets } from "./scoreboard-view.ts";
+import { favourites, luckTable, retroScore, scoreboardPath, trackRecord, upsets } from "./scoreboard-view.ts";
 
 // Trận và xác suất là giả.
 const m = (id: number, home: number, away: number, hs: number, as: number): Match => ({ id, round: "1", kickoff_at: new Date(Date.UTC(2026, 8, 1) + id * 86_400_000).toISOString(), kickoff_confirmed: true, status: "finished", home_team_id: home, away_team_id: away, home_score: hs, away_score: as, slug_vi: `t${id}`, slug_en: `t${id}` });
@@ -32,4 +32,22 @@ test("chấm lại mô hình: Brier, mốc tần suất, tỉ lệ đoán đúng
   assert.deepEqual(s.bins.map((b) => [b.from, b.count, Math.round(b.predicted * 100), Math.round(b.happened * 100)]), [[0, 40, 10, 25], [0.2, 40, 20, 0], [0.6, 40, 70, 75]]);
   assert.equal(retroScore(matches.slice(0, 10), matches.map((x) => e(x.id, 0.7, 0.2))), null);
   assert.equal(scoreboardPath("vi"), "/vi/bang-diem");
+});
+
+test("thành tích theo mức nghiêng: chỉ đếm các trận nghiêng cỡ đó; mẫu nhỏ thì nới khoảng, vẫn nhỏ thì không nói", () => {
+  const played = [
+    ...Array.from({ length: 30 }, (_, k) => ({ top: 0.6, hit: (k < 21 ? 1 : 0) as 0 | 1 })),
+    ...Array.from({ length: 20 }, (_, k) => ({ top: 0.68, hit: (k < 16 ? 1 : 0) as 0 | 1 })),
+    ...Array.from({ length: 50 }, () => ({ top: 0.4, hit: 0 as const })),
+  ];
+  // ±5 quanh 60% chỉ có 30 trận (dưới 40) nên nới ra ±10 và gộp thêm 20 trận ở 68%.
+  const wide = trackRecord(played, 0.6)!;
+  assert.equal(wide.count, 50);
+  assert.ok(Math.abs(wide.hit_rate - 37 / 50) < 1e-9);
+  assert.ok(Math.abs(wide.from - 0.5) < 1e-9 && Math.abs(wide.to - 0.7) < 1e-9);
+  const narrow = trackRecord(played, 0.4)!;
+  assert.equal(narrow.count, 50);
+  assert.ok(Math.abs(narrow.to - 0.45) < 1e-9);
+  assert.equal(trackRecord(played, 0.9), null);
+  assert.deepEqual(favourites([], []), []);
 });

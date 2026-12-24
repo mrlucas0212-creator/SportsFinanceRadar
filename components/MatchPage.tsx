@@ -9,7 +9,7 @@ import { ByKickoff, LocalTime } from "@/components/LocalTime";
 import { MatchStakes } from "@/components/Stakes";
 import { athletePath, athleteText } from "@/lib/athlete-text";
 import { leagueInfo, isFeatured } from "@/lib/leagues";
-import { getLeagues, getMatchModel, getMatchStakes, getPastMeetings, getPredictions, type ModelPrediction, type MysticPrediction } from "@/lib/football";
+import { getLeagues, getMatchModel, getMatchStakes, getPastMeetings, getPredictions, type ModelPrediction, type MysticPrediction, getFavourites } from "@/lib/football";
 import { footballText } from "@/lib/football-text";
 import { alternatesOf, leaguePath, schedule, teamPath, type Match, type Team } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
@@ -27,6 +27,7 @@ import { ShareButton } from "@/components/ShareButton";
 import { YourPick } from "@/components/YourPick";
 import { modelPick } from "@/lib/picks";
 import { ArticlesAbout } from "@/components/Articles";
+import { trackRecord, type Track } from "@/lib/scoreboard-view";
 
 type Names = { home: string; away: string };
 const TONES = {
@@ -210,7 +211,7 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
 
       <Layer id="mo-hinh" title={text.layers.model}>
         {forecast ? (
-          <Model forecast={forecast} names={names} locale={locale} trust={model?.backtest ? text.trust(model.backtest) : null} />
+          <Model forecast={forecast} names={names} locale={locale} trust={model?.backtest ? text.trust(model.backtest) : null} track={trackRecord(await getFavourites(), Math.max(forecast.p_home, forecast.p_draw, forecast.p_away))} />
         ) : (
           <p className="mt-4">{!isFeatured(league.key) ? text.dataOnly : match.status === "scheduled" ? <ByKickoff iso={match.kickoff_at} confirmed={match.kickoff_confirmed} before={text.modelPending} after={text.modelMissed} /> : text.modelMissed}</p>
         )}
@@ -453,7 +454,7 @@ function Locked({ at, hash, locale }: { at: string; hash: string; locale: Locale
   return <p className="mt-4 text-sm text-neutral-600">{matchText(locale).locked(<LocalTime iso={at} locale={locale} />, hash.slice(0, 12))}</p>;
 }
 
-function Model({ forecast, names, locale, trust }: { forecast: ModelPrediction; names: Names; locale: Locale; trust: string | null }) {
+function Model({ forecast, names, locale, trust, track }: { forecast: ModelPrediction; names: Names; locale: Locale; trust: string | null; track: Track | null }) {
   const text = matchText(locale);
   const r = forecast.reasons;
   const scores = forecast.scoreline.map((s) => `${s.home}–${s.away} (${Math.round(s.p * 100)}%)`).join(", ");
@@ -470,6 +471,7 @@ function Model({ forecast, names, locale, trust }: { forecast: ModelPrediction; 
         <li>{text.reasonHistory(r.history.seasons, r.history.matches)}</li>
       </ul>
       <ScoreGridView forecast={forecast} names={names} locale={locale} />
+      {track && <p className="mt-4 max-w-3xl">{text.track(Math.round(track.from * 100), Math.round(track.to * 100), Math.round(track.hit_rate * 100), track.count)}</p>}
       {trust && (
         <p className="mt-4 max-w-3xl">
           {trust}{" "}
