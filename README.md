@@ -1,8 +1,8 @@
 # Sổ cái dự đoán · Prediction ledger
 
-Tệp `du-doan.csv` ghi mọi dự đoán công khai Lucas Sport đã khoá trước giờ bóng lăn. Nhánh này chỉ được ghi thêm; lịch sử commit của GitHub cho biết mỗi dòng xuất hiện lúc nào.
+Tệp `du-doan.csv` ghi mọi dự đoán công khai Sports Finance Radar đã khoá trước giờ bóng lăn. Nhánh này chỉ được ghi thêm; lịch sử commit của GitHub cho biết mỗi dòng xuất hiện lúc nào.
 
-`du-doan.csv` lists every public forecast Lucas Sport locked before kick-off. This branch is append-only; GitHub's commit history shows when each line first appeared.
+`du-doan.csv` lists every public forecast Sports Finance Radar locked before kick-off. This branch is append-only; GitHub's commit history shows when each line first appeared.
 
 ## Tự kiểm · Verify it yourself
 
