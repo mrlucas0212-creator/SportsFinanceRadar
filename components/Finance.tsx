@@ -3,6 +3,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LineChart } from "@/components/LineChart";
+import { datasetLd } from "@/lib/schema";
+import { SEARCH_TEXT } from "@/lib/search";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { jsonLd } from "@/lib/text";
 import { t, type Locale } from "@/lib/i18n";
 import {
   financeAlternates, financePath, formatPeriod, formatValue, linePath, MAX_GAP_DAYS, pointYearAgo, withUnit, type Indicator,
@@ -149,8 +153,14 @@ export async function IndicatorView({ locale, slug }: { locale: Locale; slug: st
     `${text.since} ${formatPeriod(p.period, i.frequency, locale)}`,
     change(p.value, last.value, i, locale),
   ]);
+  // Số mẫu và số chụp sẵn không được khai là bộ dữ liệu: chỉ khai khi số đến từ cơ sở dữ liệu.
+  const ld = mode === "live" ? datasetLd({ name: SITE_NAME, url: SITE_URL }, {
+    name: nameOf(i, locale), description: describe(i, locale), path: financePath(locale, i), sources: (derived?.sources ?? [i.source]).map((s) => ({ name: s.name, url: s.terms_url })),
+    first: points[0]!.period, last: last.period, updated: fetched_at, unit: i.unit, list: { name: text.title, path: financePath(locale) }, home: { name: SEARCH_TEXT[locale].nav.home, path: `/${locale}` },
+  }) : null;
   return (
     <article className="mx-auto max-w-3xl">
+      {ld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />}
       <Notice mode={mode} locale={locale} />
       <Link href={financePath(locale)} className="font-semibold text-red-700 hover:underline">
         {text.title}
