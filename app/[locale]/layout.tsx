@@ -22,6 +22,8 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { BottomNav, type NavItem } from "@/components/BottomNav";
 import { LangLink } from "@/components/LangLink";
 import { searchPath, SEARCH_TEXT } from "@/lib/search";
+import { ARTICLE_TEXT, articlePath } from "@/lib/article-view";
+import { getArticles } from "@/lib/articles";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { THEME_KEY } from "@/lib/theme";
 import "../globals.css";
@@ -68,7 +70,7 @@ export default async function RootLayout({ children, params }: Props) {
   const locale = await resolveLocale(params);
   const text = t(locale);
   // Bài viết và chuyên mục hiện chỉ có tiếng Việt.
-  const [allCategories, posts, leagues, cup, europe] = await Promise.all([locale === "vi" ? getCategories() : [], locale === "vi" ? getPosts() : [], getLeagues(), getChampionsLeague(), hasEuropeIndex()]);
+  const [allCategories, posts, leagues, cup, europe, articles] = await Promise.all([locale === "vi" ? getCategories() : [], locale === "vi" ? getPosts() : [], getLeagues(), getChampionsLeague(), hasEuropeIndex(), getArticles(locale, 1)]);
   // Chuyên mục chưa có bài thì chưa hiện trên thanh điều hướng: bấm vào chỉ thấy trang trống.
   const categories = allCategories.filter((c) => posts.some((p) => p.category.slug === c.slug));
   const nav = SEARCH_TEXT[locale].nav;
@@ -108,6 +110,12 @@ export default async function RootLayout({ children, params }: Props) {
                   {c.name}
                 </Link>
               ))}
+              {/* Chưa có bài đã đăng thì chưa hiện mục này. */}
+              {articles.length > 0 && (
+                <Link href={articlePath(locale)} className="py-1 font-semibold hover:text-red-700">
+                  {ARTICLE_TEXT[locale].title}
+                </Link>
+              )}
               <Link href={financePath(locale)} className="py-1 font-semibold hover:text-red-700">
                 {text.finance.title}
               </Link>
