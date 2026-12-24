@@ -14,7 +14,7 @@ import { RaceChart } from "@/components/RaceChart";
 import { TopStakes } from "@/components/Stakes";
 import { ByKickoff, LocalTime, ZoneNote } from "@/components/LocalTime";
 import { SeasonOutlook, TeamIndex, TeamProfile, teamProfile } from "@/components/Outlook";
-import { ProbabilityBar } from "@/components/MatchPage";
+import { ProbabilityBar } from "@/components/ProbabilityBar";
 import { athletePath } from "@/lib/athlete-text";
 import { leagueInfo, type LeagueKey } from "@/lib/leagues";
 import { getExpectations, getLeague, getLeagues, getMatchStakes, getPredictions, getSeasonForecast, getSeasonTrend, getPastScorers, getScorers, getSquad, type SeasonForecast, type League, type SquadPlayer } from "@/lib/football";

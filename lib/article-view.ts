@@ -5,7 +5,7 @@ import type { ArticleBody, Layer } from "./article-check.ts";
 export type Author = { slug: string; name: string; bio_vi: string; bio_en: string };
 export type ArticleSummary = { lang: Locale; kind: Kind; slug: string; title: string; summary: string; published_at: string; updated_at: string; noindex: boolean; author: Author };
 /** Bài gắn với giải, đội, trận nào (để dẫn về trang của chúng). */
-export type ArticleLinks = { competition: { slug_en: string; name_vi: string; name_en: string } | null; team: { slug_en: string; name_en: string } | null; match: { slug_vi: string; slug_en: string; home: string; away: string } | null };
+export type ArticleLinks = { competition: { slug_en: string; name_vi: string; name_en: string } | null; team: { slug_en: string; name_en: string } | null; match: { id: number; slug_vi: string; slug_en: string; home: string; away: string } | null };
 export type Article = ArticleSummary & { links: ArticleLinks } & { body: ArticleBody; sources: { name: string; url: string }[]; seo_title: string; seo_description: string; /** Đường dẫn của bản viết bằng ngôn ngữ kia, nếu đã đăng. */ twin_slug: string | null };
 export type Kind = "preview" | "recap" | "analysis" | "explainer" | "finance";
 
@@ -88,7 +88,7 @@ export function formatDay(iso: string, locale: Locale): string {
 }
 
 /** Dữ liệu có cấu trúc của một bài: bài báo, đường dẫn phân cấp và hỏi đáp (khi có). */
-export function articleLd(a: Article, site: { name: string; url: string }) {
+export function articleLd(a: Article, site: { name: string; url: string }, image: string | null = null) {
   const text = ARTICLE_TEXT[a.lang];
   const url = `${site.url}${articlePath(a.lang, a.slug)}`;
   const publisher = { "@type": "Organization", name: site.name, url: site.url };
@@ -96,6 +96,7 @@ export function articleLd(a: Article, site: { name: string; url: string }) {
   const graph: object[] = [
     {
       "@type": a.kind === "explainer" ? "Article" : "NewsArticle", headline: a.title, description: a.summary, inLanguage: a.lang, datePublished: a.published_at, dateModified: a.updated_at, author, publisher, mainEntityOfPage: url,
+      ...(image && { image: [`${site.url}${image}`] }),
       ...(a.sources.length > 0 && { citation: a.sources.map((s) => ({ "@type": "CreativeWork", name: s.name, url: s.url })) }),
     },
     {
