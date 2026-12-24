@@ -39,6 +39,8 @@ type MatchText = {
   grid: { title: string; caption: (home: string, away: string) => string; cell: (home: string, h: number, away: string, a: number, pct: string) => string; note: (beyond: string) => string };
   reasonHistory: (seasons: number, matches: number) => string;
   trust: (b: Backtest) => string;
+  /** Thành tích ở đúng mức nghiêng của trận này (số đã làm tròn phần trăm). */
+  track: (from: number, to: number, hit: number, count: number) => string;
   notAdvice: string;
   locked: (when: ReactNode, hash: string) => ReactNode;
   modelPending: string;
@@ -115,6 +117,7 @@ const TEXT: Record<Locale, MatchText> = {
       note: (b) => `Số trong ô là phần trăm, làm tròn. Ô viền đậm là tỉ số dễ xảy ra nhất. Các tỉ số có đội ghi từ 6 bàn chiếm ${b} còn lại. Bảng tính từ đúng bản dự đoán đã khoá ở trên, không tính lại sau giờ bóng lăn.`,
     },
     reasonHistory: (s, m) => `Tính từ ${whole(m, "vi")} trận của ${s} mùa gần nhất, gồm cả mùa này.`,
+    track: (from, to, hit, count) => `Riêng với những trận mô hình nghiêng cỡ này (kết quả được đánh giá cao nhất ở mức ${from}–${to}%), kết quả đó đã xảy ra ${hit}% trong ${whole(count, "vi")} trận kiểm lại của mùa này.`,
     trust: (b) =>
       `Độ tin cậy: trên ${whole(b.matches, "vi")} trận ${b.competition} của các mùa ${b.seasons}, mô hình chọn đúng kết quả ${pct(b.accuracy, "vi")} số trận, ` +
       `so với ${pct(b.baseline_accuracy, "vi")} nếu lúc nào cũng chọn chủ nhà. Mô hình vẫn kém mức dự báo của thị trường.`,
@@ -194,6 +197,7 @@ const TEXT: Record<Locale, MatchText> = {
       note: (b) => `Figures are rounded percentages. The outlined cell is the most likely score. Scores where a side gets six or more make up the remaining ${b}. The grid comes from the same locked prediction shown above and is not recalculated after kick-off.`,
     },
     reasonHistory: (s, m) => `Built from ${whole(m, "en")} matches across the last ${s} seasons, this one included.`,
+    track: (from, to, hit, count) => `For matches where the model leans about this much (top outcome rated ${from}–${to}%), that outcome happened ${hit}% of the time across ${whole(count, "en")} back-checked matches this season.`,
     trust: (b) =>
       `How far to trust it: over ${whole(b.matches, "en")} ${b.competition} matches in ${b.seasons}, the model picked the right result ${pct(b.accuracy, "en")} of the time, ` +
       `against ${pct(b.baseline_accuracy, "en")} for always picking the home team. It is still less accurate than market forecasts.`,

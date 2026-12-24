@@ -10,6 +10,7 @@ import { TIEBREAKERS, type Tiebreaker } from "../packages/engine/rules/league";
 import type { SharedIndex } from "./index-view";
 import { DEFAULT_LEAGUE, LEAGUES, type LeagueKey } from "./leagues";
 import type { Expectation, Total } from "./scoreboard-view";
+import { favourites, type Favourite } from "./scoreboard-view";
 import type { Stake } from "./stakes-view";
 import type { RankPoints, RatingPoint, Slot, TeamRanks } from "./summary-view";
 import { parseDate } from "@/packages/mystic/sports/athletes";
@@ -448,3 +449,20 @@ export const getScoreTotals = cache(async (): Promise<Total[]> => {
   }
   return data.map((r) => ({ source: String(r.source), scored: Number(r.scored), brier: Number(r.brier), hit_rate: Number(r.hit_rate) }));
 });
+
+/**
+ * Mọi trận đã đá của mùa này ở các giải có mô hình, rút gọn thành (mức nghiêng, có đúng không), để trang trận nói được
+ * "mô hình đúng bao nhiêu khi nghiêng cỡ này". Hàng nghìn trang trận dùng chung nên đọc một lần rồi giữ 10 phút.
+ */
+let track: { at: number; rows: Promise<Favourite[]> } | null = null;
+export function getFavourites(): Promise<Favourite[]> {
+  if (track && Date.now() - track.at < 600_000) return track.rows;
+  const rows = (async () => {
+    const leagues = await getLeagues();
+    const per = await Promise.all(leagues.map((l) => getExpectations(l.season_id)));
+    return leagues.flatMap((l, k) => favourites(l.matches, per[k]!));
+  })();
+  track = { at: Date.now(), rows };
+  rows.catch(() => { track = null; });
+  return rows;
+}

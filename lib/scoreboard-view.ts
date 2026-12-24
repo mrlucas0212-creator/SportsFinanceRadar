@@ -49,6 +49,30 @@ export function retroScore(matches: Match[], expectations: Expectation[]): Retro
   };
 }
 
+/** Một trận đã đá, rút gọn: xác suất của kết quả mô hình cho là dễ xảy ra nhất, và kết quả đó có xảy ra không. */
+export type Favourite = { top: number; hit: 0 | 1 };
+export function favourites(matches: Match[], expectations: Expectation[]): Favourite[] {
+  return pair(matches, expectations).map(({ p, outcome }) => {
+    const top = Math.max(p.p_home, p.p_draw, p.p_away);
+    return { top, hit: shareOf(p, outcome) >= top ? 1 : 0 };
+  });
+}
+
+export type Track = { from: number; to: number; count: number; hit_rate: number };
+/**
+ * Thành tích của mô hình ở đúng mức nghiêng của một trận: trong các trận đã đá mà kết quả được đánh giá cao nhất
+ * nằm quanh `top` (±5 điểm phần trăm, không đủ trận thì nới ra ±10), kết quả đó xảy ra bao nhiêu phần.
+ * Vẫn dưới `min` trận thì trả null: thà không nói còn hơn nói từ mẫu quá nhỏ.
+ */
+export function trackRecord(played: Favourite[], top: number, min = 40): Track | null {
+  for (const half of [0.05, 0.1]) {
+    const from = Math.max(0, top - half), to = Math.min(1, top + half);
+    const inside = played.filter((f) => f.top >= from && f.top <= to);
+    if (inside.length >= min) return { from, to, count: inside.length, hit_rate: mean(inside.map((f) => f.hit)) };
+  }
+  return null;
+}
+
 export type Upset = { match: Match; outcome: Outcome; p: number };
 /** Những kết quả mô hình cho xác suất thấp nhất mà vẫn xảy ra. */
 export function upsets(matches: Match[], expectations: Expectation[], count = 5): Upset[] {
