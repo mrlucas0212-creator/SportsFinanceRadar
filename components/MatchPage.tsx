@@ -29,6 +29,7 @@ import { modelPick } from "@/lib/picks";
 import { ArticlesAbout } from "@/components/Articles";
 import { trackRecord, type Track } from "@/lib/scoreboard-view";
 import { currentRuns, RUN_TITLE, runText } from "@/lib/streaks";
+import { H2H_TITLE, h2hFacts, h2hText } from "@/lib/h2h-facts";
 
 type Names = { home: string; away: string };
 const TONES = {
@@ -213,7 +214,7 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
           <Recent team={away} prior={prior} teams={league.teams} locale={locale} />
         </div>
         <Meetings matches={meetings(prior, home.id, away.id)} teams={league.teams} locale={locale} />
-        {past && <Past past={past} names={names} teams={league.teams} locale={locale} />}
+        {past && <Past past={past} names={names} teams={league.teams} homeId={home.id} locale={locale} />}
         <ArticlesAbout locale={locale} about={{ match_id: match.id }} />
       </Layer>
 
@@ -415,8 +416,9 @@ function Recent({ team, prior, teams, locale }: { team: Team; prior: Match[]; te
 const seasonLabel = (year: number) => `${year}/${String((year + 1) % 100).padStart(2, "0")}`;
 
 /** Lịch sử đối đầu ở giải trong các mùa trước: một câu tổng, một câu riêng sân chủ nhà, rồi bảng từng trận. */
-function Past({ past, names, teams, locale }: { past: PastSummary; names: Names; teams: Team[]; locale: Locale }) {
+function Past({ past, names, teams, homeId, locale }: { past: PastSummary; names: Names; teams: Team[]; homeId: number; locale: Locale }) {
   const text = matchText(locale).past;
+  const insights = h2hText(locale, h2hFacts(past.rows, homeId), names);
   const name = (id: number) => teams.find((t) => t.id === id)?.short_name ?? "";
   const row = (m: PastSummary["rows"][number]) => (
     <tr key={m.played_on} className="border-b border-neutral-200">
@@ -446,6 +448,12 @@ function Past({ past, names, teams, locale }: { past: PastSummary; names: Names;
         {text.record(past.rows.length, names, past.home_wins, past.draws, past.away_wins, past.home_goals, past.away_goals)}
         {past.here.played >= 2 && past.here.played < past.rows.length && <> {text.here(names.home, past.here.played, past.here.won, past.here.drawn, past.here.lost)}</>}
       </p>
+      {insights.length > 0 && (
+        <>
+          <h4 className="mt-4 text-sm font-bold uppercase">{H2H_TITLE[locale]}</h4>
+          <ul className="mt-2 max-w-3xl list-disc space-y-1 pl-5">{insights.map((line) => <li key={line}>{line}</li>)}</ul>
+        </>
+      )}
       {table(past.rows.slice(0, 6), true)}
       {past.rows.length > 6 && (
         <details className="mt-2">
