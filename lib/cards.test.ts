@@ -89,7 +89,7 @@ test("thẻ tài chính: số mới nhất, số một năm trước, đường 
   assert.deepEqual(vi.line.map((part) => part.length), [3, 1, 1]);
   assert.deepEqual([vi.line[0]![0], vi.line[0]![1]!.y, vi.line[1]![0]!.y], [{ x: 0, y: 0.5 }, 1, 0]);
   const en = financeCard("en", i, points, ["Fed New York", "BLS"])!;
-  assert.deepEqual([en.value, en.source], ["3.50%", "Worked out by Lucas Sport from Fed New York and BLS figures"]);
+  assert.deepEqual([en.value, en.source], ["3.50%", "Worked out by Sports Finance Radar from Fed New York and BLS figures"]);
   assert.equal(financeCard("vi", i, points.slice(0, 1)), null);
   assert.equal(cardImage({ matches: {}, leagues: {}, indicators: { a: { vi: "dddd" } }, site: { vi: "cccc" } }, "vi", { indicator: "a" }), "/the/vi/chi-so-a-dddd.png");
 });

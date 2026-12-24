@@ -103,7 +103,7 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 
 ## Dữ liệu dẫn xuất
 
-- Con số tính thêm từ dữ liệu đã nạp phải dựng lại được và ghi rõ trên trang là do Lucas Sport tính. Tài chính: `packages/engine/finance/stats.ts` (vị trí trong giai đoạn, độ biến động) và `lib/indicator-stats.ts` (câu chữ). Bóng đá: `restDays` (chỉ biết trận của giải), `squadAges`.
+- Con số tính thêm từ dữ liệu đã nạp phải dựng lại được và ghi rõ trên trang là do Sports Finance Radar tính. Tài chính: `packages/engine/finance/stats.ts` (vị trí trong giai đoạn, độ biến động) và `lib/indicator-stats.ts` (câu chữ). Bóng đá: `restDays` (chỉ biết trận của giải), `squadAges`.
 - Không trình bày tương quan giữa bóng đá, tài chính và huyền học như phát hiện.
 
 ## Quy tắc

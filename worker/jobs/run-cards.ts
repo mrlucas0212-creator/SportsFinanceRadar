@@ -89,7 +89,7 @@ if (url && key) {
   } catch (error) {
     console.log(`::warning::Thẻ ảnh bóng đá dừng giữa chừng: ${error instanceof Error ? error.message : String(error)}`);
   }
-  // Thẻ từng chỉ số tài chính: đọc đúng cách trang đọc, gồm cả chỉ số Lucas Sport tự tính.
+  // Thẻ từng chỉ số tài chính: đọc đúng cách trang đọc, gồm cả chỉ số Sports Finance Radar tự tính.
   try {
     const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
     for (const item of buildIndicators(await fromDb(db), "live")) {

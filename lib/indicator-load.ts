@@ -7,7 +7,7 @@ import { yearOnYear, type Indicator, type Point } from "./indicator-view.ts";
  * (chạy bằng Node, ngoài Next.js) dùng chung đúng một cách đọc với trang.
  */
 /** sample: số bịa có nhãn; snapshot: số thật chụp một lần để xem thử; live: từ cơ sở dữ liệu. */
-/** `derived` = chỉ số Lucas Sport tự tính từ các chuỗi khác; khi đó `sources` liệt kê các nguồn gốc. */
+/** `derived` = chỉ số Sports Finance Radar tự tính từ các chuỗi khác; khi đó `sources` liệt kê các nguồn gốc. */
 export type IndicatorData = { indicator: Indicator; points: Point[]; fetched_at: string; mode: "sample" | "snapshot" | "live"; derived?: { sources: Indicator["source"][] } };
 export type Raw = Omit<IndicatorData, "mode">;
 
@@ -49,7 +49,7 @@ function derivedIndicators(items: IndicatorData[]): IndicatorData[] {
       description_vi: "Lãi suất quỹ liên bang trung bình của tháng trừ lạm phát so với cùng kỳ của tháng đó. Số dương nghĩa là lãi suất đang cao hơn tốc độ tăng giá. Đây là phép trừ nhìn lại, không phải lãi suất thực theo kỳ vọng lạm phát.",
       description_en: "The month's average federal funds rate minus that month's year-on-year inflation. A positive figure means rates are above the pace of price rises. This is a backward-looking subtraction, not a real rate based on expected inflation.",
       unit: "%", decimals: 1, frequency: "monthly", transform: "none",
-      source: { name: "Lucas Sport", terms_url: rate.indicator.source.terms_url, attribution: null },
+      source: { name: "Sports Finance Radar", terms_url: rate.indicator.source.terms_url, attribution: null },
     },
     points: realRate(rate.points, inflation.points),
     fetched_at: [rate.fetched_at, inflation.fetched_at].sort().at(-1) ?? "",

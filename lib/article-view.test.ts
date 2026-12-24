@@ -4,11 +4,11 @@ import { articleAlternates, articleLd, articlePath, authorPath, type Article } f
 
 const article: Article = {
   lang: "vi", kind: "analysis", slug: "bai-thu", title: "Bài thử", summary: "Tóm tắt", published_at: "2026-12-24T03:00:00Z", updated_at: "2026-12-24T04:00:00Z", noindex: false,
-  author: { slug: "ban-bien-tap", name: "Ban biên tập Lucas Sport", bio_vi: "", bio_en: "" },
+  author: { slug: "ban-bien-tap", name: "Ban biên tập Sports Finance Radar", bio_vi: "", bio_en: "" },
   body: { answer_box: "Trả lời", sections: [{ layer: "data", heading: "A", paragraphs: ["B"] }], key_numbers: [], faq: [{ q: "Hỏi?", a: "Đáp." }] },
   sources: [{ name: "Nguồn", url: "https://example.test/a" }], seo_title: "Bài thử", seo_description: "Mô tả", twin_slug: null,
 };
-const site = { name: "Lucas Sport", url: "https://example.test" };
+const site = { name: "Sports Finance Radar", url: "https://example.test" };
 
 test("mỗi ngôn ngữ một đường dẫn riêng", () => {
   assert.equal(articlePath("vi", "a"), "/vi/bai-viet/a");

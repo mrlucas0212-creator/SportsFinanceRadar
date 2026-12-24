@@ -2,7 +2,7 @@ import { DEFAULT_LOCALE, LOCALES, type Locale } from "./i18n.ts";
 
 /**
  * Thư viện thuật ngữ: mỗi thuật ngữ một trang ngắn. Mỗi ngôn ngữ viết riêng, không dịch từng chữ.
- * `see` trỏ tới nơi thuật ngữ được dùng trên Lucas Sport (đường dẫn tiếng Việt, tiếng Anh).
+ * `see` trỏ tới nơi thuật ngữ được dùng trên Sports Finance Radar (đường dẫn tiếng Việt, tiếng Anh).
  */
 const ROOT: Record<Locale, string> = { vi: "/vi/thuat-ngu", en: "/en/glossary" };
 export type Group = "forecast" | "football" | "finance";
@@ -18,7 +18,7 @@ export const TERMS: Term[] = [
       body: [
         "Xác suất 70% không có nghĩa là việc đó sẽ xảy ra. Nó có nghĩa: nếu gặp 10 tình huống giống hệt, ta chờ việc đó xảy ra khoảng 7 lần và không xảy ra khoảng 3 lần.",
         "Vì vậy một dự đoán 70% mà trượt chưa chắc là dự đoán tồi. Muốn biết một nguồn dự đoán tốt hay tồi, phải nhìn nhiều dự đoán cùng lúc: đó là việc của điểm Brier và của hiệu chuẩn.",
-        "Trên Lucas Sport, ba xác suất thắng, hoà, thua của một trận luôn cộng lại đúng 100%.",
+        "Trên Sports Finance Radar, ba xác suất thắng, hoà, thua của một trận luôn cộng lại đúng 100%.",
       ],
       example: "Đội chủ nhà được cho 55% thắng, 25% hoà, 20% thua. Đội khách thắng không làm dự đoán này sai: điều đó vốn được chờ đợi ở 1 trong 5 trận như vậy.",
     },
@@ -28,7 +28,7 @@ export const TERMS: Term[] = [
       body: [
         "A 70% probability does not mean the thing will happen. It means that across 10 identical situations you would expect it about 7 times, and not about 3 times.",
         "So a 70% forecast that misses is not necessarily a bad forecast. To judge a forecaster you have to look at many forecasts together, which is what the Brier score and calibration are for.",
-        "On Lucas Sport the three probabilities for a match (home win, draw, away win) always add up to exactly 100%.",
+        "On Sports Finance Radar the three probabilities for a match (home win, draw, away win) always add up to exactly 100%.",
       ],
       example: "The home side is given 55% to win, 25% to draw and 20% to lose. An away win does not make that forecast wrong: it was expected in 1 match in 5 like this one.",
     },
@@ -41,7 +41,7 @@ export const TERMS: Term[] = [
       body: [
         "Với mỗi kết quả có thể xảy ra, lấy xác suất đã nói trừ đi 1 nếu nó xảy ra hoặc trừ 0 nếu không, bình phương lên, rồi cộng lại. Với trận bóng có ba kết quả, điểm nằm giữa 0 (nói 100% và đúng) và 2 (nói 100% và sai).",
         "Điểm Brier phạt nặng sự tự tin sai chỗ. Nói 90% mà trượt bị trừ nhiều hơn hẳn nói 50% mà trượt. Vì thế muốn có điểm tốt thì phải nói đúng mức mình biết, không hơn.",
-        "Một con số Brier đứng riêng không nói được gì. Phải so với một mốc: mốc Lucas Sport dùng là \"không biết gì về hai đội\", tức luôn đoán theo tần suất thắng, hoà, thua chung của giải. Ở bóng đá mốc này thường quanh 0,65.",
+        "Một con số Brier đứng riêng không nói được gì. Phải so với một mốc: mốc Sports Finance Radar dùng là \"không biết gì về hai đội\", tức luôn đoán theo tần suất thắng, hoà, thua chung của giải. Ở bóng đá mốc này thường quanh 0,65.",
       ],
       example: "Nói 60% chủ nhà thắng, 25% hoà, 15% khách thắng. Chủ nhà thắng: (0,6−1)² + 0,25² + 0,15² = 0,245. Khách thắng: 0,6² + 0,25² + (0,15−1)² = 1,145.",
     },
@@ -51,7 +51,7 @@ export const TERMS: Term[] = [
       body: [
         "For each possible outcome, take the stated probability minus 1 if it happened or minus 0 if it did not, square it, and add them up. For a football match with three outcomes the score runs from 0 (said 100% and was right) to 2 (said 100% and was wrong).",
         "The Brier score punishes misplaced confidence. Saying 90% and missing costs far more than saying 50% and missing. The only way to score well is to claim exactly as much as you know.",
-        "A Brier score on its own means little. It needs a baseline: the one Lucas Sport uses is \"knowing nothing about the teams\", which always forecasts the league's overall share of home wins, draws and away wins. In football that baseline usually sits near 0.65.",
+        "A Brier score on its own means little. It needs a baseline: the one Sports Finance Radar uses is \"knowing nothing about the teams\", which always forecasts the league's overall share of home wins, draws and away wins. In football that baseline usually sits near 0.65.",
       ],
       example: "Forecast: 60% home win, 25% draw, 15% away win. Home win: (0.6−1)² + 0.25² + 0.15² = 0.245. Away win: 0.6² + 0.25² + (0.15−1)² = 1.145.",
     },
@@ -83,7 +83,7 @@ export const TERMS: Term[] = [
       slug: "du-doan-da-khoa", term: "Dự đoán đã khoá",
       short: "Dự đoán được chốt trước giờ bóng lăn và không ai sửa được sau đó.",
       body: [
-        "Ai cũng nói đúng được sau khi biết kết quả. Dự đoán chỉ có giá trị khi chứng minh được nó có trước trận. Lucas Sport khoá mỗi dự đoán khoảng 48 giờ trước giờ bóng lăn: cơ sở dữ liệu đóng dấu thời gian, tính một mã băm từ nội dung, và từ chối mọi lệnh sửa hay xoá.",
+        "Ai cũng nói đúng được sau khi biết kết quả. Dự đoán chỉ có giá trị khi chứng minh được nó có trước trận. Sports Finance Radar khoá mỗi dự đoán khoảng 48 giờ trước giờ bóng lăn: cơ sở dữ liệu đóng dấu thời gian, tính một mã băm từ nội dung, và từ chối mọi lệnh sửa hay xoá.",
         "Mã băm là một chuỗi ký tự tính ra từ nội dung dự đoán. Đổi một chữ số trong dự đoán thì mã băm đổi hoàn toàn, nên ai cũng tự kiểm được nội dung có bị sửa hay không.",
         "Mọi dự đoán đã khoá còn được chép sang một sổ cái công khai trên GitHub. Dấu thời gian ở đó do GitHub ghi, không phải do chúng tôi.",
       ],
@@ -92,7 +92,7 @@ export const TERMS: Term[] = [
       slug: "locked-forecast", term: "Locked forecast",
       short: "A forecast fixed before kick-off that nobody can change afterwards.",
       body: [
-        "Anyone can be right after the result is known. A forecast is only worth something if it can be shown to predate the match. Lucas Sport locks each forecast about 48 hours before kick-off: the database stamps the time, computes a hash of the content, and refuses any attempt to edit or delete it.",
+        "Anyone can be right after the result is known. A forecast is only worth something if it can be shown to predate the match. Sports Finance Radar locks each forecast about 48 hours before kick-off: the database stamps the time, computes a hash of the content, and refuses any attempt to edit or delete it.",
         "A hash is a string of characters computed from the forecast's content. Change one digit of the forecast and the hash changes completely, so anyone can check whether the content was altered.",
         "Every locked forecast is also copied to a public ledger on GitHub. The timestamp there is written by GitHub, not by us.",
       ],
@@ -105,7 +105,7 @@ export const TERMS: Term[] = [
       short: "Cho máy \"đá\" phần còn lại của mùa hàng nghìn lần để đếm xem mỗi kết cục xảy ra bao nhiêu lần.",
       body: [
         "Không có công thức gọn nào cho xác suất vô địch: nó phụ thuộc vào hàng trăm trận còn lại và vào luật xếp hạng. Cách làm thực tế là mô phỏng. Với mỗi trận còn lại, máy rút ngẫu nhiên một tỉ số theo xác suất của mô hình, xếp bảng theo đúng luật giải, rồi ghi lại ai về nhất, ai xuống hạng.",
-        "Lucas Sport lặp việc đó 10.000 lần mỗi khi có kết quả mới. Xác suất vô địch của một đội là tỉ lệ số lần đội đó về nhất.",
+        "Sports Finance Radar lặp việc đó 10.000 lần mỗi khi có kết quả mới. Xác suất vô địch của một đội là tỉ lệ số lần đội đó về nhất.",
         "Mỗi lần mô phỏng còn rút lại sức mạnh của từng đội trong khoảng bất định của nó. Nếu bỏ bước này, các con số sẽ tự tin quá mức, vì ta đang giả vờ biết chính xác đội nào mạnh tới đâu.",
       ],
     },
@@ -114,7 +114,7 @@ export const TERMS: Term[] = [
       short: "Letting a computer \"play\" the rest of the season thousands of times and counting how often each ending occurs.",
       body: [
         "There is no tidy formula for the chance of winning the title: it depends on hundreds of remaining matches and on the ranking rules. The practical approach is simulation. For each remaining match the computer draws a scoreline at random according to the model's probabilities, builds the table under the league's actual rules, and records who finished first and who went down.",
-        "Lucas Sport repeats this 10,000 times whenever a new result comes in. A team's title chance is the share of runs in which it finished first.",
+        "Sports Finance Radar repeats this 10,000 times whenever a new result comes in. A team's title chance is the share of runs in which it finished first.",
         "Each run also redraws every team's strength within its range of uncertainty. Skip that step and the numbers come out overconfident, because you are pretending to know exactly how strong each team is.",
       ],
     },
@@ -167,7 +167,7 @@ export const TERMS: Term[] = [
       slug: "moc-diem", term: "Mốc điểm",
       short: "Số điểm mà đội đứng ở một vị trí chốt thường có khi mùa giải kết thúc.",
       body: [
-        "\"Bao nhiêu điểm thì trụ hạng?\" không có một đáp số cố định: mỗi mùa một khác. Từ các lần mô phỏng, Lucas Sport ghi lại số điểm của đội đứng ở vị trí an toàn cuối cùng trong từng lần, rồi báo con số ở giữa và khoảng chứa 8 trên 10 lần.",
+        "\"Bao nhiêu điểm thì trụ hạng?\" không có một đáp số cố định: mỗi mùa một khác. Từ các lần mô phỏng, Sports Finance Radar ghi lại số điểm của đội đứng ở vị trí an toàn cuối cùng trong từng lần, rồi báo con số ở giữa và khoảng chứa 8 trên 10 lần.",
         "Mốc điểm là số điểm của đội đứng ở vị trí đó, không phải lời bảo đảm. Một đội có điểm bằng mốc vẫn có thể xuống hạng vì thua hiệu số bàn thắng.",
       ],
     },
@@ -175,7 +175,7 @@ export const TERMS: Term[] = [
       slug: "points-target", term: "Points target",
       short: "The points that whoever finishes in a key position usually ends the season with.",
       body: [
-        "\"How many points to stay up?\" has no fixed answer: it changes every season. From its simulations Lucas Sport records the points of the team in the last safe place in each run, then reports the middle value and the range covering 8 runs in 10.",
+        "\"How many points to stay up?\" has no fixed answer: it changes every season. From its simulations Sports Finance Radar records the points of the team in the last safe place in each run, then reports the middle value and the range covering 8 runs in 10.",
         "A points target is the tally of the team in that position, not a guarantee. A side level on points with the target can still go down on goal difference.",
       ],
     },
@@ -187,7 +187,7 @@ export const TERMS: Term[] = [
       short: "Số điểm một đội \"đáng\" có theo xác suất trước từng trận.",
       body: [
         "Trước mỗi trận, mô hình cho xác suất thắng và hoà. Điểm kỳ vọng của trận đó là 3 × xác suất thắng + 1 × xác suất hoà. Cộng qua mọi trận đã đá, ta có số điểm mô hình chờ đợi ở đội đó.",
-        "So với điểm thật, chênh lệch dương nghĩa là đội đang có nhiều điểm hơn mức chờ đợi. Đó có thể là may mắn, cũng có thể là mô hình đánh giá thấp đội. Con số này không phân biệt được hai điều đó, nên Lucas Sport không gọi nó là \"chỉ số may mắn\".",
+        "So với điểm thật, chênh lệch dương nghĩa là đội đang có nhiều điểm hơn mức chờ đợi. Đó có thể là may mắn, cũng có thể là mô hình đánh giá thấp đội. Con số này không phân biệt được hai điều đó, nên Sports Finance Radar không gọi nó là \"chỉ số may mắn\".",
       ],
     },
     en: {
@@ -195,7 +195,7 @@ export const TERMS: Term[] = [
       short: "The points a team \"should\" have, going by the probabilities before each match.",
       body: [
         "Before each match the model gives a probability of winning and of drawing. The expected points for that match are 3 × the win probability + 1 × the draw probability. Summed over every match played, that is how many points the model expected from the team.",
-        "Compared with actual points, a positive gap means the team has more than expected. That may be luck, or the model may be underrating the team. The number cannot tell the two apart, which is why Lucas Sport does not call it a \"luck index\".",
+        "Compared with actual points, a positive gap means the team has more than expected. That may be luck, or the model may be underrating the team. The number cannot tell the two apart, which is why Sports Finance Radar does not call it a \"luck index\".",
       ],
     },
   },
@@ -243,7 +243,7 @@ export const TERMS: Term[] = [
       slug: "lai-suat-quy-lien-bang", term: "Lãi suất quỹ liên bang",
       short: "Lãi suất các ngân hàng Mỹ cho nhau vay qua đêm; mốc lãi suất quan trọng nhất của đồng đô la.",
       body: [
-        "Cục Dự trữ Liên bang Mỹ (Fed) không ấn định trực tiếp lãi suất này. Fed đặt một khoảng mục tiêu, rồi dùng các công cụ của mình để lãi suất thực tế trên thị trường nằm trong khoảng đó. Con số Lucas Sport hiển thị là lãi suất thực tế mỗi ngày, do Fed New York công bố.",
+        "Cục Dự trữ Liên bang Mỹ (Fed) không ấn định trực tiếp lãi suất này. Fed đặt một khoảng mục tiêu, rồi dùng các công cụ của mình để lãi suất thực tế trên thị trường nằm trong khoảng đó. Con số Sports Finance Radar hiển thị là lãi suất thực tế mỗi ngày, do Fed New York công bố.",
         "Lãi suất này lan sang gần như mọi lãi suất khác bằng đô la: vay mua nhà, vay doanh nghiệp, lãi tiết kiệm. Vì vậy mỗi lần Fed đổi khoảng mục tiêu đều được theo dõi khắp thế giới.",
       ],
     },
@@ -251,7 +251,7 @@ export const TERMS: Term[] = [
       slug: "federal-funds-rate", term: "Federal funds rate",
       short: "The rate at which US banks lend to each other overnight; the most important dollar interest rate.",
       body: [
-        "The US Federal Reserve does not set this rate directly. It sets a target range and uses its tools to keep the rate actually paid in the market inside it. The figure Lucas Sport shows is that actual daily rate, as published by the New York Fed.",
+        "The US Federal Reserve does not set this rate directly. It sets a target range and uses its tools to keep the rate actually paid in the market inside it. The figure Sports Finance Radar shows is that actual daily rate, as published by the New York Fed.",
         "The rate feeds into almost every other dollar interest rate: mortgages, business loans, savings. That is why each change to the Fed's target range is watched around the world.",
       ],
     },
@@ -263,7 +263,7 @@ export const TERMS: Term[] = [
       short: "Lãi suất sau khi trừ đi lạm phát: tiền gửi thật sự sinh lời bao nhiêu về sức mua.",
       body: [
         "Lãi suất 4% một năm nghe có vẻ tốt. Nhưng nếu giá cả cũng tăng 4% thì sau một năm số tiền đó mua được đúng lượng hàng như cũ: lãi suất thực bằng 0.",
-        "Lucas Sport tính lãi suất thực của Mỹ theo cách đơn giản nhất: lãi suất quỹ liên bang trung bình của tháng trừ lạm phát so với cùng kỳ của tháng đó. Đây là cách nhìn lại, dùng lạm phát đã xảy ra.",
+        "Sports Finance Radar tính lãi suất thực của Mỹ theo cách đơn giản nhất: lãi suất quỹ liên bang trung bình của tháng trừ lạm phát so với cùng kỳ của tháng đó. Đây là cách nhìn lại, dùng lạm phát đã xảy ra.",
         "Giới tài chính thường dùng một cách khác: trừ đi lạm phát được kỳ vọng trong tương lai. Hai cách có thể cho con số khác nhau đáng kể, nên khi so sánh với nguồn khác cần xem họ tính theo cách nào.",
       ],
       example: "Lãi suất trung bình tháng là 4,1%, lạm phát so với cùng kỳ là 3,9%. Lãi suất thực: 4,1 − 3,9 = 0,2%.",
@@ -273,7 +273,7 @@ export const TERMS: Term[] = [
       short: "The interest rate after subtracting inflation: what savings actually earn in purchasing power.",
       body: [
         "An interest rate of 4% a year sounds good. But if prices also rise 4%, after a year the money buys exactly what it did before: the real rate is zero.",
-        "Lucas Sport calculates the US real rate in the simplest way: the month's average federal funds rate minus that month's year-on-year inflation. This looks backwards, using inflation that has already happened.",
+        "Sports Finance Radar calculates the US real rate in the simplest way: the month's average federal funds rate minus that month's year-on-year inflation. This looks backwards, using inflation that has already happened.",
         "Finance professionals often use another method: subtracting the inflation expected in the future. The two can give noticeably different figures, so when comparing with another source, check which method it uses.",
       ],
       example: "The month's average rate is 4.1% and year-on-year inflation is 3.9%. Real rate: 4.1 − 3.9 = 0.2%.",
@@ -333,14 +333,14 @@ export const termById = (id: string) => TERMS.find((t) => t.id === id);
 
 const TEXT = {
   vi: {
-    title: "Thuật ngữ", description: "Giải thích ngắn gọn các khái niệm dùng trên Lucas Sport: xác suất, điểm Brier, Lucas Index, lãi suất thực và hơn thế.",
-    lead: "Mỗi con số trên Lucas Sport đều có cách tính. Đây là nơi giải thích các khái niệm đứng sau chúng, bằng lời thường.",
+    title: "Thuật ngữ", description: "Giải thích ngắn gọn các khái niệm dùng trên Sports Finance Radar: xác suất, điểm Brier, Lucas Index, lãi suất thực và hơn thế.",
+    lead: "Mỗi con số trên Sports Finance Radar đều có cách tính. Đây là nơi giải thích các khái niệm đứng sau chúng, bằng lời thường.",
     groups: { forecast: "Dự đoán và chấm điểm", football: "Bóng đá", finance: "Tài chính" } as Record<Group, string>,
     example: "Ví dụ", related: "Xem thêm", see: "Xem thuật ngữ này được dùng ở đâu", back: "Tất cả thuật ngữ",
   },
   en: {
-    title: "Glossary", description: "Short explanations of the ideas used on Lucas Sport: probability, the Brier score, the Lucas Index, real interest rates and more.",
-    lead: "Every number on Lucas Sport has a method behind it. This is where the ideas behind those numbers are explained in plain words.",
+    title: "Glossary", description: "Short explanations of the ideas used on Sports Finance Radar: probability, the Brier score, the Lucas Index, real interest rates and more.",
+    lead: "Every number on Sports Finance Radar has a method behind it. This is where the ideas behind those numbers are explained in plain words.",
     groups: { forecast: "Forecasting and scoring", football: "Football", finance: "Finance" } as Record<Group, string>,
     example: "Example", related: "See also", see: "See where this term is used", back: "All terms",
   },

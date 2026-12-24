@@ -18,7 +18,8 @@ import { isFeatured, leagueInfo, leaguePath } from "@/lib/leagues";
 import { DEFAULT_LOCALE, isLocale, LOCALES, t } from "@/lib/i18n";
 import { financePath } from "@/lib/indicator-view";
 import { getCategories, getPosts, isIndexable, isSample } from "@/lib/posts";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_NAME, SITE_SHORT, SITE_URL } from "@/lib/site";
+import { Logo } from "@/components/Logo";
 import { BottomNav, type NavItem } from "@/components/BottomNav";
 import { LangLink } from "@/components/LangLink";
 import { searchPath, SEARCH_TEXT } from "@/lib/search";
@@ -101,8 +102,11 @@ export default async function RootLayout({ children, params }: Props) {
         )}
         <header className="sticky top-0 z-30 border-b border-neutral-200 bg-white/95 backdrop-blur md:static">
           <div className="mx-auto flex max-w-6xl items-center gap-x-8 gap-y-2 px-4 py-1.5 md:flex-wrap md:py-4">
-            <Link href={`/${locale}`} className="flex min-h-11 items-center text-xl font-bold md:text-2xl">
-              {SITE_NAME}
+            <Link href={`/${locale}`} aria-label={SITE_NAME} className="flex min-h-11 items-center gap-2 text-xl font-bold md:text-2xl">
+              <Logo size={32} />
+              {/* Điện thoại hiện tên viết tắt cho gọn; từ 640 px hiện tên đầy đủ. */}
+              <span aria-hidden="true" className="sm:hidden">{SITE_SHORT}</span>
+              <span aria-hidden="true" className="hidden whitespace-nowrap sm:inline">{SITE_NAME}</span>
             </Link>
             <nav aria-label={text.categories} className="hidden flex-wrap gap-x-5 md:flex">
               {categories.map((c) => (
