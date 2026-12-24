@@ -4,6 +4,7 @@ import { createRateLimiter } from "../ingest/rate-limiter.ts";
 import { declared, ingestFootball } from "./ingest-football.ts";
 import { fillExpectations } from "./expectations.ts";
 import { forecastSeasons } from "./forecast-season.ts";
+import { resolveQuestions } from "./resolve-questions.ts";
 import { predictMatches } from "./predict-matches.ts";
 import { recordSharedIndex } from "./shared-index.ts";
 import { ingestFounded, ingestVenues } from "./ingest-venues.ts";
@@ -34,6 +35,8 @@ for (const out of [await predictMatches({ store, provider, competitions: [...com
   failures.push(...out.failures);
   warnings.push(...out.warnings);
 }
+// Đóng câu hỏi cả mùa của giải đã đá xong (sau đó điểm tự có ở view `question_scores`). Lỗi chỉ là cảnh báo.
+warnings.push(...(await resolveQuestions({ store, provider, competitions: [...competitions, ...cups] })).warnings);
 // Chấm các dự đoán của trận vừa có kết quả. Cơ sở dữ liệu chưa có 0010 thì chỉ cảnh báo.
 try {
   const scored = await store.scorePredictions();
