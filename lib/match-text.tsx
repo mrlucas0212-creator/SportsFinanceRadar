@@ -21,7 +21,6 @@ type MatchText = {
   strength: (percent: number, rank: number, size: number) => string;
   strengthNote: string;
   meetings: string;
-  noMeetings: string;
   compare: { title: string; rows: Record<"ppg" | "venue_ppg" | "scored" | "conceded" | "clean" | "blank", string>; lowBetter: string; note: string; read: (label: string, home: string, a: string, away: string, b: string) => string };
   recent: { title: (team: string) => string; home: string; away: string };
   past: {
@@ -85,7 +84,6 @@ const TEXT: Record<Locale, MatchText> = {
     strength: (p, r, n) => `${p}% mức trung bình, hạng ${r}/${n}`,
     strengthNote: "Sức công và thủng lưới là số bàn đã chỉnh theo độ mạnh của đối thủ và sân nhà: 100% là đội trung bình của giải; sức công càng cao càng tốt, thủng lưới càng thấp càng tốt. Lucas Sport tính từ tỉ số các trận trước trận này.",
     meetings: "Đã gặp nhau mùa này",
-    noMeetings: "Hai đội chưa gặp nhau mùa này.",
     compare: {
       title: "So sánh hai đội mùa này",
       rows: { ppg: "Điểm mỗi trận", venue_ppg: "Điểm mỗi trận: chủ nhà ở sân nhà, khách ở sân khách", scored: "Bàn ghi mỗi trận", conceded: "Bàn thủng mỗi trận", clean: "Tỉ lệ trận giữ sạch lưới", blank: "Tỉ lệ trận không ghi bàn" },
@@ -165,7 +163,6 @@ const TEXT: Record<Locale, MatchText> = {
     strength: (p, r, n) => `${p}% of average, ranked ${r} of ${n}`,
     strengthNote: "Attack and conceding are goals adjusted for opponent strength and home advantage: 100% is the league's average team; higher attack is better, lower conceding is better. Calculated by Lucas Sport from scores before this match.",
     meetings: "Already met this season",
-    noMeetings: "The teams have not met this season.",
     compare: {
       title: "The two sides this season",
       rows: { ppg: "Points per match", venue_ppg: "Points per match: hosts at home, visitors away", scored: "Goals scored per match", conceded: "Goals conceded per match", clean: "Share of matches with a clean sheet", blank: "Share of matches without scoring" },
