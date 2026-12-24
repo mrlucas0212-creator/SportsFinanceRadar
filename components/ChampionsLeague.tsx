@@ -83,7 +83,7 @@ export async function ChampionsLeagueView({ locale }: { locale: Locale }) {
   const name = (id: number, short = false) => {
     const t = team(id);
     const label = short ? t.short_name : t.name;
-    const mark = <>{crest(t.code, "sm")}{label}</>;
+    const mark = <>{crest(t, "sm")}{label}</>;
     return linked.has(t.slug) ? <Link href={teamPath(locale, t.slug)} className="inline-flex items-center gap-1.5 hover:underline">{mark}</Link> : <span className="inline-flex items-center gap-1.5">{mark}</span>;
   };
   const bounds: Record<Zone, [number, number]> = { direct: [1, cup.phase.direct_to_rank], playoff: [cup.phase.direct_to_rank + 1, cup.phase.playoff_to_rank], out: [cup.phase.playoff_to_rank + 1, cup.phase.teams] };

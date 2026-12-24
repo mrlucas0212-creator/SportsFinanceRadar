@@ -82,6 +82,12 @@ export function createFootballStore(url: string, serviceKey: string): FootballSt
       check(`ghi mã đội ${teamKey}`, error);
       return String(data);
     },
+    async ingestTeamCrest(source, teamKey, url) {
+      const { data, error } = await db.rpc("ingest_team_crest", { p_source: source, p_team_key: teamKey, p_url: url });
+      if (error?.code === "PGRST202") return null;
+      check(`ghi huy hiệu đội ${teamKey}`, error);
+      return String(data);
+    },
     async ingestMatches(source, rows) {
       const { data, error } = await db.rpc("ingest_matches", { p_source: source, p_rows: rows });
       check("ghi trận", error);
