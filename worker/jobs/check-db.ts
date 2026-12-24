@@ -148,7 +148,15 @@ for (const table of PRIVATE) {
 {
   const { data, error } = await db.from("authors").select("name").eq("slug", "ban-bien-tap").maybeSingle();
   report(!error && data?.name === "Ban biên tập Sports Finance Radar", `0038 tên Sports Finance Radar: ${error?.message ?? (data?.name === "Ban biên tập Sports Finance Radar" ? "đã đổi" : "CHƯA chạy")}`);
+}{
+  const { error } = await db.from("question_scores").select("question_id").limit(1);
+  report(!error, `0039 đóng và chấm câu hỏi cả mùa: ${error ? (error.code === "PGRST205" || error.code === "42P01" ? "CHƯA chạy" : error.message) : "đã có"}`);
 }
+{
+  const { error } = await db.rpc("resolve_season_questions", { p_season_id: 0, p_winners: {} });
+  report(error?.code === DENIED || error?.code === "PGRST202", `kín resolve_season_questions(): ${error?.code === DENIED ? "người ngoài bị từ chối" : error?.code === "PGRST202" ? "chưa có hàm" : (error?.message ?? "NGƯỜI NGOÀI GỌI ĐƯỢC")}`);
+}
+
 // 0027 (chấm theo 90 phút) chỉ đổi thân hàm score_predictions(): khoá công khai không đọc được thân hàm nên không kiểm ở đây.
 {
   // anon không được gọi; hàm chưa có thì PostgREST trả PGRST202.
