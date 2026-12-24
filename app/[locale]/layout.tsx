@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Be_Vietnam_Pro, Newsreader, Space_Grotesk } from "next/font/google";
+import { Barlow, Be_Vietnam_Pro, Newsreader, Space_Grotesk } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { athletePath, athleteText } from "@/lib/athlete-text";
@@ -31,6 +31,8 @@ import "../globals.css";
 const font = Be_Vietnam_Pro({ subsets: ["vietnamese", "latin"], weight: ["400", "600", "700"], variable: "--font-be-vietnam" });
 
 // Phông tiêu đề: Newsreader cho chế độ sáng, Space Grotesk cho chế độ tối. Tệp phông do trang tự phục vụ.
+// Barlow SemiBold: phông của tên thương hiệu theo bộ nhận diện Arena. Chỉ dùng cho dòng chữ dưới logo.
+const barlow = Barlow({ subsets: ["latin"], weight: ["600"], variable: "--font-barlow" });
 const newsreader = Newsreader({ subsets: ["vietnamese", "latin"], weight: ["600"], variable: "--font-newsreader" });
 const grotesk = Space_Grotesk({ subsets: ["vietnamese", "latin"], weight: ["600"], variable: "--font-space-grotesk" });
 // Chạy trước khi vẽ trang để không nháy sai chế độ. Chỉ đọc lựa chọn đã lưu.
@@ -94,7 +96,7 @@ export default async function RootLayout({ children, params }: Props) {
     </Link>
   );
   return (
-    <html lang={locale} className={`${font.variable} ${newsreader.variable} ${grotesk.variable}`} suppressHydrationWarning>
+    <html lang={locale} className={`${font.variable} ${newsreader.variable} ${grotesk.variable} ${barlow.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
@@ -107,7 +109,7 @@ export default async function RootLayout({ children, params }: Props) {
             {/* Theo bộ nhận diện Arena: dấu hiệu ở trên, dưới chỉ có dòng nhỏ "Sports Finance". Tên đầy đủ nằm ở nhãn và tiêu đề trang. */}
             <Link href={`/${locale}`} aria-label={SITE_NAME} className="flex min-h-11 flex-col items-center justify-center gap-0.5">
               <Logo size={30} />
-              <span aria-hidden="true" className="text-[10px] leading-none font-semibold tracking-wide whitespace-nowrap text-neutral-700 md:text-[11px]">{SITE_SHORT}</span>
+              <span aria-hidden="true" className="text-[11px] leading-none font-semibold whitespace-nowrap text-neutral-900 [font-family:var(--font-barlow),sans-serif] md:text-xs">{SITE_SHORT}</span>
             </Link>
             <nav aria-label={text.categories} className="hidden flex-wrap gap-x-5 md:flex">
               {categories.map((c) => (
