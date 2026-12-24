@@ -2,7 +2,7 @@
 import { judge, type Status } from "../../lib/status.ts";
 
 const site = (process.env.SITE_URL ?? "https://lucas-sport.radarss.workers.dev").replace(/\/$/, "");
-const PAGES = ["/vi", "/en", "/vi/tai-chinh", "/vi/bang-diem", "/vi/radar-index", "/vi/tim-kiem", "/vi/tin-tuc", "/sitemap.xml", "/robots.txt"];
+const PAGES = ["/vi", "/en", "/vi/tai-chinh", "/vi/bang-diem", "/vi/radar-index", "/vi/tim-kiem", "/vi/tin-tuc", "/vi/du-bao", "/sitemap.xml", "/robots.txt"];
 
 const problems: string[] = [];
 const get = async (path: string) => {
