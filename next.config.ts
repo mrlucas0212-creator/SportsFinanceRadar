@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // Lúc dựng bản này: dải báo "số liệu đang chậm cập nhật" so mốc này với giờ trên máy người đọc.
+  env: { NEXT_PUBLIC_BUILT_AT: new Date().toISOString() },
   redirects: async () => [
     { source: "/", destination: "/vi", permanent: true },
     // Chỉ số đổi tên thành Radar Index (24/12/2026): đường dẫn cũ chuyển sang đường dẫn mới để liên kết đã chia sẻ không gãy.
