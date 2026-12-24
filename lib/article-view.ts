@@ -1,0 +1,104 @@
+import { DEFAULT_LOCALE, type Locale } from "./i18n.ts";
+import type { ArticleBody, Layer } from "./article-check.ts";
+
+/** Trang bài viết công khai: đường dẫn, chữ, và dữ liệu có cấu trúc. Hàm thuần. */
+export type Author = { slug: string; name: string; bio_vi: string; bio_en: string };
+export type ArticleSummary = { lang: Locale; kind: Kind; slug: string; title: string; summary: string; published_at: string; updated_at: string; noindex: boolean; author: Author };
+export type Article = ArticleSummary & { body: ArticleBody; sources: { name: string; url: string }[]; seo_title: string; seo_description: string; /** Đường dẫn của bản viết bằng ngôn ngữ kia, nếu đã đăng. */ twin_slug: string | null };
+export type Kind = "preview" | "recap" | "analysis" | "explainer" | "finance";
+
+const ROOT: Record<Locale, string> = { vi: "/vi/bai-viet", en: "/en/articles" };
+const AUTHORS: Record<Locale, string> = { vi: "/vi/tac-gia", en: "/en/authors" };
+export const articlePath = (locale: Locale, slug?: string) => (slug ? `${ROOT[locale]}/${slug}` : ROOT[locale]);
+export const authorPath = (locale: Locale, slug: string) => `${AUTHORS[locale]}/${slug}`;
+/** Tác giả tập thể: ghi là tổ chức trong dữ liệu có cấu trúc, không giả làm một người. */
+export const DESK = "ban-bien-tap";
+
+const both = (path: (l: Locale) => string) => ({ vi: path("vi"), en: path("en"), "x-default": path(DEFAULT_LOCALE) });
+export const listAlternates = (locale: Locale) => ({ canonical: articlePath(locale), languages: both((l) => articlePath(l)) });
+export const authorAlternates = (locale: Locale, slug: string) => ({ canonical: authorPath(locale, slug), languages: both((l) => authorPath(l, slug)) });
+/** Bài chỉ có một ngôn ngữ thì không khai bản kia. */
+export function articleAlternates(a: Pick<Article, "lang" | "slug" | "twin_slug">) {
+  const other: Locale = a.lang === "vi" ? "en" : "vi";
+  const canonical = articlePath(a.lang, a.slug);
+  if (!a.twin_slug) return { canonical };
+  const paths = { [a.lang]: canonical, [other]: articlePath(other, a.twin_slug) } as Record<Locale, string>;
+  return { canonical, languages: { ...paths, "x-default": paths[DEFAULT_LOCALE] } };
+}
+
+export const ARTICLE_TEXT = {
+  vi: {
+    title: "Bài viết",
+    description: "Nhận định, tường thuật và phân tích của Lucas Sport, viết từ số liệu trên trang và được người duyệt đọc trước khi đăng.",
+    empty: "Chưa có bài nào.",
+    all: "Tất cả bài viết",
+    kind: { preview: "Nhận định trước trận", recap: "Tường thuật sau trận", analysis: "Phân tích", explainer: "Giải thích", finance: "Tài chính" },
+    layer: { data: "Số liệu", model: "Mô hình", mystic: "Huyền học" },
+    mysticNote: "Cho vui. Phần này không phải số liệu và không phải lời khuyên.",
+    by: "Tác giả",
+    published: "Đăng",
+    updated: "Cập nhật",
+    answer: "Trả lời ngắn",
+    facts: "Số liệu chính",
+    fact: "Dữ kiện",
+    value: "Giá trị",
+    faq: "Hỏi đáp",
+    sources: "Nguồn",
+    home: "Trang chủ",
+    articlesBy: (name: string) => `Bài của ${name}`,
+    authorDescription: (name: string) => `Hồ sơ tác giả ${name} và các bài đã đăng trên Lucas Sport.`,
+    disclaimer: "Xác suất trong bài để hiểu trận đấu, không phải lời khuyên cá cược hay đầu tư.",
+  },
+  en: {
+    title: "Articles",
+    description: "Previews, recaps and analysis from Lucas Sport, written from the figures on the site and read by an editor before publication.",
+    empty: "No articles yet.",
+    all: "All articles",
+    kind: { preview: "Match preview", recap: "Match recap", analysis: "Analysis", explainer: "Explainer", finance: "Finance" },
+    layer: { data: "Data", model: "Model", mystic: "Mystic" },
+    mysticNote: "Just for fun. This section is not data and not advice.",
+    by: "By",
+    published: "Published",
+    updated: "Updated",
+    answer: "Short answer",
+    facts: "Key figures",
+    fact: "Fact",
+    value: "Value",
+    faq: "Questions and answers",
+    sources: "Sources",
+    home: "Home",
+    articlesBy: (name: string) => `Articles by ${name}`,
+    authorDescription: (name: string) => `Author profile of ${name} and their articles on Lucas Sport.`,
+    disclaimer: "Probabilities here are for understanding the match, not betting or investment advice.",
+  },
+} as const;
+
+export const layerOrder: Layer[] = ["data", "model", "mystic"];
+
+export function formatDay(iso: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(locale === "vi" ? "vi-VN" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(iso));
+}
+
+/** Dữ liệu có cấu trúc của một bài: bài báo, đường dẫn phân cấp và hỏi đáp (khi có). */
+export function articleLd(a: Article, site: { name: string; url: string }) {
+  const text = ARTICLE_TEXT[a.lang];
+  const url = `${site.url}${articlePath(a.lang, a.slug)}`;
+  const publisher = { "@type": "Organization", name: site.name, url: site.url };
+  const author = a.author.slug === DESK ? { "@type": "Organization", name: a.author.name, url: `${site.url}${authorPath(a.lang, a.author.slug)}` } : { "@type": "Person", name: a.author.name, url: `${site.url}${authorPath(a.lang, a.author.slug)}` };
+  const graph: object[] = [
+    {
+      "@type": a.kind === "explainer" ? "Article" : "NewsArticle", headline: a.title, description: a.summary, inLanguage: a.lang, datePublished: a.published_at, dateModified: a.updated_at, author, publisher, mainEntityOfPage: url,
+      ...(a.sources.length > 0 && { citation: a.sources.map((s) => ({ "@type": "CreativeWork", name: s.name, url: s.url })) }),
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: text.home, item: `${site.url}/${a.lang}` },
+        { "@type": "ListItem", position: 2, name: text.title, item: `${site.url}${articlePath(a.lang)}` },
+        { "@type": "ListItem", position: 3, name: a.title, item: url },
+      ],
+    },
+  ];
+  if (a.body.faq.length > 0) graph.push({ "@type": "FAQPage", mainEntity: a.body.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) });
+  return { "@context": "https://schema.org", "@graph": graph };
+}

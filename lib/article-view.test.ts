@@ -1,0 +1,32 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { articleAlternates, articleLd, articlePath, authorPath, type Article } from "./article-view.ts";
+
+const article: Article = {
+  lang: "vi", kind: "analysis", slug: "bai-thu", title: "Bài thử", summary: "Tóm tắt", published_at: "2026-12-24T03:00:00Z", updated_at: "2026-12-24T04:00:00Z", noindex: false,
+  author: { slug: "ban-bien-tap", name: "Ban biên tập Lucas Sport", bio_vi: "", bio_en: "" },
+  body: { answer_box: "Trả lời", sections: [{ layer: "data", heading: "A", paragraphs: ["B"] }], key_numbers: [], faq: [{ q: "Hỏi?", a: "Đáp." }] },
+  sources: [{ name: "Nguồn", url: "https://example.test/a" }], seo_title: "Bài thử", seo_description: "Mô tả", twin_slug: null,
+};
+const site = { name: "Lucas Sport", url: "https://example.test" };
+
+test("mỗi ngôn ngữ một đường dẫn riêng", () => {
+  assert.equal(articlePath("vi", "a"), "/vi/bai-viet/a");
+  assert.equal(articlePath("en", "a"), "/en/articles/a");
+  assert.equal(authorPath("en", "x"), "/en/authors/x");
+});
+
+test("bài chỉ có một ngôn ngữ thì không khai bản kia; có bản kia thì khai cả x-default", () => {
+  assert.deepEqual(articleAlternates(article), { canonical: "/vi/bai-viet/bai-thu" });
+  assert.deepEqual(articleAlternates({ lang: "en", slug: "test", twin_slug: "bai-thu" }), { canonical: "/en/articles/test", languages: { en: "/en/articles/test", vi: "/vi/bai-viet/bai-thu", "x-default": "/vi/bai-viet/bai-thu" } });
+});
+
+test("dữ liệu có cấu trúc: tác giả tập thể là tổ chức, có đường dẫn phân cấp, hỏi đáp và nguồn", () => {
+  const graph = articleLd(article, site)["@graph"] as Record<string, unknown>[];
+  assert.deepEqual(graph.map((g) => g["@type"]), ["NewsArticle", "BreadcrumbList", "FAQPage"]);
+  assert.equal((graph[0]!.author as { "@type": string })["@type"], "Organization");
+  assert.equal((graph[0]!.citation as unknown[]).length, 1);
+  const person = articleLd({ ...article, kind: "explainer", author: { ...article.author, slug: "lucas" }, body: { ...article.body, faq: [] } }, site)["@graph"] as Record<string, unknown>[];
+  assert.deepEqual(person.map((g) => g["@type"]), ["Article", "BreadcrumbList"]);
+  assert.equal((person[0]!.author as { "@type": string })["@type"], "Person");
+});

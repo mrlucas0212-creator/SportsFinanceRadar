@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { HomeIndicators } from "@/components/Finance";
@@ -6,6 +7,9 @@ import { Home } from "@/components/Home";
 import { PostList } from "@/components/PostList";
 import { isLocale, localizedAlternates, t } from "@/lib/i18n";
 import { getPosts } from "@/lib/posts";
+import { ArticleList } from "@/components/Articles";
+import { ARTICLE_TEXT, articlePath } from "@/lib/article-view";
+import { getArticles } from "@/lib/articles";
 
 export const revalidate = 300;
 type Props = { params: Promise<{ locale: string }> };
@@ -27,13 +31,22 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function HomePage(props: Props) {
   const locale = await find(props);
-  const posts = locale === "vi" ? await getPosts() : [];
+  const [posts, articles] = await Promise.all([locale === "vi" ? getPosts() : [], getArticles(locale, 4)]);
   return (
     <>
       <h1 className="mb-8 text-3xl font-bold">{t(locale).homeTitle}</h1>
       <MyTeamCard locale={locale} />
       <Home locale={locale} />
       <HomeIndicators locale={locale} />
+      {articles.length > 0 && (
+        <section aria-labelledby="bai-viet" className="mt-12">
+          <div className="mb-4 flex items-baseline justify-between gap-4">
+            <h2 id="bai-viet" className="font-display text-2xl font-semibold">{ARTICLE_TEXT[locale].title}</h2>
+            <Link href={articlePath(locale)} className="text-sm font-semibold underline">{ARTICLE_TEXT[locale].all}</Link>
+          </div>
+          <ArticleList articles={articles} locale={locale} />
+        </section>
+      )}
       {/* Chưa có bài thì chưa hiện mục tin. */}
       {posts.length > 0 && (
         <section aria-labelledby="tin">

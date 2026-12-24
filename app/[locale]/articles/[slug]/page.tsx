@@ -1,0 +1,20 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { ArticleView, articleMetadata, findArticle } from "@/components/Articles";
+
+export const revalidate = 300;
+type Props = { params: Promise<{ locale: string; slug: string }> };
+
+async function find(props: Props) {
+  const { locale, slug } = await props.params;
+  if (locale !== "en") notFound(); // Mỗi ngôn ngữ một đường dẫn riêng.
+  return slug;
+}
+
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  return articleMetadata(await findArticle("en", await find(props)));
+}
+
+export default async function Page(props: Props) {
+  return <ArticleView article={await findArticle("en", await find(props))} />;
+}
