@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkArticle, type ArticleBody, type CheckInput, type Rejection } from "./check-article.ts";
+import { checkArticle, type ArticleBody, type CheckInput, type Rejection } from "./article-check.ts";
 
 // Đội, cầu thủ và số liệu dưới đây là bịa, chỉ để kiểm bộ kiểm.
 const facts = {
