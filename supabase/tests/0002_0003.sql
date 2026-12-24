@@ -5,7 +5,7 @@ insert into public.seasons (competition_id, label, start_date, end_date) select 
 insert into public.teams (sport_id, slug_vi, slug_en, name_vi, name_en)
   select s.id, v, v, v, v from public.sports s, unnest(array['doi-a', 'doi-b']) v where s.slug = 'football';
 insert into public.matches (season_id, home_team_id, away_team_id, kickoff_at, slug_vi, slug_en)
-  select (select id from public.seasons where label = '2026'), a.id, b.id, now() + v.d, v.s, v.s
+  select (select s.id from public.seasons s join public.competitions c on c.id = s.competition_id where c.slug_vi = 'giai-thu'), a.id, b.id, now() + v.d, v.s, v.s
   from public.teams a, public.teams b, (values ('sap-da', interval '1 day'), ('da-qua', interval '-1 hour')) v (s, d)
   where a.slug_vi = 'doi-a' and b.slug_vi = 'doi-b';
 insert into public.model_versions (engine, version, status, backtest, params) values
