@@ -19,7 +19,9 @@ import { stakeLines } from "@/lib/stakes-view";
 import { compareSides, recentMatches, type CompareRow } from "@/lib/match-compare";
 import { strengthPoints, type StrengthPoint } from "@/lib/table-view";
 import { before, brier, matchPath, meetings, outcomeOf, pastSummary, percents, restDays, shareOf, sideSummary, type PastSummary, type Shares, type Side } from "@/lib/match-view";
-import { SITE_URL } from "@/lib/site";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { breadcrumbLd } from "@/lib/schema";
+import { SEARCH_TEXT } from "@/lib/search";
 import { social } from "@/lib/social";
 import { ShareButton } from "@/components/ShareButton";
 import { YourPick } from "@/components/YourPick";
@@ -115,12 +117,19 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
     "@context": "https://schema.org", "@type": "SportsEvent", name: text.title({ home: home.name, away: away.name }), startDate: match.kickoff_confirmed ? match.kickoff_at : match.kickoff_at.slice(0, 10),
     url: `${SITE_URL}${matchPath(locale, match)}`,
     eventStatus: `https://schema.org/${match.status === "postponed" ? "EventPostponed" : match.status === "cancelled" ? "EventCancelled" : "EventScheduled"}`,
-    homeTeam: { "@type": "SportsTeam", name: home.name }, awayTeam: { "@type": "SportsTeam", name: away.name },
+    sport: "Soccer",
+    homeTeam: { "@type": "SportsTeam", name: home.name, url: `${SITE_URL}${teamPath(locale, home.slug)}` }, awayTeam: { "@type": "SportsTeam", name: away.name, url: `${SITE_URL}${teamPath(locale, away.slug)}` },
+    ...(home.venue && { location: { "@type": "StadiumOrArena", name: home.venue.name } }),
+    superEvent: { "@type": "SportsEvent", name: leagueInfo(league.key).name[locale], url: `${SITE_URL}${leaguePath(locale, league.key)}` },
   };
+  const crumbs = { "@context": "https://schema.org", ...breadcrumbLd({ name: SITE_NAME, url: SITE_URL }, [
+    { name: SEARCH_TEXT[locale].nav.home, path: `/${locale}` }, { name: leagueInfo(league.key).name[locale], path: leaguePath(locale, league.key) }, { name: text.title({ home: home.name, away: away.name }), path: matchPath(locale, match) },
+  ]) };
 
   return (
     <article>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(event).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs).replace(/</g, "\\u003c") }} />
       <p className="text-sm">
         <Link href={leaguePath(locale, league.key)} className="font-semibold hover:underline">
           {leagueInfo(league.key).name[locale]}
@@ -142,6 +151,13 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
         <LocalTime iso={match.kickoff_at} confirmed={match.kickoff_confirmed} locale={locale} />
       </p>
       {home.venue && <p className="mt-1 text-center text-sm text-neutral-600">{footballText(locale).homeGround(home.short_name, home.venue.name)}</p>}
+      {/* Xác suất của mô hình ngay đầu trang: đây là thứ người đọc tìm trước tiên. Trận đã đá vẫn hiện con số đã khoá trước trận, không tính lại. */}
+      {forecast && (
+        <a href="#mo-hinh" className="mx-auto mt-5 block max-w-md rounded-xl border border-neutral-200 p-3 hover:border-accent">
+          <span className="text-xs font-bold tracking-wide text-accent uppercase">{text.layers.model}</span>
+          <ProbabilityBar p={forecast} names={names} locale={locale} />
+        </a>
+      )}
       <p className="mt-3 text-center">
         <ShareButton locale={locale} title={text.title({ home: home.name, away: away.name })} />
       </p>

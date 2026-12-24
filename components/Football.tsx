@@ -1,6 +1,9 @@
 import { europeBand, europeLabel, europeNote } from "@/lib/europe-places";
 import { crest } from "@/components/Crest";
-import { SITE_URL } from "@/lib/site";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { leagueLd, teamLd } from "@/lib/schema";
+import { jsonLd } from "@/lib/text";
+import { SEARCH_TEXT } from "@/lib/search";
 import { calendarLinkText, calendarPath, teamCalendar } from "@/lib/calendar";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -69,8 +72,13 @@ export async function LeagueView({ locale, leagueKey }: { locale: Locale; league
   const topScorer = rankScorers(scorers, goalsByTeam(league.matches), 1)[0];
   const facts = leagueFacts({ teams: league.teams, matches: league.matches, tiebreakers: league.tiebreakers, zones: league.zones, title: (forecast?.teams ?? []).map((t) => ({ team_id: t.team_id, p: t.title })), scorer: topScorer ?? null });
   const story = facts ? leagueStory(locale, facts) : [];
+  const ld = leagueLd({ name: SITE_NAME, url: SITE_URL }, {
+    name: nameOf(league, locale), path: leaguePath(locale, league.key), season: text.leagueIntro(league.season),
+    teams: league.teams.map((t) => ({ name: t.name, path: teamPath(locale, t.slug) })), home: { name: SEARCH_TEXT[locale].nav.home, path: `/${locale}` },
+  });
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
       <h1 className="text-3xl font-bold">{nameOf(league, locale)}</h1>
       <p className="mt-3 text-lg">{text.leagueIntro(league.season)}</p>
       {story.length > 1 && (
@@ -299,8 +307,13 @@ export async function TeamView({ locale, slug }: { locale: Locale; slug: string 
     scorer: topScorer ? { name: topScorer.name, goals: topScorer.goals, team_goals: goalsByTeam(league.matches).get(team.id) ?? 0 } : null,
     next: next && rival ? { opponent: rival.short_name, opponent_rank: table.find((r) => r.team_id === rival.id)!.rank, at_home: next.home_team_id === team.id } : null,
   });
+  const ld = teamLd({ name: SITE_NAME, url: SITE_URL }, {
+    name: team.name, path: teamPath(locale, team.slug), crest: team.crest, venue: team.venue?.name,
+    league: { name: nameOf(league, locale), path: leaguePath(locale, league.key) }, home: { name: SEARCH_TEXT[locale].nav.home, path: `/${locale}` },
+  });
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
       <p className="text-sm">
         <Link href={leaguePath(locale, league.key)} className="font-semibold hover:underline">
           {nameOf(league, locale)}
