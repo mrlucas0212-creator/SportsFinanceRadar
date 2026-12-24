@@ -19,6 +19,7 @@ import { DEFAULT_LOCALE, isLocale, LOCALES, t } from "@/lib/i18n";
 import { financePath } from "@/lib/indicator-view";
 import { getCategories, getPosts, isIndexable, isSample } from "@/lib/posts";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { LangLink } from "@/components/LangLink";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { THEME_KEY } from "@/lib/theme";
 import "../globals.css";
@@ -100,15 +101,9 @@ export default async function RootLayout({ children, params }: Props) {
             </nav>
             <nav aria-label={text.language} className="ml-auto flex items-center gap-x-3">
               {LOCALES.map((l) => (
-                <Link
-                  key={l}
-                  href={`/${l}`}
-                  hrefLang={l}
-                  aria-current={l === locale ? "true" : undefined}
-                  className="px-1 py-1 font-semibold uppercase hover:text-red-700 aria-[current]:underline"
-                >
+                <LangLink key={l} lang={l} current={l === locale}>
                   {l}
-                </Link>
+                </LangLink>
               ))}
               <ThemeToggle label={text.theme} />
             </nav>
