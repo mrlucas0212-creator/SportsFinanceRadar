@@ -15,6 +15,8 @@ import { DEFAULT_LOCALE, LOCALES, type Locale } from "@/lib/i18n";
 import { financeAlternates, financePath } from "@/lib/indicator-view";
 import { getIndicators } from "@/lib/indicators";
 import { getCategories, getPosts } from "@/lib/posts";
+import { articlePath, authorPath } from "@/lib/article-view";
+import { getArticles, getAuthors } from "@/lib/articles";
 import { ATHLETES, athleteSlug } from "@/packages/mystic/sports/athletes";
 import { SITE_URL } from "@/lib/site";
 
@@ -25,9 +27,20 @@ const langs = (url: (l: Locale) => string) => ({ ...Object.fromEntries(LOCALES.m
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Supabase trả tối đa 1.000 dòng mỗi lượt; vượt số này thì cần chia trang sitemap.
-  const [categories, posts, indicators, leagues, cup, europe] = await Promise.all([
-    getCategories(), getPosts({ limit: 1000 }), getIndicators(), getLeagues(), getChampionsLeague(), hasEuropeIndex(),
+  const [categories, posts, indicators, leagues, cup, europe, authors, ...articles] = await Promise.all([
+    getCategories(), getPosts({ limit: 1000 }), getIndicators(), getLeagues(), getChampionsLeague(), hasEuropeIndex(), getAuthors(), ...LOCALES.map((l) => getArticles(l, 1000)),
   ]);
+  // Bài có cấu trúc: mỗi ngôn ngữ một danh sách riêng; ngôn ngữ chưa có bài thì chưa đưa trang danh sách và trang tác giả vào.
+  const written = LOCALES.flatMap((l, i) => {
+    const list = (articles[i] ?? []).filter((a) => !a.noindex);
+    if (list.length === 0) return [];
+    const by = new Set(list.map((a) => a.author.slug));
+    return [
+      { url: `${SITE_URL}${articlePath(l)}`, lastModified: list[0]!.updated_at },
+      ...list.map((a) => ({ url: `${SITE_URL}${articlePath(l, a.slug)}`, lastModified: a.updated_at })),
+      ...authors.filter((a) => by.has(a.slug)).map((a) => ({ url: `${SITE_URL}${authorPath(l, a.slug)}` })),
+    ];
+  });
   return [
     ...LOCALES.map((l) => ({
       url: `${SITE_URL}/${l}`,
@@ -76,5 +89,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Chuyên mục chưa có bài thì chưa đưa vào.
     ...categories.filter((c) => posts.some((p) => p.category.slug === c.slug)).map((c) => ({ url: `${SITE_URL}/vi/chuyen-muc/${c.slug}` })),
     ...posts.map((p) => ({ url: `${SITE_URL}/vi/bai-viet/${p.slug}`, lastModified: p.updated_at })),
+    ...written,
   ];
 }
