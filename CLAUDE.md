@@ -35,6 +35,7 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 - `lib/text.ts`: xử lý chữ thuần, có test
 - Trang Tin tức (`/vi/tin-tuc`, `/en/news`; đường dẫn cũ `bai-viet`, `articles` chuyển hướng): `components/News.tsx` vẽ thẻ, `lib/news-view.ts` xếp nhóm và lọc (hàm thuần), `lib/match-faces.ts` đọc đúng những trận có bài. Trang tin và trang bài dựng theo từng lượt xem nên không gọi `getLeagues()` ở đó. Trang trận chỉ dẫn tới bài, không chứa bài
 - Trang quản trị luôn nói rõ người đọc đã thấy bài chưa (`visibility()` trong `lib/admin/article.ts`); thêm trạng thái thì thêm câu
+- Trang Dự báo (`/vi/du-bao`, `/en/forecasts`; `components/Questions.tsx`, `lib/questions.ts`, phép tính ở `lib/question-view.ts`): mỗi dòng của bảng `questions` là một trang, số lấy từ lần mô phỏng mùa mới nhất và lần cách đó khoảng 7 ngày. Thay đổi dưới 3 điểm phần trăm không gọi là thay đổi; nhãn ghi đúng số ngày thật; mũi tên không tô màu tốt xấu. Phần "trong khoảng đó" chỉ thuật lại trận đã đá, không viết thành nguyên nhân
 - Bài gắn trận (`components/ArticleMatch.tsx`): ảnh bìa là bản đồ tỉ số (`gridCard`; chưa vẽ được thì dùng thẻ trận), còn thẻ chia sẻ của trận là `og:image` và `image` trong JSON-LD, kèm khối số liệu lấy từ bản dự đoán đã khoá. Không dùng ảnh chụp lấy trên mạng
 - `supabase/migrations/`: mỗi `NNNN_ten.sql` có `NNNN_ten.down.sql`, kiểm bằng `supabase/tests/run.sh`
 

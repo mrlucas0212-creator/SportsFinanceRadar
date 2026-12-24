@@ -11,6 +11,8 @@ import type { Locale } from "@/lib/i18n";
 import { INDEX_PATH } from "@/lib/index-view";
 import { CUP_EMBLEM, isFeatured, leagueInfo, leaguePath } from "@/lib/leagues";
 import { matchPath } from "@/lib/match-view";
+import { daysBetween, percent, QUESTION_TEXT, questionPath } from "@/lib/question-view";
+import { HomeMovers, titleQuestions } from "@/components/Questions";
 import { vietnamToday } from "@/packages/mystic/sports/day-reading";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -46,7 +48,7 @@ export async function Home({ locale, teaser, news }: { locale: Locale; /** Dải
   const text = HOME_TEXT[locale];
   const { leagues, cup, europe, today, groups } = await load(locale);
   if (leagues.length === 0) return null;
-  const forecasts = await Promise.all(leagues.map((l) => getSeasonForecast(l.season_id)));
+  const [forecasts, questions] = await Promise.all([Promise.all(leagues.map((l) => getSeasonForecast(l.season_id))), titleQuestions()]);
   const item = (href: string, emblem: string, name: string) => (
     <li key={href}>
       <Link href={href} className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-semibold hover:bg-neutral-100">
@@ -65,7 +67,10 @@ export async function Home({ locale, teaser, news }: { locale: Locale; /** Dải
         {news}
       </div>
       <aside className="order-2 lg:order-3 lg:col-span-2 xl:col-span-1" aria-labelledby="cau-hoi">
-        <h2 id="cau-hoi" className="mb-3 text-xl font-bold">{text.questions}</h2>
+        <div className="mb-3 flex items-baseline justify-between gap-3">
+          <h2 id="cau-hoi" className="text-xl font-bold">{text.questions}</h2>
+          {questions.size > 0 && <Link href={questionPath(locale)} className="text-sm font-semibold underline">{QUESTION_TEXT[locale].all}</Link>}
+        </div>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-1">
           {leagues.map((l, i) => {
             const f = forecasts[i];
@@ -74,12 +79,18 @@ export async function Home({ locale, teaser, news }: { locale: Locale; /** Dải
             const team = (id: number) => l.teams.find((t) => t.id === id);
             if (!f || !top || !team(top.team_id)) return null;
             const pct = Math.round(top.title * 100);
+            const asked = questions.get(l.key);
+            const change = asked?.list.find((x) => x.team_id === top.team_id)?.change ?? null;
+            const points = change === null ? 0 : Math.round(change * 100);
             return (
               <li key={l.key}>
-                <Link href={leaguePath(locale, l.key)} className={`${card} block hover:border-neutral-900`}>
+                <Link href={asked ? questionPath(locale, asked.question) : leaguePath(locale, l.key)} className={`${card} block hover:border-neutral-900`}>
                   <p className="flex items-center gap-2 text-xs font-bold uppercase text-accent"><span aria-hidden="true" className="size-2 rounded-sm bg-accent" />{text.layer}</p>
                   <p className="mt-2 flex items-center gap-2 font-semibold">{crest(team(top.team_id)!, "md")}{text.titleQ(team(top.team_id)!.short_name, leagueInfo(l.key).name[locale])}</p>
-                  <p className="mt-1 font-display text-5xl font-semibold tabular-nums">{pct}%</p>
+                  <p className="mt-1 flex items-baseline gap-3 font-display text-5xl font-semibold tabular-nums">
+                    {top.title < 0.995 ? `${pct}%` : percent(top.title)}
+                    {points !== 0 && <span className="font-sans text-sm font-semibold text-neutral-600">{points > 0 ? "▲" : "▼"} {Math.abs(points)} <span className="font-normal">· {QUESTION_TEXT[locale].days(asked?.board.before ? daysBetween(asked.board.before, asked.board.as_of) : 7)}</span></span>}
+                  </p>
                   <span aria-hidden="true" className="mt-2 block h-1.5 overflow-hidden rounded-full bg-neutral-200"><span className="block h-full bg-accent" style={{ width: `${pct}%` }} /></span>
                   {second && team(second.team_id) && <p className="mt-2 text-sm text-neutral-600">{text.next(team(second.team_id)!.short_name, Math.round(second.title * 100))}</p>}
                 </Link>
@@ -88,6 +99,7 @@ export async function Home({ locale, teaser, news }: { locale: Locale; /** Dải
           })}
         </ul>
         {forecasts.find(Boolean) && <p className="mt-3 text-xs text-neutral-600">{text.asOf(forecasts.find(Boolean)!.iterations)}</p>}
+        <HomeMovers locale={locale} />
       </aside>
       <nav className="order-3 space-y-4 lg:order-1 lg:row-start-1" aria-label={text.all}>
         <div className={card}>

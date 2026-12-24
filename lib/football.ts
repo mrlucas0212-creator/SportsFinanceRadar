@@ -341,7 +341,7 @@ export const getMatchStakes = cache(async (matchIds: readonly number[]): Promise
 export type TrendPoint = { team_id: number; as_of: string; probability: number; backfilled: boolean };
 
 /** Xác suất theo thời gian của vài đội cho một câu hỏi của mùa. Điểm ghi muộn hơn mốc của nó quá một ngày là điểm tính lại sau. */
-export const getSeasonTrend = cache(async (seasonId: number, kind: "title" | "relegation", teamIds: number[]): Promise<TrendPoint[]> => {
+export const getSeasonTrend = cache(async (seasonId: number, kind: "title" | "top4" | "relegation", teamIds: number[]): Promise<TrendPoint[]> => {
   if (!db || teamIds.length === 0) return [];
   const { data, error } = await db
     .from("probability_history")

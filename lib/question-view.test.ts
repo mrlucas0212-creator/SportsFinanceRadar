@@ -1,0 +1,42 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { Match } from "./football-view.ts";
+import { baseline, daysBetween, lines, movers, percent, playedBetween, questionPath, resultLine, signedPoints } from "./question-view.ts";
+
+const run = (id: number, day: number) => ({ id, as_of: new Date(Date.UTC(2026, 11, day, 6)).toISOString(), iterations: 10000 });
+
+test("lần để so: gần nhất đã cách đủ 7 ngày, quá xa thì không so", () => {
+  assert.equal(baseline([run(1, 10), run(2, 16), run(3, 18), run(4, 24)], 7)?.id, 2);
+  assert.equal(baseline([run(1, 10), run(4, 24)], 7), null, "lần cũ cách 14 ngày: không được gọi là 7 ngày");
+  assert.equal(baseline([run(3, 20), run(4, 24)], 7), null);
+  assert.equal(baseline([], 7), null);
+});
+
+test("xếp theo xác suất, thay đổi dưới 3 điểm không tính là thay đổi", () => {
+  const list = lines(new Map([[1, 0.5], [2, 0.3], [3, 0.2], [4, 0.01]]), new Map([[1, 0.42], [2, 0.32], [3, 0.26]]));
+  assert.deepEqual(list.map((l) => l.team_id), [1, 2, 3, 4]);
+  assert.equal(list[3]!.change, null, "đội chưa có ở lần cũ");
+  assert.deepEqual(movers(list).map((m) => [m.team_id, signedPoints(m.change)]), [[1, "+8"], [3, "−6"]]);
+  assert.deepEqual(lines(new Map([[1, 1]]), null), [{ team_id: 1, p: 1, change: null }]);
+});
+
+test("trận trong khoảng và câu thuật lại từ phía một đội", () => {
+  const m = (id: number, day: number, home: number, away: number, hs: number | null, as: number | null): Match =>
+    ({ id, round: "1", kickoff_at: run(0, day).as_of, kickoff_confirmed: true, status: hs === null ? "scheduled" : "finished", home_team_id: home, away_team_id: away, home_score: hs, away_score: as, slug_vi: "a", slug_en: "a" });
+  const matches = [m(1, 15, 1, 2, 3, 0), m(2, 19, 3, 1, 1, 1), m(3, 22, 1, 4, 0, 2), m(4, 23, 1, 5, null, null), m(5, 20, 2, 3, 1, 0)];
+  const got = playedBetween(matches, 1, run(0, 16).as_of, run(0, 24).as_of);
+  assert.deepEqual(got.map((x) => x.id), [2, 3]);
+  const name = (id: number) => `Đội ${id}`;
+  assert.equal(resultLine("vi", 1, got[0]!, name), "hoà Đội 3 1–1");
+  assert.equal(resultLine("vi", 1, got[1]!, name), "thua Đội 4 0–2");
+  assert.equal(resultLine("en", 1, matches[0]!, name), "beat Đội 2 3–0");
+  assert.equal(resultLine("en", 2, matches[0]!, name), "lost to Đội 1 0–3");
+});
+
+test("cách viết số và đường dẫn", () => {
+  assert.deepEqual([0, 0.004, 0.615, 0.995, 1].map(percent), ["0%", "<1%", "62%", ">99%", "100%"]);
+  assert.equal(signedPoints(0.004), "0");
+  assert.equal(daysBetween(run(0, 15).as_of, run(0, 24).as_of), 9);
+  assert.equal(questionPath("vi"), "/vi/du-bao");
+  assert.equal(questionPath("en", { slug: { vi: "a", en: "b" } }), "/en/forecasts/b");
+});
