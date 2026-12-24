@@ -49,3 +49,18 @@ export function leagueLd(site: Site, o: { name: string; path: string; season: st
     ],
   };
 }
+
+/** Một chuỗi số tài chính: bộ dữ liệu có nguồn, giai đoạn và lần cập nhật. Số mẫu thì không khai (gọi hàm này chỉ khi số đến từ cơ sở dữ liệu). */
+export function datasetLd(site: Site, o: { name: string; description: string; path: string; sources: { name: string; url: string }[]; first: string; last: string; updated: string; unit: string; list: Crumb; home: Crumb }) {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Dataset", name: o.name, description: o.description, url: `${site.url}${o.path}`, temporalCoverage: `${o.first}/${o.last}`, dateModified: o.updated, variableMeasured: o.unit, isAccessibleForFree: true,
+        creator: o.sources.map((s) => ({ "@type": "Organization", name: s.name, url: s.url })),
+        publisher: { "@type": "Organization", name: site.name, url: site.url },
+      },
+      breadcrumbLd(site, [o.home, o.list, { name: o.name, path: o.path }]),
+    ],
+  };
+}

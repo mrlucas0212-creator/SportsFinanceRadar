@@ -9,10 +9,14 @@ import type { Locale } from "@/lib/i18n";
 import { matchPath } from "@/lib/match-view";
 import { glossaryPath, termById } from "@/lib/glossary";
 import { methodPath } from "@/lib/method-text";
-import { luckTable, retroScore, scoreboardAlternates, scoreboardText, upsets } from "@/lib/scoreboard-view";
+import { luckTable, retroScore, scoreboardAlternates, scoreboardText, upsets, scoreboardPath } from "@/lib/scoreboard-view";
 import { LEDGER_URL } from "@/lib/site";
 import { stakePercent } from "@/lib/stakes-view";
 import { summaryText } from "@/lib/summary-view";
+import { breadcrumbLd } from "@/lib/schema";
+import { SEARCH_TEXT } from "@/lib/search";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { jsonLd } from "@/lib/text";
 
 export function scoreboardMetadata(locale: Locale): Metadata {
   const text = scoreboardText(locale);
@@ -36,6 +40,7 @@ export async function ScoreboardView({ locale }: { locale: Locale }) {
   const shown = totals.filter((t): t is typeof t & { source: "model" | "mystic" } => t.source === "model" || t.source === "mystic");
   return (
     <article>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@context": "https://schema.org", ...breadcrumbLd({ name: SITE_NAME, url: SITE_URL }, [{ name: SEARCH_TEXT[locale].nav.home, path: `/${locale}` }, { name: text.title, path: scoreboardPath(locale) }]) }) }} />
       <h1 className="text-3xl font-bold">{text.title}</h1>
       <p className="mt-3 max-w-3xl text-lg">{text.intro}</p>
 
