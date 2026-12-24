@@ -48,10 +48,13 @@ test("đội hình: vị trí chuẩn hoá, ngày sinh sai dạng thì để tr�
     { id: 11, name: "Người Hai", position: "Libero", dateOfBirth: "1999", nationality: null },
     { id: 12, name: "Người Ba", position: null, dateOfBirth: null, nationality: null },
   ] });
-  assert.deepEqual(squad.team, { key: "1", name: "Đội A", short_name: "A", code: null });
+  assert.deepEqual(squad.team, { key: "1", name: "Đội A", short_name: "A", code: null, crest: null });
   // Mã ba chữ: đúng dạng thì giữ, sai dạng thì để trống.
   assert.equal(mapSquad({ id: 1, name: "Đội A FC", tla: "DOA", squad: [] }).team.code, "DOA");
   assert.equal(mapSquad({ id: 1, name: "Đội A FC", tla: "doa-1", squad: [] }).team.code, null);
+  // Huy hiệu: chỉ nhận ảnh trên máy chủ huy hiệu của nguồn.
+  assert.equal(mapSquad({ id: 1, name: "Đội A FC", crest: "https://crests.football-data.org/1.png", squad: [] }).team.crest, "https://crests.football-data.org/1.png");
+  assert.equal(mapSquad({ id: 1, name: "Đội A FC", crest: "https://example.com/1.png", squad: [] }).team.crest, null);
   assert.equal(mapSquad({ id: 2, name: "AFC Thử", squad: [] }).team.name, "Thử");
   assert.deepEqual(squad.players.map((p) => [p.key, p.position, p.born]), [["10", "forward", "1999-02-03"], ["11", null, null], ["12", null, null]]);
 });

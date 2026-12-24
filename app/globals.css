@@ -57,6 +57,13 @@
   }
 }
 
+/* Huy hiệu đội: quầng sáng neon theo màu nhấn, rõ hơn ở chế độ tối và khi trỏ vào hàng. */
+.crest { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--c-accent) 55%, transparent)); transition: filter 0.2s ease, transform 0.2s ease; }
+:root[data-theme="dark"] .crest { filter: drop-shadow(0 0 2px color-mix(in srgb, var(--c-accent) 90%, transparent)) drop-shadow(0 0 7px color-mix(in srgb, var(--c-accent) 55%, transparent)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .crest { filter: drop-shadow(0 0 2px color-mix(in srgb, var(--c-accent) 90%, transparent)) drop-shadow(0 0 7px color-mix(in srgb, var(--c-accent) 55%, transparent)); } }
+a:hover > .crest { filter: drop-shadow(0 0 3px var(--c-accent)) drop-shadow(0 0 10px var(--c-accent)); transform: scale(1.12); }
+@media (prefers-reduced-motion: reduce) { .crest { transition: none; } a:hover > .crest { transform: none; } }
+
 @layer base {
   h1, h2 { font-family: var(--font-display); letter-spacing: -0.01em; }
   a, button { transition: color 0.16s ease, background-color 0.16s ease; }
