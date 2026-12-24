@@ -25,6 +25,7 @@ import { BottomNav, type NavItem } from "@/components/BottomNav";
 import { LangLink } from "@/components/LangLink";
 import { searchPath, SEARCH_TEXT } from "@/lib/search";
 import { ARTICLE_TEXT, articlePath } from "@/lib/article-view";
+import { remember } from "@/lib/remember";
 import { getArticles } from "@/lib/articles";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { THEME_KEY } from "@/lib/theme";
@@ -70,11 +71,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+/**
+ * Dữ liệu của khung trang, nhớ 10 phút: khung chạy ở mọi lượt xem của trang dựng theo yêu cầu (tin, bài viết, tác giả), mà các mục này
+ * gần như không đổi. Workers chỉ mở được 6 kết nối cùng lúc, nên bảy lượt hỏi của khung từng bắt nội dung bài phải xếp hàng.
+ */
+const frameData = remember(600_000, async (locale: string) => {
+  const vi = locale === "vi";
+  const [allCategories, posts, facts, articles] = await Promise.all([vi ? getCategories() : [], vi ? getPosts() : [], getNavFacts(), vi ? [] : getArticles("en", 1)]);
+  return { allCategories, posts, facts, articles };
+});
+
 export default async function RootLayout({ children, params }: Props) {
   const locale = await resolveLocale(params);
   const text = t(locale);
   // Bài viết và chuyên mục hiện chỉ có tiếng Việt.
-  const [allCategories, posts, facts, articles] = await Promise.all([locale === "vi" ? getCategories() : [], locale === "vi" ? getPosts() : [], getNavFacts(), getArticles(locale, 1)]);
+  const { allCategories, posts, facts, articles } = await frameData(locale);
   const leagues = LEAGUES.filter((l) => facts.leagues.has(l.key));
   const cup = facts.leagues.has("champions-league");
   const europe = facts.index;
