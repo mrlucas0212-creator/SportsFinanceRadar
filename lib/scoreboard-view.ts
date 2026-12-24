@@ -109,8 +109,8 @@ type Words = {
 const WORDS: Record<Locale, Words> = {
   vi: {
     title: "Bảng điểm",
-    description: "Lucas Sport chấm công khai dự đoán của chính mình: mô hình đúng tới đâu, bài đọc huyền học đúng tới đâu, kết quả nào bất ngờ nhất.",
-    intro: "Mọi dự đoán trên Lucas Sport đều được chấm với kết quả thật. Trang này đăng cả khi con số không đẹp.",
+    description: "Sports Finance Radar chấm công khai dự đoán của chính mình: mô hình đúng tới đâu, bài đọc huyền học đúng tới đâu, kết quả nào bất ngờ nhất.",
+    intro: "Mọi dự đoán trên Sports Finance Radar đều được chấm với kết quả thật. Trang này đăng cả khi con số không đẹp.",
     officialTitle: "Dự đoán đã khoá",
     officialIntro: "Chỉ tính những dự đoán được khoá trước giờ bóng lăn, có mã băm và nằm trong sổ cái công khai. Mô hình và bài đọc ngày được chấm riêng, bằng cùng một thước đo.",
     officialEmpty: "Chưa có dự đoán đã khoá nào được chấm. Dự đoán được khoá 48 giờ trước giờ bóng lăn và chấm ngay khi trận kết thúc; bảng này sẽ tự có số sau vòng đấu tới.",
@@ -138,8 +138,8 @@ const WORDS: Record<Locale, Words> = {
   },
   en: {
     title: "Scoreboard",
-    description: "Lucas Sport scores its own forecasts in public: how well the model does, how well the mystic reading does, and which results were the biggest surprises.",
-    intro: "Every forecast on Lucas Sport is scored against the real result. This page is published even when the numbers are unflattering.",
+    description: "Sports Finance Radar scores its own forecasts in public: how well the model does, how well the mystic reading does, and which results were the biggest surprises.",
+    intro: "Every forecast on Sports Finance Radar is scored against the real result. This page is published even when the numbers are unflattering.",
     officialTitle: "Locked forecasts",
     officialIntro: "Only forecasts locked before kick-off, hashed and written to the public ledger count here. The model and the day reading are scored separately, by the same measure.",
     officialEmpty: "No locked forecast has been scored yet. Forecasts are locked 48 hours before kick-off and scored as soon as the match ends; this table will fill in after the next round.",

@@ -145,6 +145,10 @@ for (const table of PRIVATE) {
   const { data, error } = await db.rpc("article_ready", { report: { errors: [], checked_at: "x" } });
   report(!error && data === true, `0037 khoá bài còn lỗi: ${error ? (error.code === "PGRST202" ? "CHƯA chạy" : error.message) : "đã có"}`);
 }
+{
+  const { data, error } = await db.from("authors").select("name").eq("slug", "ban-bien-tap").maybeSingle();
+  report(!error && data?.name === "Ban biên tập Sports Finance Radar", `0038 tên Sports Finance Radar: ${error?.message ?? (data?.name === "Ban biên tập Sports Finance Radar" ? "đã đổi" : "CHƯA chạy")}`);
+}
 // 0027 (chấm theo 90 phút) chỉ đổi thân hàm score_predictions(): khoá công khai không đọc được thân hàm nên không kiểm ở đây.
 {
   // anon không được gọi; hàm chưa có thì PostgREST trả PGRST202.

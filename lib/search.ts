@@ -45,7 +45,7 @@ export function searchItems(items: readonly SearchItem[], query: string, limit =
 export const SEARCH_TEXT = {
   vi: {
     title: "Tìm kiếm",
-    description: "Tìm đội bóng, giải đấu, chuỗi số tài chính và thuật ngữ trên Lucas Sport.",
+    description: "Tìm đội bóng, giải đấu, chuỗi số tài chính và thuật ngữ trên Sports Finance Radar.",
     label: "Tìm đội, giải, chuỗi số, thuật ngữ",
     placeholder: "Ví dụ: Arsenal, La Liga, tỉ giá",
     hint: "Gõ ít nhất hai chữ. Không cần gõ dấu. Việc tìm chạy ngay trên máy của bạn.",
@@ -58,7 +58,7 @@ export const SEARCH_TEXT = {
   },
   en: {
     title: "Search",
-    description: "Find teams, competitions, finance series and glossary terms on Lucas Sport.",
+    description: "Find teams, competitions, finance series and glossary terms on Sports Finance Radar.",
     label: "Search teams, competitions, series, terms",
     placeholder: "For example: Arsenal, La Liga, exchange rate",
     hint: "Type at least two letters. The search runs on your own device.",

@@ -16,7 +16,7 @@ type Words = {
 const WORDS: Record<Locale, Words> = {
   vi: {
     title: "Đặt trong bối cảnh",
-    note: "Lucas Sport tính từ số liệu của nguồn, trên đúng giai đoạn đang hiện ở biểu đồ. Không phải lời khuyên đầu tư.",
+    note: "Sports Finance Radar tính từ số liệu của nguồn, trên đúng giai đoạn đang hiện ở biểu đồ. Không phải lời khuyên đầu tư.",
     range: (first, low, lowAt, high, highAt) => `Từ ${first} tới nay, mức thấp nhất là ${low} (${lowAt}) và cao nhất là ${high} (${highAt}).`,
     percentile: (s) => `Mức hiện tại cao hơn ${s}% số kỳ trong giai đoạn đó.`,
     top: "Mức hiện tại là cao nhất của giai đoạn đó.",
@@ -27,7 +27,7 @@ const WORDS: Record<Locale, Words> = {
   },
   en: {
     title: "In context",
-    note: "Calculated by Lucas Sport from the source's figures, over the same period the chart shows. Not investment advice.",
+    note: "Calculated by Sports Finance Radar from the source's figures, over the same period the chart shows. Not investment advice.",
     range: (first, low, lowAt, high, highAt) => `Since ${first}, the low was ${low} (${lowAt}) and the high was ${high} (${highAt}).`,
     percentile: (s) => `The current level is higher than ${s}% of readings in that period.`,
     top: "The current level is the highest of that period.",

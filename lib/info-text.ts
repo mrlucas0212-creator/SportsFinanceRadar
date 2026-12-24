@@ -26,8 +26,8 @@ const TEXT: Record<InfoPage, Record<Locale, InfoText>> = {
     vi: {
       title: "Giới thiệu",
       link: "Giới thiệu",
-      description: "Lucas Sport là trang thể thao và tài chính bằng số liệu: xác suất có giải thích, dự đoán khoá trước giờ bóng lăn và tự chấm điểm công khai.",
-      lead: "Lucas Sport gom số liệu thể thao và tài chính từ các nguồn công khai, tính ra xác suất, và nói rõ cách tính. Chúng tôi không nhận tiền cược và không khuyên ai đặt cược hay đầu tư.",
+      description: "Sports Finance Radar là trang thể thao và tài chính bằng số liệu: xác suất có giải thích, dự đoán khoá trước giờ bóng lăn và tự chấm điểm công khai.",
+      lead: "Sports Finance Radar gom số liệu thể thao và tài chính từ các nguồn công khai, tính ra xác suất, và nói rõ cách tính. Chúng tôi không nhận tiền cược và không khuyên ai đặt cược hay đầu tư.",
       updated: "Cập nhật ngày 22/12/2026",
       sections: [
         {
@@ -74,8 +74,8 @@ const TEXT: Record<InfoPage, Record<Locale, InfoText>> = {
     en: {
       title: "About",
       link: "About",
-      description: "Lucas Sport covers sport and finance with data: probabilities with reasons, forecasts locked before kick-off, and a public record of how they did.",
-      lead: "Lucas Sport gathers sport and finance data from public sources, turns it into probabilities, and explains how. We take no bets and give no betting or investment advice.",
+      description: "Sports Finance Radar covers sport and finance with data: probabilities with reasons, forecasts locked before kick-off, and a public record of how they did.",
+      lead: "Sports Finance Radar gathers sport and finance data from public sources, turns it into probabilities, and explains how. We take no bets and give no betting or investment advice.",
       updated: "Updated 22 December 2026",
       sections: [
         {
@@ -124,8 +124,8 @@ const TEXT: Record<InfoPage, Record<Locale, InfoText>> = {
     vi: {
       title: "Quyền riêng tư",
       link: "Quyền riêng tư",
-      description: "Lucas Sport không có tài khoản, không đặt cookie theo dõi và không lưu ngày sinh bạn nhập vào Lá số fan.",
-      lead: "Hiện tại Lucas Sport không yêu cầu đăng ký, không đặt cookie và không gắn công cụ theo dõi nào. Trang này nói rõ dữ liệu nào đi đâu.",
+      description: "Sports Finance Radar không có tài khoản, không đặt cookie theo dõi và không lưu ngày sinh bạn nhập vào Lá số fan.",
+      lead: "Hiện tại Sports Finance Radar không yêu cầu đăng ký, không đặt cookie và không gắn công cụ theo dõi nào. Trang này nói rõ dữ liệu nào đi đâu.",
       updated: "Cập nhật ngày 23/12/2026",
       sections: [
         {
@@ -178,8 +178,8 @@ const TEXT: Record<InfoPage, Record<Locale, InfoText>> = {
     en: {
       title: "Privacy",
       link: "Privacy",
-      description: "Lucas Sport has no accounts, sets no tracking cookies, and does not store the birth date you enter in the Fan chart.",
-      lead: "Lucas Sport currently needs no sign-up, sets no cookies and runs no tracking tools. This page says which data goes where.",
+      description: "Sports Finance Radar has no accounts, sets no tracking cookies, and does not store the birth date you enter in the Fan chart.",
+      lead: "Sports Finance Radar currently needs no sign-up, sets no cookies and runs no tracking tools. This page says which data goes where.",
       updated: "Updated 23 December 2026",
       sections: [
         {
@@ -234,8 +234,8 @@ const TEXT: Record<InfoPage, Record<Locale, InfoText>> = {
     vi: {
       title: "Miễn trừ trách nhiệm",
       link: "Miễn trừ trách nhiệm",
-      description: "Nội dung trên Lucas Sport để tham khảo và giải trí, không phải lời khuyên đặt cược, đầu tư hay quyết định cá nhân.",
-      lead: "Mọi nội dung trên Lucas Sport là để hiểu thêm về thể thao và kinh tế. Không nội dung nào là lời khuyên đặt cược, đầu tư, hay cho các quyết định về sức khoẻ, tiền bạc và cuộc sống của bạn.",
+      description: "Nội dung trên Sports Finance Radar để tham khảo và giải trí, không phải lời khuyên đặt cược, đầu tư hay quyết định cá nhân.",
+      lead: "Mọi nội dung trên Sports Finance Radar là để hiểu thêm về thể thao và kinh tế. Không nội dung nào là lời khuyên đặt cược, đầu tư, hay cho các quyết định về sức khoẻ, tiền bạc và cuộc sống của bạn.",
       updated: "Cập nhật ngày 22/12/2026",
       sections: [
         {
@@ -243,7 +243,7 @@ const TEXT: Record<InfoPage, Record<Locale, InfoText>> = {
           title: "Xác suất không phải lời hứa",
           body: [
             "Xác suất là ước lượng từ số liệu quá khứ và có thể sai. Một đội được 70% vẫn thua ba trong mười lần. Chúng tôi công bố điểm chấm để bạn tự đánh giá mức tin cậy.",
-            "Lucas Sport không nhận cược, không hiển thị tỉ lệ cược và không giới thiệu nhà cái.",
+            "Sports Finance Radar không nhận cược, không hiển thị tỉ lệ cược và không giới thiệu nhà cái.",
           ],
         },
         {
@@ -265,7 +265,7 @@ const TEXT: Record<InfoPage, Record<Locale, InfoText>> = {
           title: "Dữ liệu và thương hiệu",
           body: [
             "Số liệu lấy từ bên thứ ba có thể chậm hoặc sai. Khi thấy sai, hãy báo để chúng tôi sửa.",
-            "Tên giải đấu và câu lạc bộ thuộc về chủ sở hữu của chúng. Lucas Sport không liên kết với giải đấu, câu lạc bộ hay cơ quan nào được nhắc tên.",
+            "Tên giải đấu và câu lạc bộ thuộc về chủ sở hữu của chúng. Sports Finance Radar không liên kết với giải đấu, câu lạc bộ hay cơ quan nào được nhắc tên.",
           ],
         },
       ],
@@ -274,8 +274,8 @@ const TEXT: Record<InfoPage, Record<Locale, InfoText>> = {
     en: {
       title: "Disclaimer",
       link: "Disclaimer",
-      description: "Content on Lucas Sport is for information and entertainment. It is not betting, investment or personal advice.",
-      lead: "Everything on Lucas Sport is there to help you understand sport and the economy. None of it is advice on betting, investing, or decisions about your health, money or life.",
+      description: "Content on Sports Finance Radar is for information and entertainment. It is not betting, investment or personal advice.",
+      lead: "Everything on Sports Finance Radar is there to help you understand sport and the economy. None of it is advice on betting, investing, or decisions about your health, money or life.",
       updated: "Updated 22 December 2026",
       sections: [
         {
@@ -283,7 +283,7 @@ const TEXT: Record<InfoPage, Record<Locale, InfoText>> = {
           title: "Probabilities are not promises",
           body: [
             "A probability is an estimate from past data and can be wrong. A team given 70% still loses three times in ten. We publish our scores so you can judge how far to trust them.",
-            "Lucas Sport takes no bets, shows no betting odds and promotes no bookmakers.",
+            "Sports Finance Radar takes no bets, shows no betting odds and promotes no bookmakers.",
           ],
         },
         {
@@ -305,7 +305,7 @@ const TEXT: Record<InfoPage, Record<Locale, InfoText>> = {
           title: "Data and names",
           body: [
             "Third-party data can be late or wrong. If you spot an error, tell us and we will fix it.",
-            "Competition and club names belong to their owners. Lucas Sport is not affiliated with any competition, club or body named on the site.",
+            "Competition and club names belong to their owners. Sports Finance Radar is not affiliated with any competition, club or body named on the site.",
           ],
         },
       ],
