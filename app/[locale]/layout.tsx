@@ -153,7 +153,7 @@ export default async function RootLayout({ children, params }: Props) {
               )}
               {europe && (
                 <Link href={INDEX_PATH(locale)} className="flex min-h-11 shrink-0 items-center font-semibold text-neutral-700 hover:text-red-700 md:min-h-0 md:py-1">
-                  Lucas Index
+                  Radar Index
                 </Link>
               )}
             </nav>

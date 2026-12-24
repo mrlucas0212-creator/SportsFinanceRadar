@@ -99,7 +99,7 @@ export const TERMS: Term[] = [
     },
   },
   {
-    id: "simulation", group: "forecast", related: ["probability", "lucas-index", "points-target"], see: { vi: "/vi/ngoai-hang-anh", en: "/en/premier-league" },
+    id: "simulation", group: "forecast", related: ["probability", "radar-index", "points-target"], see: { vi: "/vi/ngoai-hang-anh", en: "/en/premier-league" },
     vi: {
       slug: "mo-phong-mua-giai", term: "Mô phỏng mùa giải",
       short: "Cho máy \"đá\" phần còn lại của mùa hàng nghìn lần để đếm xem mỗi kết cục xảy ra bao nhiêu lần.",
@@ -120,9 +120,9 @@ export const TERMS: Term[] = [
     },
   },
   {
-    id: "lucas-index", group: "football", related: ["simulation", "schedule-difficulty", "expected-points"], see: { vi: "/vi/cach-tinh", en: "/en/how-it-works" },
+    id: "radar-index", group: "football", related: ["simulation", "schedule-difficulty", "expected-points"], see: { vi: "/vi/cach-tinh", en: "/en/how-it-works" },
     vi: {
-      slug: "lucas-index", term: "Lucas Index",
+      slug: "radar-index", term: "Radar Index",
       short: "Một con số cho sức mạnh ước tính của mỗi đội, cập nhật sau từng trận.",
       body: [
         "Mỗi đội có một điểm Index; trung bình giải quanh 1500. Sau mỗi trận, đội đá tốt hơn mức chờ đợi được cộng điểm, đội đá kém hơn bị trừ. Thắng đội mạnh được cộng nhiều hơn thắng đội yếu, và thắng đậm được tính nhiều hơn thắng sát nút.",
@@ -131,7 +131,7 @@ export const TERMS: Term[] = [
       ],
     },
     en: {
-      slug: "lucas-index", term: "Lucas Index",
+      slug: "radar-index", term: "Radar Index",
       short: "A single number for each team's estimated strength, updated after every match.",
       body: [
         "Every team has an Index score; the league average sits around 1500. After each match the side that did better than expected gains points and the side that did worse loses them. Beating a strong team earns more than beating a weak one, and a big win counts for more than a narrow one.",
@@ -181,7 +181,7 @@ export const TERMS: Term[] = [
     },
   },
   {
-    id: "expected-points", group: "football", related: ["lucas-index", "probability"], see: { vi: "/vi/bang-diem", en: "/en/scoreboard" },
+    id: "expected-points", group: "football", related: ["radar-index", "probability"], see: { vi: "/vi/bang-diem", en: "/en/scoreboard" },
     vi: {
       slug: "diem-ky-vong", term: "Điểm kỳ vọng",
       short: "Số điểm một đội \"đáng\" có theo xác suất trước từng trận.",
@@ -200,20 +200,20 @@ export const TERMS: Term[] = [
     },
   },
   {
-    id: "schedule-difficulty", group: "football", related: ["lucas-index"], see: { vi: "/vi/ngoai-hang-anh", en: "/en/premier-league" },
+    id: "schedule-difficulty", group: "football", related: ["radar-index"], see: { vi: "/vi/ngoai-hang-anh", en: "/en/premier-league" },
     vi: {
       slug: "do-kho-lich", term: "Độ khó lịch",
-      short: "Lucas Index trung bình của các đối thủ một đội sắp gặp.",
+      short: "Radar Index trung bình của các đối thủ một đội sắp gặp.",
       body: [
-        "Hai đội bằng điểm chưa chắc ở cùng một hoàn cảnh: một đội sắp gặp năm đội đầu bảng, đội kia sắp gặp năm đội cuối bảng. Độ khó lịch lấy Lucas Index của năm đối thủ sắp tới rồi tính trung bình.",
+        "Hai đội bằng điểm chưa chắc ở cùng một hoàn cảnh: một đội sắp gặp năm đội đầu bảng, đội kia sắp gặp năm đội cuối bảng. Độ khó lịch lấy Radar Index của năm đối thủ sắp tới rồi tính trung bình.",
         "Con số này chỉ là sức mạnh đối thủ. Nó chưa tính đá sân nhà hay sân khách, và không phải dự đoán số điểm sẽ có.",
       ],
     },
     en: {
       slug: "schedule-difficulty", term: "Schedule difficulty",
-      short: "The average Lucas Index of the opponents a team is about to face.",
+      short: "The average Radar Index of the opponents a team is about to face.",
       body: [
-        "Two teams level on points are not necessarily in the same position: one may be about to face the top five, the other the bottom five. Schedule difficulty takes the Lucas Index of the next five opponents and averages it.",
+        "Two teams level on points are not necessarily in the same position: one may be about to face the top five, the other the bottom five. Schedule difficulty takes the Radar Index of the next five opponents and averages it.",
         "The figure is opponent strength only. It ignores whether the matches are home or away, and it is not a forecast of points.",
       ],
     },
@@ -333,13 +333,13 @@ export const termById = (id: string) => TERMS.find((t) => t.id === id);
 
 const TEXT = {
   vi: {
-    title: "Thuật ngữ", description: "Giải thích ngắn gọn các khái niệm dùng trên Sports Finance Radar: xác suất, điểm Brier, Lucas Index, lãi suất thực và hơn thế.",
+    title: "Thuật ngữ", description: "Giải thích ngắn gọn các khái niệm dùng trên Sports Finance Radar: xác suất, điểm Brier, Radar Index, lãi suất thực và hơn thế.",
     lead: "Mỗi con số trên Sports Finance Radar đều có cách tính. Đây là nơi giải thích các khái niệm đứng sau chúng, bằng lời thường.",
     groups: { forecast: "Dự đoán và chấm điểm", football: "Bóng đá", finance: "Tài chính" } as Record<Group, string>,
     example: "Ví dụ", related: "Xem thêm", see: "Xem thuật ngữ này được dùng ở đâu", back: "Tất cả thuật ngữ",
   },
   en: {
-    title: "Glossary", description: "Short explanations of the ideas used on Sports Finance Radar: probability, the Brier score, the Lucas Index, real interest rates and more.",
+    title: "Glossary", description: "Short explanations of the ideas used on Sports Finance Radar: probability, the Brier score, the Radar Index, real interest rates and more.",
     lead: "Every number on Sports Finance Radar has a method behind it. This is where the ideas behind those numbers are explained in plain words.",
     groups: { forecast: "Forecasting and scoring", football: "Football", finance: "Finance" } as Record<Group, string>,
     example: "Example", related: "See also", see: "See where this term is used", back: "All terms",

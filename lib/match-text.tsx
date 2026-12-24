@@ -103,7 +103,7 @@ const TEXT: Record<Locale, MatchText> = {
     barLabel: (n, p) => `${n.home} thắng ${p[0]}%, hoà ${p[1]}%, ${n.away} thắng ${p[2]}%`,
     why: "Vì sao ra con số này",
     reasonIndex: (n, h, a) =>
-      `Lucas Index, thước đo sức mạnh tính từ kết quả các trận: ${n.home} ${whole(h.rating, "vi")} (±${h.sd}), ${n.away} ${whole(a.rating, "vi")} (±${a.sd}). ` +
+      `Radar Index, thước đo sức mạnh tính từ kết quả các trận: ${n.home} ${whole(h.rating, "vi")} (±${h.sd}), ${n.away} ${whole(a.rating, "vi")} (±${a.sd}). ` +
       (h.rating === a.rating ? "Hai đội ngang nhau" : `${h.rating > a.rating ? n.home : n.away} cao hơn ${whole(Math.abs(h.rating - a.rating), "vi")} điểm`) +
       `; ${n.home} được cộng thêm lợi thế sân nhà.`,
     reasonGoals: (n, h, a) => `Số bàn kỳ vọng: ${n.home} ${h}, ${n.away} ${a}.`,
@@ -182,7 +182,7 @@ const TEXT: Record<Locale, MatchText> = {
     barLabel: (n, p) => `${n.home} win ${p[0]}%, draw ${p[1]}%, ${n.away} win ${p[2]}%`,
     why: "Where the numbers come from",
     reasonIndex: (n, h, a) =>
-      `Lucas Index, a strength rating built from match results: ${n.home} ${whole(h.rating, "en")} (±${h.sd}), ${n.away} ${whole(a.rating, "en")} (±${a.sd}). ` +
+      `Radar Index, a strength rating built from match results: ${n.home} ${whole(h.rating, "en")} (±${h.sd}), ${n.away} ${whole(a.rating, "en")} (±${a.sd}). ` +
       (h.rating === a.rating ? "The teams are level" : `${h.rating > a.rating ? n.home : n.away} are ${whole(Math.abs(h.rating - a.rating), "en")} points higher`) +
       `; ${n.home} also get home advantage.`,
     reasonGoals: (n, h, a) => `Expected goals: ${n.home} ${h}, ${n.away} ${a}.`,

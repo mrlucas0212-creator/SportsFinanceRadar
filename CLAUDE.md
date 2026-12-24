@@ -7,14 +7,14 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 - `app/[locale]/`: trang `/vi`, `/en`; bài viết và chuyên mục hiện chỉ có `/vi`. `app/`: RSS, sitemap, robots
 - `lib/i18n.ts`: ngôn ngữ, chữ giao diện, hreflang
 - `packages/engine/core/`: phần chung của engine: kết quả có mã băm đầu vào, số ngẫu nhiên có hạt giống, phân phối tỉ số
-- `packages/engine/index/`: Lucas Index (sức mạnh đội kèm độ bất định) và đổi Index ra bàn thắng kỳ vọng; tham số do nơi gọi đưa vào
+- `packages/engine/index/`: Radar Index (sức mạnh đội kèm độ bất định) và đổi Index ra bàn thắng kỳ vọng; tham số do nơi gọi đưa vào
 - `packages/engine/rules/`: luật giải và xếp hạng, đọc từ `seasons.rules`; `packages/engine/sim/`: mô phỏng mùa
 - `packages/engine/finance/`: xác suất một chỉ số vượt ngưỡng; chỉ nói mức dao động, không đoán chiều
 - `packages/mystic/fallback/`: thần số và can chi tự viết theo quy tắc phổ biến; chỉ tính, không diễn giải
 - `packages/mystic/sports/`: Lá số fan và danh sách vận động viên (ngày sinh từ Wikidata, mỗi người một ngày duy nhất có nguồn). Trang ở `la-so-fan` và `fan-chart`, chữ ở `lib/fan-text.ts`; tính trong trình duyệt, ngày sinh không được rời máy người xem, không đưa vào URL, log hay bộ nhớ trình duyệt
 - Trang giải và đội (`components/Football.tsx`, đọc DB ở `lib/football.ts`, phép tính ở `lib/football-view.ts`): chưa có dữ liệu thì nói chưa có, không có trận mẫu. Trang nào hiện số của football-data.org phải có câu ghi nguồn
 - Trang trận ba lớp (`components/MatchPage.tsx`, phép tính ở `lib/match-view.ts`, chữ ở `lib/match-text.tsx`): Số liệu chỉ dùng trận đã xong trước giờ bóng lăn; Mô hình và Huyền học chỉ hiện bản đã khoá trong `predictions`, không tính lại ở web; sau trận chấm cả hai cạnh mốc tần suất. Không nhắc tỉ lệ cược hay nhà cái
-- `packages/engine/match/`: Lucas Index qua nhiều mùa và xác suất một trận. `packages/mystic/sports/match-reading.ts`: bài đọc ngày của trận, công thức đặt trước và không chỉnh theo kết quả
+- `packages/engine/match/`: Radar Index qua nhiều mùa và xác suất một trận. `packages/mystic/sports/match-reading.ts`: bài đọc ngày của trận, công thức đặt trước và không chỉnh theo kết quả
 - `worker/jobs/predict-matches.ts`: khoá dự đoán của mô hình và bài đọc ngày khi còn 48 giờ tới giờ đá, chạy ngay sau việc nạp bóng đá. Tham số đọc từ `model_versions.params` (bản `primary`); chưa có thì chỉ khoá bài đọc ngày
 - `worker/jobs/forecast-season.ts`: mô phỏng phần còn lại của mùa mỗi khi có kết quả mới, ghi qua `record_season_forecast()`; luật giải đọc từ `seasons.rules` và phải có nguồn. Trang giải chỉ hiện lần mô phỏng mới nhất
 - `lib/method-text.ts` + `components/MethodPage.tsx`: trang "Cách tính" (`/vi/cach-tinh`, `/en/how-it-works`). Đổi cách tính ở engine thì sửa lời giải thích ở đây trong cùng PR; không nêu tham số mô hình
@@ -51,10 +51,10 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 
 - `lib/match-story.ts` ghép đoạn tóm tắt trang trận từ khuôn câu, chỉ điền số đã có trên trang (vị trí, phong độ, dự đoán đã khoá, độ quan trọng; sau trận: kết quả và mô hình đã nói gì). Không AI. Thiếu dữ kiện thì bỏ câu; không thêm nhận xét hay tính từ đánh giá.
 
-## Tóm tắt mô phỏng và lịch sử Lucas Index
+## Tóm tắt mô phỏng và lịch sử Radar Index
 
 - Mỗi lần mô phỏng mùa ghi thêm `simulation_summaries` (migration 0013): phân bố thứ hạng từng đội và số điểm ở từng thứ hạng. Thiếu bảng thì chỉ cảnh báo; có bảng sau thì lần chạy kế bù lại bằng đúng hạt giống cũ.
-- Lucas Index từng đội ghi vào `ratings` (bảng có từ 0003) cùng mốc với lần mô phỏng; chạy `FORECAST_BACKFILL=true` để bù các mốc hằng tuần.
+- Radar Index từng đội ghi vào `ratings` (bảng có từ 0003) cùng mốc với lần mô phỏng; chạy `FORECAST_BACKFILL=true` để bù các mốc hằng tuần.
 - Trang: `lib/summary-view.ts` (mốc điểm, khoảng thứ hạng, ai lên ai xuống) và `components/Outlook.tsx`. Mốc điểm là số điểm của đội đứng ở vị trí đó, không viết thành "cần X điểm để trụ hạng".
 - Trong khung cuộn ngang không dùng `sr-only` (thoát khỏi khung, làm tràn trang trên điện thoại); dùng `aria-label`.
 
@@ -68,8 +68,8 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 
 - Thêm một giải cần ba chỗ: `LEAGUES` trong `lib/leagues.ts` (web), `COMPETITIONS` trong `worker/jobs/ingest-football.ts` (nạp), và một migration khai báo giải, mùa, mã mùa của nguồn. Giải chưa có trong cơ sở dữ liệu thì worker bỏ qua và trang không hiện giải đó.
 - Giải chỉ số liệu (`ingest_only: true` trong `COMPETITIONS`): chỉ nạp lịch, kết quả, đội hình; không khoá dự đoán, không mô phỏng. Champions League (0028) không có trong `LEAGUES` và có trang riêng. Championship, Eredivisie, Primeira Liga, Brasileirão (0035) có trong `LEAGUES` với `model: false`: trang giải, đội, trận chỉ có lớp Số liệu, không lên thanh điều hướng chính (`isFeatured`), và trang trận nói thẳng là giải chưa có dự đoán. Muốn bật mô hình cho nó phải kiểm mô hình trên trận giữa các đội khác giải trước.
-- Cúp liên giải (`shared_with` trong `COMPETITIONS`): mô hình trận dùng `rateTogether`, một bảng Lucas Index chung cho các giải quốc nội và cúp, mọi đội bắt đầu ở `mean`. Chỉ khoá dự đoán của mô hình (không có bài đọc ngày), và chỉ khi `model_versions.backtest.cup` của bản chính có số kiểm lại; trang cúp cũng chỉ hiện dự đoán khi có khoá đó. Số kiểm lại nằm ở kho riêng. Ngoại lệ về mô phỏng: vòng phân hạng của cúp được mô phỏng khi `rules.slots` có suất (migration 0033: `top8`, `top24`), chỉ trên các trận có `round` là số, bằng Index chung; không ghi vào `ratings`, không tính độ quan trọng, không tính lại lịch sử.
-- Lucas Index châu Âu (`/lucas-index`, migration 0032): worker chụp Index chung mỗi ngày một lần vào `shared_ratings` (chỉ-thêm) qua `recordSharedIndex`; trang và liên kết điều hướng chỉ hiện khi đã có lần chụp và `backtest.cup`. Index này khác bảng `ratings` (trong từng giải); đừng trộn hai thang.
+- Cúp liên giải (`shared_with` trong `COMPETITIONS`): mô hình trận dùng `rateTogether`, một bảng Radar Index chung cho các giải quốc nội và cúp, mọi đội bắt đầu ở `mean`. Chỉ khoá dự đoán của mô hình (không có bài đọc ngày), và chỉ khi `model_versions.backtest.cup` của bản chính có số kiểm lại; trang cúp cũng chỉ hiện dự đoán khi có khoá đó. Số kiểm lại nằm ở kho riêng. Ngoại lệ về mô phỏng: vòng phân hạng của cúp được mô phỏng khi `rules.slots` có suất (migration 0033: `top8`, `top24`), chỉ trên các trận có `round` là số, bằng Index chung; không ghi vào `ratings`, không tính độ quan trọng, không tính lại lịch sử.
+- Radar Index châu Âu (`/lucas-index`, migration 0032): worker chụp Index chung mỗi ngày một lần vào `shared_ratings` (chỉ-thêm) qua `recordSharedIndex`; trang và liên kết điều hướng chỉ hiện khi đã có lần chụp và `backtest.cup`. Index này khác bảng `ratings` (trong từng giải); đừng trộn hai thang.
 - `getLeague(key)` cho một giải, `getLeagues()` cho mọi giải có dữ liệu. Trang đội, trận, cầu thủ tự tìm giải của mình; đừng giả định chỉ có Ngoại hạng Anh.
 - Dự báo cả mùa chỉ chạy khi `seasons.rules` đã có và điều lệ đã được đọc từ nguồn chính thức (`rules_source_url`, `rules_verified_at`). Không điền điều lệ theo trí nhớ.
 - Đối đầu chỉ được tính khi các đội đang bằng điểm đã gặp nhau đủ hai lượt (`rankTeams`); giữa mùa bảng tự xét tiêu chí kế tiếp.

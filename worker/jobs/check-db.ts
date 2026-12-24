@@ -163,7 +163,7 @@ for (const table of PRIVATE) {
 }
 {
   const rows = await db.from("shared_ratings").select("team_id").limit(1);
-  report(!rows.error, `0032 Lucas Index chung: ${rows.error?.message ?? "đọc được"}`);
+  report(!rows.error, `0032 Radar Index chung: ${rows.error?.message ?? "đọc được"}`);
   const { error } = await db.from("shared_ratings").insert({ model_version_id: 0, as_of: "2000-01-01", team_id: 0, rating: 1, rating_sd: 1, rank: 1 });
   report(error?.code === DENIED, `0032 kín shared_ratings: ${error?.code === DENIED ? "người ngoài không ghi được" : (error?.message ?? "NGƯỜI NGOÀI GHI ĐƯỢC")}`);
 }

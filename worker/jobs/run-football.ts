@@ -41,7 +41,7 @@ try {
 } catch (error) {
   warnings.push(`score: ${error instanceof Error ? error.message : String(error)}`);
 }
-// Lucas Index chung giữa các giải, mỗi ngày một lần chụp. Lỗi chỉ là cảnh báo.
+// Radar Index chung giữa các giải, mỗi ngày một lần chụp. Lỗi chỉ là cảnh báo.
 warnings.push(...(await recordSharedIndex({ store, provider, cups })).warnings);
 // Danh sách ghi bàn, mỗi giải mỗi ngày một lần. Lỗi chỉ là cảnh báo.
 warnings.push(...(await ingestScorers({ store, provider, competitions })).warnings);
