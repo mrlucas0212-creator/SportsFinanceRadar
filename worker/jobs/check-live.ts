@@ -1,0 +1,37 @@
+// Kiểm trang thật từ bên ngoài: tình trạng dữ liệu còn tươi và các trang chính mở được. Có vấn đề thì thoát mã 1 để GitHub báo đỏ và gửi thư.
+import { judge, type Status } from "../../lib/status.ts";
+
+const site = (process.env.SITE_URL ?? "https://lucas-sport.radarss.workers.dev").replace(/\/$/, "");
+const PAGES = ["/vi", "/en", "/vi/tai-chinh", "/vi/bang-diem", "/vi/lucas-index", "/vi/tim-kiem", "/vi/bai-viet", "/sitemap.xml", "/robots.txt"];
+
+const problems: string[] = [];
+const get = async (path: string) => {
+  const res = await fetch(`${site}${path}`, { headers: { "User-Agent": "lucas-sport-kiem-trang" }, signal: AbortSignal.timeout(30_000) });
+  return { status: res.status, text: await res.text() };
+};
+
+try {
+  const res = await get("/status.json");
+  if (res.status !== 200) problems.push(`/status.json trả mã ${res.status}.`);
+  else problems.push(...judge(JSON.parse(res.text) as Status, new Date()));
+} catch (e) {
+  problems.push(`Không đọc được /status.json: ${e instanceof Error ? e.message : String(e)}`);
+}
+for (const path of PAGES) {
+  try {
+    const res = await get(path);
+    if (res.status !== 200) problems.push(`${path} trả mã ${res.status}.`);
+    else if (path.startsWith("/vi") || path === "/en") {
+      if (!/<h1[\s>]/.test(res.text)) problems.push(`${path} không có tiêu đề chính.`);
+      if (/Application error|Internal Server Error/i.test(res.text)) problems.push(`${path} hiện trang lỗi.`);
+    }
+  } catch (e) {
+    problems.push(`${path}: ${e instanceof Error ? e.message : String(e)}`);
+  }
+}
+
+if (problems.length === 0) console.log(`Trang thật ổn: ${site}, ${PAGES.length} trang và tình trạng dữ liệu đều đạt.`);
+else {
+  for (const p of problems) console.error(`::error::${p}`);
+  process.exit(1);
+}

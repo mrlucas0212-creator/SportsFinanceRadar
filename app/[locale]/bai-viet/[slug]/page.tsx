@@ -5,11 +5,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArticleView, articleMetadata } from "@/components/Articles";
 import { getArticle } from "@/lib/articles";
-import { getPost, getPosts } from "@/lib/posts";
+import { getPost } from "@/lib/posts";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { formatDate, jsonLd, parseBody } from "@/lib/text";
 
-export const revalidate = 300;
+// Dựng theo lượt xem: kho trang dựng sẵn chỉ đổi khi triển khai lại, mà bài vừa đăng hay vừa gỡ phải có hiệu lực ngay.
+export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
 /** Bài có cấu trúc (trang quản trị) được ưu tiên; không có thì thử bài kiểu cũ của bảng `posts`. */
@@ -21,10 +22,6 @@ async function findNew(props: Props) {
 
 async function find(props: Props) {
   return (await getPost((await props.params).slug)) ?? notFound();
-}
-
-export async function generateStaticParams() {
-  return (await getPosts()).map(({ slug }) => ({ locale: "vi", slug }));
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
