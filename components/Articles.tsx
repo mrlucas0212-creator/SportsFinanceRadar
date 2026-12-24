@@ -6,6 +6,7 @@ import { getArticle, getArticles, getAuthor, getArticlesAbout } from "@/lib/arti
 import { getMatchFaces } from "@/lib/match-faces";
 import { arrangeNews, byFilter, newsFilters, nextReads, NEWS_TEXT } from "@/lib/news-view";
 import { LeadCard, NewsGrid } from "@/components/News";
+import { ZoneNote } from "@/components/LocalTime";
 import { scoreboardPath } from "@/lib/scoreboard-view";
 import type { Locale } from "@/lib/i18n";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
@@ -83,7 +84,7 @@ export async function ArticlesIndex({ locale, filter }: { locale: Locale; filter
       {group("sap-da", words.upcoming, upcoming)}
       {group("da-da", words.checked, checked)}
       {group("khac", words.more, more)}
-      {attribution && <p className="mt-8 text-xs text-neutral-600">{attribution}</p>}
+      {attribution && <p className="mt-8 text-xs text-neutral-600"><ZoneNote locale={locale} /> {attribution}</p>}
     </div>
   );
 }
