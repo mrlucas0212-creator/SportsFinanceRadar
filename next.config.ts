@@ -8,6 +8,9 @@ const config: NextConfig = {
     { source: "/", destination: "/vi", permanent: true },
     // Chỉ số đổi tên thành Radar Index (24/12/2026): đường dẫn cũ chuyển sang đường dẫn mới để liên kết đã chia sẻ không gãy.
     { source: "/:locale(vi|en)/lucas-index", destination: "/:locale/radar-index", permanent: true },
+    // Mục "Bài viết" đổi thành "Tin tức" (24/12/2026).
+    { source: "/vi/bai-viet/:path*", destination: "/vi/tin-tuc/:path*", permanent: true },
+    { source: "/en/articles/:path*", destination: "/en/news/:path*", permanent: true },
     { source: "/vi/thuat-ngu/lucas-index", destination: "/vi/thuat-ngu/radar-index", permanent: true },
     { source: "/en/glossary/lucas-index", destination: "/en/glossary/radar-index", permanent: true },
   ],

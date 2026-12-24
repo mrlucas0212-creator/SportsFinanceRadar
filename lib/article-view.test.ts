@@ -11,14 +11,14 @@ const article: Article = {
 const site = { name: "Sports Finance Radar", url: "https://example.test" };
 
 test("mỗi ngôn ngữ một đường dẫn riêng", () => {
-  assert.equal(articlePath("vi", "a"), "/vi/bai-viet/a");
-  assert.equal(articlePath("en", "a"), "/en/articles/a");
+  assert.equal(articlePath("vi", "a"), "/vi/tin-tuc/a");
+  assert.equal(articlePath("en", "a"), "/en/news/a");
   assert.equal(authorPath("en", "x"), "/en/authors/x");
 });
 
 test("bài chỉ có một ngôn ngữ thì không khai bản kia; có bản kia thì khai cả x-default", () => {
-  assert.deepEqual(articleAlternates(article), { canonical: "/vi/bai-viet/bai-thu" });
-  assert.deepEqual(articleAlternates({ lang: "en", slug: "test", twin_slug: "bai-thu" }), { canonical: "/en/articles/test", languages: { en: "/en/articles/test", vi: "/vi/bai-viet/bai-thu", "x-default": "/vi/bai-viet/bai-thu" } });
+  assert.deepEqual(articleAlternates(article), { canonical: "/vi/tin-tuc/bai-thu" });
+  assert.deepEqual(articleAlternates({ lang: "en", slug: "test", twin_slug: "bai-thu" }), { canonical: "/en/news/test", languages: { en: "/en/news/test", vi: "/vi/tin-tuc/bai-thu", "x-default": "/vi/tin-tuc/bai-thu" } });
 });
 
 test("dữ liệu có cấu trúc: tác giả tập thể là tổ chức, có đường dẫn phân cấp, hỏi đáp và nguồn", () => {

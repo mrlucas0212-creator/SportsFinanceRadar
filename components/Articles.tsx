@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ARTICLE_TEXT, articleAlternates, articleLd, articlePath, authorAlternates, authorPath, formatDay, listAlternates, type Article, type ArticleSummary } from "@/lib/article-view";
+import { ARTICLE_TEXT, articleAlternates, articleLd, articlePath, authorAlternates, authorPath, formatDay, listAlternates, type Article, type NewsItem } from "@/lib/article-view";
 import { getArticle, getArticles, getAuthor, getArticlesAbout } from "@/lib/articles";
+import { getMatchFaces } from "@/lib/match-faces";
+import { arrangeNews, byFilter, newsFilters, nextReads, NEWS_TEXT } from "@/lib/news-view";
+import { LeadCard, NewsGrid } from "@/components/News";
+import { scoreboardPath } from "@/lib/scoreboard-view";
 import type { Locale } from "@/lib/i18n";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { pageMeta, social } from "@/lib/social";
@@ -14,7 +18,11 @@ import { cardImage, type CardManifest } from "@/lib/cards";
 import { jsonLd } from "@/lib/text";
 import { leaguePath, teamPath } from "@/lib/football-view";
 import { LEAGUES } from "@/lib/leagues";
-import { matchPath } from "@/lib/match-view";
+import { matchPath, outcomeOf } from "@/lib/match-view";
+
+export const FILTER_PARAM: Record<Locale, string> = { vi: "muc", en: "topic" };
+/** Đọc đồng hồ ở máy chủ: trang này dựng theo từng lượt xem. */
+const requestTime = () => Date.now();
 
 const crumbs = (locale: Locale, last: string, middle = true) => {
   const text = ARTICLE_TEXT[locale];
@@ -29,36 +37,53 @@ const crumbs = (locale: Locale, last: string, middle = true) => {
   );
 };
 
-export function ArticleList({ articles, locale }: { articles: ArticleSummary[]; locale: Locale }) {
-  const text = ARTICLE_TEXT[locale];
-  return (
-    <ul className="grid gap-4 sm:grid-cols-2">
-      {articles.map((a) => (
-        <li key={a.slug} className="rounded-xl border border-neutral-200 p-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-accent">{text.kind[a.kind]}</p>
-          <h3 className="mt-1 font-display text-lg font-semibold leading-snug"><Link href={articlePath(locale, a.slug)} className="hover:underline">{a.title}</Link></h3>
-          <p className="mt-2 text-sm text-neutral-700">{a.summary}</p>
-          <p className="mt-3 text-xs text-neutral-600">{a.author.name} · <time dateTime={a.published_at}>{formatDay(a.published_at, locale)}</time></p>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 export function articlesMetadata(locale: Locale): Metadata {
   const text = ARTICLE_TEXT[locale];
   return pageMeta(locale, text.title, text.description, listAlternates(locale));
 }
 
-export async function ArticlesIndex({ locale }: { locale: Locale }) {
-  const text = ARTICLE_TEXT[locale];
-  const articles = await getArticles(locale, 60);
+/** Trang Tin tức. Dựng theo từng lượt xem nên bài vừa đăng hiện ngay. Lọc bằng đường dẫn (`?muc=`), không cần JavaScript. */
+export async function ArticlesIndex({ locale, filter }: { locale: Locale; filter: string | null }) {
+  const text = ARTICLE_TEXT[locale], words = NEWS_TEXT[locale];
+  const all = await getArticles(locale, 60);
+  const filters = newsFilters(locale, all);
+  const active = filters.some((f) => f.key === filter) ? filter : null;
+  const items = byFilter(all, active);
+  const { faces, attribution } = await getMatchFaces(items.map((a) => a.match_id));
+  const { lead, upcoming, checked, more } = arrangeNews(items, faces, requestTime());
+  const leadFace = lead?.match_id ? faces.get(lead.match_id) : undefined;
+  const chip = (key: string | null, label: string, count: number) => (
+    <li key={key ?? "all"}>
+      <Link href={key ? `${articlePath(locale)}?${FILTER_PARAM[locale]}=${key}` : articlePath(locale)} aria-current={active === key ? "page" : undefined}
+        className="flex min-h-11 items-center gap-1.5 rounded-full border border-neutral-300 px-4 text-sm font-semibold whitespace-nowrap hover:border-neutral-900 aria-[current=page]:border-neutral-900 aria-[current=page]:bg-neutral-900 aria-[current=page]:text-white">
+        {label}<span className="text-xs font-normal opacity-80">{count}</span>
+      </Link>
+    </li>
+  );
+  const group = (id: string, title: string, list: NewsItem[]) => list.length > 0 && (
+    <section aria-labelledby={id} className="mt-10">
+      <h2 id={id} className="mb-4 font-display text-2xl font-semibold">{title}</h2>
+      <NewsGrid items={list} faces={faces} locale={locale} />
+    </section>
+  );
   return (
     <div>
       {crumbs(locale, text.title, false)}
       <h1 className="mt-2 font-display text-3xl font-semibold">{text.title}</h1>
       <p className="mt-2 max-w-prose text-neutral-700">{text.description}</p>
-      <div className="mt-6">{articles.length > 0 ? <ArticleList articles={articles} locale={locale} /> : <p className="text-neutral-600">{text.empty}</p>}</div>
+      {filters.length > 0 && <nav aria-label={words.filter} className="-mx-4 mt-5 overflow-x-auto px-4 [scrollbar-width:none]"><ul className="flex gap-2">{chip(null, words.every, all.length)}{filters.map((f) => chip(f.key, f.label, f.count))}</ul></nav>}
+      {lead ? <div className="mt-6"><LeadCard item={lead} faces={faces} locale={locale} label={leadFace && outcomeOf(leadFace.match) === null ? words.lead : words.newest} /></div> : (
+        <div className="mt-6 rounded-2xl border border-neutral-200 p-6">
+          <p className="text-neutral-700">{words.empty}</p>
+          <p className="mt-3 flex flex-wrap gap-3">
+            {[[`/${locale}`, words.links.home], [scoreboardPath(locale), words.links.score]].map(([href, label]) => <Link key={href} href={href!} className="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-4 font-semibold hover:bg-neutral-50">{label}</Link>)}
+          </p>
+        </div>
+      )}
+      {group("sap-da", words.upcoming, upcoming)}
+      {group("da-da", words.checked, checked)}
+      {group("khac", words.more, more)}
+      {attribution && <p className="mt-8 text-xs text-neutral-600">{attribution}</p>}
     </div>
   );
 }
@@ -163,6 +188,7 @@ export function ArticleView({ article: a }: { article: Article }) {
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{a.sources.map((s, i) => <li key={i}><a href={s.url} rel="noopener nofollow" className="underline">{s.name}</a></li>)}</ul>
         </section>
       )}
+      <NextReads article={a} />
       <p className="mt-10 border-t border-neutral-200 pt-4 text-sm text-neutral-600">{text.disclaimer}</p>
     </article>
   );
@@ -178,6 +204,18 @@ export async function authorMetadata(locale: Locale, slug: string): Promise<Meta
   return pageMeta(locale, author.name, ARTICLE_TEXT[locale].authorDescription(author.name), authorAlternates(locale, slug));
 }
 
+async function NextReads({ article: a }: { article: Article }) {
+  const items = nextReads(await getArticles(a.lang, 12), { slug: a.slug, league: a.links.competition?.slug_en ?? null }, 2);
+  if (items.length === 0) return null;
+  const { faces } = await getMatchFaces(items.map((x) => x.match_id));
+  return (
+    <section aria-labelledby="doc-tiep" className="mt-10">
+      <h2 id="doc-tiep" className="mb-4 font-display text-xl font-semibold">{NEWS_TEXT[a.lang].next}</h2>
+      <NewsGrid items={items} faces={faces} locale={a.lang} columns="sm:grid-cols-2" />
+    </section>
+  );
+}
+
 export async function AuthorView({ locale, slug }: { locale: Locale; slug: string }) {
   const text = ARTICLE_TEXT[locale];
   const author = (await getAuthor(slug)) ?? notFound();
@@ -191,7 +229,7 @@ export async function AuthorView({ locale, slug }: { locale: Locale; slug: strin
       <h1 className="mt-2 font-display text-3xl font-semibold">{author.name}</h1>
       {bio && <p className="mt-3 max-w-prose text-lg text-neutral-700">{bio}</p>}
       <h2 className="mt-8 font-display text-xl font-semibold">{text.articlesBy(author.name)}</h2>
-      <div className="mt-4">{articles.length > 0 ? <ArticleList articles={articles} locale={locale} /> : <p className="text-neutral-600">{text.empty}</p>}</div>
+      <div className="mt-4">{articles.length > 0 ? <NewsGrid items={articles} locale={locale} columns="sm:grid-cols-2" /> : <p className="text-neutral-600">{text.empty}</p>}</div>
     </div>
   );
 }
@@ -204,7 +242,7 @@ export async function ArticlesAbout({ locale, about, name }: { locale: Locale; a
   return (
     <section aria-labelledby="bai-lien-quan" className="mt-10">
       <h2 id="bai-lien-quan" className="text-2xl font-bold">{name ? text.about(name) : text.aboutMatch}</h2>
-      <div className="mt-4"><ArticleList articles={articles} locale={locale} /></div>
+      <div className="mt-4"><NewsGrid items={articles} locale={locale} columns="sm:grid-cols-2" /></div>
     </section>
   );
 }

@@ -32,6 +32,9 @@ async function footballCards(url: string, key: string, now: number) {
   };
   const source = await db.from("data_sources").select("key").eq("key", "football-data-org").eq("may_display", true).maybeSingle();
   if (!source.data) return;
+  // Trận có bài đã đăng thì luôn có thẻ, dù đã đá lâu: ảnh bìa và ảnh chia sẻ của bài không được mất sau vài ngày.
+  const posts = await read("bài đã đăng", db.from("articles").select("match_id").eq("status", "published").not("match_id", "is", null).limit(1000));
+  const written = new Set(posts.map((a) => Number(a.match_id)));
   for (const league of LEAGUES) {
     const season = (await db.from("seasons").select("id,label,rules,competitions!inner(slug_en)").eq("competitions.slug_en", league.key).lte("start_date", new Date(now).toISOString().slice(0, 10)).order("start_date", { ascending: false }).limit(1).maybeSingle()).data;
     if (!season) continue;
@@ -40,7 +43,7 @@ async function footballCards(url: string, key: string, now: number) {
     if (ids.length === 0) continue;
     const teams = new Map((await read("đội bóng", db.from("teams").select("id,name_en").in("id", ids).overrideTypes<{ id: number; name_en: string }[], { merge: false }>())).map((t) => [Number(t.id), String(t.name_en)]));
 
-    const near = matches.filter((m) => inCardWindow(m, now));
+    const near = matches.filter((m) => inCardWindow(m, now) || written.has(Number(m.id)));
     const locked = near.length === 0 ? [] : await read("dự đoán", db.from("predictions").select("match_id,p_home,p_draw,p_away,scoreline,reasons,locked_at").eq("source", "model").in("match_id", near.map((m) => m.id)).order("locked_at")
       .overrideTypes<{ match_id: number; p_home: number; p_draw: number; p_away: number; scoreline: { home: number; away: number; p: number }[]; reasons: { expected_goals?: { home: number; away: number } } }[], { merge: false }>());
     const model = new Map(locked.map((p) => [Number(p.match_id), p])); // nhiều bản khoá thì lấy bản sau cùng, như trên trang

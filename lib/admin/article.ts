@@ -179,3 +179,23 @@ export const matchLabel = (m: MatchOption) => `${new Intl.DateTimeFormat("vi-VN"
 export function matchWindow(now = new Date(), days = 30): { from: string; to: string } {
   return { from: new Date(now.getTime() - days * 86_400_000).toISOString(), to: new Date(now.getTime() + days * 86_400_000).toISOString() };
 }
+
+/** Đường đi của một bài tới người đọc, để trang quản trị vẽ thành từng bước. "Cần sửa" quay về bước đầu. */
+export const PATH: { status: Status; label: string }[] = [
+  { status: "draft", label: "Soạn" }, { status: "submitted", label: "Chờ duyệt" }, { status: "approved", label: "Đã duyệt" }, { status: "published", label: "Trên web" },
+];
+export const pathIndex = (status: Status): number => Math.max(0, PATH.findIndex((s) => s.status === status));
+
+/** Một câu trả lời thẳng: người đọc đã thấy bài chưa, và còn thiếu bước nào. */
+export function visibility(status: Status): { live: boolean; text: string } {
+  if (status === "published") return { live: true, text: "Bài đang hiện trên web. Mục Tin tức có ngay; trang chủ và trang trận hiện bài sau lần cập nhật kế tiếp (tối đa khoảng 3 giờ)." };
+  const next: Record<Exclude<Status, "published">, string> = {
+    draft: "Lưu nháp rồi bấm Gửi duyệt.", submitted: "Còn hai bước: Duyệt, rồi Đăng bài.", changes_requested: "Sửa theo ghi chú rồi gửi duyệt lại.",
+    approved: "Còn một bước: bấm Đăng bài.", withdrawn: "Bài đã bị gỡ khỏi web.",
+  };
+  return { live: false, text: `Người đọc chưa thấy bài này. ${next[status]}` };
+}
+
+/** Người duyệt đọc xong thì duyệt và đăng bằng một nút; hai bước vẫn được ghi riêng trong nhật ký. */
+export const canPublishNow = (status: Status, role: Role, mine: boolean) =>
+  status === "submitted" && nextSteps("submitted", role, mine).some((s) => s.to === "approved") && nextSteps("approved", role, mine).some((s) => s.to === "published");
