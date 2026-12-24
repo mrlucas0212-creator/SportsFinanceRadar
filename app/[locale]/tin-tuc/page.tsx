@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArticlesIndex, articlesMetadata } from "@/components/Articles";
+import { ArticlesIndex, articlesMetadata, FILTER_PARAM } from "@/components/Articles";
 
 // Dựng theo lượt xem: kho trang dựng sẵn chỉ đổi khi triển khai lại, mà bài vừa đăng hay vừa gỡ phải có hiệu lực ngay.
 export const dynamic = "force-dynamic";
-type Props = { params: Promise<{ locale: string }> };
+type Props = { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 
 export function generateMetadata(): Metadata {
   return articlesMetadata("vi");
 }
 
-export default async function Page({ params }: Props) {
+export default async function Page({ params, searchParams }: Props) {
   if ((await params).locale !== "vi") notFound(); // Mỗi ngôn ngữ một đường dẫn riêng.
-  return <ArticlesIndex locale="vi" />;
+  const filter = (await searchParams)[FILTER_PARAM.vi];
+  return <ArticlesIndex locale="vi" filter={typeof filter === "string" ? filter : null} />;
 }

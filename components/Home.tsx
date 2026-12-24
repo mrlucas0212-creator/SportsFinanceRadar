@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { crest } from "@/components/Crest";
 import { HomeBoard } from "@/components/HomeBoard";
@@ -41,7 +42,7 @@ async function load(locale: Locale) {
 }
 
 /** Trang chủ ba cột: giải đấu (trái), lịch và kết quả theo ngày (giữa), câu hỏi của mùa (phải). Trên điện thoại: lịch trước, rồi câu hỏi, rồi danh sách giải. */
-export async function Home({ locale }: { locale: Locale }) {
+export async function Home({ locale, teaser, news }: { locale: Locale; /** Dải một bài trên lịch đấu, và khối tin dưới lịch đấu. */ teaser: ReactNode; news: ReactNode }) {
   const text = HOME_TEXT[locale];
   const { leagues, cup, europe, today, groups } = await load(locale);
   if (leagues.length === 0) return null;
@@ -58,8 +59,10 @@ export async function Home({ locale }: { locale: Locale }) {
   return (
     <div className="mb-12 grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)_19rem]">
       <div className="order-1 min-w-0 lg:order-2">
+        {teaser}
         <HomeBoard groups={groups} today={today} locale={locale} />
         <p className="mt-3 text-xs text-neutral-600">{[...new Set(leagues.map((l) => l.attribution))].join(" ")}</p>
+        {news}
       </div>
       <aside className="order-2 lg:order-3 lg:col-span-2 xl:col-span-1" aria-labelledby="cau-hoi">
         <h2 id="cau-hoi" className="mb-3 text-xl font-bold">{text.questions}</h2>
@@ -95,7 +98,7 @@ export async function Home({ locale }: { locale: Locale }) {
             {europe && (
               <li>
                 <Link href={INDEX_PATH(locale)} className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-semibold hover:bg-neutral-100">
-                  <span aria-hidden="true" className="grid size-7 place-items-center rounded-full bg-accent text-xs font-bold text-white">LI</span>
+                  <span aria-hidden="true" className="grid size-7 place-items-center rounded-full bg-accent text-xs font-bold text-white">RI</span>
                   Radar Index
                 </Link>
               </li>

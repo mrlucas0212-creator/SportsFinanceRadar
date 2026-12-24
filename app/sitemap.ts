@@ -88,7 +88,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ),
     // Chuyên mục chưa có bài thì chưa đưa vào.
     ...categories.filter((c) => posts.some((p) => p.category.slug === c.slug)).map((c) => ({ url: `${SITE_URL}/vi/chuyen-muc/${c.slug}` })),
-    ...posts.map((p) => ({ url: `${SITE_URL}/vi/bai-viet/${p.slug}`, lastModified: p.updated_at })),
+    ...posts.map((p) => ({ url: `${SITE_URL}/vi/tin-tuc/${p.slug}`, lastModified: p.updated_at })),
     ...written,
   ];
 }

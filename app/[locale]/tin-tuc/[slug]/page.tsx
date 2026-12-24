@@ -16,7 +16,7 @@ type Props = { params: Promise<{ locale: string; slug: string }> };
 /** Bài có cấu trúc (trang quản trị) được ưu tiên; không có thì thử bài kiểu cũ của bảng `posts`. */
 async function findNew(props: Props) {
   const { locale, slug } = await props.params;
-  if (locale !== "vi") notFound(); // Bản tiếng Anh nằm ở /en/articles.
+  if (locale !== "vi") notFound(); // Bản tiếng Anh nằm ở /en/news.
   return getArticle("vi", slug);
 }
 
@@ -28,7 +28,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const article = await findNew(props);
   if (article) return articleMetadata(article);
   const p = await find(props);
-  const path = `/vi/bai-viet/${p.slug}`;
+  const path = `/vi/tin-tuc/${p.slug}`;
   const shared = pageMeta("vi", p.title, p.excerpt, { canonical: path });
   const cover = p.cover_url ? [{ url: p.cover_url, alt: p.cover_alt ?? p.title }] : undefined;
   return {
@@ -62,7 +62,7 @@ export default async function PostPage(props: Props) {
     dateModified: p.updated_at,
     author: { "@type": "Person", name: p.author },
     publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
-    mainEntityOfPage: `${SITE_URL}/vi/bai-viet/${p.slug}`,
+    mainEntityOfPage: `${SITE_URL}/vi/tin-tuc/${p.slug}`,
     image: p.cover_url ?? undefined,
   };
   return (

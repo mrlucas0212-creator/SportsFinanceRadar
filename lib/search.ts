@@ -54,7 +54,7 @@ export const SEARCH_TEXT = {
     kind: { league: "Giải đấu", team: "Đội bóng", term: "Thuật ngữ", series: "Tài chính" },
     leagues: "Tất cả giải đấu",
     more: "Xem thêm",
-    nav: { home: "Trang chủ", search: "Tìm", index: "Index", finance: "Tài chính", score: "Bảng điểm", label: "Điều hướng chính" },
+    nav: { home: "Trang chủ", news: "Tin tức", search: "Tìm", index: "Index", finance: "Tài chính", score: "Bảng điểm", label: "Điều hướng chính" },
   },
   en: {
     title: "Search",
@@ -67,6 +67,6 @@ export const SEARCH_TEXT = {
     kind: { league: "Competition", team: "Team", term: "Glossary", series: "Finance" },
     leagues: "All competitions",
     more: "More",
-    nav: { home: "Home", search: "Search", index: "Index", finance: "Finance", score: "Scoreboard", label: "Main navigation" },
+    nav: { home: "Home", news: "News", search: "Search", index: "Index", finance: "Finance", score: "Scoreboard", label: "Main navigation" },
   },
 } as const;
