@@ -137,6 +137,10 @@ for (const table of PRIVATE) {
   const { data, error } = await db.from("competitions").select("slug_en").in("slug_en", ["championship", "eredivisie", "primeira-liga", "brasileirao"]);
   report(!error && data?.length === 4, `0035 bốn giải chỉ số liệu: ${error?.message ?? (data?.length === 4 ? "đã khai báo" : `CHƯA chạy (mới có ${data?.length ?? 0} giải)`)}`);
 }
+{
+  const { data, error } = await db.from("authors").select("slug").eq("slug", "ban-bien-tap");
+  report(!error && data?.length === 1, `0036 CMS bài có cấu trúc: ${error?.message ?? (data?.length === 1 ? "đã có bảng và tác giả mặc định" : "CHƯA chạy")}`);
+}
 // 0027 (chấm theo 90 phút) chỉ đổi thân hàm score_predictions(): khoá công khai không đọc được thân hàm nên không kiểm ở đây.
 {
   // anon không được gọi; hàm chưa có thì PostgREST trả PGRST202.
