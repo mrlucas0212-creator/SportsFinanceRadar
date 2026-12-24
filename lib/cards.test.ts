@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { cardHash, cardImage, EMPTY_MANIFEST, inCardWindow, leagueCard, matchCard, siteCard, teamCard, financeCard, type CardManifest } from "./cards.ts";
+import { cardHash, cardImage, EMPTY_MANIFEST, inCardWindow, leagueCard, matchCard, siteCard, teamCard, financeCard, type CardManifest, gridCard } from "./cards.ts";
 import type { Match } from "./football-view.ts";
 
 const match = (over: Partial<Match> = {}): Match => ({ id: 7, round: "19", kickoff_at: "2026-12-26T12:30:00Z", kickoff_confirmed: true, status: "scheduled", home_team_id: 1, away_team_id: 2, home_score: null, away_score: null, slug_vi: "a", slug_en: "b", ...over });
@@ -92,4 +92,13 @@ test("thẻ tài chính: số mới nhất, số một năm trước, đường 
   assert.deepEqual([en.value, en.source], ["3.50%", "Worked out by Sports Finance Radar from Fed New York and BLS figures"]);
   assert.equal(financeCard("vi", i, points.slice(0, 1)), null);
   assert.equal(cardImage({ matches: {}, leagues: {}, indicators: { a: { vi: "dddd" } }, site: { vi: "cccc" } }, "vi", { indicator: "a" }), "/the/vi/chi-so-a-dddd.png");
+});
+
+test("bản đồ tỉ số: nhãn lấy đúng ô đậm nhất, và chỉ trả ảnh khi hỏi đúng nó", () => {
+  const match = { kind: "match" as const, locale: "vi" as const, league: "Giải", home: "A", away: "B", score: null, when: "19:30", shares: [50, 25, 25] as [number, number, number], draw: "Hoà", caption: "", tagline: "t" };
+  const card = gridCard(match, { cells: [[0.1, 0.05], [0.2, 0.12]], max: 1, beyond: 0.53, best: { home: 1, away: 0 } });
+  assert.equal(card.best, "1–0 · 20%");
+  assert.equal(card.rows, "Hàng: số bàn của A");
+  assert.equal(cardImage({ matches: { "1": { vi: "aa" } }, leagues: {}, site: {} }, "vi", { grid: 1 }), null);
+  assert.match(cardImage({ matches: {}, grids: { "1": { vi: "bb" } }, leagues: {}, site: {} }, "vi", { grid: 1 })!, /ti-so-1-bb/);
 });

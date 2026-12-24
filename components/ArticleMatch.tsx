@@ -29,10 +29,12 @@ const findMatch = async (matchId: number) => {
 
 /** Ảnh bìa của bài gắn trận: đúng thẻ chia sẻ của trận, vẽ từ số liệu của trang nên không vướng bản quyền ảnh. Chưa có thẻ riêng của trận thì không hiện. */
 export function ArticleCover({ matchId, locale, alt }: { matchId: number; locale: Locale; alt: string }) {
-  const url = cardImage(manifest as CardManifest, locale, { match: matchId });
+  // Ưu tiên bản đồ tỉ số: hình chưa có chỗ nào khác trong bài. Chưa vẽ được thì dùng thẻ của trận.
+  const grid = cardImage(manifest as CardManifest, locale, { grid: matchId });
+  const url = grid ?? cardImage(manifest as CardManifest, locale, { match: matchId });
   // Ảnh do chính trang vẽ sẵn lúc dựng, không qua bộ tối ưu ảnh.
   // eslint-disable-next-line @next/next/no-img-element
-  return url ? <img src={url} alt={alt} width={CARD_SIZE.width} height={CARD_SIZE.height} className="mt-6 h-auto w-full rounded-xl border border-neutral-200" /> : null;
+  return url ? <img src={url} alt={grid ? `${alt}. ${locale === "vi" ? "Bản đồ xác suất từng tỉ số" : "Probability map of each scoreline"}` : alt} width={CARD_SIZE.width} height={CARD_SIZE.height} className="mt-6 h-auto w-full rounded-xl border border-neutral-200" /> : null;
 }
 
 /** Khối số liệu của trận trong bài viết: cùng con số, cùng biểu đồ với trang trận. Chưa khoá dự đoán thì chỉ còn đường dẫn tới trang trận. */
