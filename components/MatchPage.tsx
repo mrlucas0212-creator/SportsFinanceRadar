@@ -8,7 +8,7 @@ import { methodPath, methodText } from "@/lib/method-text";
 import { ByKickoff, LocalTime } from "@/components/LocalTime";
 import { MatchStakes } from "@/components/Stakes";
 import { athletePath, athleteText } from "@/lib/athlete-text";
-import { leagueInfo } from "@/lib/leagues";
+import { leagueInfo, isFeatured } from "@/lib/leagues";
 import { getLeagues, getMatchModel, getMatchStakes, getPastMeetings, getPredictions, type ModelPrediction, type MysticPrediction } from "@/lib/football";
 import { footballText } from "@/lib/football-text";
 import { alternatesOf, leaguePath, schedule, teamPath, type Match, type Team } from "@/lib/football-view";
@@ -194,7 +194,7 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
         {forecast ? (
           <Model forecast={forecast} names={names} locale={locale} trust={model?.backtest ? text.trust(model.backtest) : null} />
         ) : (
-          <p className="mt-4">{match.status === "scheduled" ? <ByKickoff iso={match.kickoff_at} confirmed={match.kickoff_confirmed} before={text.modelPending} after={text.modelMissed} /> : text.modelMissed}</p>
+          <p className="mt-4">{!isFeatured(league.key) ? text.dataOnly : match.status === "scheduled" ? <ByKickoff iso={match.kickoff_at} confirmed={match.kickoff_confirmed} before={text.modelPending} after={text.modelMissed} /> : text.modelMissed}</p>
         )}
         {match.status !== "postponed" && match.status !== "cancelled" && (
           <YourPick matchId={match.id} kickoff={match.kickoff_at} confirmed={match.kickoff_confirmed} names={names} outcome={outcome} model={modelPick(forecast)} locale={locale} />
@@ -204,7 +204,7 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
 
       <Layer id="huyen-hoc" title={text.layers.mystic}>
         <p className="mt-3 bg-amber-100 px-3 py-2 text-sm">{text.mysticLabel}</p>
-        {mystic ? <Mystic reading={mystic} names={names} locale={locale} /> : <p className="mt-4">{match.status === "scheduled" ? <ByKickoff iso={match.kickoff_at} confirmed={match.kickoff_confirmed} before={text.mysticPending} after={text.mysticMissed} /> : text.mysticMissed}</p>}
+        {mystic ? <Mystic reading={mystic} names={names} locale={locale} /> : <p className="mt-4">{!isFeatured(league.key) ? text.dataOnly : match.status === "scheduled" ? <ByKickoff iso={match.kickoff_at} confirmed={match.kickoff_confirmed} before={text.mysticPending} after={text.mysticMissed} /> : text.mysticMissed}</p>}
       </Layer>
 
       {outcome && (forecast || mystic) && (

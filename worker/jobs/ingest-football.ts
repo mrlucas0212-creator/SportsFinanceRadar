@@ -10,7 +10,7 @@ import type { JobStore } from "./ingest-finance.ts";
 /** `history`: các mùa trước dùng để khởi động Lucas Index. `zone`: múi giờ nơi đá, để biết trận rơi vào ngày nào. */
 /** `key` = "<mã giải của nguồn>:<năm bắt đầu mùa>". Giải chưa được khai báo trong cơ sở dữ liệu thì cả lượt chạy bỏ qua nó (xem `declared`). */
 /** `shared_with`: giải cúp liên giải; Lucas Index tính chung một bảng với các giải này (xem `rateTogether`). Chỉ khoá dự đoán của mô hình, và chỉ khi mô hình bản chính có kết quả kiểm lại cho cúp. */
-/** `ingest_only`: chỉ nạp lịch, kết quả, đội hình. Không khoá dự đoán, không mô phỏng, không hiện trên trang: dùng cho giải mới đang gom dữ liệu, mô hình chưa được kiểm. */
+/** `ingest_only`: chỉ nạp lịch, kết quả, đội hình. Không khoá dự đoán, không mô phỏng: dùng cho giải mô hình chưa được kiểm. Trang chỉ hiện giải nào có trong `LEAGUES` (web), và chỉ lớp Số liệu. */
 export type Competition = { code: string; season: string; key: string; history: readonly string[]; zone: string; ingest_only?: boolean; shared_with?: readonly string[] };
 const HISTORY = ["2023", "2024", "2025"] as const;
 export const COMPETITIONS: readonly Competition[] = [
@@ -20,6 +20,11 @@ export const COMPETITIONS: readonly Competition[] = [
   { code: "BL1", season: "2026", key: "2002:2026", history: HISTORY, zone: "Europe/Berlin" },
   { code: "FL1", season: "2026", key: "2015:2026", history: HISTORY, zone: "Europe/Paris" },
   { code: "CL", season: "2026", key: "2001:2026", history: HISTORY, zone: "Europe/Paris", ingest_only: true, shared_with: ["PL", "PD", "SA", "BL1", "FL1"] },
+  // Bốn giải chỉ số liệu (migration 0035): trang hiện bảng, lịch, kết quả; mô hình chưa được kiểm cho các giải này nên không khoá dự đoán, không mô phỏng.
+  { code: "ELC", season: "2026", key: "2016:2026", history: [], zone: "Europe/London", ingest_only: true },
+  { code: "DED", season: "2026", key: "2003:2026", history: [], zone: "Europe/Amsterdam", ingest_only: true },
+  { code: "PPL", season: "2026", key: "2017:2026", history: [], zone: "Europe/Lisbon", ingest_only: true },
+  { code: "BSA", season: "2026", key: "2013:2026", history: [], zone: "America/Sao_Paulo", ingest_only: true },
 ];
 
 /** Các giải đi qua mô hình: mặc định của việc khoá dự đoán, mô phỏng mùa và tính lại xác suất. */

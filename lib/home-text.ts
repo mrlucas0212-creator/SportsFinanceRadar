@@ -3,18 +3,18 @@ import type { Locale } from "./i18n.ts";
 /** Chữ của trang chủ. Mỗi ngôn ngữ viết riêng. */
 export const HOME_TEXT = {
   vi: {
-    featured: "Giải đấu nổi bật", all: "Tất cả giải đấu", europe: "Châu Âu", more: "Hiện có sáu giải. Giải mới sẽ được thêm khi đã có nguồn dữ liệu hợp lệ.",
+    featured: "Giải đấu nổi bật", all: "Tất cả giải đấu", europe: "Châu Âu", more: "Giải mới sẽ được thêm khi đã có nguồn dữ liệu hợp lệ. Dự báo chỉ có ở giải mô hình đã được kiểm.",
     board: "Lịch và kết quả", today: "Nay", filterAll: "Tất cả", filterNext: "Sắp đá", filterDone: "Kết thúc", days: ["CN", "T2", "T3", "T4", "T5", "T6", "T7"],
-    empty: "Không có trận nào của sáu giải Lucas Sport theo dõi trong ngày này.", emptyFilter: "Không có trận nào khớp bộ lọc trong ngày này.",
+    empty: "Không có trận nào của các giải Lucas Sport theo dõi trong ngày này.", emptyFilter: "Không có trận nào khớp bộ lọc trong ngày này.",
     full: "KT", tbc: "Chưa chốt giờ", model: "Mô hình", locked: (h: number, d: number, a: number) => `Mô hình đã khoá: chủ nhà ${h}%, hoà ${d}%, khách ${a}%`,
     questions: "Câu hỏi của mùa", layer: "Mô hình", titleQ: (team: string, league: string) => `${team} vô địch ${league}?`,
     asOf: (n: number) => `Theo ${n.toLocaleString("vi-VN")} lần mô phỏng phần còn lại của mùa. Không phải tỷ lệ cược.`, next: (team: string, p: number) => `Kế tiếp: ${team} ${p}%`,
     delay: "Tỉ số cập nhật vài giờ một lần, không phải trực tiếp.", count: (n: number) => `${n} trận`,
   },
   en: {
-    featured: "Featured competitions", all: "All competitions", europe: "Europe", more: "Six competitions so far. More will follow once a legitimate data source is in place.",
+    featured: "Featured competitions", all: "All competitions", europe: "Europe", more: "More competitions will follow once a legitimate data source is in place. Forecasts appear only where the model has been tested.",
     board: "Fixtures and results", today: "Today", filterAll: "All", filterNext: "Upcoming", filterDone: "Finished", days: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
-    empty: "No matches on this day in the six competitions Lucas Sport follows.", emptyFilter: "No matches fit this filter on this day.",
+    empty: "No matches on this day in the competitions Lucas Sport follows.", emptyFilter: "No matches fit this filter on this day.",
     full: "FT", tbc: "Time to be confirmed", model: "Model", locked: (h: number, d: number, a: number) => `Locked model forecast: home ${h}%, draw ${d}%, away ${a}%`,
     questions: "Questions of the season", layer: "Model", titleQ: (team: string, league: string) => `${team} to win ${league}?`,
     asOf: (n: number) => `From ${n.toLocaleString("en-GB")} simulations of the rest of the season. Not betting odds.`, next: (team: string, p: number) => `Next: ${team} ${p}%`,
