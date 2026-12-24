@@ -73,3 +73,11 @@ test("nút chuyển trạng thái theo vai trò", () => {
   assert.deepEqual(nextSteps("approved", "owner", true).map((s) => s.to), ["published", "changes_requested"]);
   assert.deepEqual(nextSteps("published", "data", false), []);
 });
+
+test("lỗi đăng nhập hiện bằng tiếng Việt; câu lạ và lỗi của cơ sở dữ liệu giữ nguyên", async () => {
+  const { errorText } = await import("./article.ts");
+  assert.equal(errorText("Invalid login credentials"), "Email hoặc mật khẩu không đúng.");
+  assert.match(errorText("Invalid TOTP code entered"), /Mã 6 số/);
+  assert.match(errorText("TypeError: Failed to fetch"), /Không kết nối/);
+  assert.equal(errorText("Bài chưa qua kiểm: còn lỗi phải sửa"), "Bài chưa qua kiểm: còn lỗi phải sửa");
+});
