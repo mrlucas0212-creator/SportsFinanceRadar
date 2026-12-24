@@ -19,7 +19,9 @@ import { DEFAULT_LOCALE, isLocale, LOCALES, t } from "@/lib/i18n";
 import { financePath } from "@/lib/indicator-view";
 import { getCategories, getPosts, isIndexable, isSample } from "@/lib/posts";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { BottomNav, type NavItem } from "@/components/BottomNav";
 import { LangLink } from "@/components/LangLink";
+import { searchPath, SEARCH_TEXT } from "@/lib/search";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { THEME_KEY } from "@/lib/theme";
 import "../globals.css";
@@ -69,6 +71,23 @@ export default async function RootLayout({ children, params }: Props) {
   const [allCategories, posts, leagues, cup, europe] = await Promise.all([locale === "vi" ? getCategories() : [], locale === "vi" ? getPosts() : [], getLeagues(), getChampionsLeague(), hasEuropeIndex()]);
   // Chuyên mục chưa có bài thì chưa hiện trên thanh điều hướng: bấm vào chỉ thấy trang trống.
   const categories = allCategories.filter((c) => posts.some((p) => p.category.slug === c.slug));
+  const nav = SEARCH_TEXT[locale].nav;
+  // Thanh đáy trên điện thoại: năm nơi hay dùng nhất. Mọi thứ còn lại nằm ở trang Tìm.
+  const bottom: NavItem[] = [
+    { href: `/${locale}`, label: nav.home, icon: "home" },
+    { href: searchPath(locale), label: nav.search, icon: "search" },
+    ...(europe ? [{ href: INDEX_PATH(locale), label: nav.index, icon: "index" as const }] : []),
+    { href: financePath(locale), label: nav.finance, icon: "finance", match: [financePath(locale)] },
+    { href: scoreboardPath(locale), label: nav.score, icon: "score" },
+  ];
+  const searchIcon = (
+    <Link href={searchPath(locale)} aria-label={SEARCH_TEXT[locale].title} title={SEARCH_TEXT[locale].title} className="hidden size-11 place-items-center rounded-full hover:bg-neutral-100 md:grid">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+        <circle cx="10.5" cy="10.5" r="6.5" />
+        <path d="M15.5 15.5 20 20" />
+      </svg>
+    </Link>
+  );
   return (
     <html lang={locale} className={`${font.variable} ${newsreader.variable} ${grotesk.variable}`} suppressHydrationWarning>
       <head>
@@ -78,12 +97,12 @@ export default async function RootLayout({ children, params }: Props) {
         {isSample && (
           <p className="bg-amber-100 px-4 py-2 text-center text-sm">{text.sampleNotice}</p>
         )}
-        <header className="border-b border-neutral-200">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-2 px-4 py-4">
-            <Link href={`/${locale}`} className="text-2xl font-bold">
+        <header className="sticky top-0 z-30 border-b border-neutral-200 bg-white/95 backdrop-blur md:static">
+          <div className="mx-auto flex max-w-6xl items-center gap-x-8 gap-y-2 px-4 py-1.5 md:flex-wrap md:py-4">
+            <Link href={`/${locale}`} className="flex min-h-11 items-center text-xl font-bold md:text-2xl">
               {SITE_NAME}
             </Link>
-            <nav aria-label={text.categories} className="flex flex-wrap gap-x-5">
+            <nav aria-label={text.categories} className="hidden flex-wrap gap-x-5 md:flex">
               {categories.map((c) => (
                 <Link key={c.slug} href={`/vi/chuyen-muc/${c.slug}`} className="py-1 font-semibold hover:text-red-700">
                   {c.name}
@@ -99,29 +118,30 @@ export default async function RootLayout({ children, params }: Props) {
                 {fanText(locale).title}
               </Link>
             </nav>
-            <nav aria-label={text.language} className="ml-auto flex items-center gap-x-3">
+            <nav aria-label={text.language} className="ml-auto flex items-center gap-x-1 md:gap-x-3">
               {LOCALES.map((l) => (
                 <LangLink key={l} lang={l} current={l === locale}>
                   {l}
                 </LangLink>
               ))}
+              {searchIcon}
               <ThemeToggle label={text.theme} />
             </nav>
           </div>
           {leagues.length > 0 && (
-            <nav aria-label={footballText(locale).allLeagues} className="mx-auto flex max-w-6xl flex-wrap gap-x-5 px-4 pb-3 text-sm">
+            <nav aria-label={footballText(locale).allLeagues} className="league-strip mx-auto flex max-w-6xl gap-x-5 overflow-x-auto whitespace-nowrap px-4 text-sm md:flex-wrap md:pb-3">
               {leagues.filter((l) => isFeatured(l.key)).map((l) => (
-                <Link key={l.key} href={leaguePath(locale, l.key)} className="py-1 font-semibold text-neutral-700 hover:text-red-700">
+                <Link key={l.key} href={leaguePath(locale, l.key)} className="flex min-h-11 shrink-0 items-center font-semibold text-neutral-700 hover:text-red-700 md:min-h-0 md:py-1">
                   {leagueInfo(l.key).name[locale]}
                 </Link>
               ))}
               {cup && (
-                <Link href={CUP_PATH(locale)} className="py-1 font-semibold text-neutral-700 hover:text-red-700">
+                <Link href={CUP_PATH(locale)} className="flex min-h-11 shrink-0 items-center font-semibold text-neutral-700 hover:text-red-700 md:min-h-0 md:py-1">
                   {CUP_NAME}
                 </Link>
               )}
               {europe && (
-                <Link href={INDEX_PATH(locale)} className="py-1 font-semibold text-neutral-700 hover:text-red-700">
+                <Link href={INDEX_PATH(locale)} className="flex min-h-11 shrink-0 items-center font-semibold text-neutral-700 hover:text-red-700 md:min-h-0 md:py-1">
                   Lucas Index
                 </Link>
               )}
@@ -129,7 +149,7 @@ export default async function RootLayout({ children, params }: Props) {
           )}
         </header>
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
-        <footer className="border-t border-neutral-200 px-4 py-6 text-center text-sm text-neutral-600">
+        <footer className="border-t border-neutral-200 px-4 pb-24 pt-6 text-center text-sm text-neutral-600 md:pb-6">
           {SITE_NAME}
           {" · "}
           <Link href={methodPath(locale)} className="hover:underline">
@@ -160,6 +180,7 @@ export default async function RootLayout({ children, params }: Props) {
             </>
           )}
         </footer>
+        <BottomNav items={bottom} label={nav.label} />
       </body>
     </html>
   );
