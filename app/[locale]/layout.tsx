@@ -81,16 +81,18 @@ export default async function RootLayout({ children, params }: Props) {
   // Chuyên mục chưa có bài thì chưa hiện trên thanh điều hướng: bấm vào chỉ thấy trang trống.
   const categories = allCategories.filter((c) => posts.some((p) => p.category.slug === c.slug));
   const nav = SEARCH_TEXT[locale].nav;
-  // Thanh đáy trên điện thoại: năm nơi hay dùng nhất. Mọi thứ còn lại nằm ở trang Tìm.
+  // Thanh đáy trên điện thoại: năm nơi hay dùng nhất. Mọi thứ còn lại nằm ở trang Tìm (biểu tượng ở đầu trang).
+  // Mục Tin tức luôn hiện ở bản tiếng Việt: khung trang được dựng sẵn, chờ có bài mới hiện thì bài đăng xong vài giờ sau mới có lối vào.
+  const news = locale === "vi" || articles.length > 0;
   const bottom: NavItem[] = [
     { href: `/${locale}`, label: nav.home, icon: "home" },
-    { href: searchPath(locale), label: nav.search, icon: "search" },
+    news ? { href: articlePath(locale), label: nav.news, icon: "news", match: [articlePath(locale)] } : { href: searchPath(locale), label: nav.search, icon: "search" },
     ...(europe ? [{ href: INDEX_PATH(locale), label: nav.index, icon: "index" as const }] : []),
     { href: financePath(locale), label: nav.finance, icon: "finance", match: [financePath(locale)] },
     { href: scoreboardPath(locale), label: nav.score, icon: "score" },
   ];
   const searchIcon = (
-    <Link href={searchPath(locale)} aria-label={SEARCH_TEXT[locale].title} title={SEARCH_TEXT[locale].title} className="hidden size-11 place-items-center rounded-full hover:bg-neutral-100 md:grid">
+    <Link href={searchPath(locale)} aria-label={SEARCH_TEXT[locale].title} title={SEARCH_TEXT[locale].title} className="grid size-11 place-items-center rounded-full hover:bg-neutral-100">
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
         <circle cx="10.5" cy="10.5" r="6.5" />
         <path d="M15.5 15.5 20 20" />
@@ -114,17 +116,16 @@ export default async function RootLayout({ children, params }: Props) {
               <span aria-hidden="true" className="text-[11px] leading-none font-semibold whitespace-nowrap text-neutral-900 [font-family:var(--font-barlow),sans-serif] md:text-xs">{SITE_SHORT}</span>
             </Link>
             <nav aria-label={text.categories} className="hidden flex-wrap gap-x-5 md:flex">
+              {news && (
+                <Link href={articlePath(locale)} className="py-1 font-semibold hover:text-red-700">
+                  {ARTICLE_TEXT[locale].title}
+                </Link>
+              )}
               {categories.map((c) => (
                 <Link key={c.slug} href={`/vi/chuyen-muc/${c.slug}`} className="py-1 font-semibold hover:text-red-700">
                   {c.name}
                 </Link>
               ))}
-              {/* Chưa có bài đã đăng thì chưa hiện mục này. */}
-              {articles.length > 0 && (
-                <Link href={articlePath(locale)} className="py-1 font-semibold hover:text-red-700">
-                  {ARTICLE_TEXT[locale].title}
-                </Link>
-              )}
               <Link href={financePath(locale)} className="py-1 font-semibold hover:text-red-700">
                 {text.finance.title}
               </Link>

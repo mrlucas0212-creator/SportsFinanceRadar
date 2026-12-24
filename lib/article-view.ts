@@ -7,9 +7,11 @@ export type ArticleSummary = { lang: Locale; kind: Kind; slug: string; title: st
 /** Bài gắn với giải, đội, trận nào (để dẫn về trang của chúng). */
 export type ArticleLinks = { competition: { slug_en: string; name_vi: string; name_en: string } | null; team: { slug_en: string; name_en: string } | null; match: { id: number; slug_vi: string; slug_en: string; home: string; away: string } | null };
 export type Article = ArticleSummary & { links: ArticleLinks } & { body: ArticleBody; sources: { name: string; url: string }[]; seo_title: string; seo_description: string; /** Đường dẫn của bản viết bằng ngôn ngữ kia, nếu đã đăng. */ twin_slug: string | null };
+/** Bài trong danh sách tin: kèm trận và giải đã gắn. */
+export type NewsItem = ArticleSummary & { match_id: number | null; league: string | null };
 export type Kind = "preview" | "recap" | "analysis" | "explainer" | "finance";
 
-const ROOT: Record<Locale, string> = { vi: "/vi/bai-viet", en: "/en/articles" };
+const ROOT: Record<Locale, string> = { vi: "/vi/tin-tuc", en: "/en/news" };
 const AUTHORS: Record<Locale, string> = { vi: "/vi/tac-gia", en: "/en/authors" };
 export const articlePath = (locale: Locale, slug?: string) => (slug ? `${ROOT[locale]}/${slug}` : ROOT[locale]);
 export const authorPath = (locale: Locale, slug: string) => `${AUTHORS[locale]}/${slug}`;
@@ -30,10 +32,10 @@ export function articleAlternates(a: Pick<Article, "lang" | "slug" | "twin_slug"
 
 export const ARTICLE_TEXT = {
   vi: {
-    title: "Bài viết",
+    title: "Tin tức",
     description: "Nhận định, tường thuật và phân tích của Sports Finance Radar, viết từ số liệu trên trang và được người duyệt đọc trước khi đăng.",
     empty: "Chưa có bài nào.",
-    all: "Tất cả bài viết",
+    all: "Tất cả tin",
     kind: { preview: "Nhận định trước trận", recap: "Tường thuật sau trận", analysis: "Phân tích", explainer: "Giải thích", finance: "Tài chính" },
     layer: { data: "Số liệu", model: "Mô hình", mystic: "Huyền học" },
     mysticNote: "Cho vui. Phần này không phải số liệu và không phải lời khuyên.",
@@ -55,10 +57,10 @@ export const ARTICLE_TEXT = {
     disclaimer: "Xác suất trong bài để hiểu trận đấu, không phải lời khuyên cá cược hay đầu tư.",
   },
   en: {
-    title: "Articles",
+    title: "News",
     description: "Previews, recaps and analysis from Sports Finance Radar, written from the figures on the site and read by an editor before publication.",
     empty: "No articles yet.",
-    all: "All articles",
+    all: "All news",
     kind: { preview: "Match preview", recap: "Match recap", analysis: "Analysis", explainer: "Explainer", finance: "Finance" },
     layer: { data: "Data", model: "Model", mystic: "Mystic" },
     mysticNote: "Just for fun. This section is not data and not advice.",

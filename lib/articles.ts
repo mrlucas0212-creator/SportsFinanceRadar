@@ -1,19 +1,19 @@
 import "server-only";
 import { cache } from "react";
-import type { Article, ArticleLinks, ArticleSummary, Author } from "./article-view";
+import type { Article, ArticleLinks, ArticleSummary, Author, NewsItem } from "./article-view";
 import { db, fail } from "./db";
 import type { Locale } from "./i18n";
 
 /** Bài đã đăng, đọc bằng quyền của người đọc ẩn danh: RLS chỉ trả bài đã đăng và đã tới giờ. */
 const SUMMARY = "lang,kind,slug,title,summary,published_at,updated_at,noindex,author:authors!inner(slug,name,bio_vi,bio_en)";
 
-export const getArticles = cache(async (locale: Locale, limit = 30, author?: string): Promise<ArticleSummary[]> => {
+export const getArticles = cache(async (locale: Locale, limit = 30, author?: string): Promise<NewsItem[]> => {
   if (!db) return [];
-  let query = db.from("articles").select(SUMMARY).eq("lang", locale).eq("status", "published").order("published_at", { ascending: false }).limit(limit);
+  let query = db.from("articles").select(`${SUMMARY},match_id,competition:competitions(slug_en)`).eq("lang", locale).eq("status", "published").order("published_at", { ascending: false }).limit(limit);
   if (author) query = query.eq("authors.slug", author);
-  const { data, error } = await query.overrideTypes<ArticleSummary[], { merge: false }>();
+  const { data, error } = await query.overrideTypes<(ArticleSummary & { match_id: number | null; competition: { slug_en: string } | null })[], { merge: false }>();
   if (error) fail("danh sách bài viết", error.message);
-  return data;
+  return data.map(({ competition, match_id, ...a }) => ({ ...a, match_id: match_id === null ? null : Number(match_id), league: competition?.slug_en ?? null }));
 });
 
 export const getArticle = cache(async (locale: Locale, slug: string): Promise<Article | null> => {

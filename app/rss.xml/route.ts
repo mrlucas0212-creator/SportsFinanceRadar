@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   const site = { name: SITE_NAME, url: SITE_URL };
-  const old = (await getPosts()).map((p) => ({ title: p.title, link: `${SITE_URL}/vi/bai-viet/${p.slug}`, summary: p.excerpt, published_at: p.published_at }));
+  const old = (await getPosts()).map((p) => ({ title: p.title, link: `${SITE_URL}/vi/tin-tuc/${p.slug}`, summary: p.excerpt, published_at: p.published_at }));
   const xml = rssXml("vi", site, t("vi").description, [...articleItems(await getArticles("vi", 30), site), ...old]);
   return new Response(xml, { headers: { "Content-Type": "application/rss+xml; charset=utf-8", "Cache-Control": "public, max-age=300" } });
 }
