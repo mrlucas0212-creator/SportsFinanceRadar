@@ -1,0 +1,10 @@
+:root {
+  --arena-night: #0f1b2d;
+  --arena-chalk: #f6f7f9;
+  --arena-signal: #c5f244;
+  --arena-day: #2348c9;
+  --arena-body: var(--font-be-vietnam, system-ui), sans-serif;
+  --arena-display: 'Barlow Condensed', Impact, sans-serif;
+}
+[data-arena='light'] { --arena-accent: var(--arena-day); --arena-fg: var(--arena-night); --arena-bg: var(--arena-chalk); }
+[data-arena='dark'] { --arena-accent: var(--arena-signal); --arena-fg: var(--arena-chalk); --arena-bg: var(--arena-night); }
