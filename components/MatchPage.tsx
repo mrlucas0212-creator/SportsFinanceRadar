@@ -305,7 +305,8 @@ function DataTable({ home, away, rest, names, locale, power }: { home: Side; awa
 
 function Meetings({ matches, teams, locale }: { matches: Match[]; teams: Team[]; locale: Locale }) {
   const text = matchText(locale);
-  if (matches.length === 0) return <p className="mt-4 text-sm text-neutral-600">{text.noMeetings}</p>;
+  // Chưa gặp nhau mùa này thì không viết gì: phần đối đầu các mùa trước ở dưới đã nói đủ, một dòng "chưa gặp" đặt cạnh nó dễ bị hiểu là chưa từng gặp.
+  if (matches.length === 0) return null;
   const name = (id: number) => teams.find((t) => t.id === id)!.short_name;
   return (
     <p className="mt-4">
