@@ -96,6 +96,27 @@ export const getChampionsLeague = cache(async (): Promise<CupLeague | null> => {
   return { ...withoutRules(loaded), phase };
 });
 
+/**
+ * Những gì thanh điều hướng cần biết: giải nào đã có mùa đang chạy, đã có trang Radar Index chưa.
+ * Bốn truy vấn nhỏ thay cho việc tải toàn bộ lịch đấu mọi giải: khung trang chạy ở mọi lượt xem của trang dựng theo yêu cầu
+ * (bài viết, tác giả, vận động viên), nên phải nhẹ. Điều kiện khớp với `loadCompetition` và trang Radar Index.
+ */
+export const getNavFacts = cache(async (): Promise<{ leagues: Set<string>; index: boolean }> => {
+  const none = { leagues: new Set<string>(), index: false };
+  if (!db) return none;
+  const [source, seasons, rating, model] = await Promise.all([
+    db.from("data_sources").select("key").eq("key", SOURCE).eq("may_display", true).maybeSingle(),
+    db.from("seasons").select("competitions!inner(slug_en)").lte("start_date", new Date().toISOString().slice(0, 10)).limit(1000).overrideTypes<{ competitions: { slug_en: string } }[], { merge: false }>(),
+    db.from("shared_ratings").select("as_of").limit(1),
+    getMatchModel(),
+  ]);
+  if (source.error) fail("nguồn dữ liệu", source.error.message);
+  if (seasons.error) fail("mùa giải", seasons.error.message);
+  if (!source.data) return none;
+  // Bảng chỉ số chưa có (migration chưa chạy) thì coi như chưa có trang, không làm hỏng khung trang.
+  return { leagues: new Set(seasons.data.map((s) => s.competitions.slug_en)), index: !rating.error && (rating.data?.length ?? 0) > 0 && Boolean(model?.backtest?.cup) };
+});
+
 export const getLeagues = cache(async (): Promise<League[]> => (await Promise.all(LEAGUES.map((l) => getLeague(l.key)))).filter((l) => l !== null));
 
 type PlayerCols = { id: number; slug: string; full_name: string; birth_date_source: string | null; position: Position | null };
