@@ -103,3 +103,9 @@ test("bài tiếng Anh dùng cùng luật", () => {
   body.sections[0]!.paragraphs.push("It is a sure bet for John Nobody.");
   assert.deepEqual(checkArticle(input).map((r) => r.rule).sort(), ["banned_word", "name"]);
 });
+
+test("ngày giờ người viết gõ tay trong bảng dữ kiện được nhận, và không cho mượn làm con số thường", () => {
+  const typed = { facts: ["19:30, 26/12"] };
+  assert.deepEqual(run(say("Trận đá lúc 19:30 ngày 26/12."), { facts: { ...facts, ...typed } }).filter((r) => r.rule === "number"), []);
+  assert.ok(run(say("Đội thắng 26 trận."), { facts: { ...facts, ...typed } }).some((r) => r.rule === "number" && r.detail === "26"));
+});
