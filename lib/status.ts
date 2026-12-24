@@ -1,0 +1,46 @@
+/** Tình trạng dữ liệu của trang, công bố ở /status.json và được việc "Kiểm trang thật" đọc. Hàm thuần. */
+export type Status = {
+  /** Lúc trang được dựng. Trang dựng lại sau mỗi lượt nạp, nên con số này cũ nghĩa là việc nạp hoặc việc triển khai đã dừng. */
+  built_at: string;
+  football: { league: string; matches: number; finished: number; last_result_at: string | null; next_kickoff_at: string | null; /** Trận đã chốt giờ, quá giờ bóng lăn hơn 6 tiếng mà chưa có kết quả. */ overdue: number }[];
+  finance: { slug: string; frequency: "daily" | "monthly" | "yearly"; latest_period: string | null; fetched_at: string; mode: string }[];
+};
+
+type MatchLike = { kickoff_at: string; kickoff_confirmed: boolean; status: string };
+const HOUR = 3_600_000;
+
+export function footballStatus(league: string, matches: readonly MatchLike[], now: Date): Status["football"][number] {
+  const finished = matches.filter((m) => m.status === "finished");
+  const scheduled = matches.filter((m) => m.status === "scheduled");
+  const upcoming = scheduled.filter((m) => new Date(m.kickoff_at) > now);
+  const max = (list: readonly MatchLike[]) => (list.length ? list.map((m) => m.kickoff_at).sort().at(-1)! : null);
+  const min = (list: readonly MatchLike[]) => (list.length ? list.map((m) => m.kickoff_at).sort()[0]! : null);
+  return {
+    league, matches: matches.length, finished: finished.length, last_result_at: max(finished), next_kickoff_at: min(upcoming),
+    overdue: scheduled.filter((m) => m.kickoff_confirmed && now.getTime() - new Date(m.kickoff_at).getTime() > 6 * HOUR).length,
+  };
+}
+
+/** Số ngày tối đa từ kỳ mới nhất tới hôm nay trước khi coi chuỗi số là cũ. Số tháng và số năm công bố trễ nên hạn rộng. */
+const MAX_AGE_DAYS = { daily: 10, monthly: 100, yearly: 800 } as const;
+const periodDate = (period: string) => new Date(/^\d{4}$/.test(period) ? `${period}-12-31` : /^\d{4}-\d{2}$/.test(period) ? `${period}-28` : period);
+
+/** Danh sách vấn đề; rỗng là ổn. `maxBuildAgeHours`: trang dựng lại mỗi 3 giờ, cho phép lỡ hai lượt. */
+export function judge(status: Status, now: Date, maxBuildAgeHours = 9): string[] {
+  const problems: string[] = [];
+  const age = (now.getTime() - new Date(status.built_at).getTime()) / HOUR;
+  if (!(age >= 0 && age <= maxBuildAgeHours)) problems.push(`Trang dựng lần cuối cách đây ${age.toFixed(1)} giờ (hạn ${maxBuildAgeHours} giờ): việc nạp hoặc việc triển khai có thể đã dừng.`);
+  if (status.football.length === 0) problems.push("Không có giải bóng đá nào trong tình trạng dữ liệu.");
+  for (const f of status.football) {
+    if (f.matches === 0) problems.push(`${f.league}: không có trận nào.`);
+    if (f.overdue > 0) problems.push(`${f.league}: ${f.overdue} trận đã quá giờ bóng lăn hơn 6 tiếng mà chưa có kết quả.`);
+  }
+  if (status.finance.length === 0) problems.push("Không có chuỗi số tài chính nào trong tình trạng dữ liệu.");
+  for (const s of status.finance) {
+    if (s.mode !== "live") problems.push(`${s.slug}: đang hiện số ${s.mode === "sample" ? "mẫu" : "chụp sẵn"}, không phải số từ cơ sở dữ liệu.`);
+    if (!s.latest_period) { problems.push(`${s.slug}: không có kỳ nào.`); continue; }
+    const days = (now.getTime() - periodDate(s.latest_period).getTime()) / (24 * HOUR);
+    if (days > MAX_AGE_DAYS[s.frequency]) problems.push(`${s.slug}: kỳ mới nhất ${s.latest_period} đã cũ ${Math.round(days)} ngày (hạn ${MAX_AGE_DAYS[s.frequency]} ngày).`);
+  }
+  return problems;
+}

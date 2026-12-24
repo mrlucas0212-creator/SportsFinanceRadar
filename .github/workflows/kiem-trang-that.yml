@@ -1,0 +1,22 @@
+name: Kiểm trang thật
+# Nhìn từ bên ngoài như người đọc: số liệu còn tươi không, các trang chính còn mở được không.
+# Việc này báo đỏ thì GitHub gửi thư cho chủ repo. Không dùng khoá bí mật nào.
+on:
+  schedule:
+    - cron: "41 */6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+      - name: Kiểm tình trạng dữ liệu và các trang chính
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://lucas-sport.radarss.workers.dev' }}
+        run: node --experimental-strip-types worker/jobs/check-live.ts
