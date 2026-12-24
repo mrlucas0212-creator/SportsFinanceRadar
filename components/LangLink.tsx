@@ -12,7 +12,7 @@ export function LangLink({ lang, current, children }: { lang: string; current: b
       href={`/${lang}`}
       hrefLang={lang}
       aria-current={current ? "true" : undefined}
-      className="px-1 py-1 font-semibold uppercase hover:text-red-700 aria-[current]:underline"
+      className="inline-flex min-h-11 min-w-9 items-center justify-center px-1 font-semibold uppercase hover:text-red-700 aria-[current]:underline"
       onClick={(e) => {
         const twin = document.querySelector<HTMLLinkElement>(`link[rel="alternate"][hreflang="${lang}"]`)?.href;
         if (!twin) return;

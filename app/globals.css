@@ -73,3 +73,8 @@ a:hover > .crest { filter: drop-shadow(0 0 3px var(--c-accent)) drop-shadow(0 0 
 
 /* Biểu trưng giải: nền sáng bo góc để ảnh màu tối không chìm vào nền tối. */
 .crest-plate { background: #fff; border-radius: 6px; padding: 2px; }
+
+/* Khung điện thoại: dải giải đấu cuộn ngang không hiện thanh cuộn; thanh đáy chừa vùng an toàn của máy. */
+.league-strip { scrollbar-width: none; }
+.league-strip::-webkit-scrollbar { display: none; }
+.bottom-nav { padding-bottom: env(safe-area-inset-bottom); }
