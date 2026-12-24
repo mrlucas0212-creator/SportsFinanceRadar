@@ -17,7 +17,7 @@ import { SeasonOutlook, TeamIndex, TeamProfile, teamProfile } from "@/components
 import { ProbabilityBar } from "@/components/MatchPage";
 import { athletePath } from "@/lib/athlete-text";
 import { leagueInfo, type LeagueKey } from "@/lib/leagues";
-import { getLeague, getLeagues, getMatchStakes, getPredictions, getSeasonForecast, getSeasonTrend, getPastScorers, getScorers, getSquad, type SeasonForecast, type League, type SquadPlayer } from "@/lib/football";
+import { getExpectations, getLeague, getLeagues, getMatchStakes, getPredictions, getSeasonForecast, getSeasonTrend, getPastScorers, getScorers, getSquad, type SeasonForecast, type League, type SquadPlayer } from "@/lib/football";
 import { FavouriteButton, MyTeam } from "@/components/Favourite";
 import { WhatIf } from "@/components/WhatIf";
 import { nextRound } from "@/lib/what-if";
@@ -37,6 +37,8 @@ import { parseDate } from "@/packages/mystic/sports/athletes";
 import { ageOn, vietnamToday } from "@/packages/mystic/sports/day-reading";
 import { ArticlesAbout } from "@/components/Articles";
 import { currentRuns, runText } from "@/lib/streaks";
+import { luckLine } from "@/lib/match-context";
+import { luckTable } from "@/lib/scoreboard-view";
 
 const SHOWN = 10;
 const RESULT_STYLE: Record<Result, string> = { win: "bg-green-700 text-white", draw: "bg-neutral-200 text-neutral-900", loss: "bg-red-700 text-white" };
@@ -311,6 +313,9 @@ export async function TeamView({ locale, slug }: { locale: Locale; slug: string 
   });
   // Chuỗi trận đang diễn ra (thắng liền, bất bại, sạch lưới…) nối vào cuối đoạn tóm tắt.
   if (story.length > 0) story.push(...runText(locale, team.short_name, currentRuns(league.matches, team.id)));
+  // Điểm thật so với mức mô hình kỳ vọng: cùng cách tính với trang bảng điểm và trang trận.
+  const luck = story.length > 0 ? luckLine(locale, team.short_name, luckTable(league.matches, await getExpectations(league.season_id)).find((r) => r.team_id === team.id)) : null;
+  if (luck) story.push(luck);
   const ld = teamLd({ name: SITE_NAME, url: SITE_URL }, {
     name: team.name, path: teamPath(locale, team.slug), crest: team.crest, venue: team.venue?.name,
     league: { name: nameOf(league, locale), path: leaguePath(locale, league.key) }, home: { name: SEARCH_TEXT[locale].nav.home, path: `/${locale}` },
