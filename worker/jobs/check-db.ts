@@ -141,6 +141,10 @@ for (const table of PRIVATE) {
   const { data, error } = await db.from("authors").select("slug").eq("slug", "ban-bien-tap");
   report(!error && data?.length === 1, `0036 CMS bài có cấu trúc: ${error?.message ?? (data?.length === 1 ? "đã có bảng và tác giả mặc định" : "CHƯA chạy")}`);
 }
+{
+  const { data, error } = await db.rpc("article_ready", { report: { errors: [], checked_at: "x" } });
+  report(!error && data === true, `0037 khoá bài còn lỗi: ${error ? (error.code === "PGRST202" ? "CHƯA chạy" : error.message) : "đã có"}`);
+}
 // 0027 (chấm theo 90 phút) chỉ đổi thân hàm score_predictions(): khoá công khai không đọc được thân hàm nên không kiểm ở đây.
 {
   // anon không được gọi; hàm chưa có thì PostgREST trả PGRST202.

@@ -36,7 +36,7 @@ begin
   perform pg_temp.as_user('00000000-0000-0000-0000-0000000000a3', 'aal1');
   a := public.article_save(null, draft);
   perform pg_temp.fails(format('select public.article_transition(%s, ''submitted'')', a), 'gửi duyệt bài thiếu trường');
-  full_ := draft || '{"summary": "Tóm tắt", "seo_title": "Tiêu đề", "seo_description": "Mô tả", "body": {"answer_box": "", "sections": [{"layer": "data", "heading": "Số liệu", "paragraphs": ["Một đoạn."]}], "key_numbers": [], "faq": []}}';
+  full_ := draft || '{"check_report": {"errors": [], "warnings": [], "checked_at": "2026-12-24T00:00:00Z"}, "summary": "Tóm tắt", "seo_title": "Tiêu đề", "seo_description": "Mô tả", "body": {"answer_box": "", "sections": [{"layer": "data", "heading": "Số liệu", "paragraphs": ["Một đoạn."]}], "key_numbers": [], "faq": []}}';
   perform public.article_save(a, full_);
   perform pg_temp.as_user('00000000-0000-0000-0000-0000000000a4', 'aal1');
   perform pg_temp.fails(format('select public.article_save(%s, %L)', a, full_), 'người viết khác sửa bài');
