@@ -33,6 +33,8 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 - `lib/posts.ts`, `lib/indicators.ts`: nơi duy nhất đọc Supabase (qua `lib/db.ts`); thiếu env thì trả dữ liệu mẫu có nhãn. `lib/indicator-view.ts`: phép tính và cách viết số, có test
 - `app/manifest.ts` + `public/icons/`: cho phép thêm trang vào màn hình chính. Không có service worker: không lưu ngoại tuyến, không thông báo
 - `lib/text.ts`: xử lý chữ thuần, có test
+- Trang Tin tức (`/vi/tin-tuc`, `/en/news`; đường dẫn cũ `bai-viet`, `articles` chuyển hướng): `components/News.tsx` vẽ thẻ, `lib/news-view.ts` xếp nhóm và lọc (hàm thuần), `lib/match-faces.ts` đọc đúng những trận có bài. Trang tin và trang bài dựng theo từng lượt xem nên không gọi `getLeagues()` ở đó. Trang trận chỉ dẫn tới bài, không chứa bài
+- Trang quản trị luôn nói rõ người đọc đã thấy bài chưa (`visibility()` trong `lib/admin/article.ts`); thêm trạng thái thì thêm câu
 - Bài gắn trận (`components/ArticleMatch.tsx`): ảnh bìa là bản đồ tỉ số (`gridCard`; chưa vẽ được thì dùng thẻ trận), còn thẻ chia sẻ của trận là `og:image` và `image` trong JSON-LD, kèm khối số liệu lấy từ bản dự đoán đã khoá. Không dùng ảnh chụp lấy trên mạng
 - `supabase/migrations/`: mỗi `NNNN_ten.sql` có `NNNN_ten.down.sql`, kiểm bằng `supabase/tests/run.sh`
 

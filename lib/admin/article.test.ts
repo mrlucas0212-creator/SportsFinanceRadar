@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bodyOf, checkDraft, emptyDraft, fromRow, nextSteps, slugify, sourcesOf, toPayload, type Draft, matchLabel, twinDraft } from "./article.ts";
+import { bodyOf, checkDraft, emptyDraft, fromRow, nextSteps, slugify, sourcesOf, toPayload, type Draft, matchLabel, twinDraft, canPublishNow, pathIndex, visibility } from "./article.ts";
 
 const long = "Arsenal đứng đầu bảng sau mười tám vòng và giữ khoảng cách với nhóm bám đuổi. ".repeat(30);
 const good = (): Draft => ({
@@ -99,4 +99,15 @@ test("liên kết giải, đội, trận đi theo bài khi lưu và khi mở l�
 
 test("nhãn trận: ngày theo giờ Việt Nam", () => {
   assert.equal(matchLabel({ id: 1, kickoff_at: "2026-12-26T17:30:00Z", home: "Arsenal", away: "Chelsea" }), "27/12/2026 · Arsenal – Chelsea");
+});
+
+test("trạng thái nói thẳng người đọc đã thấy bài chưa; duyệt xong chưa phải là đã đăng", () => {
+  assert.equal(visibility("published").live, true);
+  for (const s of ["draft", "submitted", "changes_requested", "approved", "withdrawn"] as const) assert.match(visibility(s).text, /^Người đọc chưa thấy bài này/);
+  assert.match(visibility("approved").text, /Đăng bài/);
+  assert.equal(pathIndex("changes_requested"), 0);
+  assert.equal(canPublishNow("submitted", "owner", true), true);
+  assert.equal(canPublishNow("submitted", "editor", true), false); // biên tập viên không tự duyệt bài mình
+  assert.equal(canPublishNow("submitted", "writer", true), false);
+  assert.equal(canPublishNow("approved", "owner", false), false);
 });

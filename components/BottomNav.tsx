@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export type NavItem = { href: string; label: string; icon: "home" | "search" | "index" | "finance" | "score"; /** Tiền tố đường dẫn được coi là đang ở mục này. */ match?: string[] };
+export type NavItem = { href: string; label: string; icon: "home" | "news" | "search" | "index" | "finance" | "score"; /** Tiền tố đường dẫn được coi là đang ở mục này. */ match?: string[] };
 
 const ICONS: Record<NavItem["icon"], string> = {
   home: "M4 11.5 12 4l8 7.5V20h-5.5v-5h-5v5H4z",
+  news: "M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7.5 9h6M7.5 12.5h6M7.5 16h4",
   search: "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zm5 11.5L20 20",
   index: "M4 19h16M7 16v-5m5 5V6m5 10v-8",
   finance: "M4 17l5-6 4 3 7-9M15 5h5v5",

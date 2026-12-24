@@ -3,7 +3,9 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Editor, type Option } from "@/components/admin/Editor";
-import { emptyDraft, fromRow, fullText, matchWindow, nextSteps, STATUSES, toPayload, twinDraft, type Draft, type MatchOption, type Report, type Role, type Status, errorText } from "@/lib/admin/article";
+import Link from "next/link";
+import { articlePath } from "@/lib/article-view";
+import { canPublishNow, emptyDraft, fromRow, fullText, matchWindow, nextSteps, PATH, pathIndex, STATUSES, toPayload, twinDraft, type Draft, type MatchOption, type Report, type Role, type Status, errorText, visibility } from "@/lib/admin/article";
 
 type Item = { id: number; translation_group: string; lang: "vi" | "en"; slug: string; title: string; status: Status; updated_at: string; created_by: string; review_note: string; check_report: Report | null };
 type Stage = { at: "loading" } | { at: "signin" } | { at: "enroll"; factorId: string; qr: string; secret: string } | { at: "challenge"; factorId: string } | { at: "nostaff"; userId: string } | { at: "ready"; userId: string; role: Role; strong: boolean };
@@ -24,6 +26,7 @@ export function Admin({ url, anonKey, names }: { url: string; anonKey: string; n
   const [authors, setAuthors] = useState<{ id: number; name: string }[]>([]);
   const [leagues, setLeagues] = useState<Option[]>([]);
   const [teams, setTeams] = useState<Option[]>([]);
+  const [only, setOnly] = useState<Status | null>(null);
   const [open, setOpen] = useState<{ draft: Draft; matches: MatchOption[]; status: Status; mine: boolean; published: string[]; /** Bản đã lưu còn lỗi chặn: chưa cho đi tiếp trong quy trình. */ blocked: boolean } | null>(null);
 
   const say = (e: { message: string } | null) => { setError(e ? errorText(e.message) : ""); return !e; };
@@ -129,12 +132,19 @@ export function Admin({ url, anonKey, names }: { url: string; anonKey: string; n
     setOpen((o) => (o ? { ...o, draft: { ...draft, id: data as number }, blocked: report.errors.length > 0 } : o));
     await load();
   }
-  async function move(id: number, to: Status) {
-    const note = to === "changes_requested" || to === "withdrawn" ? window.prompt("Ghi chú cho người viết:") ?? "" : "";
+  /** Chuyển một hay nhiều bước liền nhau. Giữ bài mở và hiện trạng thái mới: đóng về danh sách ngay thì dễ tưởng "Duyệt" là đã đăng. */
+  async function move(id: number, steps: Status[]) {
+    const last = steps.at(-1)!;
+    const note = last === "changes_requested" || last === "withdrawn" ? window.prompt("Ghi chú cho người viết:") : "";
+    if (note === null) return; // bấm Huỷ ở ô ghi chú
     setBusy(true);
-    const { error: e } = await db.rpc("article_transition", { p_id: id, p_to: to, p_note: note });
+    for (const to of steps) {
+      const { error: e } = await db.rpc("article_transition", { p_id: id, p_to: to, p_note: note });
+      if (!say(e)) break;
+      setOpen((o) => (o ? { ...o, status: to } : o));
+    }
     setBusy(false);
-    if (say(e)) { setOpen(null); await load(); }
+    await load();
   }
 
   const alert = error && <p role="alert" className="mt-3 rounded-lg border border-red-700 px-3 py-2 text-sm text-red-700">{error}</p>;
@@ -196,10 +206,29 @@ export function Admin({ url, anonKey, names }: { url: string; anonKey: string; n
       {alert}
       {open ? (
         <div className="mt-6">
+          {(() => {
+            const at = pathIndex(open.status), seen = visibility(open.status);
+            return (
+              <div className="mb-4 rounded-xl border border-neutral-200 p-4">
+                <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+                  {PATH.map((step, i) => (
+                    <li key={step.status} aria-current={i === at ? "step" : undefined} className={`flex items-center gap-2 ${i === at ? "font-bold" : i < at ? "text-neutral-700" : "text-neutral-600"}`}>
+                      {i > 0 && <span aria-hidden="true" className="text-neutral-600">→</span>}
+                      <span className={`rounded-full border px-3 py-1 ${i === at ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-300"}`}>{i < at ? "✓ " : ""}{i === 0 && open.status !== "draft" && at === 0 ? STATUSES[open.status] : step.label}</span>
+                    </li>
+                  ))}
+                </ol>
+                <p role="status" className="mt-3 font-semibold">{seen.live ? "🟢" : "⚪"} {seen.text}</p>
+                {seen.live && <p className="mt-1"><Link href={articlePath(open.draft.lang, open.draft.slug)} target="_blank" className="font-semibold underline">Xem bài trên web</Link></p>}
+              </div>
+            );
+          })()}
           <div className="mb-4 flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-neutral-300 px-3 py-1 text-sm font-semibold">{STATUSES[open.status]}</span>
+            {open.draft.id !== null && canPublishNow(open.status, stage.role, open.mine) && (
+              <button className={primary} disabled={busy || !stage.strong || open.blocked} onClick={() => move(open.draft.id!, ["approved", "published"])}>Duyệt và đăng luôn</button>
+            )}
             {open.draft.id !== null && nextSteps(open.status, stage.role, open.mine).map((s) => (
-              <button key={s.to} className={plain} disabled={busy || (s.strong && !stage.strong) || (open.blocked && FORWARD.has(s.to))} title={s.strong && !stage.strong ? "Cần xác thực hai bước" : open.blocked && FORWARD.has(s.to) ? "Bản đã lưu còn lỗi chặn; sửa rồi lưu lại" : undefined} onClick={() => move(open.draft.id!, s.to)}>{s.label}</button>
+              <button key={s.to} className={s.to === "published" ? primary : plain} disabled={busy || (s.strong && !stage.strong) || (open.blocked && FORWARD.has(s.to))} onClick={() => move(open.draft.id!, [s.to])}>{s.label}</button>
             ))}
             {(() => {
               // Bản ngôn ngữ kia: đã có thì mở, chưa có thì tạo nháp cùng nhóm dịch. Trang bài đã đăng tự nối hai bản bằng hreflang.
@@ -211,20 +240,32 @@ export function Admin({ url, anonKey, names }: { url: string; anonKey: string; n
               return stage.role === "data" ? null : <button className={plain} disabled={busy} onClick={() => edit(null, twinDraft({ ...open.draft, translation_group: me.translation_group }))}>Viết bản {name}</button>;
             })()}
           </div>
+          {/* Nói bằng chữ vì sao nút bị khoá: chú thích khi rê chuột không có trên điện thoại. */}
+          {open.draft.id !== null && !stage.strong && nextSteps(open.status, stage.role, open.mine).some((s) => s.strong) && <p className="mb-4 text-sm text-red-700">Nút duyệt và đăng đang khoá vì phiên này chưa xác thực hai bước.</p>}
+          {open.draft.id !== null && open.blocked && nextSteps(open.status, stage.role, open.mine).some((s) => FORWARD.has(s.to)) && <p className="mb-4 text-sm text-red-700">Bản đã lưu còn lỗi chặn; sửa theo khung kiểm ở cuối trang rồi lưu lại.</p>}
           <Editor key={`${open.draft.id ?? "new"}-${open.draft.lang}`} initial={open.draft} leagues={leagues} teams={teams} initialMatches={open.matches} loadMatches={loadMatches} authors={authors} names={names} published={open.published} busy={busy}
             locked={!(open.status === "draft" || open.status === "changes_requested") || (stage.role === "writer" && !open.mine) || stage.role === "data"} onSave={save} onClose={() => setOpen(null)} />
         </div>
       ) : (
         <div className="mt-6">
           {stage.role !== "data" && <button className={primary} onClick={() => edit(null)}>Viết bài mới</button>}
+          {items.length > 0 && (
+            <ul className="mt-4 flex flex-wrap gap-2" aria-label="Lọc theo trạng thái">
+              {([null, "submitted", "approved", "changes_requested", "draft", "published", "withdrawn"] as const).map((s) => {
+                const n = s === null ? items.length : items.filter((x) => x.status === s).length;
+                return n === 0 ? null : <li key={s ?? "all"}><button aria-pressed={only === s} onClick={() => setOnly(s)} className="min-h-11 rounded-full border border-neutral-300 px-4 text-sm font-semibold aria-pressed:border-neutral-900 aria-pressed:bg-neutral-900 aria-pressed:text-white">{s === null ? "Tất cả" : STATUSES[s]} <span className="font-normal opacity-80">{n}</span></button></li>;
+              })}
+            </ul>
+          )}
+          {items.some((x) => x.status === "submitted" || x.status === "approved") && lead && <p className="mt-3 text-sm font-semibold">{items.filter((x) => x.status === "submitted" || x.status === "approved").length} bài chưa lên web, đang chờ duyệt hoặc chờ đăng.</p>}
           {items.length === 0 ? <p className="mt-4 text-neutral-600">Chưa có bài nào.</p> : (
             <ul className="mt-4 divide-y divide-neutral-200 rounded-xl border border-neutral-200">
-              {items.map((item) => (
+              {items.filter((x) => only === null || x.status === only).map((item) => (
                 <li key={item.id}>
                   <button className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 px-3 py-3 text-left hover:bg-neutral-50" onClick={() => edit(item)}>
                     <span className="rounded-full border border-neutral-300 px-2 py-0.5 text-xs font-semibold">{STATUSES[item.status]}</span>
                     <span className="text-xs font-semibold uppercase text-neutral-600">{item.lang}</span>
-                    <span className="min-w-0 flex-1 truncate font-semibold">{item.title}</span>
+                    <span className="order-last basis-full font-semibold sm:order-none sm:min-w-0 sm:flex-1 sm:basis-0 sm:truncate">{item.title}</span>
                     {item.check_report && item.check_report.errors.length > 0 && <span className="text-xs text-red-700">{item.check_report.errors.length} lỗi chặn</span>}
                     <span className="text-xs text-neutral-600">{item.updated_at.slice(0, 10)}</span>
                   </button>

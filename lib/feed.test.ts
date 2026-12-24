@@ -9,7 +9,7 @@ const article = (over: Partial<ArticleSummary>): ArticleSummary => ({ lang: "en"
 
 test("RSS tiếng Anh: đường dẫn bài tiếng Anh, ký tự đặc biệt được thoát, có liên kết tới chính nó", () => {
   const xml = rssXml("en", site, "desc", articleItems([article({})], site));
-  assert.ok(xml.includes("<link>https://example.com/en/articles/arsenal-stay-top</link>"));
+  assert.ok(xml.includes("<link>https://example.com/en/news/arsenal-stay-top</link>"));
   assert.ok(xml.includes("Arsenal &amp; the title race"));
   assert.ok(xml.includes("A &lt;short&gt; summary"));
   assert.ok(xml.includes('href="https://example.com/rss.en.xml"'));
@@ -27,7 +27,7 @@ test("sitemap tin: chỉ bài trong hai ngày, bỏ bài không lập chỉ mụ
     article({ lang: "vi", slug: "bai-viet-moi", title: "Bài mới" }),
   ], now);
   assert.equal(xml.match(/<url>/g)?.length, 2);
-  assert.ok(xml.includes("https://example.com/vi/bai-viet/bai-viet-moi"));
+  assert.ok(xml.includes("https://example.com/vi/tin-tuc/bai-viet-moi"));
   assert.ok(xml.includes("<news:language>vi</news:language>"));
   assert.ok(!xml.includes("/cu<") && !xml.includes("/an<") && !xml.includes("hen-gio"));
 });

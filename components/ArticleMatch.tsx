@@ -5,7 +5,8 @@ import { ProbabilityBar } from "@/components/ProbabilityBar";
 import { ScenarioBars } from "@/components/ScenarioBars";
 import manifest from "@/lib/cards-manifest.json";
 import { CARD_SIZE, cardImage, type CardManifest } from "@/lib/cards";
-import { getLeagues, getPredictions, getRatings } from "@/lib/football";
+import { getPredictions, getRatings } from "@/lib/football";
+import { getMatchFaces } from "@/lib/match-faces";
 import type { Locale } from "@/lib/i18n";
 import { afterLine, aroundMatch, trendSeries, TREND_TEXT, verdict } from "@/lib/index-trend";
 import { brier, matchPath, outcomeOf, percents } from "@/lib/match-view";
@@ -16,16 +17,6 @@ const TEXT = {
   vi: { title: "Số liệu trận từ mô hình", note: "Lấy trực tiếp từ bản dự đoán đã khoá trước giờ bóng lăn; không phải lời khuyên đặt cược.", scores: "Tỉ số dễ xảy ra nhất", full: "Mở trang trận đầy đủ", after: "Mô hình đúng hay sai", brier: (v: string) => `Điểm Brier của con số đã khoá: ${v} (càng thấp càng tốt).` },
   en: { title: "Match numbers from the model", note: "Taken directly from the forecast locked before kick-off; not betting advice.", scores: "Most likely scores", full: "Open the full match page", after: "Did the model get it right?", brier: (v: string) => `Brier score of the locked forecast: ${v} (lower is better).` },
 } as const;
-
-const findMatch = async (matchId: number) => {
-  for (const league of await getLeagues()) {
-    const match = league.matches.find((m) => m.id === matchId);
-    const home = match && league.teams.find((t) => t.id === match.home_team_id);
-    const away = match && league.teams.find((t) => t.id === match.away_team_id);
-    if (match && home && away) return { league, match, home, away };
-  }
-  return null;
-};
 
 /** Ảnh bìa của bài gắn trận: đúng thẻ chia sẻ của trận, vẽ từ số liệu của trang nên không vướng bản quyền ảnh. Chưa có thẻ riêng của trận thì không hiện. */
 export function ArticleCover({ matchId, locale, alt }: { matchId: number; locale: Locale; alt: string }) {
@@ -39,14 +30,13 @@ export function ArticleCover({ matchId, locale, alt }: { matchId: number; locale
 
 /** Khối số liệu của trận trong bài viết: cùng con số, cùng biểu đồ với trang trận. Chưa khoá dự đoán thì chỉ còn đường dẫn tới trang trận. */
 export async function ArticleMatch({ matchId, locale }: { matchId: number; locale: Locale }) {
-  const found = await findMatch(matchId);
+  const found = (await getMatchFaces([matchId])).faces.get(matchId);
   if (!found) return null;
-  const { league, match, home, away } = found;
+  const { match, home, away, season_start } = found;
   const text = TEXT[locale];
-  const seasonStart = league.matches.map((m) => m.kickoff_at).sort()[0];
   const [predictions, ratings] = await Promise.all([
     getPredictions([matchId]),
-    getRatings([home.id, away.id], seasonStart && new Date(Date.parse(seasonStart) - 14 * 86_400_000).toISOString()),
+    getRatings([home.id, away.id], new Date(Date.parse(season_start) - 14 * 86_400_000).toISOString()),
   ]);
   const forecast = predictions.get(matchId)?.model;
   const names = { home: home.short_name, away: away.short_name };
