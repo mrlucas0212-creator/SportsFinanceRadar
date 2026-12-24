@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { checkDraft, KINDS, LAYERS, matchLabel, slugify, type Draft, type Kind, type MatchOption, type Report } from "@/lib/admin/article";
 import type { Layer } from "@/lib/article-check";
+import { mergeFacts, type Fact } from "@/lib/fact-suggest";
 
 const field = "w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-base";
 const label = "block text-sm font-semibold";
@@ -20,6 +21,22 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
   async function pickTeam(id: number | null) {
     setD((old) => ({ ...old, team_id: id, match_id: null }));
     setMatches(id === null ? [] : await loadMatches(id));
+  }
+  const [hint, setHint] = useState("");
+  const [suggesting, setSuggesting] = useState(false);
+  // Lấy các con số đang hiện trên trang của trận (hoặc đội) đã gắn rồi gộp vào bảng dữ kiện.
+  async function suggest() {
+    const target = d.match_id !== null ? `match=${d.match_id}` : `team=${d.team_id}`;
+    setSuggesting(true);
+    setHint("");
+    try {
+      const res = await fetch(`/goi-y-du-kien?${target}&lang=${d.lang}`);
+      const data = (await res.json()) as { facts?: Fact[]; note?: string; error?: string };
+      if (!res.ok || !data.facts) setHint(data.error ?? "Không lấy được gợi ý.");
+      else if (data.facts.length === 0) setHint(data.note ?? "Chưa có số liệu để gợi ý.");
+      else { const facts = data.facts; setD((old) => ({ ...old, facts: mergeFacts(old.facts, facts) })); setHint(`Đã điền ${facts.length} dữ kiện từ số liệu trên trang. Bỏ những dòng bài không dùng tới.`); }
+    } catch { setHint("Không lấy được gợi ý. Kiểm tra mạng rồi thử lại."); }
+    setSuggesting(false);
   }
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setD((old) => ({ ...old, [key]: value }));
   const report = checkDraft(d, names, published);
@@ -96,7 +113,11 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
               <button type="button" className={small} onClick={() => drop("facts", d.facts, i)}>Bỏ</button>
             </div>
           ))}
-          <button type="button" className={`${small} mt-2`} onClick={() => set("facts", [...d.facts, { label: "", value: "" }])}>Thêm dữ kiện</button>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <button type="button" className={small} onClick={() => set("facts", [...d.facts, { label: "", value: "" }])}>Thêm dữ kiện</button>
+            <button type="button" className={small} disabled={suggesting || (d.match_id === null && d.team_id === null)} title={d.match_id === null && d.team_id === null ? "Gắn bài với một đội hoặc một trận trước" : undefined} onClick={() => void suggest()}>{suggesting ? "Đang lấy số…" : "Gợi ý dữ kiện từ số liệu"}</button>
+          </div>
+          {hint && <p role="status" className="mt-2 text-sm text-neutral-600">{hint}</p>}
         </section>
 
         <section>
