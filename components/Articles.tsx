@@ -2,11 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ARTICLE_TEXT, articleAlternates, articleLd, articlePath, authorAlternates, authorPath, formatDay, listAlternates, type Article, type ArticleSummary } from "@/lib/article-view";
-import { getArticle, getArticles, getAuthor } from "@/lib/articles";
+import { getArticle, getArticles, getAuthor, getArticlesAbout } from "@/lib/articles";
 import type { Locale } from "@/lib/i18n";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { pageMeta } from "@/lib/social";
 import { jsonLd } from "@/lib/text";
+import { leaguePath, teamPath } from "@/lib/football-view";
+import { LEAGUES } from "@/lib/leagues";
+import { matchPath } from "@/lib/match-view";
 
 const crumbs = (locale: Locale, last: string, middle = true) => {
   const text = ARTICLE_TEXT[locale];
@@ -69,6 +72,12 @@ const LAYER_STYLE = { data: "border-neutral-300 text-neutral-700", model: "borde
 export function ArticleView({ article: a }: { article: Article }) {
   const locale = a.lang;
   const text = ARTICLE_TEXT[locale];
+  const league = a.links.competition && LEAGUES.find((l) => l.key === a.links.competition!.slug_en);
+  const related: [string, string][] = [
+    ...(a.links.match ? [[matchPath(locale, a.links.match), `${a.links.match.home} – ${a.links.match.away}`] as [string, string]] : []),
+    ...(a.links.team ? [[teamPath(locale, a.links.team.slug_en), a.links.team.name_en] as [string, string]] : []),
+    ...(league ? [[leaguePath(locale, league.key), league.name[locale]] as [string, string]] : []),
+  ];
   return (
     <article className="mx-auto max-w-2xl">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(articleLd(a, { name: SITE_NAME, url: SITE_URL })) }} />
@@ -114,6 +123,12 @@ export function ArticleView({ article: a }: { article: Article }) {
           <dl className="mt-3 space-y-4">{a.body.faq.map((f, i) => (<div key={i}><dt className="font-semibold">{f.q}</dt><dd className="mt-1 text-neutral-700">{f.a}</dd></div>))}</dl>
         </section>
       )}
+      {related.length > 0 && (
+        <nav aria-label={text.related} className="mt-10">
+          <h2 className="font-display text-xl font-semibold">{text.related}</h2>
+          <ul className="mt-2 flex flex-wrap gap-2">{related.map(([href, name]) => <li key={href}><Link href={href} className="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-4 font-semibold hover:bg-neutral-50">{name}</Link></li>)}</ul>
+        </nav>
+      )}
       {a.sources.length > 0 && (
         <section aria-labelledby="sources" className="mt-10">
           <h2 id="sources" className="font-display text-xl font-semibold">{text.sources}</h2>
@@ -150,5 +165,18 @@ export async function AuthorView({ locale, slug }: { locale: Locale; slug: strin
       <h2 className="mt-8 font-display text-xl font-semibold">{text.articlesBy(author.name)}</h2>
       <div className="mt-4">{articles.length > 0 ? <ArticleList articles={articles} locale={locale} /> : <p className="text-neutral-600">{text.empty}</p>}</div>
     </div>
+  );
+}
+
+/** Khối "bài viết về đội này / trận này" ở trang đội và trang trận. Không có bài thì không hiện gì. */
+export async function ArticlesAbout({ locale, about, name }: { locale: Locale; about: { team_id: number } | { match_id: number }; name?: string }) {
+  const articles = await getArticlesAbout(locale, about);
+  if (articles.length === 0) return null;
+  const text = ARTICLE_TEXT[locale];
+  return (
+    <section aria-labelledby="bai-lien-quan" className="mt-10">
+      <h2 id="bai-lien-quan" className="text-2xl font-bold">{name ? text.about(name) : text.aboutMatch}</h2>
+      <div className="mt-4"><ArticleList articles={articles} locale={locale} /></div>
+    </section>
   );
 }

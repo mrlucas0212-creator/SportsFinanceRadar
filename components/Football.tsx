@@ -35,6 +35,7 @@ import { matchText } from "@/lib/match-text";
 import { matchPath } from "@/lib/match-view";
 import { parseDate } from "@/packages/mystic/sports/athletes";
 import { ageOn, vietnamToday } from "@/packages/mystic/sports/day-reading";
+import { ArticlesAbout } from "@/components/Articles";
 
 const SHOWN = 10;
 const RESULT_STYLE: Record<Result, string> = { win: "bg-green-700 text-white", draw: "bg-neutral-200 text-neutral-900", loss: "bg-red-700 text-white" };
@@ -343,6 +344,7 @@ export async function TeamView({ locale, slug }: { locale: Locale; slug: string 
         </section>
       )}
       <TeamProfile league={league} teamId={team.id} locale={locale} />
+      <ArticlesAbout locale={locale} about={{ team_id: team.id }} name={team.name} />
       <div className="mt-10 grid gap-12 lg:grid-cols-2">
         <Matches title={text.upcoming} matches={upcoming.slice(0, 5)} league={league} locale={locale} teamId={team.id} />
         <Matches title={text.results} matches={results.slice(0, 5)} league={league} locale={locale} teamId={team.id} />

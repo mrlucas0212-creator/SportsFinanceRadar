@@ -1,18 +1,26 @@
 "use client";
 
 import { useState } from "react";
-import { checkDraft, KINDS, LAYERS, slugify, type Draft, type Kind, type Report } from "@/lib/admin/article";
+import { checkDraft, KINDS, LAYERS, matchLabel, slugify, type Draft, type Kind, type MatchOption, type Report } from "@/lib/admin/article";
 import type { Layer } from "@/lib/article-check";
 
 const field = "w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-base";
 const label = "block text-sm font-semibold";
 const small = "rounded-lg border border-neutral-300 px-3 py-2 text-sm font-semibold hover:bg-neutral-50";
 
-type Props = { initial: Draft; authors: { id: number; name: string }[]; names: string[]; published: string[]; locked: boolean; busy: boolean; onSave: (draft: Draft, report: Report) => void; onClose: () => void };
+export type Option = { id: number; name: string };
+type Props = { initial: Draft; leagues: Option[]; teams: Option[]; initialMatches: MatchOption[]; loadMatches: (teamId: number) => Promise<MatchOption[]>; authors: Option[]; names: string[]; published: string[]; locked: boolean; busy: boolean; onSave: (draft: Draft, report: Report) => void; onClose: () => void };
 
 /** Biểu mẫu soạn bài có cấu trúc. Bộ kiểm chạy lại sau mỗi lần gõ; còn lỗi chặn thì vẫn lưu nháp được nhưng không gửi duyệt được. */
-export function Editor({ initial, authors, names, published, locked, busy, onSave, onClose }: Props) {
+export function Editor({ initial, leagues, teams, initialMatches, loadMatches, authors, names, published, locked, busy, onSave, onClose }: Props) {
   const [d, setD] = useState<Draft>(initial);
+  const [matches, setMatches] = useState<MatchOption[]>(initialMatches);
+  const num = (v: string) => (v ? Number(v) : null);
+  // Đổi đội thì bỏ trận đã chọn (trận thuộc đội cũ) rồi nạp các trận quanh hôm nay của đội mới.
+  async function pickTeam(id: number | null) {
+    setD((old) => ({ ...old, team_id: id, match_id: null }));
+    setMatches(id === null ? [] : await loadMatches(id));
+  }
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setD((old) => ({ ...old, [key]: value }));
   const report = checkDraft(d, names, published);
   const count = (text: string) => <span className="ml-2 font-normal text-neutral-600">{text.trim().length} ký tự</span>;
@@ -41,6 +49,30 @@ export function Editor({ initial, authors, names, published, locked, busy, onSav
             </select>
           </label>
         </div>
+        <section>
+          <h3 className="font-semibold">Gắn với</h3>
+          <p className="text-sm text-neutral-600">Không bắt buộc. Bài gắn với đội hay trận nào thì hiện thêm ở trang của đội, trận đó.</p>
+          <div className="mt-2 grid gap-4 sm:grid-cols-3">
+            <label className={label}>Giải
+              <select className={field} value={d.competition_id ?? ""} onChange={(e) => set("competition_id", num(e.target.value))}>
+                <option value="">Không gắn</option>
+                {leagues.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+              </select>
+            </label>
+            <label className={label}>Đội
+              <select className={field} value={d.team_id ?? ""} onChange={(e) => void pickTeam(num(e.target.value))}>
+                <option value="">Không gắn</option>
+                {teams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+              </select>
+            </label>
+            <label className={label}>Trận (chọn đội trước)
+              <select className={field} value={d.match_id ?? ""} disabled={d.team_id === null} onChange={(e) => set("match_id", num(e.target.value))}>
+                <option value="">Không gắn</option>
+                {matches.map((m) => <option key={m.id} value={m.id}>{matchLabel(m)}</option>)}
+              </select>
+            </label>
+          </div>
+        </section>
         <label className={label}>Tiêu đề
           <input className={field} value={d.title} onChange={(e) => setD((old) => ({ ...old, title: e.target.value, slug: old.id === null && old.slug === slugify(old.title) ? slugify(e.target.value) : old.slug }))} />
         </label>
