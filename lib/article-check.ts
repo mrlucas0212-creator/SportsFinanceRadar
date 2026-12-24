@@ -1,4 +1,4 @@
-import type { Json } from "../../packages/engine/core/result.ts";
+import type { Json } from "../packages/engine/core/result.ts";
 
 export type Lang = "vi" | "en";
 export type Layer = "data" | "model" | "mystic";
