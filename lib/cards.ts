@@ -1,4 +1,5 @@
 import type { Match, Result, Standing } from "./football-view.ts";
+import type { ScoreGrid } from "./score-grid.ts";
 import type { Locale } from "./i18n.ts";
 import { formatPeriod, MAX_GAP_DAYS, pointYearAgo, withUnit, type Indicator, type Point } from "./indicator-view.ts";
 import type { LeagueKey } from "./leagues.ts";
@@ -46,7 +47,9 @@ export type FinanceCard = {
   /** Các đoạn liền của đường diễn biến, toạ độ 0–1 (y = 1 là cao nhất). Đứt ở chỗ thiếu số như biểu đồ trên trang. */
   line: { x: number; y: number }[][]; range: string; source: string; tagline: string;
 };
-export type Card = MatchCard | LeagueCard | SiteCard | TeamCard | FinanceCard;
+/** Ảnh bìa của bài gắn trận: bảng xác suất từng tỉ số. `cells[h][a]`: chủ nhà h bàn, khách a bàn. */
+export type GridCard = { kind: "grid"; locale: Locale; league: string; title: string; when: string; cells: number[][]; bestLabel: string; best: string; rows: string; columns: string; tagline: string };
+export type Card = MatchCard | LeagueCard | SiteCard | TeamCard | FinanceCard | GridCard;
 
 const TEXT = {
   vi: {
@@ -111,6 +114,21 @@ export function matchCard(locale: Locale, league: string, m: Match, names: { hom
   };
 }
 
+const GRID_TEXT = {
+  vi: { best: "Tỉ số dễ xảy ra nhất", rows: (name: string) => `Hàng: số bàn của ${name}`, columns: (name: string) => `Cột: số bàn của ${name}` },
+  en: { best: "Most likely score", rows: (name: string) => `Rows: ${name} goals`, columns: (name: string) => `Columns: ${name} goals` },
+} as const;
+
+/** Chỉ dựng từ bảng tỉ số của bản dự đoán đã khoá; giờ đá lấy đúng như thẻ trận. */
+export function gridCard(match: MatchCard, grid: ScoreGrid): GridCard {
+  const text = GRID_TEXT[match.locale];
+  const { home, away } = grid.best;
+  return {
+    kind: "grid", locale: match.locale, league: match.league, title: `${match.home} – ${match.away}`, when: match.when, cells: grid.cells,
+    bestLabel: text.best, best: `${home}–${away} · ${Math.round(grid.cells[home]![away]! * 100)}%`, rows: text.rows(match.home), columns: text.columns(match.away), tagline: match.tagline,
+  };
+}
+
 /** Bốn đội có khả năng vô địch cao nhất. Chưa có dự báo cả mùa thì không có thẻ giải. */
 export function leagueCard(locale: Locale, league: string, season: string, odds: { name: string; title: number }[], iterations: number): LeagueCard | null {
   const rows = [...odds].sort((a, b) => b.title - a.title || a.name.localeCompare(b.name)).slice(0, 4).map((o) => ({ name: o.name, percent: Math.round(o.title * 100) }));
@@ -169,13 +187,15 @@ export function cardHash(card: Card): string {
 }
 
 /** Danh sách ảnh đã vẽ trong lần dựng trang này: khoá là mã trận hoặc mã giải, giá trị là dấu vân tay theo từng ngôn ngữ. */
-export type CardManifest = { matches: Record<string, Partial<Record<Locale, string>>>; leagues: Record<string, Partial<Record<Locale, string>>>; teams?: Record<string, Partial<Record<Locale, string>>>; indicators?: Record<string, Partial<Record<Locale, string>>>; site: Partial<Record<Locale, string>> };
+export type CardManifest = { grids?: Record<string, Partial<Record<Locale, string>>>; matches: Record<string, Partial<Record<Locale, string>>>; leagues: Record<string, Partial<Record<Locale, string>>>; teams?: Record<string, Partial<Record<Locale, string>>>; indicators?: Record<string, Partial<Record<Locale, string>>>; site: Partial<Record<Locale, string>> };
 export const EMPTY_MANIFEST: CardManifest = { matches: {}, leagues: {}, site: {} };
 export const CARD_DIR = "/the";
 export const cardFile = (locale: Locale, name: string, hash: string) => `${CARD_DIR}/${locale}/${name}-${hash}.png`;
 
 /** Ảnh cho một trang: thẻ của trận hoặc của đội, không có thì thẻ của giải, không có nữa thì thẻ chung của trang. null = chưa vẽ ảnh nào. */
-export function cardImage(manifest: CardManifest, locale: Locale, target: { match?: number; team?: number; league?: LeagueKey; indicator?: string } = {}): string | null {
+export function cardImage(manifest: CardManifest, locale: Locale, target: { match?: number; team?: number; league?: LeagueKey; indicator?: string; grid?: number } = {}): string | null {
+  // Bản đồ tỉ số chỉ trả khi được hỏi đúng nó, không lùi về ảnh khác.
+  if (target.grid !== undefined) { const grid = manifest.grids?.[String(target.grid)]?.[locale]; return grid ? cardFile(locale, `ti-so-${target.grid}`, grid) : null; }
   const match = target.match === undefined ? undefined : manifest.matches[String(target.match)]?.[locale];
   if (match) return cardFile(locale, `tran-${target.match}`, match);
   const indicator = target.indicator === undefined ? undefined : manifest.indicators?.[target.indicator]?.[locale];
