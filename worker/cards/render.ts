@@ -1,7 +1,7 @@
 // Vẽ một thẻ thành ảnh PNG. Chỉ chạy lúc dựng trang (Node), không nằm trong máy chủ.
 import { readFileSync } from "node:fs";
 import { ImageResponse } from "next/dist/compiled/@vercel/og/index.node.js";
-import { CARD_SIZE, type Card, type LeagueCard, type MatchCard, type FinanceCard, type SiteCard, type TeamCard } from "../../lib/cards.ts";
+import { CARD_SIZE, type Card, type LeagueCard, type MatchCard, type GridCard, type FinanceCard, type SiteCard, type TeamCard } from "../../lib/cards.ts";
 
 type Style = Record<string, string | number>;
 type Node = { type: string; key: null; props: { style: Style; children?: unknown } } | string;
@@ -109,8 +109,32 @@ const siteNode = (c: SiteCard): Node =>
     box({ fontSize: 60, fontWeight: 700, lineHeight: 1.15 }, c.title),
     box({ flexDirection: "column" }, ...c.lines.map((l) => box({ marginTop: 12, fontSize: 32, borderLeft: `8px solid ${INK}`, paddingLeft: 20 }, l))));
 
+// Ô càng đậm tỉ số càng dễ xảy ra: pha mực vào nền trắng, chữ đổi sang trắng khi ô đủ tối.
+const shade = (t: number) => `rgb(${[29, 78, 216].map((c) => Math.round(255 + (c - 255) * t)).join(",")})`;
+
+function gridNode(c: GridCard): Node {
+  const top = Math.max(...c.cells.flat());
+  const cell = 76;
+  const head = (label: string) => box({ width: cell, height: 42, alignItems: "center", justifyContent: "center", fontSize: 28, fontWeight: 700, color: MUTED }, label);
+  const percent = (p: number) => (p < 0.005 ? "<1" : String(Math.round(p * 100)));
+  return frame(c.league, c.tagline,
+    box({ justifyContent: "space-between", alignItems: "center" },
+      box({ flexDirection: "column", width: 570 },
+        box({ fontSize: nameSize(c.title) - 6, fontWeight: 700, lineHeight: 1.15 }, c.title),
+        box({ marginTop: 12, fontSize: 28, color: MUTED }, c.when),
+        box({ marginTop: 36, fontSize: 28, color: MUTED }, c.bestLabel),
+        box({ fontSize: 76, fontWeight: 700 }, c.best),
+        box({ marginTop: 26, fontSize: 24, color: MUTED }, c.rows),
+        box({ fontSize: 24, color: MUTED }, c.columns)),
+      box({ flexDirection: "column" },
+        box({}, head(""), ...c.cells[0]!.map((_, a) => head(String(a)))),
+        ...c.cells.map((row, h) => box({},
+          box({ width: cell, height: cell, alignItems: "center", justifyContent: "center", fontSize: 28, fontWeight: 700, color: MUTED }, String(h)),
+          ...row.map((p) => box({ width: cell - 4, height: cell - 4, margin: 2, borderRadius: 8, alignItems: "center", justifyContent: "center", fontSize: 30, fontWeight: 600, background: shade(p / top), color: p / top > 0.55 ? "#ffffff" : INK }, `${percent(p)}%`)))))));
+}
+
 export async function renderCard(card: Card): Promise<Buffer> {
-  const node = card.kind === "match" ? matchNode(card) : card.kind === "league" ? leagueNode(card) : card.kind === "team" ? teamNode(card) : card.kind === "finance" ? financeNode(card) : siteNode(card);
+  const node = card.kind === "grid" ? gridNode(card) : card.kind === "match" ? matchNode(card) : card.kind === "league" ? leagueNode(card) : card.kind === "team" ? teamNode(card) : card.kind === "finance" ? financeNode(card) : siteNode(card);
   const image = new ImageResponse(node as never, { ...CARD_SIZE, fonts: FONTS });
   return Buffer.from(await image.arrayBuffer());
 }
