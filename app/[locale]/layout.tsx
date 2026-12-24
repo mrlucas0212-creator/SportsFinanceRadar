@@ -102,11 +102,10 @@ export default async function RootLayout({ children, params }: Props) {
         )}
         <header className="sticky top-0 z-30 border-b border-neutral-200 bg-white/95 backdrop-blur md:static">
           <div className="mx-auto flex max-w-6xl items-center gap-x-8 gap-y-2 px-4 py-1.5 md:flex-wrap md:py-4">
-            <Link href={`/${locale}`} aria-label={SITE_NAME} className="flex min-h-11 items-center gap-2 text-xl font-bold md:text-2xl">
-              <Logo size={32} />
-              {/* Điện thoại hiện tên viết tắt cho gọn; từ 640 px hiện tên đầy đủ. */}
-              <span aria-hidden="true" className="sm:hidden">{SITE_SHORT}</span>
-              <span aria-hidden="true" className="hidden whitespace-nowrap sm:inline">{SITE_NAME}</span>
+            {/* Theo bộ nhận diện Arena: dấu hiệu ở trên, dưới chỉ có dòng nhỏ "Sports Finance". Tên đầy đủ nằm ở nhãn và tiêu đề trang. */}
+            <Link href={`/${locale}`} aria-label={SITE_NAME} className="flex min-h-11 flex-col items-center justify-center gap-0.5">
+              <Logo size={30} />
+              <span aria-hidden="true" className="text-[10px] leading-none font-semibold tracking-wide whitespace-nowrap text-neutral-700 md:text-[11px]">{SITE_SHORT}</span>
             </Link>
             <nav aria-label={text.categories} className="hidden flex-wrap gap-x-5 md:flex">
               {categories.map((c) => (
