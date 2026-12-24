@@ -3,7 +3,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Editor } from "@/components/admin/Editor";
-import { emptyDraft, fromRow, fullText, nextSteps, STATUSES, toPayload, type Draft, type Report, type Role, type Status } from "@/lib/admin/article";
+import { emptyDraft, fromRow, fullText, nextSteps, STATUSES, toPayload, type Draft, type Report, type Role, type Status, errorText } from "@/lib/admin/article";
 
 type Item = { id: number; lang: "vi" | "en"; slug: string; title: string; status: Status; updated_at: string; created_by: string; review_note: string; check_report: Report | null };
 type Stage = { at: "loading" } | { at: "signin" } | { at: "enroll"; factorId: string; qr: string; secret: string } | { at: "challenge"; factorId: string } | { at: "nostaff"; userId: string } | { at: "ready"; userId: string; role: Role; strong: boolean };
@@ -24,14 +24,14 @@ export function Admin({ url, anonKey, names }: { url: string; anonKey: string; n
   const [authors, setAuthors] = useState<{ id: number; name: string }[]>([]);
   const [open, setOpen] = useState<{ draft: Draft; status: Status; mine: boolean; published: string[]; /** Bản đã lưu còn lỗi chặn: chưa cho đi tiếp trong quy trình. */ blocked: boolean } | null>(null);
 
-  const say = (e: { message: string } | null) => { setError(e?.message ?? ""); return !e; };
+  const say = (e: { message: string } | null) => { setError(e ? errorText(e.message) : ""); return !e; };
 
   const load = useCallback(async () => {
     const [list, who] = await Promise.all([
       db.from("articles").select("id,lang,slug,title,status,updated_at,created_by,review_note,check_report").order("updated_at", { ascending: false }).limit(200),
       db.from("authors").select("id,name").order("id"),
     ]);
-    if (list.error) return setError(list.error.message);
+    if (list.error) return setError(errorText(list.error.message));
     setItems(list.data as Item[]);
     setAuthors(who.data ?? []);
   }, [db]);

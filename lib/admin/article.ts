@@ -148,3 +148,17 @@ export function nextSteps(status: Status, role: Role, mine: boolean): { to: Stat
   if (status === "withdrawn") steps.push({ to: "draft", label: "Đưa về nháp", strong: true, ok: lead });
   return steps.filter((s) => s.ok).map(({ to, label, strong }) => ({ to, label, strong }));
 }
+
+/** Thông báo của Supabase Auth bằng tiếng Việt; câu lạ thì giữ nguyên để còn tra được. Lỗi từ cơ sở dữ liệu của trang vốn đã là tiếng Việt. */
+const AUTH_ERRORS: [RegExp, string][] = [
+  [/invalid login credentials/i, "Email hoặc mật khẩu không đúng."],
+  [/email not confirmed/i, "Email chưa được xác nhận. Mở thư xác nhận Supabase đã gửi rồi thử lại."],
+  [/invalid totp|invalid.*code|code.*invalid|mfa.*verif/i, "Mã 6 số không đúng hoặc đã hết hạn. Chờ mã mới trong ứng dụng rồi nhập lại."],
+  [/rate limit|too many/i, "Thử quá nhiều lần. Chờ vài phút rồi thử lại."],
+  [/jwt expired|session.*(expired|missing|not found)|refresh token/i, "Phiên đăng nhập đã hết hạn. Đăng nhập lại."],
+  [/failed to fetch|network|load failed/i, "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại."],
+  [/user.*banned/i, "Tài khoản đang bị khoá."],
+];
+export function errorText(message: string): string {
+  return AUTH_ERRORS.find(([pattern]) => pattern.test(message))?.[1] ?? message;
+}
