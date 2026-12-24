@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import type { FootballStore } from "./ingest-football.ts";
 import type { FinanceIndicator, FinanceStore, JobStore } from "./ingest-finance.ts";
 import type { ForecastStore } from "./forecast-season.ts";
+import type { ResolveStore } from "./resolve-questions.ts";
 import type { DbMatch, PredictStore } from "./predict-matches.ts";
 import type { Json } from "../../packages/engine/core/result.ts";
 
@@ -96,7 +97,7 @@ export function createFootballStore(url: string, serviceKey: string): FootballSt
   };
 }
 
-export function createPredictStore(url: string, serviceKey: string): PredictStore & ForecastStore & ExpectStore & SharedStore & VenueStore & ScorerStore & PastStore & { scorePredictions(): Promise<number>; maintainStorage(): Promise<StorageReport | null> } {
+export function createPredictStore(url: string, serviceKey: string): PredictStore & ForecastStore & ResolveStore & ExpectStore & SharedStore & VenueStore & ScorerStore & PastStore & { scorePredictions(): Promise<number>; maintainStorage(): Promise<StorageReport | null> } {
   const db = connect(url, serviceKey);
   return {
     ...jobStore(db),
@@ -251,6 +252,17 @@ export function createPredictStore(url: string, serviceKey: string): PredictStor
     async recordRatings(modelVersionId, asOf, rows) {
       const { error } = await db.from("ratings").upsert(rows.map((r) => ({ ...r, model_version_id: modelVersionId, as_of: asOf })), { onConflict: "team_id,model_version_id,as_of", ignoreDuplicates: true });
       check("ghi Index", error);
+    },
+    async openQuestionKinds(seasonId) {
+      const { data, error } = await db.from("questions").select("kind").eq("season_id", seasonId).eq("status", "open");
+      check("đọc câu hỏi còn mở", error);
+      return (data ?? []).map((r) => String(r.kind));
+    },
+    async resolveQuestions(seasonId, winners) {
+      const { data, error } = await db.rpc("resolve_season_questions", { p_season_id: seasonId, p_winners: winners });
+      if (error?.code === "PGRST202") return null;
+      check("đóng câu hỏi cả mùa", error);
+      return Number(data);
     },
     async record(run) {
       const { error } = await db.rpc("record_season_forecast", {
