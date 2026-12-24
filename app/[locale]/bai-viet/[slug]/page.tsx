@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArticleView, articleMetadata } from "@/components/Articles";
+import { getArticle } from "@/lib/articles";
 import { getPost, getPosts } from "@/lib/posts";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { formatDate, jsonLd, parseBody } from "@/lib/text";
@@ -10,10 +12,15 @@ import { formatDate, jsonLd, parseBody } from "@/lib/text";
 export const revalidate = 300;
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
-async function find(props: Props) {
+/** Bài có cấu trúc (trang quản trị) được ưu tiên; không có thì thử bài kiểu cũ của bảng `posts`. */
+async function findNew(props: Props) {
   const { locale, slug } = await props.params;
-  if (locale !== "vi") notFound(); // Bài viết hiện chỉ có tiếng Việt.
-  return (await getPost(slug)) ?? notFound();
+  if (locale !== "vi") notFound(); // Bản tiếng Anh nằm ở /en/articles.
+  return getArticle("vi", slug);
+}
+
+async function find(props: Props) {
+  return (await getPost((await props.params).slug)) ?? notFound();
 }
 
 export async function generateStaticParams() {
@@ -21,6 +28,8 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
+  const article = await findNew(props);
+  if (article) return articleMetadata(article);
   const p = await find(props);
   const path = `/vi/bai-viet/${p.slug}`;
   const shared = pageMeta("vi", p.title, p.excerpt, { canonical: path });
@@ -44,6 +53,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 }
 
 export default async function PostPage(props: Props) {
+  const article = await findNew(props);
+  if (article) return <ArticleView article={article} />;
   const p = await find(props);
   const ld = {
     "@context": "https://schema.org",
