@@ -7,6 +7,8 @@ import type { Locale } from "@/lib/i18n";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { pageMeta, social } from "@/lib/social";
 import { ArticleCover, ArticleMatch } from "@/components/ArticleMatch";
+import { termsIn } from "@/lib/article-terms";
+import { glossaryPath, glossaryText } from "@/lib/glossary";
 import manifest from "@/lib/cards-manifest.json";
 import { cardImage, type CardManifest } from "@/lib/cards";
 import { jsonLd } from "@/lib/text";
@@ -73,6 +75,7 @@ export function articleMetadata(a: Article): Metadata {
   };
 }
 
+const TERMS_TITLE = { vi: "Thuật ngữ trong bài", en: "Terms used here" } as const;
 const LAYER_STYLE = { data: "border-neutral-300 text-neutral-700", model: "border-accent text-accent", mystic: "border-mystic text-mystic" } as const;
 
 export function ArticleView({ article: a }: { article: Article }) {
@@ -84,6 +87,7 @@ export function ArticleView({ article: a }: { article: Article }) {
     ...(a.links.team ? [[teamPath(locale, a.links.team.slug_en), a.links.team.name_en] as [string, string]] : []),
     ...(league ? [[leaguePath(locale, league.key), league.name[locale]] as [string, string]] : []),
   ];
+  const terms = termsIn(locale, [a.title, a.summary, a.body.answer_box, ...a.body.sections.flatMap((s) => [s.heading, ...s.paragraphs])]);
   return (
     <article className="mx-auto max-w-2xl">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(articleLd(a, { name: SITE_NAME, url: SITE_URL }, a.links.match ? cardImage(manifest as CardManifest, a.lang, { match: a.links.match.id }) : null)) }} />
@@ -124,6 +128,22 @@ export function ArticleView({ article: a }: { article: Article }) {
             </tbody>
           </table>
         </details>
+      )}
+      {terms.length > 0 && (
+        <section aria-labelledby="terms" className="mt-10">
+          <h2 id="terms" className="font-display text-xl font-semibold">{TERMS_TITLE[locale]}</h2>
+          <ul className="mt-2 divide-y divide-neutral-200 border-y border-neutral-200">
+            {terms.map((t) => (
+              <li key={t.id}>
+                <details>
+                  <summary className="flex min-h-11 cursor-pointer items-center font-semibold">{t[locale].term}<span aria-hidden="true" className="ml-auto text-neutral-600">▾</span></summary>
+                  <p className="pb-2 text-neutral-700">{t[locale].short}</p>
+                  <p className="pb-3"><Link href={glossaryPath(locale, t)} className="text-sm font-semibold underline">{glossaryText(locale).title}: {t[locale].term}</Link></p>
+                </details>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       {a.body.faq.length > 0 && (
         <section aria-labelledby="faq" className="mt-10">
