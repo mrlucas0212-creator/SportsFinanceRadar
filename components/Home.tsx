@@ -8,7 +8,7 @@ import type { Match, Team } from "@/lib/football-view";
 import { dayStrip, HOME_TEXT, type BoardGroup } from "@/lib/home-text";
 import type { Locale } from "@/lib/i18n";
 import { INDEX_PATH } from "@/lib/index-view";
-import { CUP_EMBLEM, leagueInfo, leaguePath } from "@/lib/leagues";
+import { CUP_EMBLEM, isFeatured, leagueInfo, leaguePath } from "@/lib/leagues";
 import { matchPath } from "@/lib/match-view";
 import { vietnamToday } from "@/packages/mystic/sports/day-reading";
 
@@ -91,7 +91,7 @@ export async function Home({ locale }: { locale: Locale }) {
           <h2 className="mb-2 font-bold">{text.featured}</h2>
           <ul>
             {cup && item(CUP_PATH(locale), CUP_EMBLEM, CUP_NAME)}
-            {leagues.map((l) => item(leaguePath(locale, l.key), leagueInfo(l.key).emblem, leagueInfo(l.key).name[locale]))}
+            {leagues.filter((l) => isFeatured(l.key)).map((l) => item(leaguePath(locale, l.key), leagueInfo(l.key).emblem, leagueInfo(l.key).name[locale]))}
             {europe && (
               <li>
                 <Link href={INDEX_PATH(locale)} className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-semibold hover:bg-neutral-100">
@@ -110,12 +110,15 @@ export async function Home({ locale }: { locale: Locale }) {
               <ul>{item(CUP_PATH(locale), CUP_EMBLEM, CUP_NAME)}</ul>
             </details>
           )}
-          {leagues.map((l) => (
-            <details key={l.key} className="border-b border-neutral-200 py-1 last:border-b-0">
-              <summary className="flex min-h-11 cursor-pointer items-center justify-between font-semibold">{leagueInfo(l.key).country[locale]}<span className="text-xs text-neutral-600">1</span></summary>
-              <ul>{item(leaguePath(locale, l.key), leagueInfo(l.key).emblem, leagueInfo(l.key).name[locale])}</ul>
-            </details>
-          ))}
+          {[...new Set(leagues.map((l) => leagueInfo(l.key).country[locale]))].map((country) => {
+            const here = leagues.filter((l) => leagueInfo(l.key).country[locale] === country);
+            return (
+              <details key={country} className="border-b border-neutral-200 py-1 last:border-b-0">
+                <summary className="flex min-h-11 cursor-pointer items-center justify-between font-semibold">{country}<span className="text-xs text-neutral-600">{here.length}</span></summary>
+                <ul>{here.map((l) => item(leaguePath(locale, l.key), leagueInfo(l.key).emblem, leagueInfo(l.key).name[locale]))}</ul>
+              </details>
+            );
+          })}
           <p className="mt-3 text-xs text-neutral-600">{text.more}</p>
         </div>
       </nav>

@@ -10,7 +10,12 @@ export const LEAGUES = [
   { key: "serie-a", emblem: "https://crests.football-data.org/c111.png", slug: { vi: "serie-a", en: "serie-a" }, name: { vi: "Serie A", en: "Serie A" }, country: { vi: "Ý", en: "Italy" } },
   { key: "bundesliga", emblem: "https://crests.football-data.org/BL1.png", slug: { vi: "bundesliga", en: "bundesliga" }, name: { vi: "Bundesliga", en: "Bundesliga" }, country: { vi: "Đức", en: "Germany" } },
   { key: "ligue-1", emblem: "https://crests.football-data.org/FL1.png", slug: { vi: "ligue-1", en: "ligue-1" }, name: { vi: "Ligue 1", en: "Ligue 1" }, country: { vi: "Pháp", en: "France" } },
-] as const satisfies readonly { key: string; /** Biểu trưng giải do football-data.org cấp (đã xin phép); chỉ trỏ tới ảnh của nguồn. */ emblem: string; slug: Record<Locale, string>; name: Record<Locale, string>; country: Record<Locale, string> }[];
+  // Giải chỉ số liệu (`model: false`): có bảng, lịch, kết quả; chưa có dự báo. Không lên thanh điều hướng chính.
+  { key: "championship", model: false, emblem: "https://crests.football-data.org/ELC.png", slug: { vi: "championship", en: "championship" }, name: { vi: "Championship", en: "Championship" }, country: { vi: "Anh", en: "England" } },
+  { key: "eredivisie", model: false, emblem: "https://crests.football-data.org/ED.png", slug: { vi: "eredivisie", en: "eredivisie" }, name: { vi: "Eredivisie", en: "Eredivisie" }, country: { vi: "Hà Lan", en: "Netherlands" } },
+  { key: "primeira-liga", model: false, emblem: "https://crests.football-data.org/PPL.png", slug: { vi: "primeira-liga", en: "primeira-liga" }, name: { vi: "Primeira Liga", en: "Primeira Liga" }, country: { vi: "Bồ Đào Nha", en: "Portugal" } },
+  { key: "brasileirao", model: false, emblem: "https://crests.football-data.org/bsa.png", slug: { vi: "brasileirao", en: "brasileirao" }, name: { vi: "Brasileirão", en: "Brasileirão" }, country: { vi: "Brazil", en: "Brazil" } },
+] as const satisfies readonly { key: string; /** false: giải chỉ số liệu, mô hình chưa chạy cho giải này. */ model?: boolean; /** Biểu trưng giải do football-data.org cấp (đã xin phép); chỉ trỏ tới ảnh của nguồn. */ emblem: string; slug: Record<Locale, string>; name: Record<Locale, string>; country: Record<Locale, string> }[];
 
 export type LeagueKey = (typeof LEAGUES)[number]["key"];
 export const DEFAULT_LEAGUE: LeagueKey = "premier-league";
@@ -20,3 +25,6 @@ export const leaguePath = (locale: Locale, key: LeagueKey = DEFAULT_LEAGUE) => `
 
 /** Biểu trưng Champions League, cùng nguồn và cùng điều kiện với biểu trưng các giải. */
 export const CUP_EMBLEM = "https://crests.football-data.org/CL.png";
+
+/** Giải đi qua mô hình: lên thanh điều hướng chính và mục giải nổi bật. */
+export const isFeatured = (key: LeagueKey) => (leagueInfo(key) as { model?: boolean }).model !== false;
