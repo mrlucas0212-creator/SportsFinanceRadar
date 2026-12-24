@@ -7,14 +7,14 @@ import manifest from "@/lib/cards-manifest.json";
 import { CARD_SIZE, cardImage, type CardManifest } from "@/lib/cards";
 import { getLeagues, getPredictions, getRatings } from "@/lib/football";
 import type { Locale } from "@/lib/i18n";
-import { trendSeries, TREND_TEXT } from "@/lib/index-trend";
-import { matchPath, outcomeOf, percents } from "@/lib/match-view";
+import { afterLine, aroundMatch, trendSeries, TREND_TEXT, verdict } from "@/lib/index-trend";
+import { brier, matchPath, outcomeOf, percents } from "@/lib/match-view";
 import { matchText } from "@/lib/match-text";
 import { scenarioRows, scenarios, SCENARIO_TITLE, scoreGrid } from "@/lib/score-grid";
 
 const TEXT = {
-  vi: { title: "Số liệu trận từ mô hình", note: "Lấy trực tiếp từ bản dự đoán đã khoá trước giờ bóng lăn; không phải lời khuyên đặt cược.", scores: "Tỉ số dễ xảy ra nhất", full: "Mở trang trận đầy đủ" },
-  en: { title: "Match numbers from the model", note: "Taken directly from the forecast locked before kick-off; not betting advice.", scores: "Most likely scores", full: "Open the full match page" },
+  vi: { title: "Số liệu trận từ mô hình", note: "Lấy trực tiếp từ bản dự đoán đã khoá trước giờ bóng lăn; không phải lời khuyên đặt cược.", scores: "Tỉ số dễ xảy ra nhất", full: "Mở trang trận đầy đủ", after: "Mô hình đúng hay sai", brier: (v: string) => `Điểm Brier của con số đã khoá: ${v} (càng thấp càng tốt).` },
+  en: { title: "Match numbers from the model", note: "Taken directly from the forecast locked before kick-off; not betting advice.", scores: "Most likely scores", full: "Open the full match page", after: "Did the model get it right?", brier: (v: string) => `Brier score of the locked forecast: ${v} (lower is better).` },
 } as const;
 
 const findMatch = async (matchId: number) => {
@@ -52,6 +52,8 @@ export async function ArticleMatch({ matchId, locale }: { matchId: number; local
   const trend = { home: trendSeries(ratings, home.id), away: trendSeries(ratings, away.id) };
   const outcome = outcomeOf(match);
   const shares = forecast && percents([forecast.p_home, forecast.p_draw, forecast.p_away]);
+  // Sau trận: bài nhận định tự thêm phần đối chiếu với con số đã khoá, không cần ai sửa bài.
+  const moved = outcome ? ([[names.home, aroundMatch(trend.home, match.kickoff_at)], [names.away, aroundMatch(trend.away, match.kickoff_at)]] as const).flatMap(([name, move]) => (move ? [afterLine(locale, name, move)] : [])) : [];
   return (
     <section aria-labelledby="so-lieu-tran" className="mt-8 rounded-xl border border-neutral-200 p-4">
       <h2 id="so-lieu-tran" className="font-display text-xl font-semibold">{text.title}</h2>
@@ -60,6 +62,14 @@ export async function ArticleMatch({ matchId, locale }: { matchId: number; local
         <span className="text-xl tabular-nums">{match.home_score !== null ? `${match.home_score}–${match.away_score}` : "–"}</span>
         <span className="flex flex-col items-center gap-1">{crest(away, "lg")}{names.away}</span>
       </div>
+      {outcome && forecast && (
+        <div className="mt-4 rounded-lg border-2 border-accent p-3">
+          <h3 className="text-sm font-bold uppercase">{text.after}</h3>
+          <p className="mt-2">{verdict(locale, forecast, outcome)}</p>
+          <p className="mt-1 text-sm text-neutral-600">{text.brier(brier(forecast, outcome).toLocaleString(locale === "vi" ? "vi-VN" : "en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 }))}</p>
+          {moved.length > 0 && <ul className="mt-2 list-disc pl-5 text-sm tabular-nums">{moved.map((line) => <li key={line}>{TREND_TEXT[locale].after}: {line}</li>)}</ul>}
+        </div>
+      )}
       {forecast && shares && (
         <div className="mt-4">
           <p className="text-xs font-bold uppercase tracking-wide text-accent">{matchText(locale).layers.model}</p>
