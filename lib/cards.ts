@@ -61,8 +61,8 @@ const TEXT = {
     finished: (day: string) => `Đã đá ngày ${day}`,
     when: (time: string, day: string) => `${time} ${day}, giờ Việt Nam`,
     titleOdds: "Khả năng vô địch theo mô hình",
-    finance: { section: "Chỉ số tài chính", yearAgo: (period: string, value: string) => `Một năm trước (${period}): ${value}`, range: (from: string, to: string) => `Từ ${from} tới ${to}`, source: (name: string) => `Nguồn: ${name}`, own: (names: string) => `Lucas Sport tính từ số của ${names}`, tagline: "Số đã công bố từ nguồn chính thức. Không phải khuyến nghị đầu tư." },
-    team: { rank: "Hạng", points: "Điểm", played: "Trận", diff: "Hiệu số", form: "5 trận gần nhất", letters: { win: "T", draw: "H", loss: "B" }, caption: (season: string) => `Mùa ${season}. Lucas Sport tính từ kết quả các trận đã xong; dữ liệu trận: Football-Data.org.` },
+    finance: { section: "Chỉ số tài chính", yearAgo: (period: string, value: string) => `Một năm trước (${period}): ${value}`, range: (from: string, to: string) => `Từ ${from} tới ${to}`, source: (name: string) => `Nguồn: ${name}`, own: (names: string) => `Sports Finance Radar tính từ số của ${names}`, tagline: "Số đã công bố từ nguồn chính thức. Không phải khuyến nghị đầu tư." },
+    team: { rank: "Hạng", points: "Điểm", played: "Trận", diff: "Hiệu số", form: "5 trận gần nhất", letters: { win: "T", draw: "H", loss: "B" }, caption: (season: string) => `Mùa ${season}. Sports Finance Radar tính từ kết quả các trận đã xong; dữ liệu trận: Football-Data.org.` },
     simulations: (n: string) => `${n} lần mô phỏng phần còn lại của mùa`,
     site: ["Năm giải bóng đá hàng đầu châu Âu", "Dự đoán khoá trước trận, chấm điểm công khai", "Chỉ số kinh tế từ nguồn chính thức"],
     siteTitle: "Thể thao và tài chính bằng con số",
@@ -79,8 +79,8 @@ const TEXT = {
     finished: (day: string) => `Played on ${day}`,
     when: (time: string, day: string) => `${day}, ${time} UTC`,
     titleOdds: "Title chances, by the model",
-    finance: { section: "Financial indicators", yearAgo: (period: string, value: string) => `A year earlier (${period}): ${value}`, range: (from: string, to: string) => `${from} to ${to}`, source: (name: string) => `Source: ${name}`, own: (names: string) => `Worked out by Lucas Sport from ${names} figures`, tagline: "Published figures from official sources. Not investment advice." },
-    team: { rank: "Position", points: "Points", played: "Played", diff: "Goal diff.", form: "Last 5 matches", letters: { win: "W", draw: "D", loss: "L" }, caption: (season: string) => `${season} season. Worked out by Lucas Sport from finished matches; match data: Football-Data.org.` },
+    finance: { section: "Financial indicators", yearAgo: (period: string, value: string) => `A year earlier (${period}): ${value}`, range: (from: string, to: string) => `${from} to ${to}`, source: (name: string) => `Source: ${name}`, own: (names: string) => `Worked out by Sports Finance Radar from ${names} figures`, tagline: "Published figures from official sources. Not investment advice." },
+    team: { rank: "Position", points: "Points", played: "Played", diff: "Goal diff.", form: "Last 5 matches", letters: { win: "W", draw: "D", loss: "L" }, caption: (season: string) => `${season} season. Worked out by Sports Finance Radar from finished matches; match data: Football-Data.org.` },
     simulations: (n: string) => `${n} simulations of the rest of the season`,
     site: ["Europe's five leading football leagues", "Forecasts locked before kick-off, scored in public", "Economic indicators from official sources"],
     siteTitle: "Sport and finance in numbers",
@@ -133,7 +133,7 @@ export function teamCard(locale: Locale, league: string, season: string, name: s
 }
 
 /** Thẻ chỉ ghi tên nguồn cho gọn; câu ghi nguồn đầy đủ theo điều khoản nằm trên trang mà thẻ dẫn tới. */
-/** Chuỗi dưới hai kỳ thì không có thẻ. `sources`: các nguồn gốc khi chỉ số do Lucas Sport tự tính. */
+/** Chuỗi dưới hai kỳ thì không có thẻ. `sources`: các nguồn gốc khi chỉ số do Sports Finance Radar tự tính. */
 export function financeCard(locale: Locale, i: Indicator, points: Point[], sources: string[] = []): FinanceCard | null {
   if (points.length < 2) return null;
   const text = TEXT[locale].finance;

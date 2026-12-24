@@ -31,7 +31,7 @@ export const alternatesOf = (locale: Locale, path: (l: Locale) => string) => ({
 
 /**
  * Thứ tự khi bằng điểm lấy từ điều lệ đã khai báo của mùa (`seasons.rules`). Giải chưa khai báo điều lệ thì dùng hiệu số rồi bàn thắng.
- * Điểm trừ chưa có nguồn nạp tự động, nên trang phải ghi rõ bảng do Lucas Sport tính.
+ * Điểm trừ chưa có nguồn nạp tự động, nên trang phải ghi rõ bảng do Sports Finance Radar tính.
  */
 export const DEFAULT_ORDER: Tiebreaker[] = ["goal_diff", "goals_for"];
 const rulesWith = (tiebreakers: Tiebreaker[]): LeagueRules => ({ points: { win: 3, draw: 1, loss: 0 }, tiebreakers, deductions: [], slots: [] });

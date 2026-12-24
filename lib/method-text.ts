@@ -24,8 +24,8 @@ const num = (x: number, locale: Locale) => x.toLocaleString(locale === "vi" ? "v
 const TEXT: Record<Locale, Text> = {
   vi: {
     title: "Cách tính",
-    description: "Lucas Sport tính sức mạnh đội bóng, xác suất trận đấu, dự báo cả mùa và bài đọc ngày như thế nào, và tự chấm điểm ra sao.",
-    lead: "Mọi con số trên Lucas Sport đều có cách tính nói được bằng lời. Trang này giải thích từng con số, và cả những chỗ chúng tôi còn yếu.",
+    description: "Sports Finance Radar tính sức mạnh đội bóng, xác suất trận đấu, dự báo cả mùa và bài đọc ngày như thế nào, và tự chấm điểm ra sao.",
+    lead: "Mọi con số trên Sports Finance Radar đều có cách tính nói được bằng lời. Trang này giải thích từng con số, và cả những chỗ chúng tôi còn yếu.",
     link: "Cách tính",
     sections: [
       {
@@ -117,8 +117,8 @@ const TEXT: Record<Locale, Text> = {
   },
   en: {
     title: "How it works",
-    description: "How Lucas Sport works out team strength, match probabilities, season forecasts and day readings, and how it scores itself.",
-    lead: "Every number on Lucas Sport comes from a method we can explain in plain words. This page walks through each one, including where we are still weak.",
+    description: "How Sports Finance Radar works out team strength, match probabilities, season forecasts and day readings, and how it scores itself.",
+    lead: "Every number on Sports Finance Radar comes from a method we can explain in plain words. This page walks through each one, including where we are still weak.",
     link: "How it works",
     sections: [
       {

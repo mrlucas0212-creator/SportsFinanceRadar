@@ -12,7 +12,7 @@ export type MysticReasons = Omit<MatchReading, "p_home" | "p_draw" | "p_away"> &
 
 const HARMONY: BranchRelation[] = ["tam_hop", "luc_hop"];
 const CLASH: BranchRelation[] = ["xung", "hai"];
-/** Hệ số đổi độ nghiêng ra xác suất. Lucas Sport tự đặt trước khi chấm trận nào, không ước lượng từ kết quả; để nhỏ cho bài đọc chỉ nghiêng nhẹ. */
+/** Hệ số đổi độ nghiêng ra xác suất. Sports Finance Radar tự đặt trước khi chấm trận nào, không ước lượng từ kết quả; để nhỏ cho bài đọc chỉ nghiêng nhẹ. */
 export const LEAN_WEIGHT = 0.5;
 
 /** Ngày dương lịch tại nơi đá, vì can chi của ngày tính theo nơi sự việc diễn ra. */

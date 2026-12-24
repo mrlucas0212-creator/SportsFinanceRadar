@@ -16,7 +16,7 @@ const FONTS = [
 ];
 // Cùng màu với thanh xác suất lớp Mô hình trên trang: chủ nhà đen, hoà xám, khách đỏ.
 const INK = "#171717", MUTED = "#525252", LINE = "#e5e5e5", BAR = ["#171717", "#d4d4d4", "#b91c1c"] as const;
-const BRAND = "Sport Lucas";
+const BRAND = "Sports Finance Radar";
 
 const frame = (right: string, tagline: string, ...body: Node[]) =>
   box({ width: "100%", height: "100%", flexDirection: "column", justifyContent: "space-between", background: "#ffffff", color: INK, fontFamily: "Be Vietnam Pro", padding: "52px 64px" },
