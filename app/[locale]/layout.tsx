@@ -17,7 +17,7 @@ import { footballText } from "@/lib/football-text";
 import { leagueInfo, leaguePath } from "@/lib/leagues";
 import { DEFAULT_LOCALE, isLocale, LOCALES, t } from "@/lib/i18n";
 import { financePath } from "@/lib/indicator-view";
-import { getCategories, isIndexable, isSample } from "@/lib/posts";
+import { getCategories, getPosts, isIndexable, isSample } from "@/lib/posts";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { THEME_KEY } from "@/lib/theme";
@@ -65,7 +65,9 @@ export default async function RootLayout({ children, params }: Props) {
   const locale = await resolveLocale(params);
   const text = t(locale);
   // Bài viết và chuyên mục hiện chỉ có tiếng Việt.
-  const [categories, leagues, cup, europe] = await Promise.all([locale === "vi" ? getCategories() : [], getLeagues(), getChampionsLeague(), hasEuropeIndex()]);
+  const [allCategories, posts, leagues, cup, europe] = await Promise.all([locale === "vi" ? getCategories() : [], locale === "vi" ? getPosts() : [], getLeagues(), getChampionsLeague(), hasEuropeIndex()]);
+  // Chuyên mục chưa có bài thì chưa hiện trên thanh điều hướng: bấm vào chỉ thấy trang trống.
+  const categories = allCategories.filter((c) => posts.some((p) => p.category.slug === c.slug));
   return (
     <html lang={locale} className={`${font.variable} ${newsreader.variable} ${grotesk.variable}`} suppressHydrationWarning>
       <head>
