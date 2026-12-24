@@ -208,15 +208,25 @@ export const getScorers = cache(async (seasonId: number): Promise<ScorerRow[]> =
 });
 
 export const getPlayer = cache(async (slug: string): Promise<PlayerRow | null> => {
-  const leagues = await getLeagues();
-  if (!db || leagues.length === 0) return null;
-  const { data, error } = await db.from("players").select("id,slug,full_name,birth_date_source,position").eq("slug", slug).maybeSingle().overrideTypes<PlayerCols, { merge: false }>();
-  if (error) fail("cầu thủ", error.message);
-  if (!data) return null;
-  const { data: squad, error: e } = await db.from("season_squads").select("team_id").in("season_id", leagues.map((l) => l.season_id)).eq("player_id", data.id).eq("is_current", true)
-    .order("first_seen_at", { ascending: false }).limit(1);
-  if (e) fail("đội của cầu thủ", e.message);
-  return { ...toPlayer(data, await getBirths(db, [data.id])), born_source: data.birth_date_source, team: leagues.flatMap((l) => l.teams).find((t) => t.id === Number(squad[0]?.team_id)) ?? null, attribution: leagues[0]!.attribution };
+  if (!db) return null;
+  // Không tải lịch đấu các giải: trang cầu thủ dựng theo lượt xem, chỉ cần nguồn, cầu thủ và đội hiện tại (ba truy vấn nhỏ).
+  const [source, player] = await Promise.all([
+    db.from("data_sources").select("attribution").eq("key", SOURCE).eq("may_display", true).maybeSingle(),
+    db.from("players").select("id,slug,full_name,birth_date_source,position").eq("slug", slug).maybeSingle().overrideTypes<PlayerCols, { merge: false }>(),
+  ]);
+  if (source.error) fail("nguồn dữ liệu", source.error.message);
+  if (player.error) fail("cầu thủ", player.error.message);
+  if (!source.data || !player.data) return null;
+  const data = player.data;
+  const [squad, births] = await Promise.all([
+    db.from("season_squads").select("team:teams!inner(id,slug_en,name_en,short_name)").eq("player_id", data.id).eq("is_current", true).order("first_seen_at", { ascending: false }).limit(1)
+      .overrideTypes<{ team: { id: number; slug_en: string; name_en: string; short_name: string | null } }[], { merge: false }>(),
+    getBirths(db, [data.id]),
+  ]);
+  if (squad.error) fail("đội của cầu thủ", squad.error.message);
+  const t = squad.data[0]?.team;
+  const team: Team | null = t ? { id: Number(t.id), slug: String(t.slug_en), name: String(t.name_en), short_name: String(t.short_name ?? t.name_en), founded: null, venue: null } : null;
+  return { ...toPlayer(data, births), born_source: data.birth_date_source, team, attribution: String(source.data.attribution) };
 });
 
 /** Mọi cầu thủ đang có trong đội hình mùa này, cho sitemap. PostgREST trả tối đa 1.000 dòng mỗi lượt. */
