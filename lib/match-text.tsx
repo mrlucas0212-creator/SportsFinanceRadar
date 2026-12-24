@@ -43,6 +43,8 @@ type MatchText = {
   notAdvice: string;
   locked: (when: ReactNode, hash: string) => ReactNode;
   modelPending: string;
+  /** Giải chỉ số liệu: nói thẳng là không có dự đoán, không hứa giờ khoá. */
+  dataOnly: string;
   modelMissed: string;
   mysticLabel: string;
   mysticPending: string;
@@ -125,6 +127,7 @@ const TEXT: Record<Locale, MatchText> = {
         <a className="underline" href={LEDGER_URL} rel="noopener">Tự kiểm trong sổ cái công khai</a>
       </>
     ),
+    dataOnly: "Giải này hiện chỉ có lớp Số liệu. Mô hình chưa được kiểm trên giải này, nên trang không khoá dự đoán và không có bài đọc ngày cho trận này.",
     modelPending: "Mô hình khoá dự đoán khi còn khoảng 48 giờ tới giờ bóng lăn, để tính được những kết quả mới nhất.",
     modelMissed: "Trận này không có dự đoán nào của mô hình được khoá trước giờ bóng lăn.",
     mysticLabel: "Cho vui. Phần này không phải số liệu. Chưa có bằng chứng nào cho thấy huyền học đoán được kết quả; Lucas Sport chấm công khai để mọi người tự thấy.",
@@ -204,6 +207,7 @@ const TEXT: Record<Locale, MatchText> = {
         <a className="underline" href={LEDGER_URL} rel="noopener">Check it in the public ledger</a>
       </>
     ),
+    dataOnly: "This competition has the Data layer only for now. The model has not been tested on it, so the site locks no forecast and no day reading for this match.",
     modelPending: "The model locks its forecast about 48 hours before kick-off, so it can use the latest results.",
     modelMissed: "No model forecast was locked before kick-off for this match.",
     mysticLabel: "Just for fun. This is not data. There is no evidence that these traditions predict results; Lucas Sport scores them in public so you can see for yourself.",

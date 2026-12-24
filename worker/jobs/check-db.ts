@@ -133,6 +133,10 @@ for (const table of PRIVATE) {
   const { count, error } = await db.from("teams").select("id", { count: "exact", head: true }).not("crest_url", "is", null);
   report(!error, `0034 huy hiệu đội: ${error?.code === "42703" ? "CHƯA CÓ cột teams.crest_url" : (error?.message ?? `${count ?? 0} đội đã có huy hiệu`)}`);
 }
+{
+  const { data, error } = await db.from("competitions").select("slug_en").in("slug_en", ["championship", "eredivisie", "primeira-liga", "brasileirao"]);
+  report(!error && data?.length === 4, `0035 bốn giải chỉ số liệu: ${error?.message ?? (data?.length === 4 ? "đã khai báo" : `CHƯA chạy (mới có ${data?.length ?? 0} giải)`)}`);
+}
 // 0027 (chấm theo 90 phút) chỉ đổi thân hàm score_predictions(): khoá công khai không đọc được thân hàm nên không kiểm ở đây.
 {
   // anon không được gọi; hàm chưa có thì PostgREST trả PGRST202.

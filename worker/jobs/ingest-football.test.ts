@@ -80,7 +80,7 @@ test("giải chưa khai báo trong cơ sở dữ liệu thì xếp vào danh sá
   const known = new Map([["2021:2026", 7], ["2019:2026", 9]]);
   const { ready, waiting } = await declared({ seasonId: async (_source, key) => known.get(key) ?? null }, "football-data-org");
   assert.deepEqual(ready.map((c) => c.code), ["PL", "SA"]);
-  assert.deepEqual(waiting.map((c) => c.code), ["PD", "BL1", "FL1", "CL"]);
+  assert.deepEqual(waiting.map((c) => c.code), ["PD", "BL1", "FL1", "CL", "ELC", "DED", "PPL", "BSA"]);
   assert.equal(new Set(COMPETITIONS.map((c) => c.key)).size, COMPETITIONS.length);
 });
 
@@ -95,7 +95,9 @@ test("mã ba chữ của đội được ghi cùng đội hình; chưa có migra
 });
 
 test("giải chỉ gom dữ liệu không nằm trong danh sách đi qua mô hình", () => {
-  assert.deepEqual(COMPETITIONS.filter((c) => c.ingest_only).map((c) => c.code), ["CL"]);
+  assert.deepEqual(COMPETITIONS.filter((c) => c.ingest_only).map((c) => c.code), ["CL", "ELC", "DED", "PPL", "BSA"]);
   assert.equal(MODELLED.some((c) => c.ingest_only), false);
-  assert.equal(MODELLED.length, COMPETITIONS.length - 1);
+  assert.deepEqual(MODELLED.map((c) => c.code), ["PL", "PD", "SA", "BL1", "FL1"]);
+  // Giải chỉ số liệu không phải cúp liên giải: không được lọt vào việc khoá dự đoán qua nhánh cúp.
+  assert.deepEqual(COMPETITIONS.filter((c) => c.shared_with).map((c) => c.code), ["CL"]);
 });

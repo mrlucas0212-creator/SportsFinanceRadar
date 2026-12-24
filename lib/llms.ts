@@ -4,7 +4,7 @@ import type { Locale } from "./i18n";
 import { INDEX_PATH } from "./index-view.ts";
 import { financePath } from "./indicator-view.ts";
 import { infoPath } from "./info-text.ts";
-import { LEAGUES, leaguePath } from "./leagues.ts";
+import { isFeatured, LEAGUES, leaguePath } from "./leagues.ts";
 import { methodPath } from "./method-text.ts";
 import { scoreboardPath } from "./scoreboard-view.ts";
 import { LEDGER_URL, SITE_NAME, SITE_URL } from "./site.ts";
@@ -14,6 +14,7 @@ const TEXT = {
     summary: "Trang số liệu thể thao và tài chính song ngữ Việt–Anh. Mỗi trang tách ba lớp: Số liệu (từ nguồn chính thức), Mô hình (xác suất do trang tự tính, khoá trước giờ bóng lăn và chấm điểm công khai) và Huyền học (chỉ ở thể thao, để giải trí). Trang không đưa tỷ lệ cược và không khuyên đặt cược hay đầu tư.",
     data: "Số liệu", method: "Phương pháp và độ tin cậy", facts: "Điều cần biết khi trích dẫn", about: "Về trang",
     league: (name: string, country: string) => `Bảng xếp hạng, lịch thi đấu, kết quả và dự báo cả mùa của giải vô địch quốc gia ${country}.`,
+    dataLeague: (name: string, country: string) => `Bảng xếp hạng, lịch thi đấu và kết quả của ${name} (${country}); chưa có dự báo.`,
     cup: "Bảng vòng phân hạng 36 đội, lịch và cơ hội đi tiếp của từng đội.",
     index: "Xếp hạng sức mạnh các câu lạc bộ châu Âu trên một thang chung, kèm khoảng dao động.",
     finance: "Lãi suất, lạm phát, tỷ giá từ ECB, Fed New York và BLS, kèm ngày và nguồn của từng con số.",
@@ -34,6 +35,7 @@ const TEXT = {
     summary: "A bilingual Vietnamese–English sports and finance data site. Every page keeps three layers apart: Data (from official sources), Model (probabilities the site computes itself, locked before kick-off and scored in public) and Mystic (sports only, for entertainment). The site shows no betting odds and gives no betting or investment advice.",
     data: "Data", method: "Method and reliability", facts: "What to know when citing", about: "About",
     league: (name: string, country: string) => `Table, fixtures, results and season forecast for the top division in ${country}.`,
+    dataLeague: (name: string, country: string) => `Table, fixtures and results for ${name} (${country}); no forecast yet.`,
     cup: "The 36-team league-phase table, fixtures and each team's chances of going through.",
     index: "Strength ranking of European clubs on one shared scale, with uncertainty ranges.",
     finance: "Interest rates, inflation and exchange rates from the ECB, the New York Fed and the BLS, each with its date and source.",
@@ -59,7 +61,7 @@ export function llmsText(locale: Locale): string {
   return [
     `# ${SITE_NAME}`, "", `> ${x.summary}`, "",
     `## ${x.data}`,
-    ...LEAGUES.map((l) => link(l.name[locale], leaguePath(locale, l.key), x.league(l.name[locale], l.country[locale]))),
+    ...LEAGUES.map((l) => link(l.name[locale], leaguePath(locale, l.key), (isFeatured(l.key) ? x.league : x.dataLeague)(l.name[locale], l.country[locale]))),
     link(CUP_NAME, CUP_PATH(locale), x.cup),
     link("Lucas Index", INDEX_PATH(locale), x.index),
     link(locale === "vi" ? "Tài chính" : "Finance", financePath(locale), x.finance), "",
