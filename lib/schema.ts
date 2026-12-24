@@ -1,0 +1,51 @@
+/** Dữ liệu có cấu trúc (schema.org) dùng chung cho các trang. Hàm thuần: chỉ nhận dữ kiện đã có trên trang, không thêm gì người đọc không thấy. */
+type Site = { name: string; url: string };
+export type Crumb = { name: string; path: string };
+
+/** Đường dẫn phân cấp. Mục cuối là trang hiện tại. */
+export function breadcrumbLd(site: Site, crumbs: Crumb[]) {
+  return { "@type": "BreadcrumbList", itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: `${site.url}${c.path}` })) };
+}
+
+/** Trang và tổ chức đứng sau trang, kèm ô tìm kiếm của chính trang. Đặt một lần ở trang chủ mỗi ngôn ngữ. */
+export function siteLd(site: Site, o: { locale: string; description: string; logo: string; searchPath: string }) {
+  const org = { "@type": "Organization", "@id": `${site.url}/#organization`, name: site.name, url: site.url, logo: { "@type": "ImageObject", url: `${site.url}${o.logo}`, width: 512, height: 512 } };
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      org,
+      {
+        "@type": "WebSite", "@id": `${site.url}/#website`, name: site.name, url: `${site.url}/${o.locale}`, inLanguage: o.locale, description: o.description, publisher: { "@id": org["@id"] },
+        potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${site.url}${o.searchPath}?q={search_term_string}` }, "query-input": "required name=search_term_string" },
+      },
+    ],
+  };
+}
+
+export function teamLd(site: Site, o: { name: string; path: string; crest?: string | null; venue?: string | null; league: Crumb; home: Crumb }) {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SportsTeam", name: o.name, sport: "Soccer", url: `${site.url}${o.path}`,
+        ...(o.crest && { logo: o.crest }),
+        ...(o.venue && { location: { "@type": "StadiumOrArena", name: o.venue } }),
+        memberOf: { "@type": "SportsOrganization", name: o.league.name, url: `${site.url}${o.league.path}` },
+      },
+      breadcrumbLd(site, [o.home, o.league, { name: o.name, path: o.path }]),
+    ],
+  };
+}
+
+export function leagueLd(site: Site, o: { name: string; path: string; season: string; teams: { name: string; path: string }[]; home: Crumb }) {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SportsOrganization", name: o.name, sport: "Soccer", url: `${site.url}${o.path}`, description: o.season,
+        member: o.teams.map((t) => ({ "@type": "SportsTeam", name: t.name, url: `${site.url}${t.path}` })),
+      },
+      breadcrumbLd(site, [o.home, { name: o.name, path: o.path }]),
+    ],
+  };
+}

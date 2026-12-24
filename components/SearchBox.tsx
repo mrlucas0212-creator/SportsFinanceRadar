@@ -1,15 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { crest } from "@/components/Crest";
 import { searchItems, SEARCH_TEXT, type SearchItem } from "@/lib/search";
 import type { Locale } from "@/lib/i18n";
 
+const noChange = () => () => {};
+
 /** Ô tìm kiếm: lọc ngay trong trình duyệt trên danh sách dựng sẵn. Không gửi từ khoá đi đâu, không lưu gì trên máy. */
 export function SearchBox({ items, locale }: { items: SearchItem[]; locale: Locale }) {
   const text = SEARCH_TEXT[locale];
-  const [query, setQuery] = useState("");
+  // Từ khoá có sẵn trong địa chỉ (?q=...) được điền vào ô: nhờ đó máy tìm kiếm và liên kết chia sẻ dẫn thẳng tới kết quả.
+  // Đọc ở trình duyệt sau khi trang hiện, vì trang dựng sẵn không biết tham số của địa chỉ.
+  const fromUrl = useSyncExternalStore(noChange, () => new URLSearchParams(window.location.search).get("q") ?? "", () => "");
+  const [typedQuery, setQuery] = useState<string | null>(null);
+  const query = typedQuery ?? fromUrl;
   const found = searchItems(items, query);
   const typed = query.trim().length >= 2;
   return (
