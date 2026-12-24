@@ -160,7 +160,7 @@ test("chưa có bảng độ quan trọng thì dự báo mùa vẫn ghi, chỉ c
   assert.equal(s.state.runs.length, 1);
 });
 
-test("tóm tắt mô phỏng và Lucas Index: ghi cùng lần mô phỏng, bù khi thiếu, không ghi trùng", async () => {
+test("tóm tắt mô phỏng và Radar Index: ghi cùng lần mô phỏng, bù khi thiếu, không ghi trùng", async () => {
   const s = setup();
   await s.run();
   const hash = s.state.runs[0]!.inputs_hash;

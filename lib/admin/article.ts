@@ -102,7 +102,7 @@ const TELL: Record<Rejection["rule"], (detail: string) => string> = {
   name: (d) => `Tên riêng "${d}" không có trong danh sách đội, giải, thuật ngữ. Kiểm lại chính tả.`,
   banned_word: (d) => `Có cụm từ cấm: "${d}".`,
   too_short: (d) => `Bài còn ngắn: ${d}.`,
-  no_lucas_fact: () => "Bài chưa có dữ kiện riêng của Lucas (Index, xác suất).",
+  no_lucas_fact: () => "Bài chưa có dữ kiện riêng của trang (Radar Index, xác suất).",
   duplicate: (d) => `Bài ${d} với một bài đã đăng.`,
   mystic_layer: (d) => `Nội dung huyền học phải nằm trong phần gắn lớp Huyền học (${d}).`,
 };

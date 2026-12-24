@@ -96,7 +96,7 @@ export async function Home({ locale }: { locale: Locale }) {
               <li>
                 <Link href={INDEX_PATH(locale)} className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-semibold hover:bg-neutral-100">
                   <span aria-hidden="true" className="grid size-7 place-items-center rounded-full bg-accent text-xs font-bold text-white">LI</span>
-                  Lucas Index
+                  Radar Index
                 </Link>
               </li>
             )}

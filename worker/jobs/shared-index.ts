@@ -3,7 +3,7 @@ import { CUPS, type Competition } from "./ingest-football.ts";
 import { cupBacktest, loadShared, type PredictDeps, type PredictStore } from "./predict-matches.ts";
 
 /**
- * Lucas Index chung của mọi câu lạc bộ đang đá năm giải quốc nội và cúp liên giải, mỗi ngày (UTC) chụp một lần.
+ * Radar Index chung của mọi câu lạc bộ đang đá năm giải quốc nội và cúp liên giải, mỗi ngày (UTC) chụp một lần.
  * Chỉ chạy khi mô hình bản chính đã được kiểm trên trận cúp: chưa kiểm thì Index giữa các giải chưa đáng tin để đem ra so.
  */
 export type SharedRow = { team_id: number; rating: number; rating_sd: number; rank: number };

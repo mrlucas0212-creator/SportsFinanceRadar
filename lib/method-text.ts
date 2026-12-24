@@ -66,9 +66,9 @@ const TEXT: Record<Locale, Text> = {
       },
       {
         id: "chau-au",
-        title: "Lucas Index châu Âu và Champions League",
+        title: "Radar Index châu Âu và Champions League",
         body: [
-          "Ở cúp châu Âu, các đội đến từ nhiều giải khác nhau. Lucas Index được tính chung một bảng cho năm giải quốc nội và Champions League: mọi đội bắt đầu từ cùng một mức, và mỗi trận cúp giữa hai đội khác giải là một lần đo chênh lệch giữa hai giải đó. Không có hệ số riêng cho từng giải.",
+          "Ở cúp châu Âu, các đội đến từ nhiều giải khác nhau. Radar Index được tính chung một bảng cho năm giải quốc nội và Champions League: mọi đội bắt đầu từ cùng một mức, và mỗi trận cúp giữa hai đội khác giải là một lần đo chênh lệch giữa hai giải đó. Không có hệ số riêng cho từng giải.",
           "Bảng chỉ số chung được chụp mỗi ngày một lần, lúc đầu ngày theo giờ UTC. Đội chưa có trận nào trong dữ liệu nhận mức trung bình với độ chưa chắc chắn lớn nhất và được ghi là ước lượng.",
           "Cơ hội vào tốp 8 và tốp 24 đến từ 10.000 lần đá thử các trận còn lại của vòng phân hạng, tính lại khi có kết quả mới ở cúp hoặc ở năm giải quốc nội. Mô hình học theo tỉ số sau 90 phút, kể cả khi trận có hiệp phụ.",
         ],
@@ -159,9 +159,9 @@ const TEXT: Record<Locale, Text> = {
       },
       {
         id: "europe",
-        title: "Lucas Index for Europe and the Champions League",
+        title: "Radar Index for Europe and the Champions League",
         body: [
-          "European cup matches bring together clubs from different leagues. Lucas Index is kept as one table across the five domestic leagues and the Champions League: every club starts from the same level, and each cup match between clubs from two leagues measures the gap between those leagues. There is no separate factor per league.",
+          "European cup matches bring together clubs from different leagues. Radar Index is kept as one table across the five domestic leagues and the Champions League: every club starts from the same level, and each cup match between clubs from two leagues measures the gap between those leagues. There is no separate factor per league.",
           "The shared table is recorded once a day, at the start of the day in UTC. A club with no match in our data gets the average level with the widest uncertainty and is marked as an estimate.",
           "The chances of finishing in the top 8 and top 24 come from playing the remaining league-phase matches 10,000 times, recalculated when there is a new result in the cup or in the five domestic leagues. The model learns from the score after 90 minutes, even when a match goes to extra time.",
         ],

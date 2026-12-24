@@ -24,7 +24,7 @@ export type ForecastStore = Pick<PredictStore, "startJob" | "finishJob" | "seaso
   /** Lần mô phỏng mới nhất mang mã băm này đã có tóm tắt chưa. Ném lỗi khi cơ sở dữ liệu chưa có migration 0013. */
   hasSummary(seasonId: number, modelVersionId: number, inputsHash: string): Promise<boolean>;
   recordSummary(seasonId: number, modelVersionId: number, inputsHash: string, summary: Summary): Promise<void>;
-  /** Các mốc thời gian đã có Lucas Index của những đội này với phiên bản mô hình này. */
+  /** Các mốc thời gian đã có Radar Index của những đội này với phiên bản mô hình này. */
   ratingDates(modelVersionId: number, teamIds: number[]): Promise<string[]>;
   recordRatings(modelVersionId: number, asOf: string, rows: RatingRow[]): Promise<void>;
 };
@@ -106,7 +106,7 @@ export async function forecastSeasons(deps: ForecastDeps): Promise<{ failures: s
     const rated = new Set(cup ? [] : (await store.ratingDates(model.id, team_ids)).map((t) => Date.parse(t)));
 
     // Mỗi mốc là một cách nhìn mùa giải: trận đá từ mốc trở đi coi như chưa đá.
-    // `simulated` = mốc này đã có lần mô phỏng; khi đó chỉ còn việc bù Lucas Index nếu thiếu.
+    // `simulated` = mốc này đã có lần mô phỏng; khi đó chỉ còn việc bù Radar Index nếu thiếu.
     const views: { as_of: string | null; matches: DbMatch[]; simulated: boolean }[] = [];
     if (backfill && !cup) {
       const have = new Set(earlier.map((r) => Date.parse(r.as_of)));
