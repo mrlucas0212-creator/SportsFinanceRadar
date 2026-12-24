@@ -197,6 +197,8 @@ export function ArticleView({ article: a }: { article: Article }) {
 
 /** Trang một bài theo ngôn ngữ của đường dẫn; không có thì 404. */
 export async function findArticle(locale: Locale, slug: string): Promise<Article> {
+  // Danh sách cho mục "Đọc tiếp" đi cùng lúc với bài, thay vì chờ tới lúc vẽ cuối trang. Lỗi của nó để nơi dùng báo.
+  void getArticles(locale, 12).catch(() => {});
   return (await getArticle(locale, slug)) ?? notFound();
 }
 

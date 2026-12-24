@@ -5,8 +5,7 @@ import { ProbabilityBar } from "@/components/ProbabilityBar";
 import { ScenarioBars } from "@/components/ScenarioBars";
 import manifest from "@/lib/cards-manifest.json";
 import { CARD_SIZE, cardImage, type CardManifest } from "@/lib/cards";
-import { getPredictions, getRatings } from "@/lib/football";
-import { getMatchFaces } from "@/lib/match-faces";
+import { getMatchBlock } from "@/lib/match-faces";
 import type { Locale } from "@/lib/i18n";
 import { afterLine, aroundMatch, trendSeries, TREND_TEXT, verdict } from "@/lib/index-trend";
 import { brier, matchPath, outcomeOf, percents } from "@/lib/match-view";
@@ -30,15 +29,11 @@ export function ArticleCover({ matchId, locale, alt }: { matchId: number; locale
 
 /** Khối số liệu của trận trong bài viết: cùng con số, cùng biểu đồ với trang trận. Chưa khoá dự đoán thì chỉ còn đường dẫn tới trang trận. */
 export async function ArticleMatch({ matchId, locale }: { matchId: number; locale: Locale }) {
-  const found = (await getMatchFaces([matchId])).faces.get(matchId);
-  if (!found) return null;
-  const { match, home, away, season_start } = found;
+  const block = await getMatchBlock(String(matchId));
+  if (!block) return null;
+  const { found: { match, home, away }, ratings } = block;
+  const forecast = block.forecast ?? undefined;
   const text = TEXT[locale];
-  const [predictions, ratings] = await Promise.all([
-    getPredictions([matchId]),
-    getRatings([home.id, away.id], new Date(Date.parse(season_start) - 14 * 86_400_000).toISOString()),
-  ]);
-  const forecast = predictions.get(matchId)?.model;
   const names = { home: home.short_name, away: away.short_name };
   const grid = forecast && scoreGrid({ p_draw: forecast.p_draw, expected: forecast.reasons.expected_goals, scoreline: forecast.scoreline }, 8);
   const trend = { home: trendSeries(ratings, home.id), away: trendSeries(ratings, away.id) };

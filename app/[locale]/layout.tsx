@@ -165,6 +165,10 @@ export default async function RootLayout({ children, params }: Props) {
           </div>
           {leagues.length > 0 && (
             <nav aria-label={footballText(locale).allLeagues} className="league-strip mx-auto flex max-w-6xl gap-x-5 overflow-x-auto whitespace-nowrap px-4 text-sm md:flex-wrap md:pb-3">
+              {/* Menu chính ẩn trên điện thoại và thanh dưới đã đủ năm mục, nên Dự báo đứng đầu dải này. */}
+              <Link href={questionPath(locale)} className="flex min-h-11 shrink-0 items-center font-bold text-accent hover:text-red-700 md:hidden">
+                {QUESTION_TEXT[locale].nav}
+              </Link>
               {leagues.filter((l) => isFeatured(l.key)).map((l) => (
                 <Link key={l.key} href={leaguePath(locale, l.key)} className="flex min-h-11 shrink-0 items-center font-semibold text-neutral-700 hover:text-red-700 md:min-h-0 md:py-1">
                   {leagueInfo(l.key).name[locale]}
