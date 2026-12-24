@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { DEFAULT_LOCALE, t } from "@/lib/i18n";
-import { SITE_NAME } from "@/lib/site";
+import { SITE_NAME, SITE_SHORT } from "@/lib/site";
 
 /**
  * Khai báo để trình duyệt cho "Thêm vào màn hình chính". Không có service worker: trang vẫn cần mạng, không lưu ngoại tuyến,
@@ -10,14 +10,14 @@ export default function manifest(): MetadataRoute.Manifest {
   const text = t(DEFAULT_LOCALE);
   return {
     name: `${SITE_NAME} – ${text.tagline}`,
-    short_name: SITE_NAME,
+    short_name: SITE_SHORT,
     description: text.description,
     lang: DEFAULT_LOCALE,
     start_url: `/${DEFAULT_LOCALE}?nguon=man-hinh-chinh`,
     scope: "/",
     display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#171717",
+    background_color: "#0f1b2d",
+    theme_color: "#0f1b2d",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },

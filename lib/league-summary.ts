@@ -4,7 +4,7 @@ import type { Locale } from "./i18n.ts";
 import { rankHistory, strengthPoints } from "./table-view.ts";
 
 /**
- * Đoạn tóm tắt giải viết bằng khuôn câu, chỉ điền số Lucas Sport tự tính và đã có trên trang: không AI, không ý kiến.
+ * Đoạn tóm tắt giải viết bằng khuôn câu, chỉ điền số Sports Finance Radar tự tính và đã có trên trang: không AI, không ý kiến.
  * Thiếu dữ kiện nào thì bỏ câu đó. Mỗi ngôn ngữ có khuôn riêng.
  */
 type Named = { name: string };

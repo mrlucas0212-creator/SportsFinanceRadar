@@ -7,7 +7,7 @@ import { buildIndicators, fromDb, type IndicatorData, type Raw } from "./indicat
 export type { IndicatorData } from "./indicator-load";
 
 /** sample: số bịa có nhãn; snapshot: số thật chụp một lần để xem thử; live: từ cơ sở dữ liệu. */
-/** `derived` = chỉ số Lucas Sport tự tính từ các chuỗi khác; khi đó `sources` liệt kê các nguồn gốc. */
+/** `derived` = chỉ số Sports Finance Radar tự tính từ các chuỗi khác; khi đó `sources` liệt kê các nguồn gốc. */
 
 function sample(): Raw[] {
   const base = { description_vi: "Chỉ số giả để xem giao diện.", description_en: "A made-up series to preview the layout.", transform: "none" as const,

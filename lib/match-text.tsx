@@ -82,7 +82,7 @@ const TEXT: Record<Locale, MatchText> = {
     record: (v) => `${v.won} thắng, ${v.drawn} hoà, ${v.lost} thua`,
     perMatch: (goals, played) => (played === 0 ? "0" : `${goals} (${fixed(goals / played, "vi")} mỗi trận)`),
     strength: (p, r, n) => `${p}% mức trung bình, hạng ${r}/${n}`,
-    strengthNote: "Sức công và thủng lưới là số bàn đã chỉnh theo độ mạnh của đối thủ và sân nhà: 100% là đội trung bình của giải; sức công càng cao càng tốt, thủng lưới càng thấp càng tốt. Lucas Sport tính từ tỉ số các trận trước trận này.",
+    strengthNote: "Sức công và thủng lưới là số bàn đã chỉnh theo độ mạnh của đối thủ và sân nhà: 100% là đội trung bình của giải; sức công càng cao càng tốt, thủng lưới càng thấp càng tốt. Sports Finance Radar tính từ tỉ số các trận trước trận này.",
     meetings: "Đã gặp nhau mùa này",
     compare: {
       title: "So sánh hai đội mùa này",
@@ -128,7 +128,7 @@ const TEXT: Record<Locale, MatchText> = {
     dataOnly: "Giải này hiện chỉ có lớp Số liệu. Mô hình chưa được kiểm trên giải này, nên trang không khoá dự đoán và không có bài đọc ngày cho trận này.",
     modelPending: "Mô hình khoá dự đoán khi còn khoảng 48 giờ tới giờ bóng lăn, để tính được những kết quả mới nhất.",
     modelMissed: "Trận này không có dự đoán nào của mô hình được khoá trước giờ bóng lăn.",
-    mysticLabel: "Cho vui. Phần này không phải số liệu. Chưa có bằng chứng nào cho thấy huyền học đoán được kết quả; Lucas Sport chấm công khai để mọi người tự thấy.",
+    mysticLabel: "Cho vui. Phần này không phải số liệu. Chưa có bằng chứng nào cho thấy huyền học đoán được kết quả; Sports Finance Radar chấm công khai để mọi người tự thấy.",
     mysticPending: "Bài đọc ngày được khoá cùng lúc với mô hình, khoảng 48 giờ trước giờ bóng lăn.",
     mysticMissed: "Trận này không có bài đọc ngày nào được khoá trước giờ bóng lăn.",
     matchDay: (day, zone) => `Ngày đá: ${day}, tính theo ngày tại nơi thi đấu (múi giờ ${zone}).`,
@@ -138,7 +138,7 @@ const TEXT: Record<Locale, MatchText> = {
     lean: (team) => (team ? `Bài đọc nghiêng về ${team}.` : "Bài đọc không nghiêng về bên nào."),
     conversion: (b) =>
       `Cách đổi ra con số: lấy mốc tần suất các trận đã đá (chủ nhà thắng ${b[0]}%, hoà ${b[1]}%, khách thắng ${b[2]}%) rồi đẩy về phía đội có nhiều cầu thủ hợp ngày hơn. ` +
-      "Công thức do Lucas Sport đặt trước, không chỉnh theo kết quả. Cầu thủ chưa đủ 18 tuổi không được tính.",
+      "Công thức do Sports Finance Radar đặt trước, không chỉnh theo kết quả. Cầu thủ chưa đủ 18 tuổi không được tính.",
     scoringNote: "Điểm Brier từ 0 tới 2, thấp hơn là tốt hơn. Một trận không nói lên điều gì; phải nhìn nhiều trận mới biết nguồn nào đáng tin.",
     sources: { model: "Mô hình", mystic: "Huyền học", baseline: "Mốc tần suất (không biết gì về hai đội)" },
     scoringColumns: { source: "Nguồn", gave: (r) => `Đã cho "${r}"`, brier: "Điểm Brier" },
@@ -161,7 +161,7 @@ const TEXT: Record<Locale, MatchText> = {
     record: (v) => `${v.won} won, ${v.drawn} drawn, ${v.lost} lost`,
     perMatch: (goals, played) => (played === 0 ? "0" : `${goals} (${fixed(goals / played, "en")} a match)`),
     strength: (p, r, n) => `${p}% of average, ranked ${r} of ${n}`,
-    strengthNote: "Attack and conceding are goals adjusted for opponent strength and home advantage: 100% is the league's average team; higher attack is better, lower conceding is better. Calculated by Lucas Sport from scores before this match.",
+    strengthNote: "Attack and conceding are goals adjusted for opponent strength and home advantage: 100% is the league's average team; higher attack is better, lower conceding is better. Calculated by Sports Finance Radar from scores before this match.",
     meetings: "Already met this season",
     compare: {
       title: "The two sides this season",
@@ -207,7 +207,7 @@ const TEXT: Record<Locale, MatchText> = {
     dataOnly: "This competition has the Data layer only for now. The model has not been tested on it, so the site locks no forecast and no day reading for this match.",
     modelPending: "The model locks its forecast about 48 hours before kick-off, so it can use the latest results.",
     modelMissed: "No model forecast was locked before kick-off for this match.",
-    mysticLabel: "Just for fun. This is not data. There is no evidence that these traditions predict results; Lucas Sport scores them in public so you can see for yourself.",
+    mysticLabel: "Just for fun. This is not data. There is no evidence that these traditions predict results; Sports Finance Radar scores them in public so you can see for yourself.",
     mysticPending: "The day reading is locked together with the model, about 48 hours before kick-off.",
     mysticMissed: "No day reading was locked before kick-off for this match.",
     matchDay: (day, zone) => `Match day: ${day}, going by the date at the venue (${zone} time).`,
@@ -217,7 +217,7 @@ const TEXT: Record<Locale, MatchText> = {
     lean: (team) => (team ? `The reading leans towards ${team}.` : "The reading leans neither way."),
     conversion: (b) =>
       `How it becomes a number: start from how often each result has happened (home win ${b[0]}%, draw ${b[1]}%, away win ${b[2]}%), then push towards the side with more players in harmony with the day. ` +
-      "Lucas Sport fixed the formula in advance and does not tune it to results. Players under 18 are left out.",
+      "Sports Finance Radar fixed the formula in advance and does not tune it to results. Players under 18 are left out.",
     scoringNote: "Brier scores run from 0 to 2 and lower is better. One match proves nothing; it takes many matches to see which source deserves trust.",
     sources: { model: "Model", mystic: "Mystic layer", baseline: "Base rate (knowing nothing about the teams)" },
     scoringColumns: { source: "Source", gave: (r) => `Gave "${r}"`, brier: "Brier score" },

@@ -122,7 +122,7 @@ export function Admin({ url, anonKey, names }: { url: string; anonKey: string; n
   if (stage.at === "loading") return <p>Đang mở…</p>;
   if (stage.at === "signin") return (
     <div className="max-w-sm">
-      <h1 className="font-display text-2xl font-semibold">Quản trị Lucas Sport</h1>
+      <h1 className="font-display text-2xl font-semibold">Quản trị Sports Finance Radar</h1>
       <p className="mt-2 text-sm text-neutral-600">Chỉ dành cho ban biên tập. Tài khoản do chủ dự án cấp.</p>
       <form className="mt-4 space-y-3" action={signIn}>
         <label className="block text-sm font-semibold">Email<input name="email" type="email" autoComplete="username" required className={field} /></label>

@@ -42,7 +42,7 @@ function fold(line: string): string {
 export function teamCalendar(locale: Locale, input: { team: Team; league: string; season: string; teams: Team[]; matches: Match[]; origin: string; stamp: number }): string {
   const text = TEXT[locale];
   const names = new Map(input.teams.map((t) => [t.id, t.name]));
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Lucas Sport//Fixtures//" + locale.toUpperCase(), "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Sports Finance Radar//Fixtures//" + locale.toUpperCase(), "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
     `X-WR-CALNAME:${escape(text.name(input.team.name, input.season))}`];
   const mine = input.matches.filter((m) => (m.home_team_id === input.team.id || m.away_team_id === input.team.id) && m.status !== "cancelled")
     .sort((a, b) => a.kickoff_at.localeCompare(b.kickoff_at) || a.id - b.id);
