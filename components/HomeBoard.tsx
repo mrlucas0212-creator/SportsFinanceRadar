@@ -1,0 +1,106 @@
+"use client";
+
+import Link from "next/link";
+import { useState, useSyncExternalStore } from "react";
+import { crest } from "@/components/Crest";
+import type { Locale } from "@/lib/i18n";
+import { boardFor, dayIn, dayStrip, HOME_TEXT, type BoardGroup, type BoardMatch } from "@/lib/home-text";
+
+const HOME_ZONE = "Asia/Ho_Chi_Minh";
+const never = () => () => {};
+type Filter = "all" | "next" | "done";
+
+/** Tâm trang chủ: dải ngày, bộ lọc và trận của mọi giải theo từng ngày. Máy chủ vẽ theo giờ Việt Nam, rồi trình duyệt đổi sang giờ người xem. */
+export function HomeBoard({ groups, today, locale }: { groups: BoardGroup[]; today: string; locale: Locale }) {
+  const text = HOME_TEXT[locale];
+  const zone = useSyncExternalStore(never, () => Intl.DateTimeFormat().resolvedOptions().timeZone || HOME_ZONE, () => HOME_ZONE);
+  const now = useSyncExternalStore(never, () => dayIn(new Date().toISOString(), Intl.DateTimeFormat().resolvedOptions().timeZone || HOME_ZONE), () => today);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [filter, setFilter] = useState<Filter>("all");
+  const strip = dayStrip(now);
+  const busy = new Set(strip.filter((d) => boardFor(groups, d, zone, "all").length > 0));
+  // Hôm nay không có trận thì mở sẵn ngày có trận gần nhất: ưu tiên ngày sắp tới, rồi mới tới ngày đã qua.
+  const day = picked ?? [now, ...strip.filter((d) => d > now), ...strip.filter((d) => d < now).reverse()].find((d) => busy.has(d)) ?? now;
+  const shown = boardFor(groups, day, zone, filter);
+  const clock = (m: BoardMatch) => new Intl.DateTimeFormat("en-GB", { timeZone: zone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(m.iso));
+  const side = (t: BoardMatch["home"], end: boolean) => (
+    <span className={`flex min-w-0 items-center gap-2 ${end ? "flex-row-reverse text-right" : ""}`}>
+      {crest(t, "md")}
+      <span className="truncate font-semibold">{t.name}</span>
+    </span>
+  );
+  const row = (m: BoardMatch) => {
+    const pct = m.p?.map((x) => Math.round(x * 100)) as [number, number, number] | undefined;
+    return (
+      <>
+        <span className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+          {side(m.home, true)}
+          <span className={`min-w-16 rounded-md border px-2 py-1 text-center font-display text-base font-semibold tabular-nums ${m.score ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-300"}`}>
+            {m.score ? `${m.score[0]}–${m.score[1]}` : m.confirmed ? clock(m) : "—"}
+          </span>
+          {side(m.away, false)}
+        </span>
+        {(pct || m.score || !m.confirmed) && (
+          <span className="mt-1.5 flex items-center justify-center gap-2 text-xs text-neutral-600">
+            {m.score && <span className="font-semibold">{text.full}</span>}
+            {!m.confirmed && !m.score && <span>{text.tbc}</span>}
+            {pct && (
+              <>
+                <span className="font-bold uppercase text-accent">{text.model}</span>
+                <span role="img" aria-label={text.locked(...pct)} className="flex h-1.5 w-28 overflow-hidden rounded-full bg-neutral-200">
+                  <span className="bg-accent" style={{ width: `${pct[0]}%` }} />
+                  <span className="bg-neutral-400" style={{ width: `${pct[1]}%` }} />
+                  <span className="bg-neutral-900" style={{ width: `${pct[2]}%` }} />
+                </span>
+                <span aria-hidden="true" className="tabular-nums">{pct.join(" · ")}</span>
+              </>
+            )}
+          </span>
+        )}
+      </>
+    );
+  };
+  const chip = (value: Filter, label: string) => (
+    <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}
+      className="min-h-11 rounded-full border border-neutral-300 px-4 text-sm font-semibold aria-pressed:border-neutral-900 aria-pressed:bg-neutral-900 aria-pressed:text-white">
+      {label}
+    </button>
+  );
+  return (
+    <section aria-labelledby="lich" className="rounded-2xl border border-neutral-200 bg-white">
+      <h2 id="lich" className="px-4 pt-4 text-xl font-bold">{text.board}</h2>
+      <div className="flex gap-1 overflow-x-auto px-3 py-3 [scrollbar-width:none]">
+        {strip.map((d) => {
+          const date = new Date(`${d}T00:00:00Z`);
+          return (
+            <button key={d} type="button" aria-pressed={d === day} onClick={() => setPicked(d)}
+              className="min-h-16 min-w-14 flex-1 rounded-xl px-2 text-center text-neutral-600 hover:bg-neutral-100 aria-pressed:bg-neutral-100 aria-pressed:font-bold aria-pressed:text-neutral-900 aria-pressed:ring-1 aria-pressed:ring-neutral-300">
+              <span className="block text-xs font-bold uppercase">{d === now ? text.today : text.days[date.getUTCDay()]}</span>
+              <span className="block text-sm tabular-nums">{`${date.getUTCDate()}/${date.getUTCMonth() + 1}`}</span>
+              <span aria-hidden="true" className={`mx-auto mt-1 block size-1.5 rounded-full ${busy.has(d) ? "bg-accent" : "bg-transparent"}`} />
+            </button>
+          );
+        })}
+      </div>
+      <div className="flex flex-wrap gap-2 border-b border-neutral-200 px-4 pb-3">{chip("all", text.filterAll)}{chip("next", text.filterNext)}{chip("done", text.filterDone)}</div>
+      {shown.length === 0 && <p className="px-4 py-10 text-center text-neutral-600">{filter === "all" ? text.empty : text.emptyFilter}</p>}
+      {shown.map((g) => (
+        <div key={g.key}>
+          <h3 className="flex items-center gap-2 border-b border-neutral-200 bg-neutral-50 px-4 py-2.5 font-bold">
+            {crest({ crest: g.emblem }, "md")}
+            <Link href={g.href} className="hover:underline">{g.name}</Link>
+            <span className="ml-auto text-xs font-normal text-neutral-600">{text.count(g.matches.length)}</span>
+          </h3>
+          <ul>
+            {g.matches.map((m) => (
+              <li key={m.id} className="border-b border-neutral-200 last:border-b-0">
+                {m.href ? <Link href={m.href} className="block px-4 py-3 hover:bg-neutral-50">{row(m)}</Link> : <div className="px-4 py-3">{row(m)}</div>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      <p className="border-t border-neutral-200 px-4 py-2.5 text-xs text-neutral-600">{text.delay}</p>
+    </section>
+  );
+}

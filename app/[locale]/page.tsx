@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { HomeIndicators } from "@/components/Finance";
-import { MyTeamCard, UpcomingCards } from "@/components/Football";
+import { MyTeamCard } from "@/components/Football";
+import { Home } from "@/components/Home";
 import { PostList } from "@/components/PostList";
 import { isLocale, localizedAlternates, t } from "@/lib/i18n";
 import { getPosts } from "@/lib/posts";
@@ -31,7 +32,7 @@ export default async function HomePage(props: Props) {
     <>
       <h1 className="mb-8 text-3xl font-bold">{t(locale).homeTitle}</h1>
       <MyTeamCard locale={locale} />
-      <UpcomingCards locale={locale} />
+      <Home locale={locale} />
       <HomeIndicators locale={locale} />
       {/* Chưa có bài thì chưa hiện mục tin. */}
       {posts.length > 0 && (
