@@ -5,11 +5,12 @@ const PX = { sm: 24, md: 28, lg: 56 } as const;
  * Huy hiệu đội. Có ảnh chính thức (football-data.org cấp, chủ trang đã xin phép) thì trỏ thẳng tới ảnh của nguồn, viền phát sáng theo màu nhấn;
  * chưa có thì vẽ mã ba chữ trong hình khiên. Chỉ để nhận diện bằng mắt: tên đội luôn đứng cạnh, nên trình đọc màn hình bỏ qua.
  */
-export function crest(team: { code?: string | null; crest?: string | null }, size: keyof typeof SIZE = "md") {
+/** `plate`: đặt ảnh trên nền sáng bo góc, cho biểu trưng giải màu tối không chìm vào nền tối. */
+export function crest(team: { code?: string | null; crest?: string | null }, size: keyof typeof SIZE = "md", plate = false) {
   if (team.crest) {
     // Ảnh nhỏ của bên thứ ba: dùng thẻ img thường, không qua bộ tối ưu ảnh của máy chủ; không gửi địa chỉ trang đang xem.
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={team.crest} alt="" aria-hidden="true" width={PX[size]} height={PX[size]} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="crest shrink-0 object-contain" style={{ width: PX[size], height: PX[size] }} />;
+    return <img src={team.crest} alt="" aria-hidden="true" width={PX[size]} height={PX[size]} loading="lazy" decoding="async" referrerPolicy="no-referrer" className={`crest shrink-0 object-contain ${plate ? "crest-plate" : ""}`} style={{ width: PX[size], height: PX[size] }} />;
   }
   if (!team.code) return null;
   return (
