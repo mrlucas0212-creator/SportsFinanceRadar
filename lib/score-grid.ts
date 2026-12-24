@@ -43,3 +43,28 @@ export function scoreGrid(locked: Locked, max = 5): ScoreGrid | null {
   for (let h = 0; h <= max; h++) for (let a = 0; a <= max; a++) if (cells[h]![a]! > cells[best.home]![best.away]!) best = { home: h, away: a };
   return { cells, max, beyond: Math.max(0, 1 - cells.flat().reduce((x, y) => x + y, 0)), best };
 }
+
+/** Các kịch bản của trận, cộng từ bảng xác suất tỉ số: nói bằng sự kiện, không theo mốc cá cược. */
+export type Scenarios = { both_score: number; goalless: number; one_goal: number; home_by_two: number; away_by_two: number };
+export function scenarios(grid: ScoreGrid): Scenarios {
+  const sum = (test: (h: number, a: number) => boolean) => grid.cells.reduce((total, row, h) => total + row.reduce((t, p, a) => t + (test(h, a) ? p : 0), 0), 0);
+  return {
+    both_score: sum((h, a) => h > 0 && a > 0), goalless: grid.cells[0]![0]!, one_goal: sum((h, a) => Math.abs(h - a) === 1),
+    home_by_two: sum((h, a) => h - a >= 2), away_by_two: sum((h, a) => a - h >= 2),
+  };
+}
+
+type Lang = "vi" | "en";
+export type ScenarioRow = { label: string; p: number };
+/** Nhãn và xác suất của từng kịch bản, xếp từ dễ xảy ra nhất; kịch bản dưới 1% thì bỏ. */
+export function scenarioRows(locale: Lang, s: Scenarios, names: { home: string; away: string }): ScenarioRow[] {
+  const rows: [number, string, string][] = [
+    [s.both_score, "Cả hai đội cùng ghi bàn", "Both sides score"],
+    [s.goalless, "Trận không có bàn thắng", "No goals at all"],
+    [s.one_goal, "Thắng thua chỉ cách nhau một bàn", "Decided by a single goal"],
+    [s.home_by_two, `${names.home} thắng cách biệt từ hai bàn`, `${names.home} win by two or more`],
+    [s.away_by_two, `${names.away} thắng cách biệt từ hai bàn`, `${names.away} win by two or more`],
+  ];
+  return rows.filter(([p]) => p >= 0.01).map(([p, vi, en]) => ({ label: locale === "vi" ? vi : en, p })).sort((a, b) => b.p - a.p);
+}
+export const SCENARIO_TITLE: Record<Lang, string> = { vi: "Các kịch bản của trận", en: "How the match could go" };
