@@ -1,0 +1,75 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { bodyOf, checkDraft, emptyDraft, fromRow, nextSteps, slugify, sourcesOf, toPayload, type Draft } from "./article.ts";
+
+const long = "Arsenal đứng đầu bảng sau mười tám vòng và giữ khoảng cách với nhóm bám đuổi. ".repeat(30);
+const good = (): Draft => ({
+  ...emptyDraft(), title: "Arsenal giữ ngôi đầu sau vòng 18", slug: "arsenal-giu-ngoi-dau-sau-vong-18", summary: "Arsenal thắng trận thứ tư liên tiếp và nới khoảng cách ở ngôi đầu.",
+  answer_box: "Arsenal đang dẫn đầu với 42 điểm sau 18 vòng, hơn đội xếp sau 5 điểm.",
+  sections: [{ layer: "data", heading: "Bảng xếp hạng", text: `${long}\n\nĐội có 42 điểm.` }],
+  facts: [{ label: "Điểm của Arsenal", value: "42" }, { label: "Số vòng", value: "18" }, { label: "Khoảng cách", value: "5" }],
+  faq: [{ q: "Arsenal có bao nhiêu điểm?", a: "Arsenal có 42 điểm." }], sources: "Premier League | https://www.premierleague.com/tables",
+  seo_title: "Arsenal giữ ngôi đầu sau vòng 18", seo_description: "Arsenal dẫn đầu với 42 điểm sau 18 vòng. Số liệu, mô hình và những điều cần biết trước vòng kế tiếp.", author_id: 1,
+});
+const names = ["Arsenal", "Premier League"];
+
+test("đường dẫn bỏ dấu, kể cả chữ đ", () => {
+  assert.equal(slugify("Đội bóng Bồ Đào Nha – 2026/27!"), "doi-bong-bo-dao-nha-2026-27");
+});
+
+test("các đoạn cách nhau một dòng trống; phần trống bị bỏ", () => {
+  const body = bodyOf({ ...good(), sections: [{ layer: "data", heading: "A", text: "Một\nhai.\n\nBa." }, { layer: "model", heading: " ", text: " " }] });
+  assert.deepEqual(body.sections, [{ layer: "data", heading: "A", paragraphs: ["Một hai.", "Ba."] }]);
+});
+
+test("nguồn phải có tên và địa chỉ https", () => {
+  assert.deepEqual(sourcesOf("A | https://a.example/x\nB | http://b.example\nkhông có gạch"), { sources: [{ name: "A", url: "https://a.example/x" }], bad: ["B | http://b.example", "không có gạch"] });
+});
+
+test("bài đủ trường và mọi con số có trong bảng dữ kiện thì không còn lỗi chặn", () => {
+  assert.deepEqual(checkDraft(good(), names, []).errors, []);
+});
+
+test("con số không có trong bảng dữ kiện thì chặn đăng", () => {
+  const d = good();
+  d.sections[0]!.text += "\n\nĐội ghi 37 bàn.";
+  assert.deepEqual(checkDraft(d, names, []).errors.map((e) => e.message), ['Con số "37" chưa có trong bảng dữ kiện.']);
+});
+
+test("từ cấm, thiếu nguồn, trùng bài cũ đều chặn; tên lạ chỉ nhắc", () => {
+  const d = { ...good(), sources: "", answer_box: "Arsenal chắc thắng với 42 điểm sau 18 vòng, hơn đội xếp sau 5 điểm." };
+  const r = checkDraft(d, [], [`${d.title}\n${long}`]);
+  const messages = r.errors.map((e) => e.message).join(" ");
+  assert.match(messages, /chắc thắng/);
+  assert.match(messages, /ít nhất một nguồn/);
+  assert.match(messages, /trùng/);
+  assert.ok(r.warnings.some((w) => w.message.includes("Arsenal")));
+  assert.ok(!r.errors.some((e) => e.message.includes("Tên riêng")));
+});
+
+test("từ huyền học ngoài phần Huyền học thì chặn; trong phần đó thì được", () => {
+  const bad = good();
+  bad.sections[0]!.text += "\n\nTheo thần số thì khác.";
+  assert.ok(checkDraft(bad, names, []).errors.some((e) => e.message.includes("Huyền học")));
+  const ok = good();
+  ok.sections.push({ layer: "mystic", heading: "Cho vui", text: "Theo thần số thì khác." });
+  assert.deepEqual(checkDraft(ok, names, []).errors, []);
+});
+
+test("lưu rồi đọc lại ra đúng bản nháp", () => {
+  const d = good();
+  const p = toPayload(d, { errors: [], warnings: [] });
+  const back = fromRow({ ...p, id: 7, translation_group: "g", author_id: 1 });
+  assert.deepEqual({ ...back, id: null, translation_group: null }, { ...d, sections: [{ layer: "data", heading: "Bảng xếp hạng", text: bodyOf(d).sections[0]!.paragraphs.join("\n\n") }] });
+});
+
+test("nút chuyển trạng thái theo vai trò", () => {
+  assert.deepEqual(nextSteps("draft", "writer", true).map((s) => s.to), ["submitted"]);
+  assert.deepEqual(nextSteps("draft", "writer", false), []);
+  assert.deepEqual(nextSteps("submitted", "writer", true), []);
+  assert.deepEqual(nextSteps("submitted", "editor", true).map((s) => s.to), ["changes_requested"]);
+  assert.deepEqual(nextSteps("submitted", "editor", false).map((s) => s.to), ["approved", "changes_requested"]);
+  assert.deepEqual(nextSteps("submitted", "owner", true).map((s) => s.to), ["approved", "changes_requested"]);
+  assert.deepEqual(nextSteps("approved", "owner", true).map((s) => s.to), ["published", "changes_requested"]);
+  assert.deepEqual(nextSteps("published", "data", false), []);
+});
