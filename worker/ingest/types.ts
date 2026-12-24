@@ -55,6 +55,6 @@ export type NormalizedScorer = { player_key: string; team_key: string; played: n
 
 export type NormalizedSquad = {
   /** `code`: mã ba chữ của đội (ARS), nếu nguồn có. */
-  team: ProviderRef & { short_name: string | null; code?: string | null };
+  team: ProviderRef & { short_name: string | null; code?: string | null; /** Đường dẫn huy hiệu do nguồn cấp, nếu có. */ crest?: string | null };
   players: { key: string; name: string; position: "goalkeeper" | "defender" | "midfielder" | "forward" | null; born: string | null; nationality: string | null }[];
 };

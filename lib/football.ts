@@ -25,7 +25,7 @@ export type SquadPlayer = { slug: string; name: string; born: string | null; min
 export type League = { key: LeagueKey; season_id: number; season: string; teams: Team[]; matches: Match[]; attribution: string; tiebreakers: Tiebreaker[] | null; /** Các nhóm hạng theo điều lệ (vô địch, top 4, xuống hạng); rỗng khi mùa chưa có điều lệ. */ zones: { key: string; from: number; to: number }[]; /** Suất Europa League, Conference League theo bảng phân suất của UEFA; rỗng khi chưa khai báo. */ europe: EuropePlace[]; conference_by_league_cup: boolean };
 export type PlayerRow = SquadPlayer & { born_source: string | null; team: Team | null; attribution: string };
 
-type TeamCols = { id: number; slug_en: string; name_en: string; short_name: string | null; code?: string | null; founded_on: string | null; venue: { name: string; capacity: number | null } | null };
+type TeamCols = { id: number; slug_en: string; name_en: string; short_name: string | null; code?: string | null; crest_url?: string | null; founded_on: string | null; venue: { name: string; capacity: number | null } | null };
 
 /** Đọc một giải theo `competitions.slug_en`. `rules` trả nguyên để nơi gọi đọc phần riêng của mình. */
 const loadCompetition = cache(async (key: string): Promise<(Omit<League, "key"> & { rules: unknown }) | null> => {
@@ -50,8 +50,9 @@ const loadCompetition = cache(async (key: string): Promise<(Omit<League, "key"> 
   if (ids.length === 0) return null;
   const teamCols = "id,slug_en,name_en,short_name,founded_on,venue:venues(name,capacity)";
   const readTeams = (c: string) => client.from("teams").select(c).in("id", ids).order("name_en").overrideTypes<TeamCols[], { merge: false }>();
-  let teams = await readTeams(`${teamCols},code`);
-  // Trước migration 0024 chưa có cột mã đội.
+  let teams = await readTeams(`${teamCols},code,crest_url`);
+  // Trước migration 0034 chưa có cột huy hiệu; trước 0024 chưa có cột mã đội.
+  if (teams.error?.code === "42703") teams = await readTeams(`${teamCols},code`);
   if (teams.error?.code === "42703") teams = await readTeams(teamCols);
   if (teams.error) fail("đội bóng", teams.error.message);
   const order = (season.data.rules as { tiebreakers?: unknown } | null)?.tiebreakers;
@@ -66,7 +67,7 @@ const loadCompetition = cache(async (key: string): Promise<(Omit<League, "key"> 
     conference_by_league_cup: conferenceByLeagueCup(season.data.rules),
     season_id: Number(season.data.id),
     season: String(season.data.label),
-    teams: teams.data.map((t) => ({ id: Number(t.id), slug: String(t.slug_en), name: String(t.name_en), short_name: String(t.short_name ?? t.name_en), code: t.code ?? null, founded: t.founded_on ? Number(String(t.founded_on).slice(0, 4)) : null, venue: t.venue ? { name: String(t.venue.name), capacity: t.venue.capacity } : null })),
+    teams: teams.data.map((t) => ({ id: Number(t.id), slug: String(t.slug_en), name: String(t.name_en), short_name: String(t.short_name ?? t.name_en), code: t.code ?? null, crest: t.crest_url ?? null, founded: t.founded_on ? Number(String(t.founded_on).slice(0, 4)) : null, venue: t.venue ? { name: String(t.venue.name), capacity: t.venue.capacity } : null })),
     matches,
     attribution: String(source.data.attribution),
   };

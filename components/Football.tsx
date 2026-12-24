@@ -213,10 +213,10 @@ function Matches({ title, matches, league, locale, teamId }: { title: string; ma
   const name = (id: number, align: string): ReactNode => {
     const team = league.teams.find((t) => t.id === id)!;
     return id === teamId ? (
-      <span className={`inline-flex items-center gap-1.5 font-bold ${align}`}>{crest(team.code, "sm")}{team.short_name}</span>
+      <span className={`inline-flex items-center gap-1.5 font-bold ${align}`}>{crest(team, "sm")}{team.short_name}</span>
     ) : (
       <Link href={teamPath(locale, team.slug)} className={`inline-flex items-center gap-1.5 hover:underline ${align}`}>
-        {crest(team.code, "sm")}{team.short_name}
+        {crest(team, "sm")}{team.short_name}
       </Link>
     );
   };

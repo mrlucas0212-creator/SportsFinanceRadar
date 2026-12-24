@@ -81,7 +81,7 @@ export async function EuropeIndexView({ locale }: { locale: Locale }) {
   const club = (id: number, short = false) => {
     const t = teams.get(id)!;
     const label = short ? t.short_name : t.name;
-    const mark = <>{crest(t.code, "sm")}{label}</>;
+    const mark = <>{crest(t, "sm")}{label}</>;
     return rows.find((r) => r.team_id === id)?.league ? <Link href={teamPath(locale, t.slug)} className="inline-flex items-center gap-1.5 hover:underline">{mark}</Link> : <span className="inline-flex items-center gap-1.5">{mark}</span>;
   };
   const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : "0");

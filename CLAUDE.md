@@ -23,7 +23,7 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 - Người chưa đủ 18 tuổi: chỉ hiện tuổi, không ngày sinh, không lớp huyền học (`find()` trong `components/Athletes.tsx`). Giữ luật này ở mọi nơi dùng ngày sinh
 - Trang vận động viên ở `van-dong-vien` và `athletes` (`components/Athletes.tsx`, chữ ở `lib/athlete-text.ts`): lớp Số liệu và lớp Huyền học luôn tách nhãn; huyền học chỉ nói tập quán, không mô tả con người thật và không đoán phong độ
 - `worker/ingest/`: kiểu chuẩn hoá, giới hạn tốc độ, bộ chuyển đổi API-Football. Mọi lời gọi tới nhà cung cấp, kể cả gọi thử, phải đi qua bộ giới hạn; không gọi bằng `curl`
-- `worker/ingest/football-data-org/`: lịch, kết quả và đội hình kèm ngày sinh của 12 giải (gói miễn phí). Bắt buộc ghi nguồn; không dùng huy hiệu đội; chưa được duyệt hiển thị thì chỉ nạp, không hiện
+- `worker/ingest/football-data-org/`: lịch, kết quả và đội hình kèm ngày sinh của 12 giải (gói miễn phí). Bắt buộc ghi nguồn; huy hiệu đội: anh Lucas đã xin phép (24/12/2026), chỉ trỏ tới ảnh trên `crests.football-data.org` qua `components/Crest.tsx`, không sao ảnh về kho hay máy chủ; chưa được duyệt hiển thị thì chỉ nạp, không hiện
 - `worker/ingest/official/`: nguồn tài chính chính thức, đọc không cần khoá (ECB, Fed New York, BLS, World Bank)
 - `worker/jobs/`: việc chạy theo lịch. `npm run ingest:finance` nạp số tài chính, GitHub Actions gọi mỗi ngày (`nap-so-tai-chinh.yml`), khoá nằm trong secrets của repo
 - `npm run ingest:football` nạp lịch, kết quả (mỗi 3 giờ) và đội hình (mỗi ngày) qua `nap-bong-da.yml`; cần secret `FOOTBALL_DATA_ORG_KEY`. Đội và cầu thủ mới chỉ được tạo bởi nguồn ưu tiên số một của giải (`ingest_squad()`)
