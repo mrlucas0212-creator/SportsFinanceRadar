@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Barlow, Be_Vietnam_Pro, Newsreader, Space_Grotesk } from "next/font/google";
 import Link from "next/link";
+import { feedPath } from "@/lib/feed";
 import type { ReactNode } from "react";
 import { athletePath, athleteText } from "@/lib/athlete-text";
 import { fanPath, fanText } from "@/lib/fan-text";
@@ -186,14 +187,10 @@ export default async function RootLayout({ children, params }: Props) {
               </Link>
             </span>
           ))}
-          {locale === "vi" && (
-            <>
-              {" · "}
-              <a href="/rss.xml" className="hover:underline">
-                RSS
-              </a>
-            </>
-          )}
+          {" · "}
+          <a href={feedPath(locale)} className="hover:underline">
+            RSS
+          </a>
         </footer>
         <BottomNav items={bottom} label={nav.label} />
       </body>

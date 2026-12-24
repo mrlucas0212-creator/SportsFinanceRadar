@@ -4,5 +4,5 @@ import { SITE_URL } from "@/lib/site";
 
 export default function robots(): MetadataRoute.Robots {
   if (!isIndexable) return { rules: { userAgent: "*", disallow: "/" } };
-  return { rules: { userAgent: "*", allow: "/", disallow: "/vi/quan-tri" }, sitemap: `${SITE_URL}/sitemap.xml` };
+  return { rules: { userAgent: "*", allow: "/", disallow: "/vi/quan-tri" }, sitemap: [`${SITE_URL}/sitemap.xml`, `${SITE_URL}/news-sitemap.xml`] };
 }

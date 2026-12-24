@@ -14,6 +14,7 @@ import { jsonLd } from "@/lib/text";
 import { ArticleList } from "@/components/Articles";
 import { ARTICLE_TEXT, articlePath } from "@/lib/article-view";
 import { getArticles } from "@/lib/articles";
+import { feedPath } from "@/lib/feed";
 
 export const revalidate = 300;
 type Props = { params: Promise<{ locale: string }> };
@@ -28,7 +29,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   return {
     alternates: {
       ...localizedAlternates(locale),
-      ...(locale === "vi" && { types: { "application/rss+xml": "/rss.xml" } }),
+      types: { "application/rss+xml": feedPath(locale) },
     },
   };
 }
