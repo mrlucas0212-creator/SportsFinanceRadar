@@ -11,7 +11,7 @@ const number = (n: number, locale: Locale) => n.toLocaleString(locale === "vi" ?
 const day = (iso: string, locale: Locale) => new Intl.DateTimeFormat(locale === "vi" ? "vi-VN" : "en-GB", { timeZone: "UTC", day: "numeric", month: locale === "vi" ? "numeric" : "short" }).format(new Date(iso));
 const pct = (p: number) => (p < 0.01 ? "" : `${Math.round(p * 100)}`);
 
-/** Ba khối tự tính của trang giải: mốc điểm cuối mùa, phân bố thứ hạng, và đội nào đang lên hay xuống theo Lucas Index. */
+/** Ba khối tự tính của trang giải: mốc điểm cuối mùa, phân bố thứ hạng, và đội nào đang lên hay xuống theo Radar Index. */
 export async function SeasonOutlook({ league, locale }: { league: League; locale: Locale }) {
   const text = summaryText(locale);
   const [summary, ratings] = await Promise.all([getSeasonSummary(league.season_id), getRatings(league.teams.map((t) => t.id), ratingsSince(league))]);
@@ -212,7 +212,7 @@ export async function TeamProfile({ league, teamId, locale }: { league: League; 
   );
 }
 
-/** Lucas Index của một đội theo thời gian. Cần ít nhất ba mốc mới vẽ. */
+/** Radar Index của một đội theo thời gian. Cần ít nhất ba mốc mới vẽ. */
 export async function TeamIndex({ league, teamId, locale }: { league: League; teamId: number; locale: Locale }) {
   const text = summaryText(locale);
   const history = await getRatings([teamId]);
@@ -221,8 +221,8 @@ export async function TeamIndex({ league, teamId, locale }: { league: League; te
   if (!last || series.length < 3) return null;
   const first = history[0]!;
   return (
-    <section aria-labelledby="lucas-index" className="mt-12">
-      <h2 id="lucas-index" className="text-xl font-bold">
+    <section aria-labelledby="radar-index" className="mt-12">
+      <h2 id="radar-index" className="text-xl font-bold">
         {text.indexTitle}
       </h2>
       <p className="mt-2 max-w-3xl">

@@ -48,7 +48,7 @@ export function outcomeFrequencies(matches: Pick<RatedMatch, "home_score" | "awa
 }
 
 /**
- * Lucas Index của mọi đội sau một chuỗi mùa, cũ trước mới sau. Đội mới lên hạng bắt đầu ở mức trung bình của các đội vừa rời giải.
+ * Radar Index của mọi đội sau một chuỗi mùa, cũ trước mới sau. Đội mới lên hạng bắt đầu ở mức trung bình của các đội vừa rời giải.
  * Số bàn trung bình và tần suất kết quả tính từ chính các trận đưa vào, không phải tham số.
  */
 export function rateSeasons(seasons: SeasonHistory[], params: MatchModelParams): Strength {
@@ -75,7 +75,7 @@ export function rateSeasons(seasons: SeasonHistory[], params: MatchModelParams):
 }
 
 /**
- * Lucas Index cho một giải cúp liên giải (Champions League): mọi trận của các giải quốc nội và của cúp đi chung một bảng điểm, theo thứ tự thời gian.
+ * Radar Index cho một giải cúp liên giải (Champions League): mọi trận của các giải quốc nội và của cúp đi chung một bảng điểm, theo thứ tự thời gian.
  * Trận cúp là cầu nối giữa các giải, nên không cần tham số "sức mạnh giải": mọi đội bắt đầu ở `mean`.
  * Số bàn trung bình và tần suất kết quả chỉ tính từ các trận cúp, vì sân nhà ở cúp khác ở giải.
  * `newcomers`: đội dự cúp mùa này; đội nào chưa đá trận nào trong lịch sử thì nhận `mean` với độ bất định tối đa, tính tại `as_of`.

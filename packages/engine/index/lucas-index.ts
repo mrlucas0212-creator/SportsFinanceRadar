@@ -56,7 +56,7 @@ function marginWeight(goalDiff: number, winnerGap: number): number {
 }
 
 /**
- * Cập nhật Lucas Index qua một chuỗi trận: Elo có độ bất định (theo công thức Glicko), hiệu số bàn và sân nhà.
+ * Cập nhật Radar Index qua một chuỗi trận: Elo có độ bất định (theo công thức Glicko), hiệu số bàn và sân nhà.
  * Tham số do nơi gọi đưa vào. Đội chưa có điểm bắt đầu ở `mean` với `initial_sd`.
  */
 export function updateRatings(

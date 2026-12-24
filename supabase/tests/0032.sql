@@ -1,4 +1,4 @@
--- Lucas Index chung. Đội và con số là giả. Chạy trong một giao dịch rồi hoàn tác.
+-- Radar Index chung. Đội và con số là giả. Chạy trong một giao dịch rồi hoàn tác.
 begin;
 do $$
 declare
