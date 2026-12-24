@@ -87,7 +87,7 @@ export function HomeBoard({ groups, today, locale }: { groups: BoardGroup[]; tod
       {shown.map((g) => (
         <div key={g.key}>
           <h3 className="flex items-center gap-2 border-b border-neutral-200 bg-neutral-50 px-4 py-2.5 font-bold">
-            {crest({ crest: g.emblem }, "md")}
+            {crest({ crest: g.emblem }, "md", true)}
             <Link href={g.href} className="hover:underline">{g.name}</Link>
             <span className="ml-auto text-xs font-normal text-neutral-600">{text.count(g.matches.length)}</span>
           </h3>

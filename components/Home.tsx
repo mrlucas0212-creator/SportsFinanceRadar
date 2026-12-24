@@ -49,7 +49,7 @@ export async function Home({ locale }: { locale: Locale }) {
   const item = (href: string, emblem: string, name: string) => (
     <li key={href}>
       <Link href={href} className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-semibold hover:bg-neutral-100">
-        {crest({ crest: emblem }, "md")}
+        {crest({ crest: emblem }, "md", true)}
         {name}
       </Link>
     </li>
