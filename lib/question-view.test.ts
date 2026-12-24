@@ -17,6 +17,8 @@ test("xếp theo xác suất, thay đổi dưới 3 điểm không tính là tha
   assert.deepEqual(list.map((l) => l.team_id), [1, 2, 3, 4]);
   assert.equal(list[3]!.change, null, "đội chưa có ở lần cũ");
   assert.deepEqual(movers(list).map((m) => [m.team_id, signedPoints(m.change)]), [[1, "+8"], [3, "−6"]]);
+  assert.deepEqual(movers(list, 3, 400).map((m) => m.team_id), [], "400 lần mô phỏng: 8 điểm vẫn nằm trong nhiễu");
+  assert.deepEqual(movers(list, 3, 800).map((m) => m.team_id), [1], "800 lần: chỉ thay đổi lớn hơn vượt ngưỡng");
   assert.deepEqual(lines(new Map([[1, 1]]), null), [{ team_id: 1, p: 1, change: null }]);
 });
 

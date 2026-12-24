@@ -3,7 +3,8 @@ import { cache } from "react";
 import type { Article, ArticleLinks, ArticleSummary, Author, NewsItem } from "./article-view";
 import { db, fail } from "./db";
 import type { Locale } from "./i18n";
-import { getMatchFaces } from "./match-faces";
+import { getMatchBlock, getMatchFaces } from "./match-faces";
+import { remember } from "./remember";
 
 /** Bài đã đăng, đọc bằng quyền của người đọc ẩn danh: RLS chỉ trả bài đã đăng và đã tới giờ. */
 const SUMMARY = "lang,kind,slug,title,summary,published_at,updated_at,noindex,author:authors!inner(slug,name,bio_vi,bio_en)";
@@ -17,6 +18,14 @@ export const getArticles = cache(async (locale: Locale, limit = 30, author?: str
   return data.map(({ competition, match_id, ...a }) => ({ ...a, match_id: match_id === null ? null : Number(match_id), league: competition?.slug_en ?? null }));
 });
 
+/** Bản ngôn ngữ kia của bài, nhớ một phút: chỉ đổi khi bản đó được đăng hay gỡ, nên liên kết đổi ngôn ngữ có thể chậm tối đa một phút. */
+const twinSlug = remember(60_000, async (key: string): Promise<string | null> => {
+  const [group, locale] = key.split("|") as [string, string];
+  const { data, error } = await db!.from("articles").select("slug").eq("translation_group", group).neq("lang", locale).eq("status", "published").maybeSingle();
+  if (error) fail("bản ngôn ngữ kia của bài", error.message);
+  return data?.slug ?? null;
+});
+
 export const getArticle = cache(async (locale: Locale, slug: string): Promise<Article | null> => {
   if (!db) return null;
   type Row = Omit<Article, "twin_slug" | "links"> & { translation_group: string; competition: ArticleLinks["competition"]; team: ArticleLinks["team"]; match_id: number | null };
@@ -25,15 +34,16 @@ export const getArticle = cache(async (locale: Locale, slug: string): Promise<Ar
   if (!data) return null;
   // Hai lượt hỏi đi cùng lúc; trận đọc qua `getMatchFaces` để khối số liệu trong bài dùng lại, không hỏi lần hai.
   const [twin, { faces }] = await Promise.all([
-    db.from("articles").select("slug").eq("translation_group", data.translation_group).neq("lang", locale).eq("status", "published").maybeSingle(),
+    twinSlug(`${data.translation_group}|${locale}`),
     getMatchFaces([data.match_id === null ? null : Number(data.match_id)]),
+    // Làm nóng khối số liệu của bài ngay ở chặng này, để lúc vẽ không phải thêm một chặng hỏi nữa.
+    data.match_id === null ? null : getMatchBlock(String(data.match_id)),
   ]);
-  if (twin.error) fail("bản ngôn ngữ kia của bài", twin.error.message);
   const face = data.match_id === null ? undefined : faces.get(Number(data.match_id));
   const match: ArticleLinks["match"] = face ? { id: face.match.id, slug_vi: face.match.slug_vi, slug_en: face.match.slug_en, home: face.home.short_name, away: face.away.short_name } : null;
   const { competition, team, match_id: _match, ...rest } = data;
   void _match;
-  return { ...rest, links: { competition, team, match }, twin_slug: twin.data?.slug ?? null };
+  return { ...rest, links: { competition, team, match }, twin_slug: twin };
 });
 
 export const getAuthor = cache(async (slug: string): Promise<Author | null> => {

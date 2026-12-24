@@ -32,11 +32,16 @@ export function lines(now: Map<number, number>, before: Map<number, number> | nu
   return [...now].map(([team_id, p]) => ({ team_id, p, change: before?.has(team_id) ? p - before.get(team_id)! : null })).sort((a, b) => b.p - a.p || a.team_id - b.team_id);
 }
 
-/** Dưới ba điểm phần trăm thì coi là nhiễu của mô phỏng, không gọi là thay đổi. */
+/** Dưới ba điểm phần trăm thì người đọc không thấy khác, không gọi là thay đổi. */
 export const MOVE_FLOOR = 0.03;
+/**
+ * Sai số chuẩn của hiệu hai xác suất, mỗi cái đếm từ `iterations` lần mô phỏng độc lập. Thay đổi phải vượt ba lần sai số này:
+ * mỗi trang có vài chục đội, nếu chỉ đòi hai lần thì tuần nào cũng có đội "đổi" chỉ vì ngẫu nhiên.
+ */
+export const noise = (p: number, before: number, iterations: number) => Math.sqrt((p * (1 - p) + before * (1 - before)) / iterations);
 export type Mover = Line & { change: number };
-export const movers = (list: Line[], limit = 3): Mover[] =>
-  list.filter((l): l is Mover => l.change !== null && Math.abs(l.change) >= MOVE_FLOOR).sort((a, b) => Math.abs(b.change) - Math.abs(a.change) || a.team_id - b.team_id).slice(0, limit);
+export const movers = (list: Line[], limit = 3, iterations = 10_000): Mover[] =>
+  list.filter((l): l is Mover => l.change !== null && Math.abs(l.change) >= Math.max(MOVE_FLOOR, 3 * noise(l.p, l.p - l.change, iterations))).sort((a, b) => Math.abs(b.change) - Math.abs(a.change) || a.team_id - b.team_id).slice(0, limit);
 
 /** Trận đã xong của một đội, bóng lăn trong khoảng (from, to]. */
 export const playedBetween = (matches: Match[], teamId: number, from: string, to: string) =>
