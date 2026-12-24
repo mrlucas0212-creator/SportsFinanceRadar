@@ -26,18 +26,20 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function HomePage(props: Props) {
   const locale = await find(props);
+  const posts = locale === "vi" ? await getPosts() : [];
   return (
     <>
       <h1 className="mb-8 text-3xl font-bold">{t(locale).homeTitle}</h1>
-      <UpcomingCards locale={locale} />
       <MyTeamCard locale={locale} />
+      <UpcomingCards locale={locale} />
       <HomeIndicators locale={locale} />
-      {locale === "vi" && (
+      {/* Chưa có bài thì chưa hiện mục tin. */}
+      {posts.length > 0 && (
         <section aria-labelledby="tin">
           <h2 id="tin" className="mb-6 text-2xl font-bold">
             {t(locale).latest}
           </h2>
-          <PostList posts={await getPosts()} />
+          <PostList posts={posts} />
         </section>
       )}
     </>
