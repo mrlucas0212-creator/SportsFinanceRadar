@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Barlow, Be_Vietnam_Pro, Newsreader, Space_Grotesk } from "next/font/google";
 import Link from "next/link";
+import { StaleNotice } from "@/components/StaleNotice";
 import { feedPath } from "@/lib/feed";
 import type { ReactNode } from "react";
 import { athletePath, athleteText } from "@/lib/athlete-text";
@@ -164,6 +165,7 @@ export default async function RootLayout({ children, params }: Props) {
             </nav>
           )}
         </header>
+        <StaleNotice builtAt={process.env.NEXT_PUBLIC_BUILT_AT ?? ""} locale={locale} />
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
         <footer className="border-t border-neutral-200 px-4 pb-24 pt-6 text-center text-sm text-neutral-600 md:pb-6">
           {SITE_NAME}
