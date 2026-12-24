@@ -36,6 +36,7 @@ import { matchPath } from "@/lib/match-view";
 import { parseDate } from "@/packages/mystic/sports/athletes";
 import { ageOn, vietnamToday } from "@/packages/mystic/sports/day-reading";
 import { ArticlesAbout } from "@/components/Articles";
+import { currentRuns, runText } from "@/lib/streaks";
 
 const SHOWN = 10;
 const RESULT_STYLE: Record<Result, string> = { win: "bg-green-700 text-white", draw: "bg-neutral-200 text-neutral-900", loss: "bg-red-700 text-white" };
@@ -308,6 +309,8 @@ export async function TeamView({ locale, slug }: { locale: Locale; slug: string 
     scorer: topScorer ? { name: topScorer.name, goals: topScorer.goals, team_goals: goalsByTeam(league.matches).get(team.id) ?? 0 } : null,
     next: next && rival ? { opponent: rival.short_name, opponent_rank: table.find((r) => r.team_id === rival.id)!.rank, at_home: next.home_team_id === team.id } : null,
   });
+  // Chuỗi trận đang diễn ra (thắng liền, bất bại, sạch lưới…) nối vào cuối đoạn tóm tắt.
+  if (story.length > 0) story.push(...runText(locale, team.short_name, currentRuns(league.matches, team.id)));
   const ld = teamLd({ name: SITE_NAME, url: SITE_URL }, {
     name: team.name, path: teamPath(locale, team.slug), crest: team.crest, venue: team.venue?.name,
     league: { name: nameOf(league, locale), path: leaguePath(locale, league.key) }, home: { name: SEARCH_TEXT[locale].nav.home, path: `/${locale}` },
