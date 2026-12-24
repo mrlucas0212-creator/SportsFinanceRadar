@@ -127,7 +127,10 @@ const isIso = (s: string) => /^\d{4}-\d{2}-\d{2}(T|$)/.test(s);
 
 function leafForms(leaf: string | number, path: string[]): string[] {
   if (typeof leaf === "number") return numericForms(leaf, path);
-  return isIso(leaf) ? momentForms(leaf) : numberTokens(leaf);
+  if (isIso(leaf)) return momentForms(leaf);
+  // Người viết gõ tay "26/12" hay "19:30" vào bảng dữ kiện: nhận đúng ngày giờ đó, không biến thành hai con số rời.
+  const { rest, moments } = extractMoments(leaf);
+  return [...moments, ...numberTokens(rest)];
 }
 
 function lookup(facts: Json, path: string): string | number | undefined {
