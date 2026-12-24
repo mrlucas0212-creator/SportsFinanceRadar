@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bodyOf, checkDraft, emptyDraft, fromRow, nextSteps, slugify, sourcesOf, toPayload, type Draft } from "./article.ts";
+import { bodyOf, checkDraft, emptyDraft, fromRow, nextSteps, slugify, sourcesOf, toPayload, type Draft, matchLabel, twinDraft } from "./article.ts";
 
 const long = "Arsenal đứng đầu bảng sau mười tám vòng và giữ khoảng cách với nhóm bám đuổi. ".repeat(30);
 const good = (): Draft => ({
@@ -80,4 +80,23 @@ test("lỗi đăng nhập hiện bằng tiếng Việt; câu lạ và lỗi củ
   assert.match(errorText("Invalid TOTP code entered"), /Mã 6 số/);
   assert.match(errorText("TypeError: Failed to fetch"), /Không kết nối/);
   assert.equal(errorText("Bài chưa qua kiểm: còn lỗi phải sửa"), "Bài chưa qua kiểm: còn lỗi phải sửa");
+});
+
+test("bản ngôn ngữ kia: giữ nhóm dịch và các liên kết, đổi ngôn ngữ, không chép chữ", () => {
+  const twin = twinDraft({ ...emptyDraft(), id: 9, translation_group: "g-1", lang: "vi", kind: "preview", title: "Arsenal gặp Chelsea", slug: "arsenal-gap-chelsea", author_id: 2, team_id: 5, match_id: 77, competition_id: 1 });
+  assert.equal(twin.id, null);
+  assert.equal(twin.translation_group, "g-1");
+  assert.equal(twin.lang, "en");
+  assert.equal(twin.title, "");
+  assert.deepEqual([twin.kind, twin.author_id, twin.team_id, twin.match_id, twin.competition_id], ["preview", 2, 5, 77, 1]);
+});
+
+test("liên kết giải, đội, trận đi theo bài khi lưu và khi mở lại", () => {
+  const d = { ...emptyDraft(), team_id: 5, match_id: 77 };
+  const p = toPayload(d, { errors: [], warnings: [], checked_at: "x" } as never);
+  assert.deepEqual([p.competition_id, p.team_id, p.match_id], [null, 5, 77]);
+});
+
+test("nhãn trận: ngày theo giờ Việt Nam", () => {
+  assert.equal(matchLabel({ id: 1, kickoff_at: "2026-12-26T17:30:00Z", home: "Arsenal", away: "Chelsea" }), "27/12/2026 · Arsenal – Chelsea");
 });

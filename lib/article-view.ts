@@ -4,7 +4,9 @@ import type { ArticleBody, Layer } from "./article-check.ts";
 /** Trang bài viết công khai: đường dẫn, chữ, và dữ liệu có cấu trúc. Hàm thuần. */
 export type Author = { slug: string; name: string; bio_vi: string; bio_en: string };
 export type ArticleSummary = { lang: Locale; kind: Kind; slug: string; title: string; summary: string; published_at: string; updated_at: string; noindex: boolean; author: Author };
-export type Article = ArticleSummary & { body: ArticleBody; sources: { name: string; url: string }[]; seo_title: string; seo_description: string; /** Đường dẫn của bản viết bằng ngôn ngữ kia, nếu đã đăng. */ twin_slug: string | null };
+/** Bài gắn với giải, đội, trận nào (để dẫn về trang của chúng). */
+export type ArticleLinks = { competition: { slug_en: string; name_vi: string; name_en: string } | null; team: { slug_en: string; name_en: string } | null; match: { slug_vi: string; slug_en: string; home: string; away: string } | null };
+export type Article = ArticleSummary & { links: ArticleLinks } & { body: ArticleBody; sources: { name: string; url: string }[]; seo_title: string; seo_description: string; /** Đường dẫn của bản viết bằng ngôn ngữ kia, nếu đã đăng. */ twin_slug: string | null };
 export type Kind = "preview" | "recap" | "analysis" | "explainer" | "finance";
 
 const ROOT: Record<Locale, string> = { vi: "/vi/bai-viet", en: "/en/articles" };
@@ -44,6 +46,9 @@ export const ARTICLE_TEXT = {
     value: "Giá trị",
     faq: "Hỏi đáp",
     sources: "Nguồn",
+    related: "Liên quan",
+    about: (name: string) => `Bài viết về ${name}`,
+    aboutMatch: "Bài viết về trận này",
     home: "Trang chủ",
     articlesBy: (name: string) => `Bài của ${name}`,
     authorDescription: (name: string) => `Hồ sơ tác giả ${name} và các bài đã đăng trên Sports Finance Radar.`,
@@ -66,6 +71,9 @@ export const ARTICLE_TEXT = {
     value: "Value",
     faq: "Questions and answers",
     sources: "Sources",
+    related: "Related",
+    about: (name: string) => `Articles about ${name}`,
+    aboutMatch: "Articles about this match",
     home: "Home",
     articlesBy: (name: string) => `Articles by ${name}`,
     authorDescription: (name: string) => `Author profile of ${name} and their articles on Sports Finance Radar.`,

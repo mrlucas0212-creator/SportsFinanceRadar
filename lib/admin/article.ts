@@ -25,6 +25,10 @@ export type Draft = {
   seo_description: string;
   noindex: boolean;
   author_id: number | null;
+  /** Bài gắn với giải, đội, trận nào: để hiện bài ở trang của chúng. Để trống thì bài chỉ nằm ở danh sách bài. */
+  competition_id: number | null;
+  team_id: number | null;
+  match_id: number | null;
 };
 
 export const KINDS: Record<Kind, string> = { preview: "Nhận định trước trận", recap: "Tường thuật sau trận", analysis: "Phân tích", explainer: "Giải thích", finance: "Tài chính" };
@@ -33,7 +37,7 @@ export const STATUSES: Record<Status, string> = { draft: "Nháp", submitted: "Ch
 
 export const emptyDraft = (): Draft => ({
   id: null, translation_group: null, lang: "vi", kind: "analysis", slug: "", title: "", summary: "", answer_box: "",
-  sections: [{ layer: "data", heading: "", text: "" }], facts: [], faq: [], sources: "", seo_title: "", seo_description: "", noindex: false, author_id: null,
+  sections: [{ layer: "data", heading: "", text: "" }], facts: [], faq: [], sources: "", seo_title: "", seo_description: "", noindex: false, author_id: null, competition_id: null, team_id: null, match_id: null,
 });
 
 export const slugify = (s: string) =>
@@ -67,17 +71,17 @@ export function sourcesOf(text: string): { sources: Source[]; bad: string[] } {
 export function toPayload(d: Draft, report: Report) {
   return {
     translation_group: d.translation_group, lang: d.lang, kind: d.kind, slug: d.slug.trim(), title: d.title.trim(), summary: d.summary.trim(), body: bodyOf(d), sources: sourcesOf(d.sources).sources,
-    seo_title: d.seo_title.trim(), seo_description: d.seo_description.trim(), noindex: d.noindex, author_id: d.author_id, check_report: report,
+    seo_title: d.seo_title.trim(), seo_description: d.seo_description.trim(), noindex: d.noindex, author_id: d.author_id, competition_id: d.competition_id, team_id: d.team_id, match_id: d.match_id, check_report: report,
   };
 }
 
-type Row = { id: number; translation_group: string; lang: Lang; kind: Kind; slug: string; title: string; summary: string; body: ArticleBody; sources: Source[]; seo_title: string; seo_description: string; noindex: boolean; author_id: number };
+type Row = { id: number; translation_group: string; lang: Lang; kind: Kind; slug: string; title: string; summary: string; body: ArticleBody; sources: Source[]; seo_title: string; seo_description: string; noindex: boolean; author_id: number; competition_id?: number | null; team_id?: number | null; match_id?: number | null };
 export function fromRow(r: Row): Draft {
   return {
     id: r.id, translation_group: r.translation_group, lang: r.lang, kind: r.kind, slug: r.slug, title: r.title, summary: r.summary, answer_box: r.body.answer_box ?? "",
     sections: (r.body.sections ?? []).map((s) => ({ layer: s.layer, heading: s.heading, text: s.paragraphs.join("\n\n") })),
     facts: (r.body.key_numbers ?? []).map((k) => ({ label: k.label, value: k.value })), faq: r.body.faq ?? [],
-    sources: (r.sources ?? []).map((s) => `${s.name} | ${s.url}`).join("\n"), seo_title: r.seo_title, seo_description: r.seo_description, noindex: r.noindex, author_id: r.author_id,
+    sources: (r.sources ?? []).map((s) => `${s.name} | ${s.url}`).join("\n"), seo_title: r.seo_title, seo_description: r.seo_description, noindex: r.noindex, author_id: r.author_id, competition_id: r.competition_id ?? null, team_id: r.team_id ?? null, match_id: r.match_id ?? null,
   };
 }
 
@@ -161,4 +165,17 @@ const AUTH_ERRORS: [RegExp, string][] = [
 ];
 export function errorText(message: string): string {
   return AUTH_ERRORS.find(([pattern]) => pattern.test(message))?.[1] ?? message;
+}
+
+/** Bản nháp cho ngôn ngữ kia của một bài: cùng nhóm dịch, cùng loại, tác giả và các liên kết; chữ thì người viết tự viết, không dịch máy. */
+export function twinDraft(d: Draft): Draft {
+  return { ...emptyDraft(), translation_group: d.translation_group, lang: d.lang === "vi" ? "en" : "vi", kind: d.kind, author_id: d.author_id, competition_id: d.competition_id, team_id: d.team_id, match_id: d.match_id, sources: d.sources, noindex: d.noindex };
+}
+
+export type MatchOption = { id: number; kickoff_at: string; home: string; away: string };
+/** Nhãn một trận trong ô chọn: ngày theo giờ Việt Nam rồi hai đội. */
+export const matchLabel = (m: MatchOption) => `${new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(m.kickoff_at))} · ${m.home} – ${m.away}`;
+/** Khoảng tìm trận để gắn bài: 30 ngày trước và sau hôm nay. */
+export function matchWindow(now = new Date(), days = 30): { from: string; to: string } {
+  return { from: new Date(now.getTime() - days * 86_400_000).toISOString(), to: new Date(now.getTime() + days * 86_400_000).toISOString() };
 }
