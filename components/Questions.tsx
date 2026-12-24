@@ -48,7 +48,7 @@ function Change({ change, locale, days }: { change: number | null; locale: Local
 type MoverItem = { question: Question; league: League; mover: Mover; days: number };
 const span = (board: Board) => (board.before ? daysBetween(board.before, board.as_of) : 7);
 const allMovers = (entries: Entry[], limit: number): MoverItem[] =>
-  entries.flatMap((e) => movers(e.list, 20).map((mover) => ({ question: e.question, league: e.league, mover, days: span(e.board) })))
+  entries.flatMap((e) => movers(e.list, 20, e.board.iterations).map((mover) => ({ question: e.question, league: e.league, mover, days: span(e.board) })))
     .sort((a, b) => Math.abs(b.mover.change) - Math.abs(a.mover.change)).slice(0, limit);
 
 function MoverList({ items, locale, columns = "" }: { items: MoverItem[]; locale: Locale; columns?: string }) {
@@ -207,7 +207,7 @@ export async function QuestionPage({ locale, slug }: { locale: Locale; slug: str
   const name = (id: number) => team(id)?.short_name ?? "";
   const race = buildRace(await getSeasonTrend(league.season_id, question.kind, list.slice(0, 5).map((l) => l.team_id)), new Map(league.teams.map((x) => [x.id, x.short_name])));
   const played = (id: number) => (board.before ? playedBetween(league.matches, id, board.before, board.as_of).map((m) => resultLine(locale, id, m, name)) : []);
-  const moved = movers(list, 4);
+  const moved = movers(list, 4, board.iterations);
   const days = span(board);
   const leagueName = leagueInfo(league.key).name[locale];
   const crumbs = [{ name: SEARCH_TEXT[locale].nav.home, path: `/${locale}` }, { name: text.title, path: questionPath(locale) }, { name: question.title[locale], path: questionPath(locale, question) }];
