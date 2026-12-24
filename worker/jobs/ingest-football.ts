@@ -41,6 +41,8 @@ export type FootballStore = JobStore & {
   ingestSquad(source: string, seasonKey: string, squad: SquadRow): Promise<{ queued: boolean; added: number; changed: number; left: number; skipped: number }>;
   /** Ghi mã ba chữ của đội. null: cơ sở dữ liệu chưa có migration 0024. */
   ingestTeamCode?(source: string, teamKey: string, code: string): Promise<string | null>;
+  /** Ghi đường dẫn huy hiệu của đội. null: cơ sở dữ liệu chưa có migration 0034. */
+  ingestTeamCrest?(source: string, teamKey: string, url: string): Promise<string | null>;
   ingestMatches(source: string, rows: NormalizedMatch[]): Promise<{ queued: number; changed: number }>;
 };
 
@@ -112,11 +114,13 @@ export async function ingestFootball(deps: FootballDeps): Promise<{ failures: st
         if (got.data.length === 0) throw new Error("Nguồn không trả đội nào");
         const sum = { added: 0, changed: 0, left: 0, skipped: 0 };
         let codes = true;
+        let crests = true;
         for (const squad of got.data) {
           const r = await store.ingestSquad(provider.name, c.key, withSlugs(squad));
           for (const k of ["added", "changed", "left", "skipped"] as const) sum[k] += r[k];
           // Mã ba chữ chỉ để làm nhãn: chưa có migration thì thôi, không hỏi lại cho các đội sau.
           if (codes && squad.team.code && store.ingestTeamCode && (await store.ingestTeamCode(provider.name, squad.team.key, squad.team.code)) === null) codes = false;
+          if (crests && squad.team.crest && store.ingestTeamCrest && (await store.ingestTeamCrest(provider.name, squad.team.key, squad.team.crest)) === null) crests = false;
         }
         const records = sum.added + sum.changed + sum.left;
         if (records > 0) await keepRaw(job, got);
