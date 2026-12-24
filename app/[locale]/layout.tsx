@@ -25,6 +25,7 @@ import { BottomNav, type NavItem } from "@/components/BottomNav";
 import { LangLink } from "@/components/LangLink";
 import { searchPath, SEARCH_TEXT } from "@/lib/search";
 import { ARTICLE_TEXT, articlePath } from "@/lib/article-view";
+import { QUESTION_TEXT, questionPath } from "@/lib/question-view";
 import { remember } from "@/lib/remember";
 import { getArticles } from "@/lib/articles";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -137,6 +138,11 @@ export default async function RootLayout({ children, params }: Props) {
                   {c.name}
                 </Link>
               ))}
+              {facts.leagues.size > 0 && (
+                <Link href={questionPath(locale)} className="py-1 font-semibold hover:text-red-700">
+                  {QUESTION_TEXT[locale].nav}
+                </Link>
+              )}
               <Link href={financePath(locale)} className="py-1 font-semibold hover:text-red-700">
                 {text.finance.title}
               </Link>
