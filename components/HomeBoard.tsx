@@ -24,18 +24,19 @@ export function HomeBoard({ groups, today, locale }: { groups: BoardGroup[]; tod
   const shown = boardFor(groups, day, zone, filter);
   const clock = (m: BoardMatch) => new Intl.DateTimeFormat("en-GB", { timeZone: zone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(m.iso));
   const side = (t: BoardMatch["home"], end: boolean) => (
-    <span className={`flex min-w-0 items-center gap-2 ${end ? "flex-row-reverse text-right" : ""}`}>
+    <span className={`flex min-w-0 flex-col items-center gap-1 text-center sm:gap-2 ${end ? "sm:flex-row-reverse sm:text-right" : "sm:flex-row sm:text-left"}`}>
       {crest(t, "md")}
-      <span className="truncate font-semibold">{t.name}</span>
+      {/* Điện thoại: huy hiệu trên, tên dưới, để tên dài một từ (Wolverhampton) không bị cắt hay ngắt giữa chữ. */}
+      <span className="line-clamp-2 text-[13px] leading-tight font-semibold tracking-tight break-words sm:text-base sm:tracking-normal">{t.name}</span>
     </span>
   );
   const row = (m: BoardMatch) => {
     const pct = m.p?.map((x) => Math.round(x * 100)) as [number, number, number] | undefined;
     return (
       <>
-        <span className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+        <span className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-3">
           {side(m.home, true)}
-          <span className={`min-w-16 rounded-md border px-2 py-1 text-center font-display text-base font-semibold tabular-nums ${m.score ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-300"}`}>
+          <span className={`min-w-14 rounded-md border px-2 py-1 text-center font-display text-base font-semibold tabular-nums ${m.score ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-300"}`}>
             {m.score ? `${m.score[0]}–${m.score[1]}` : m.confirmed ? clock(m) : "—"}
           </span>
           {side(m.away, false)}
