@@ -33,7 +33,7 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 - `lib/posts.ts`, `lib/indicators.ts`: nơi duy nhất đọc Supabase (qua `lib/db.ts`); thiếu env thì trả dữ liệu mẫu có nhãn. `lib/indicator-view.ts`: phép tính và cách viết số, có test
 - `app/manifest.ts` + `public/icons/`: cho phép thêm trang vào màn hình chính. Không có service worker: không lưu ngoại tuyến, không thông báo
 - `lib/text.ts`: xử lý chữ thuần, có test
-- Bài gắn trận (`components/ArticleMatch.tsx`): ảnh bìa là thẻ chia sẻ của trận (cũng là `og:image` và `image` trong JSON-LD), kèm khối số liệu lấy từ bản dự đoán đã khoá. Không dùng ảnh chụp lấy trên mạng
+- Bài gắn trận (`components/ArticleMatch.tsx`): ảnh bìa là bản đồ tỉ số (`gridCard`; chưa vẽ được thì dùng thẻ trận), còn thẻ chia sẻ của trận là `og:image` và `image` trong JSON-LD, kèm khối số liệu lấy từ bản dự đoán đã khoá. Không dùng ảnh chụp lấy trên mạng
 - `supabase/migrations/`: mỗi `NNNN_ten.sql` có `NNNN_ten.down.sql`, kiểm bằng `supabase/tests/run.sh`
 
 ## Sổ cái và điểm chấm
