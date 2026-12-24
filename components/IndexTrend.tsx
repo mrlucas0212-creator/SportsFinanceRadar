@@ -9,7 +9,7 @@ type Series = { name: string; points: TrendPoint[] };
 export function IndexTrend({ home, away, kickoff, labels, locale }: { home: Series; away: Series; kickoff: number | null; labels: { title: string; kickoff: string; point: (name: string, day: string, value: string) => string }; locale: "vi" | "en" }) {
   const all = [...home.points, ...away.points];
   if (home.points.length < 2 || away.points.length < 2) return null;
-  const W = 640, H = 260, pad = { left: 46, right: 124, top: 22, bottom: 26 };
+  const W = 420, H = 250, pad = { left: 44, right: 106, top: 22, bottom: 26 };
   const t0 = Math.min(...all.map((p) => p.t)), t1 = Math.max(...all.map((p) => p.t));
   const lo = Math.min(...all.map((p) => p.rating)), hi = Math.max(...all.map((p) => p.rating));
   const step = hi - lo > 240 ? 100 : hi - lo > 100 ? 50 : 25;
@@ -25,7 +25,7 @@ export function IndexTrend({ home, away, kickoff, labels, locale }: { home: Seri
   if (Math.abs(ends[0]! - ends[1]!) < 30) { const mid = (ends[0]! + ends[1]!) / 2, up = ends[0]! <= ends[1]! ? 0 : 1; ends[up] = mid - 15; ends[1 - up] = mid + 15; }
   const styles = [{ stroke: "var(--c-accent)", dash: undefined }, { stroke: "var(--c-alert)", dash: "6 4" }] as const;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={labels.title} className="mt-3 w-full max-w-2xl text-neutral-600">
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={labels.title} className="mt-3 w-full max-w-lg text-neutral-600">
       {ticks.map((r) => (
         <g key={r}>
           <line x1={pad.left} x2={W - pad.right} y1={y(r)} y2={y(r)} stroke="var(--c-200)" strokeWidth="1" />

@@ -30,3 +30,10 @@ test("dữ liệu có cấu trúc: tác giả tập thể là tổ chức, có �
   assert.deepEqual(person.map((g) => g["@type"]), ["Article", "BreadcrumbList"]);
   assert.equal((person[0]!.author as { "@type": string })["@type"], "Person");
 });
+
+test("ảnh của bài vào dữ liệu có cấu trúc khi có, không có thì không ghi trường rỗng", () => {
+  const site = { name: "SFR", url: "https://example.test" };
+  const first = (image: string | null) => (articleLd(article, site, image)["@graph"][0] as { image?: string[] });
+  assert.deepEqual(first("/the/vi/tran-1-aaaaaaaa.png").image, ["https://example.test/the/vi/tran-1-aaaaaaaa.png"]);
+  assert.equal("image" in first(null), false);
+});

@@ -1,3 +1,5 @@
+import { ProbabilityBar } from "@/components/ProbabilityBar";
+import { ScenarioBars } from "@/components/ScenarioBars";
 import { scenarioRows, scenarios, SCENARIO_TITLE, scoreGrid } from "@/lib/score-grid";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -36,34 +38,6 @@ import { luckTable } from "@/lib/scoreboard-view";
 import { afterLine, aroundMatch, trendLine, trendSeries, TREND_TEXT, verdict } from "@/lib/index-trend";
 
 type Names = { home: string; away: string };
-const TONES = {
-  model: ["bg-neutral-900", "bg-neutral-300", "bg-red-700"],
-  mystic: ["bg-amber-700", "bg-amber-200", "bg-amber-950"],
-} as const;
-
-/** Thanh ba phần: chủ nhà, hoà, khách. Số nằm ngoài thanh để phần hẹp vẫn đọc được. */
-export function ProbabilityBar({ p, names, locale, tone = "model" }: { p: Shares; names: Names; locale: Locale; tone?: keyof typeof TONES }) {
-  const text = matchText(locale);
-  const shares = percents([p.p_home, p.p_draw, p.p_away]);
-  const labels = [names.home, text.draw, names.away];
-  return (
-    <div role="img" aria-label={text.barLabel(names, shares)}>
-      <div className="flex justify-between gap-2 text-sm" aria-hidden>
-        {labels.map((label, i) => (
-          <span key={i} className={i === 1 ? "text-center" : i === 2 ? "text-right" : ""}>
-            <span className="block text-neutral-600">{label}</span>
-            <span className="text-lg font-bold tabular-nums">{shares[i]}%</span>
-          </span>
-        ))}
-      </div>
-      <div className="mt-1 flex h-3 gap-0.5 overflow-hidden rounded" aria-hidden>
-        {shares.map((share, i) => (
-          <span key={i} className={TONES[tone][i]} style={{ width: `${share}%` }} />
-        ))}
-      </div>
-    </div>
-  );
-}
 
 async function find(locale: Locale, slug: string) {
   const leagues = await getLeagues();
@@ -630,17 +604,7 @@ function ScoreGridView({ forecast, names, locale }: { forecast: ModelPrediction;
       {lines.length > 0 && (
         <>
           <h4 className="mt-5 text-sm font-bold uppercase">{SCENARIO_TITLE[locale]}</h4>
-          <dl className="mt-2 max-w-md space-y-2.5">
-            {lines.map((row) => (
-              <div key={row.label}>
-                <div className="flex items-baseline justify-between gap-3">
-                  <dt>{row.label}</dt>
-                  <dd className="font-semibold tabular-nums">{Math.round(row.p * 100)}%</dd>
-                </div>
-                <div aria-hidden="true" className="mt-1 h-1.5 rounded-full bg-neutral-200"><div className="h-full rounded-full bg-accent" style={{ width: `${Math.round(row.p * 100)}%` }} /></div>
-              </div>
-            ))}
-          </dl>
+          <ScenarioBars rows={lines} />
         </>
       )}
     </div>
