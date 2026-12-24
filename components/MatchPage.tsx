@@ -1,4 +1,4 @@
-import { scoreGrid } from "@/lib/score-grid";
+import { scenarioRows, scenarios, SCENARIO_TITLE, scoreGrid } from "@/lib/score-grid";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -487,15 +487,16 @@ function Model({ forecast, names, locale, trust, track }: { forecast: ModelPredi
         <li>{text.reasonHistory(r.history.seasons, r.history.matches)}</li>
       </ul>
       <ScoreGridView forecast={forecast} names={names} locale={locale} />
-      {track && <p className="mt-4 max-w-3xl">{text.track(Math.round(track.from * 100), Math.round(track.to * 100), Math.round(track.hit_rate * 100), track.count)}</p>}
+      {(trust || track) && <h3 className="mt-8 font-bold">{text.trustTitle}</h3>}
       {trust && (
-        <p className="mt-4 max-w-3xl">
+        <p className="mt-2 max-w-3xl">
           {trust}{" "}
           <Link href={`${methodPath(locale)}#${methodText(locale).sections[2]!.id}`} className="underline">
             {methodText(locale).link}
           </Link>
         </p>
       )}
+      {track && <p className="mt-2 max-w-3xl">{text.track(Math.round(track.from * 100), Math.round(track.to * 100), Math.round(track.hit_rate * 100), track.count)}</p>}
       <Locked at={forecast.locked_at} hash={forecast.content_hash} locale={locale} />
     </>
   );
@@ -506,6 +507,9 @@ function ScoreGridView({ forecast, names, locale }: { forecast: ModelPrediction;
   const text = matchText(locale).grid;
   const grid = scoreGrid({ p_draw: forecast.p_draw, expected: forecast.reasons.expected_goals, scoreline: forecast.scoreline });
   if (!grid) return null;
+  // Kịch bản cộng trên bảng rộng hơn bảng vẽ ra, để phần "đội nào ghi trên 5 bàn" không bị bỏ sót.
+  const wide = scoreGrid({ p_draw: forecast.p_draw, expected: forecast.reasons.expected_goals, scoreline: forecast.scoreline }, 8);
+  const lines = wide ? scenarioRows(locale, scenarios(wide), names) : [];
   const top = grid.cells[grid.best.home]![grid.best.away]!;
   const pct = (v: number) => (v < 0.005 ? "<1" : String(Math.round(v * 100)));
   const goals = Array.from({ length: grid.max + 1 }, (_, i) => i);
@@ -548,6 +552,22 @@ function ScoreGridView({ forecast, names, locale }: { forecast: ModelPrediction;
         </table>
       </div>
       <p className="mt-3 max-w-3xl text-sm text-neutral-600">{text.note(grid.beyond < 0.005 ? (locale === "vi" ? "dưới 1%" : "under 1%") : `${Math.round(grid.beyond * 100)}%`)}</p>
+      {lines.length > 0 && (
+        <>
+          <h4 className="mt-5 text-sm font-bold uppercase">{SCENARIO_TITLE[locale]}</h4>
+          <dl className="mt-2 max-w-md space-y-2.5">
+            {lines.map((row) => (
+              <div key={row.label}>
+                <div className="flex items-baseline justify-between gap-3">
+                  <dt>{row.label}</dt>
+                  <dd className="font-semibold tabular-nums">{Math.round(row.p * 100)}%</dd>
+                </div>
+                <div aria-hidden="true" className="mt-1 h-1.5 rounded-full bg-neutral-200"><div className="h-full rounded-full bg-accent" style={{ width: `${Math.round(row.p * 100)}%` }} /></div>
+              </div>
+            ))}
+          </dl>
+        </>
+      )}
     </div>
   );
 }
