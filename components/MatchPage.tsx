@@ -26,6 +26,7 @@ import { social } from "@/lib/social";
 import { ShareButton } from "@/components/ShareButton";
 import { YourPick } from "@/components/YourPick";
 import { modelPick } from "@/lib/picks";
+import { ArticlesAbout } from "@/components/Articles";
 
 type Names = { home: string; away: string };
 const TONES = {
@@ -204,6 +205,7 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
         </div>
         <Meetings matches={meetings(prior, home.id, away.id)} teams={league.teams} locale={locale} />
         {past && <Past past={past} names={names} teams={league.teams} locale={locale} />}
+        <ArticlesAbout locale={locale} about={{ match_id: match.id }} />
       </Layer>
 
       <Layer id="mo-hinh" title={text.layers.model}>
