@@ -43,8 +43,8 @@ const MYSTIC_TERMS: Record<Lang, string[]> = {
 };
 
 const COMMON_NAMES: Record<Lang, string[]> = {
-  vi: ["Lucas", "Lucas Index", "Sports Finance Radar", "Sports", "Finance", "Radar", "SFR", "Index", "CLB", "HLV", "FC", "VAR"],
-  en: ["Lucas", "Lucas Index", "Sports Finance Radar", "Sports", "Finance", "Radar", "SFR", "Index", "FC", "VAR", "I", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+  vi: ["Lucas", "Lucas Index", "Sports Finance Radar", "Sports", "Finance", "Radar", "Index", "CLB", "HLV", "FC", "VAR"],
+  en: ["Lucas", "Lucas Index", "Sports Finance Radar", "Sports", "Finance", "Radar", "Index", "FC", "VAR", "I", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
 };
 
 const fold = (s: string) => s.normalize("NFC").toLowerCase().replace(/[’‘]/g, "'");
