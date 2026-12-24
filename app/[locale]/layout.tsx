@@ -14,7 +14,7 @@ import { INDEX_PATH } from "@/lib/index-view";
 import { getChampionsLeague, getLeagues } from "@/lib/football";
 import { social } from "@/lib/social";
 import { footballText } from "@/lib/football-text";
-import { leagueInfo, leaguePath } from "@/lib/leagues";
+import { isFeatured, leagueInfo, leaguePath } from "@/lib/leagues";
 import { DEFAULT_LOCALE, isLocale, LOCALES, t } from "@/lib/i18n";
 import { financePath } from "@/lib/indicator-view";
 import { getCategories, getPosts, isIndexable, isSample } from "@/lib/posts";
@@ -110,7 +110,7 @@ export default async function RootLayout({ children, params }: Props) {
           </div>
           {leagues.length > 0 && (
             <nav aria-label={footballText(locale).allLeagues} className="mx-auto flex max-w-6xl flex-wrap gap-x-5 px-4 pb-3 text-sm">
-              {leagues.map((l) => (
+              {leagues.filter((l) => isFeatured(l.key)).map((l) => (
                 <Link key={l.key} href={leaguePath(locale, l.key)} className="py-1 font-semibold text-neutral-700 hover:text-red-700">
                   {leagueInfo(l.key).name[locale]}
                 </Link>
