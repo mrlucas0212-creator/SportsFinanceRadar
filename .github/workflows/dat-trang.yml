@@ -55,6 +55,7 @@ jobs:
           # Địa chỉ công khai của trang. Khi có tên miền riêng thì đặt biến SITE_URL của repo. Trang chỉ cho máy tìm kiếm vào khi SITE_INDEXABLE là "true".
           NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL || 'https://lucas-sport.radarss.workers.dev' }}
           SITE_INDEXABLE: ${{ vars.SITE_INDEXABLE }}
+          NEXT_PUBLIC_CF_BEACON_TOKEN: ${{ vars.CF_BEACON_TOKEN }}
         run: npx opennextjs-cloudflare build
       - if: steps.ready.outputs.ok == 'true'
         name: Triển khai
