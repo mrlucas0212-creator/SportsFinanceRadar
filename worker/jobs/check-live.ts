@@ -1,4 +1,5 @@
 // Kiểm trang thật từ bên ngoài: tình trạng dữ liệu còn tươi và các trang chính mở được. Có vấn đề thì thoát mã 1 để GitHub báo đỏ và gửi thư.
+import type { AuditFile } from "../../lib/article-audit.ts";
 import { kbParity } from "../../lib/kb-parity.ts";
 import { judge, watch, type Status } from "../../lib/status.ts";
 
@@ -35,6 +36,19 @@ for (const path of PAGES) {
   } catch (e) {
     problems.push(`${path}: ${e instanceof Error ? e.message : String(e)}`);
   }
+}
+
+// Bài đang đăng lệch số: việc của ban biên tập, không phải trang hỏng, nên chỉ cảnh báo. Bàn làm việc của CMS hiện cùng danh sách này.
+try {
+  const res = await get("/kiem-bai.json");
+  if (res.status !== 200) problems.push(`/kiem-bai.json trả mã ${res.status}.`);
+  else {
+    const { articles } = JSON.parse(res.text) as AuditFile;
+    for (const a of articles) for (const i of a.issues) console.log(`::warning::Bài ${a.slug}: ${i.where}: ${i.text}`);
+    console.log(`Đã kiểm ${articles.length} bài đang đăng, ${articles.filter((a) => a.issues.length > 0).length} bài cần sửa.`);
+  }
+} catch (e) {
+  problems.push(`Không đọc được /kiem-bai.json: ${e instanceof Error ? e.message : String(e)}`);
 }
 
 // Lớp đệm ở máy chủ biên: mở lại cùng một trang thì phải lấy từ đệm. Không lấy được thì trang vẫn chạy, chỉ chậm hơn, nên chỉ cảnh báo.

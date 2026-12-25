@@ -425,11 +425,12 @@ export const ratingsSince = (league: Pick<League, "matches">): string | undefine
   return last === undefined ? undefined : new Date(last - 40 * 86_400_000).toISOString();
 };
 
-export const getRatings = cache(async (teamIds: readonly number[], since?: string): Promise<RatingPoint[]> => {
+export const getRatings = cache(async (teamIds: readonly number[], since?: string, until?: string): Promise<RatingPoint[]> => {
   if (!db || teamIds.length === 0) return [];
   let query = db.from("ratings").select("team_id,as_of,rating,rank_in_competition").in("team_id", [...teamIds]);
   // Cả giải thì chỉ hỏi khoảng cần dùng: 20 đội, mỗi lần mô phỏng một điểm, 1.000 dòng chỉ là 50 lần gần nhất.
   if (since) query = query.gte("as_of", since);
+  if (until) query = query.lte("as_of", until);
   const { data, error } = await query.order("as_of", { ascending: false }).limit(1000);
   if (error) fail("Radar Index", error.message);
   return data.toReversed().map((r) => ({ team_id: Number(r.team_id), as_of: String(r.as_of), rating: Number(r.rating), rank: r.rank_in_competition === null ? null : Number(r.rank_in_competition) }));

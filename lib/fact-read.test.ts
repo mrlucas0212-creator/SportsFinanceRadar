@@ -1,0 +1,102 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { doneBy, matchMoments, matchNumbers, teamMoments, type Audited } from "./article-audit.ts";
+import { namesOf, readFact } from "./fact-read.ts";
+import { factStates } from "./fact-suggest.ts";
+import type { Match, Team } from "./football-view.ts";
+
+// Giải giả lập bốn đội; không có số nào là số thật.
+const team = (id: number, name: string, short_name = name) => ({ id, slug: name, name, short_name, code: null, crest: null, founded: null, venue: null }) as unknown as Team;
+const teams = [team(1, "Ipswich Town"), team(2, "Brentford"), team(3, "Leeds United"), team(4, "Everton")];
+let next = 100;
+const match = (home: number, away: number, at: string, score: [number, number] | null) =>
+  ({ id: next++, round: "1", kickoff_at: at, status: score ? "finished" : "scheduled", home_team_id: home, away_team_id: away, home_score: score?.[0] ?? null, away_score: score?.[1] ?? null, slug_vi: "", slug_en: "", kickoff_confirmed: true }) as unknown as Match;
+const played = [match(1, 3, "2026-12-01T15:00:00Z", [0, 2]), match(2, 4, "2026-12-01T15:00:00Z", [3, 1]), match(4, 1, "2026-12-08T15:00:00Z", [1, 1]), match(3, 2, "2026-12-08T15:00:00Z", [0, 0])];
+const big = match(1, 2, "2026-12-26T15:00:00Z", null);
+const table = { teams, matches: [...played, big], tiebreakers: null };
+const forecast = {
+  p_home: 0.158512, p_draw: 0.204659, p_away: 0.636829, scoreline: [{ home: 1, away: 2, p: 0.1288 }, { home: 0, away: 2, p: 0.0985 }, { home: 1, away: 1, p: 0.0852 }],
+  expected_goals: { home: 1, away: 2.18 }, ratings: { home: { rating: 1313, sd: 64 }, away: { rating: 1549, sd: 48 } },
+};
+const numbers = matchNumbers(table, played, big, forecast);
+const read = (label: string, value: string, lang: "vi" | "en" = "vi") => readFact({ label, value }, numbers, lang);
+const ok = (label: string, value: string, lang?: "vi" | "en") => assert.deepEqual(read(label, value, lang), { state: "match" }, `${label} = ${value}`);
+const now = (label: string, value: string, want: string, lang?: "vi" | "en") => assert.deepEqual(read(label, value, lang), { state: "drift", now: want }, label);
+
+test("đọc nhãn tự đặt về dự đoán đã khoá", () => {
+  ok("Xác suất theo Radar AI: Ipswich, hoà, Brentford", "16%; 20%; 64%");
+  ok("Xác suất theo Radar AI: Brentford, hoà, Ipswich", "64%; 20%; 16%");
+  now("Xác suất theo Radar AI: Ipswich, hoà, Brentford", "16%; 20%; 63%", "16%; 20%; 64%");
+  ok("Khả năng Brentford không thắng", "36%");
+  ok("Tỉ số dễ xảy ra nhất: Brentford thắng 2–1, Brentford thắng 2–0, hoà 1–1", "13%; 10%; 9%");
+  now("Tỉ số dễ xảy ra nhất: Brentford thắng 2–1, hoà 1–1", "10%; 9%", "13%; 9%");
+  ok("Radar Index: Ipswich, Brentford", "1.313 ±64; 1.549 ±48");
+  ok("Bàn kỳ vọng: Ipswich, Brentford", "1,0; 2,2");
+  ok("Radar Index: Ipswich, Brentford", "1,313; 1,549", "en");
+  ok("Expected goals: Ipswich, Brentford", "1.0; 2.2", "en");
+  assert.deepEqual(read("Chênh lệch Radar Index", "236, lớn nhất vòng"), { state: "part" }, "số đúng nhưng câu 'lớn nhất vòng' máy không kiểm được");
+});
+
+test("đọc nhãn về bảng xếp hạng và kết quả; sai chỗ nào sửa đúng chỗ đó", () => {
+  ok("Brentford trên bảng xếp hạng", "thứ 1, 4 điểm sau 2 trận, 3 bàn thắng, 1 bàn thua");
+  now("Brentford trên bảng xếp hạng", "thứ 3, 4 điểm sau 1 trận", "thứ 1, 4 điểm sau 2 trận");
+  ok("Brentford trên sân khách: thắng, hoà, thua", "0; 1; 0 (1 trận)");
+  now("Ipswich trong hai trận gần nhất: thắng, hoà, thua", "1; 0; 1", "0; 1; 1");
+  ok("Số trận thắng trong 2 trận gần nhất: Ipswich, Brentford", "0; 1");
+  ok("Bàn thắng – bàn thua: Ipswich, Brentford", "1–3; 3–1");
+  ok("Khoảng cách điểm giữa hai đội", "3");
+  ok("Brentford bất bại (số trận liên tiếp)", "2");
+  ok("Brentford in the league table", "1st, 4 points after 2 matches", "en");
+});
+
+test("giờ đá: so theo múi giờ ghi trong nhãn, không ghi múi giờ thì không đoán", () => {
+  ok("Giờ đá (giờ Việt Nam)", "22:00, 26/12");
+  now("Giờ đá (giờ Việt Nam)", "21:30, 26/12", "22:00, 26/12");
+  ok("Kick-off (UTC)", "15:00, 26/12", "en");
+  assert.equal(read("Giờ đá", "22:00, 26/12"), null);
+});
+
+test("không chắc nhãn nói về số nào thì không kết luận", () => {
+  for (const [label, value] of [
+    ["Everton trên bảng xếp hạng", "thứ 4, 1 điểm sau 2 trận"], ["Hai lần gặp nhau gần đây", "Brentford thắng 1–0 và 4–3"], ["Brentford trong 9 trận gần nhất: thắng, hoà, thua", "1; 1; 0"],
+    ["Ipswich trên sân nhà trong 5 trận gần nhất: thắng, hoà, thua", "1; 1; 0"], ["Leeds United vào top 4 nếu thắng, hoà, thua", "23%; 15%; 8%"], ["Bàn kỳ vọng: Brentford", "2,2"], ["Tỉ số dễ xảy ra nhất: 5–5", "0%"],
+  ] as const) assert.equal(read(label, value), null, label);
+  assert.equal(readFact({ label: "Xác suất theo Radar AI: Ipswich, hoà, Brentford", value: "16%; 20%; 64%" }, { ...numbers, forecast: null }, "vi"), null);
+  assert.equal(readFact({ label: "Brentford trên bảng xếp hạng", value: "thứ 1" }, { ...numbers, table: false }, "vi"), null, "trận cúp không có bảng xếp hạng");
+});
+
+test("tên đội: nhận tên gọi tắt, trừ khi tên tắt chỉ được nhiều đội", () => {
+  assert.deepEqual(namesOf({ name: "Brighton & Hove Albion", short_name: "Brighton Hove" }), ["Brighton & Hove Albion", "Brighton Hove", "Brighton"]);
+  assert.deepEqual(namesOf({ name: "Manchester City", short_name: "Man City" }), ["Manchester City", "Man City"]);
+});
+
+const preview: Audited = { kind: "preview", published_at: "2026-12-24T10:00:00Z", updated_at: "2026-12-24T10:00:00Z" };
+const states = (matches: Match[], m: Match, a: Audited, at: string) =>
+  factStates([{ label: "Brentford trên bảng xếp hạng", value: "thứ 1, 4 điểm sau 2 trận" }], matchMoments(matches, m, a, Date.parse(at)).map((x) => ({ facts: [], numbers: matchNumbers({ ...table, matches }, x.prior, m, forecast) })), "vi")[0]!;
+
+test("bài nhận định: trận khác làm đổi thứ hạng không phải lỗi; đội đá thêm trận trước giờ bóng lăn thì phải báo", () => {
+  // Cùng ngày, trận sớm hơn đưa Everton vượt Brentford: bài viết hôm 24/12 không sai.
+  const early = match(4, 3, "2026-12-26T12:00:00Z", [9, 0]);
+  assert.equal(states([...played, early, big], big, preview, "2026-12-26T14:30:00Z").state, "match");
+  // Chính Brentford đá bù giữa lúc đăng và giờ bóng lăn: người đọc trước trận đang thấy số cũ.
+  const extra = match(2, 4, "2026-12-25T15:00:00Z", [1, 0]);
+  assert.equal(states([...played, extra, big], big, preview, "2026-12-26T10:00:00Z").state, "drift");
+  // Sau giờ bóng lăn bài là hồ sơ của lúc viết, không bắt sửa nữa.
+  assert.equal(states([...played, extra, big], big, preview, "2026-12-27T10:00:00Z").state, "match");
+  // Kết quả của chính trận này không được lọt vào số trước trận.
+  const over = { ...big, status: "finished", home_score: 5, away_score: 0 } as Match;
+  assert.equal(states([...played, over], over, preview, "2026-12-27T10:00:00Z").state, "match");
+  // Nguồn sửa một kết quả cũ thì mọi thời điểm đều đổi: phải báo.
+  const fixed = played.map((m) => (m.home_team_id === 2 ? ({ ...m, home_score: 1 } as Match) : m));
+  assert.equal(states([...fixed, big], big, preview, "2026-12-27T10:00:00Z").state, "drift");
+});
+
+test("bài sau trận nhận số trước và sau trận; bài giải thích luôn so với hôm nay", () => {
+  const over = { ...big, status: "finished", home_score: 0, away_score: 1 } as Match, all = [...played, over];
+  const [after, prior] = matchMoments(all, over, { ...preview, kind: "recap", published_at: "2026-12-27T00:00:00Z" }, Date.parse("2027-01-10T00:00:00Z"));
+  assert.equal(after!.prior.length, 5);
+  assert.equal(prior!.prior.length, 4);
+  assert.equal(teamMoments(all, { ...preview, kind: "explainer" }, "2026-12-28T00:00:00Z").length, 1);
+  assert.equal(teamMoments(all, { ...preview, kind: "analysis" }, "2026-12-28T00:00:00Z").length, 3);
+  assert.equal(doneBy(all, "2026-12-26T16:00:00Z").length, 4, "trận đang đá chưa có kết quả");
+});

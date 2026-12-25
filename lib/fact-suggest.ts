@@ -1,3 +1,4 @@
+import { readFact, type SiteNumbers } from "./fact-read.ts";
 import type { Locale } from "./i18n.ts";
 import { brier, shareOf, type Outcome } from "./match-view.ts";
 import type { Run, RunKind } from "./streaks.ts";
@@ -98,13 +99,25 @@ export function mergeFacts(current: readonly Fact[], suggested: readonly Fact[])
   return [...updated, ...suggested.filter((f) => !have.has(f.label))];
 }
 
-/** `match`: trùng nhãn và trùng số với trang; `drift`: trang đang có số khác; `manual`: trang không có nhãn này, người duyệt phải tự đối chiếu. */
-export type FactState = { state: "match" | "manual" } | { state: "drift"; now: string };
-/** Đối chiếu bảng dữ kiện của bài với số đang có trên trang. Bộ kiểm chỉ biết "số có trong bảng"; phép này cho biết bảng có đúng không. */
-export function factStates(facts: readonly Fact[], site: readonly Fact[]): FactState[] {
-  const known = new Map(site.map((f) => [f.label.trim(), f.value.trim()]));
+/**
+ * `match`: khớp số trên trang; `part`: số khớp nhưng dòng còn phần máy không kiểm được; `drift`: trang đang có số khác;
+ * `manual`: trang không có số này, người duyệt phải tự đối chiếu.
+ */
+export type FactState = { state: "match" | "part" | "manual" } | { state: "drift"; now: string };
+/** Số của trang tại một thời điểm: các dòng gợi ý (so theo nhãn) và bộ số thô (đọc hiểu nhãn tự đặt). */
+export type SiteView = { facts: readonly Fact[]; numbers?: SiteNumbers | null };
+/**
+ * Đối chiếu bảng dữ kiện của bài với số trên trang. Bộ kiểm chỉ biết "số có trong bảng"; phép này cho biết bảng có đúng không.
+ * Nhiều `views` là nhiều thời điểm đều được nhận: khớp một thời điểm là đủ. Lệch cả thì báo số của thời điểm đầu tiên.
+ */
+export function factStates(facts: readonly Fact[], views: readonly SiteView[], locale: Locale): FactState[] {
+  const known = views.map((v) => new Map(v.facts.map((f) => [f.label.trim(), f.value.trim()])));
   return facts.map((f) => {
-    const now = known.get(f.label.trim());
-    return now === undefined ? { state: "manual" } : now === f.value.trim() ? { state: "match" } : { state: "drift", now };
+    const seen = views.map((v, i): FactState | null => {
+      const now = known[i]!.get(f.label.trim());
+      if (now !== undefined) return now === f.value.trim() ? { state: "match" } : { state: "drift", now };
+      return v.numbers && f.value.trim() ? readFact(f, v.numbers, locale) : null;
+    });
+    return seen.find((s) => s?.state === "match") ?? seen.find((s) => s?.state === "part") ?? seen.find((s) => s !== null) ?? { state: "manual" };
   });
 }

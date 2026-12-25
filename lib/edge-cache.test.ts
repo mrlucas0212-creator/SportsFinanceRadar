@@ -27,7 +27,7 @@ const page = (n: number, headers: Record<string, string> = {}) => new Response(`
 test("thời hạn: trang số liệu một giờ, bài viết một phút, quản trị và API không giữ", () => {
   for (const p of ["/vi", "/en", "/vi/tran-dau/a-b", "/en/teams/x", "/sitemap.xml"]) assert.equal(ttlOf(p), 3600, p);
   for (const p of ["/vi/tin-tuc", "/vi/tin-tuc/a", "/en/news/a", "/vi/tac-gia/a", "/en/knowledge", "/vi/kien-thuc/a", "/rss.xml", "/rss.en.xml", "/news-sitemap.xml"]) assert.equal(ttlOf(p), 60, p);
-  for (const p of ["/vi/quan-tri", "/en/quan-tri", "/goi-y-du-kien", "/status.json", "/_next/image", "/", "/robots.txt", "/video"]) assert.equal(ttlOf(p), null, p);
+  for (const p of ["/vi/quan-tri", "/en/quan-tri", "/goi-y-du-kien", "/status.json", "/kiem-bai.json", "/_next/image", "/", "/robots.txt", "/video"]) assert.equal(ttlOf(p), null, p);
 });
 
 test("lượt sau lấy từ đệm, giữ nguyên tiêu đề gốc", async () => {
