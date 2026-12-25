@@ -42,14 +42,14 @@ export function modelHit(f: MatchFace): boolean | null {
 
 export const NEWS_TEXT = {
   vi: {
-    filter: "Lọc tin", every: "Tất cả", lead: "Trận gần nhất", newest: "Mới nhất", upcoming: "Sắp đá", checked: "Đã đá: mô hình đúng hay sai", more: "Phân tích và giải thích",
-    model: "Mô hình", hit: "Mô hình đúng", miss: "Mô hình sai", home: "Tin mới", next: "Đọc tiếp",
-    empty: "Chưa có bài nào. Trong lúc chờ, xem:", links: { home: "Lịch và kết quả", score: "Bảng điểm của mô hình" }, share: (p: number[]) => `Mô hình: chủ nhà thắng ${p[0]}%, hoà ${p[1]}%, khách thắng ${p[2]}%`,
+    filter: "Lọc tin", every: "Tất cả", lead: "Trận gần nhất", newest: "Mới nhất", upcoming: "Sắp đá", checked: "Đã đá: Radar AI đúng hay sai", more: "Phân tích và giải thích",
+    model: "Radar AI", hit: "Radar AI đúng", miss: "Radar AI sai", home: "Tin mới", next: "Đọc tiếp",
+    empty: "Chưa có bài nào. Trong lúc chờ, xem:", links: { home: "Lịch và kết quả", score: "Bảng điểm của Radar AI" }, share: (p: number[]) => `Radar AI: chủ nhà thắng ${p[0]}%, hoà ${p[1]}%, khách thắng ${p[2]}%`,
   },
   en: {
-    filter: "Filter news", every: "All", lead: "Next up", newest: "Latest", upcoming: "Coming up", checked: "Played: did the model get it right?", more: "Analysis and explainers",
+    filter: "Filter news", every: "All", lead: "Next up", newest: "Latest", upcoming: "Coming up", checked: "Played: did Radar AI get it right?", more: "Analysis and explainers",
     model: "Model", hit: "Model got it right", miss: "Model got it wrong", home: "Latest news", next: "Read next",
-    empty: "No articles yet. In the meantime:", links: { home: "Fixtures and results", score: "The model's scoreboard" }, share: (p: number[]) => `Model: home win ${p[0]}%, draw ${p[1]}%, away win ${p[2]}%`,
+    empty: "No articles yet. In the meantime:", links: { home: "Fixtures and results", score: "Radar AI's scoreboard" }, share: (p: number[]) => `Radar AI: home win ${p[0]}%, draw ${p[1]}%, away win ${p[2]}%`,
   },
 } as const;
 

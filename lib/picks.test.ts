@@ -12,7 +12,7 @@ test("chọn trước giờ bóng lăn thì ghi và đổi được; sau đó th
   assert.deepEqual(setPick({}, 8, "home", KICK + 1, KICK), {});
 });
 
-test("chốt kết quả một lần; thành tích đếm riêng các trận có mô hình", () => {
+test("chốt kết quả một lần; thành tích đếm riêng các trận có Radar AI", () => {
   let p = setPick(setPick(setPick({}, 1, "home", 1, KICK), 2, "draw", 2, KICK), 3, "away", 3, KICK);
   p = settle(p, 1, "home", "home");
   p = settle(p, 2, "away", null);
@@ -31,7 +31,7 @@ test("đọc lại: bỏ dòng sai dạng, chuỗi hỏng thì rỗng; giữ t�
   assert.deepEqual([Object.keys(p).length, "1" in p, "405" in p], [400, false, true]);
 });
 
-test("lựa chọn của mô hình: xác suất cao nhất; hoà nhau thì không có", () => {
+test("lựa chọn của Radar AI: xác suất cao nhất; hoà nhau thì không có", () => {
   assert.equal(modelPick({ p_home: 0.5, p_draw: 0.3, p_away: 0.2 }), "home");
   assert.equal(modelPick({ p_home: 0.4, p_draw: 0.2, p_away: 0.4 }), null);
   assert.equal(modelPick(null), null);

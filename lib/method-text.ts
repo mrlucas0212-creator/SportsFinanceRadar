@@ -34,8 +34,8 @@ const TEXT: Record<Locale, Text> = {
         body: ["Mỗi trang trận và trang cầu thủ chia làm ba lớp, lớp nào cũng ghi rõ tên:"],
         points: [
           "Số liệu: điều đã xảy ra. Tỉ số, bảng xếp hạng, phong độ, lấy từ nguồn có ghi tên.",
-          "Mô hình: điều có thể xảy ra, tính từ số liệu. Luôn là xác suất, không bao giờ là lời khẳng định.",
-          "Huyền học: bài đọc theo lịch can chi, một cách nhìn văn hoá. Nó không dùng phong độ hay tỉ số, và không được cộng vào con số của mô hình.",
+          "Radar AI: điều có thể xảy ra, tính từ số liệu. Luôn là xác suất, không bao giờ là lời khẳng định.",
+          "Huyền học: bài đọc theo lịch can chi, một cách nhìn văn hoá. Nó không dùng phong độ hay tỉ số, và không được cộng vào con số của Radar AI.",
         ],
       },
       {
@@ -50,16 +50,16 @@ const TEXT: Record<Locale, Text> = {
         id: "tran-dau",
         title: "Xác suất một trận đấu",
         body: [
-          "Từ sức mạnh hai đội và việc ai đá sân nhà, mô hình đưa ra ba con số: chủ nhà thắng, hoà, khách thắng.",
+          "Từ sức mạnh hai đội và việc ai đá sân nhà, Radar AI đưa ra ba con số: chủ nhà thắng, hoà, khách thắng.",
           "Dự đoán được khoá khi còn khoảng 48 giờ tới giờ bóng lăn. Sau khi khoá, không ai sửa được, kể cả chúng tôi: mỗi dự đoán mang một mã băm và giờ khoá do cơ sở dữ liệu tự ghi.",
-          "Mô hình chưa biết chấn thương, đội hình ra sân hay thẻ phạt. Đây là điểm yếu lớn nhất hiện nay.",
+          "Radar AI chưa biết chấn thương, đội hình ra sân hay thẻ phạt. Đây là điểm yếu lớn nhất hiện nay.",
         ],
       },
       {
         id: "ca-mua",
         title: "Dự báo cả mùa",
         body: [
-          "Mô hình mô phỏng phần còn lại của mùa rất nhiều lần, mỗi lần xếp bảng theo đúng điều lệ của giải, rồi đếm xem mỗi đội về đích ở đâu.",
+          "Radar AI mô phỏng phần còn lại của mùa rất nhiều lần, mỗi lần xếp bảng theo đúng điều lệ của giải, rồi đếm xem mỗi đội về đích ở đâu.",
           "Xác suất vô địch của một đội là tỉ lệ số lần đội đó đứng đầu. Bảng được tính lại khi có kết quả trận mới.",
         ],
       },
@@ -76,7 +76,7 @@ const TEXT: Record<Locale, Text> = {
         title: "Bài đọc ngày",
         body: [
           "Bài đọc ngày dựa trên lịch can chi: so năm sinh của các cầu thủ trưởng thành trong đội với ngày thi đấu, theo các quan hệ hợp và xung truyền thống.",
-          "Chúng tôi không khẳng định bài đọc này dự đoán được bóng đá. Nó được khoá trước trận và chấm điểm công khai y như mô hình, để ai cũng tự thấy kết quả.",
+          "Chúng tôi không khẳng định bài đọc này dự đoán được bóng đá. Nó được khoá trước trận và chấm điểm công khai y như Radar AI, để ai cũng tự thấy kết quả.",
         ],
       },
       {
@@ -101,15 +101,15 @@ const TEXT: Record<Locale, Text> = {
       },
     ],
     record: {
-      title: "Mô hình trận đã được kiểm thế nào",
-      intro: (b) => `Trước khi dùng, mô hình được chạy lại trên ${b.matches.toLocaleString("vi-VN")} trận ${b.competition} (${b.seasons}), mỗi trận chỉ được dùng những gì đã biết trước giờ bóng lăn.`,
-      head: ["", "Mô hình", "Mốc tần suất"],
+      title: "Radar AI đã được kiểm thế nào",
+      intro: (b) => `Trước khi dùng, Radar AI được chạy lại trên ${b.matches.toLocaleString("vi-VN")} trận ${b.competition} (${b.seasons}), mỗi trận chỉ được dùng những gì đã biết trước giờ bóng lăn.`,
+      head: ["", "Radar AI", "Mốc tần suất"],
       rows: (b) => [
         ["Đoán đúng kết quả", pct(b.accuracy, "vi"), pct(b.baseline_accuracy, "vi")],
         ["Điểm Brier (thấp hơn là tốt hơn)", num(b.brier, "vi"), num(b.baseline_brier, "vi")],
       ],
-      note: "Mô hình hơn mốc tần suất nhưng vẫn kém mức dự báo của thị trường. Kết quả thật từ nay về sau được chấm công khai ở từng trang trận.",
-      none: "Mô hình trận chưa được đăng ký nên chưa có số liệu kiểm lại.",
+      note: "Radar AI hơn mốc tần suất nhưng vẫn kém mức dự báo của thị trường. Kết quả thật từ nay về sau được chấm công khai ở từng trang trận.",
+      none: "Radar AI chưa được đăng ký nên chưa có số liệu kiểm lại.",
     },
   },
   en: {
@@ -124,8 +124,8 @@ const TEXT: Record<Locale, Text> = {
         body: ["Every match and player page is split into three layers, each clearly labelled:"],
         points: [
           "Data: what has happened. Scores, tables and form, from named sources.",
-          "Model: what may happen, worked out from the data. Always a probability, never a claim.",
-          "Mysticism: a reading from the traditional stem-and-branch calendar, offered as a cultural lens. It ignores form and scores, and is never blended into the model's numbers.",
+          "Radar AI: what may happen, worked out from the data. Always a probability, never a claim.",
+          "Mysticism: a reading from the traditional stem-and-branch calendar, offered as a cultural lens. It ignores form and scores, and is never blended into Radar AI's numbers.",
         ],
       },
       {
@@ -140,16 +140,16 @@ const TEXT: Record<Locale, Text> = {
         id: "matches",
         title: "Match probabilities",
         body: [
-          "From the two teams' strength and who is at home, the model gives three numbers: home win, draw, away win.",
+          "From the two teams' strength and who is at home, Radar AI gives three numbers: home win, draw, away win.",
           "A forecast is locked about 48 hours before kick-off. Once locked, nobody can edit it, including us: each one carries a hash and a lock time written by the database itself.",
-          "The model does not yet know about injuries, line-ups or suspensions. That is its biggest weakness today.",
+          "Radar AI does not yet know about injuries, line-ups or suspensions. That is its biggest weakness today.",
         ],
       },
       {
         id: "season",
         title: "Season forecast",
         body: [
-          "The model simulates the rest of the season many times, ranking the table by the league's own rules each time, then counts where every team finishes.",
+          "Radar AI simulates the rest of the season many times, ranking the table by the league's own rules each time, then counts where every team finishes.",
           "A team's title chance is the share of runs it finishes top. The table is recalculated when a new result comes in.",
         ],
       },
@@ -166,7 +166,7 @@ const TEXT: Record<Locale, Text> = {
         title: "The day reading",
         body: [
           "The day reading is based on the traditional stem-and-branch calendar: it compares the birth years of a squad's adult players with the match day, using the traditional harmonious and clashing pairings.",
-          "We do not claim this reading can predict football. It is locked before kick-off and scored in public exactly like the model, so anyone can see how it does.",
+          "We do not claim this reading can predict football. It is locked before kick-off and scored in public exactly like Radar AI, so anyone can see how it does.",
         ],
       },
       {
@@ -191,15 +191,15 @@ const TEXT: Record<Locale, Text> = {
       },
     ],
     record: {
-      title: "How the match model was checked",
-      intro: (b) => `Before going live, the model was replayed over ${b.matches.toLocaleString("en-GB")} ${b.competition} matches (${b.seasons}), using only what was known before each kick-off.`,
-      head: ["", "Model", "Base rates"],
+      title: "How Radar AI was checked",
+      intro: (b) => `Before going live, Radar AI was replayed over ${b.matches.toLocaleString("en-GB")} ${b.competition} matches (${b.seasons}), using only what was known before each kick-off.`,
+      head: ["", "Radar AI", "Base rates"],
       rows: (b) => [
         ["Correct result", pct(b.accuracy, "en"), pct(b.baseline_accuracy, "en")],
         ["Brier score (lower is better)", num(b.brier, "en"), num(b.baseline_brier, "en")],
       ],
-      note: "The model beats base rates but still trails the market's forecasts. From here on, live results are scored in public on each match page.",
-      none: "The match model is not registered yet, so there are no check results to show.",
+      note: "Radar AI beats base rates but still trails the market's forecasts. From here on, live results are scored in public on each match page.",
+      none: "Radar AI is not registered yet, so there are no check results to show.",
     },
   },
 };

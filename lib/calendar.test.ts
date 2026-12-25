@@ -16,7 +16,7 @@ test("tệp lịch của đội: chỉ trận của đội, theo thứ tự gi�
   assert.deepEqual(events.map((e) => /UID:(.*)\r/.exec(e)![1]), ["match-4@lucas-sport", "match-1@lucas-sport", "match-2@lucas-sport", "match-6@lucas-sport"]);
   assert.match(events[0]!, /SUMMARY:Brighton & Hove Albion 2–1 C\r\n/);
   assert.match(events[1]!, /DTSTART:20261226T123000Z\r\nDTEND:20261226T143000Z\r\nSUMMARY:Brighton & Hove Albion – Nottingham Forest\\; FC\r\n/);
-  assert.match(events[1]!, /DESCRIPTION:Ngoại hạng Anh\\, Vòng 18\\nSố liệu và dự đoán của mô hình: https:\/\/example.test\/vi\/tran-dau\/tran-1\r\n/);
+  assert.match(events[1]!, /DESCRIPTION:Ngoại hạng Anh\\, Vòng 18\\nSố liệu và dự đoán của Radar AI: https:\/\/example.test\/vi\/tran-dau\/tran-1\r\n/);
   assert.match(events[1]!, /STATUS:CONFIRMED/);
   assert.match(events[2]!, /DTSTART;VALUE=DATE:20261230\r\nDTEND;VALUE=DATE:20261231\r\n/);
   assert.match(events[2]!, /Giờ bóng lăn chưa chốt[^]*STATUS:TENTATIVE/);

@@ -20,7 +20,7 @@ test("dựng lại đúng bảng tỉ số từ bản khoá, với nhiều cặp
   }
 });
 
-test("bản khoá không khớp mô hình này thì không vẽ", () => {
+test("bản khoá không khớp Radar AI này thì không vẽ", () => {
   const { locked } = lock(1.6, 1.1, -0.05);
   assert.equal(scoreGrid({ ...locked, p_draw: 0.6 }), null);
   assert.equal(scoreGrid({ ...locked, scoreline: [{ home: 1, away: 1, p: 0.3 }] }), null);

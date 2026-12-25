@@ -15,14 +15,14 @@ const WORDS = {
     scored: (n: string) => `Bàn thắng của ${n}`, conceded: (n: string) => `Bàn thua của ${n}`,
     run: { wins: "Chuỗi thắng liên tiếp", unbeaten: "Chuỗi bất bại", losses: "Chuỗi thua liên tiếp", winless: "Chuỗi chưa thắng", clean: "Chuỗi sạch lưới", blank: "Chuỗi không ghi bàn" } satisfies Record<RunKind, string>,
     of: (what: string, n: string) => `${what} của ${n}`,
-    win: (n: string) => `Xác suất ${n} thắng (mô hình)`, draw: "Xác suất hoà (mô hình)", goals: (n: string) => `Bàn kỳ vọng của ${n} (mô hình)`,
+    win: (n: string) => `Xác suất ${n} thắng (Radar AI)`, draw: "Xác suất hoà (Radar AI)", goals: (n: string) => `Bàn kỳ vọng của ${n} (Radar AI)`,
   },
   en: {
     rank: (n: string) => `${n} league position`, points: (n: string) => `${n} points`, played: (n: string) => `${n} matches played`,
     scored: (n: string) => `${n} goals scored`, conceded: (n: string) => `${n} goals conceded`,
     run: { wins: "winning run", unbeaten: "unbeaten run", losses: "losing run", winless: "winless run", clean: "clean-sheet run", blank: "run without scoring" } satisfies Record<RunKind, string>,
     of: (what: string, n: string) => `${n} ${what}`,
-    win: (n: string) => `Probability of a ${n} win (model)`, draw: "Probability of a draw (model)", goals: (n: string) => `${n} expected goals (model)`,
+    win: (n: string) => `Probability of a ${n} win (Radar AI)`, draw: "Probability of a draw (Radar AI)", goals: (n: string) => `${n} expected goals (Radar AI)`,
   },
 } as const;
 

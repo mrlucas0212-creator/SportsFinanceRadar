@@ -145,3 +145,7 @@ Chữ hiển thị cho người đọc (trang, thuật ngữ, thẻ ảnh, llms.
 ## Engine riêng tư (25/12/2026)
 
 Nguồn gốc của engine nằm ở thư mục `engine/` của kho riêng tư; tệp `engine.lock` ghi kho và commit đang dùng. Mọi workflow chạy `scripts/lay-engine.sh` ngay sau bước checkout: có secret `ENGINE_TOKEN` (token chỉ đọc kho engine) thì lấy engine về `packages/engine`. Sửa engine: sửa ở kho riêng tư, đẩy lên, rồi đổi `commit=` trong `engine.lock` bằng một PR ở đây. Không đưa lại mã engine vào kho này. Ba tệp `rules/league.ts`, `core/result.ts`, `core/slug.ts` ở lại vì trình duyệt cần (điều lệ xếp bảng là thông tin công khai).
+
+## Tên gọi "Radar AI" (quyết định của chủ dự án, 25/12/2026)
+
+Trên giao diện, hệ thống dự báo của trang gọi là **Radar AI** ở cả hai ngôn ngữ; không dùng "mô hình" hay "model" trong chữ hiển thị (trong mã, tên biến và khoá dữ liệu như `source: "model"`, `layer: "model"` giữ nguyên). Ba lớp của trang: Số liệu, Radar AI, Huyền học. Thẻ kho tri thức tương ứng là `Radar AI`.

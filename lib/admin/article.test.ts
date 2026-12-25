@@ -9,7 +9,7 @@ const good = (): Draft => ({
   sections: [{ layer: "data", heading: "Bảng xếp hạng", text: `${long}\n\nĐội có 42 điểm.` }],
   facts: [{ label: "Điểm của Arsenal", value: "42" }, { label: "Số vòng", value: "18" }, { label: "Khoảng cách", value: "5" }],
   faq: [{ q: "Arsenal có bao nhiêu điểm?", a: "Arsenal có 42 điểm." }], sources: "Premier League | https://www.premierleague.com/tables",
-  seo_title: "Arsenal giữ ngôi đầu sau vòng 18", seo_description: "Arsenal dẫn đầu với 42 điểm sau 18 vòng. Số liệu, mô hình và những điều cần biết trước vòng kế tiếp.", author_id: 1,
+  seo_title: "Arsenal giữ ngôi đầu sau vòng 18", seo_description: "Arsenal dẫn đầu với 42 điểm sau 18 vòng. Số liệu, Radar AI và những điều cần biết trước vòng kế tiếp.", author_id: 1,
 });
 const names = ["Arsenal", "Premier League"];
 

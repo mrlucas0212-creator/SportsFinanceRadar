@@ -24,7 +24,7 @@ test("không rò rỉ: trận đúng tại mốc và sau mốc không được t
   assert.deepEqual(featuresBefore([...SEASON].reverse(), 1, at), before, "không phụ thuộc thứ tự đầu vào");
 });
 
-test("điểm so với kỳ vọng của mô hình chỉ tính trên trận có xác suất", () => {
+test("điểm so với kỳ vọng của Radar AI chỉ tính trên trận có xác suất", () => {
   const p = new Map(SEASON.slice(0, 5).map((m) => [m.id, { p_home: 0.5, p_draw: 0.3, p_away: 0.2 }]));
   // Kỳ vọng: nhà 1,8 ×3 trận, khách 0,9 ×2 trận = 7,2. Thực tế 10 điểm.
   assert.equal(featuresBefore(SEASON, 1, day(30), p).values.vs_model, 2.8);
@@ -48,7 +48,7 @@ test("dữ kiện đáng nói: chỉ lấy con số ở đầu hoặc cuối gi�
 });
 
 test("chủ đề kho tri thức rút từ dữ kiện đáng nói, không lặp", () => {
-  assert.deepEqual(topicsOf([{ key: "home_ppg", value: 2, rank: 1, of: 20 }, { key: "away_ppg", value: 2, rank: 2, of: 20 }, { key: "vs_model", value: 7, rank: 1, of: 20 }]), ["sân nhà", "may rủi", "mô hình"]);
+  assert.deepEqual(topicsOf([{ key: "home_ppg", value: 2, rank: 1, of: 20 }, { key: "away_ppg", value: 2, rank: 2, of: 20 }, { key: "vs_model", value: 7, rank: 1, of: 20 }]), ["sân nhà", "may rủi", "Radar AI"]);
   assert.deepEqual(topicsOf([]), []);
 });
 

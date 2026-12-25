@@ -11,7 +11,7 @@ import { LEDGER_URL, SITE_NAME, SITE_URL } from "./site.ts";
 
 const TEXT = {
   vi: {
-    summary: "Trang số liệu thể thao và tài chính song ngữ Việt–Anh. Mỗi trang tách ba lớp: Số liệu (từ nguồn chính thức), Mô hình (xác suất do trang tự tính, khoá trước giờ bóng lăn và chấm điểm công khai) và Huyền học (chỉ ở thể thao, để giải trí). Trang không đưa tỷ lệ cược và không khuyên đặt cược hay đầu tư.",
+    summary: "Trang số liệu thể thao và tài chính song ngữ Việt–Anh. Mỗi trang tách ba lớp: Số liệu (từ nguồn chính thức), Radar AI (xác suất do trang tự tính, khoá trước giờ bóng lăn và chấm điểm công khai) và Huyền học (chỉ ở thể thao, để giải trí). Trang không đưa tỷ lệ cược và không khuyên đặt cược hay đầu tư.",
     data: "Số liệu", method: "Phương pháp và độ tin cậy", facts: "Điều cần biết khi trích dẫn", about: "Về trang",
     league: (name: string, country: string) => `Bảng xếp hạng, lịch thi đấu, kết quả và dự báo cả mùa của giải vô địch quốc gia ${country}.`,
     dataLeague: (name: string, country: string) => `Bảng xếp hạng, lịch thi đấu và kết quả của ${name} (${country}); chưa có dự báo.`,
@@ -24,7 +24,7 @@ const TEXT = {
     glossary: "Định nghĩa ngắn và ví dụ cho các thuật ngữ dự báo, bóng đá, tài chính.",
     factList: [
       "Nguồn: football-data.org (lịch, kết quả, đội hình), Wikidata (hồ sơ), ECB, Federal Reserve Bank of New York, BLS (tài chính).",
-      "Xác suất trên trang là kết quả của mô hình thống kê, không phải tỷ lệ cược và không phải lời khuyên.",
+      "Xác suất trên trang là kết quả của Radar AI, không phải tỷ lệ cược và không phải lời khuyên.",
       "Dự đoán trận được khoá trước giờ bóng lăn và không sửa sau đó; kết quả chấm theo 90 phút.",
       "Khi trích dẫn, xin ghi tên trang, đường dẫn và ngày xem, vì số liệu cập nhật vài giờ một lần.",
     ],
@@ -45,7 +45,7 @@ const TEXT = {
     glossary: "Short definitions with examples for forecasting, football and finance terms.",
     factList: [
       "Sources: football-data.org (fixtures, results, squads), Wikidata (profiles), ECB, Federal Reserve Bank of New York, BLS (finance).",
-      "Probabilities on the site come from a statistical model; they are not betting odds and not advice.",
+      "Probabilities on the site come from Radar AI, the site's forecasting system; they are not betting odds and not advice.",
       "Match predictions are locked before kick-off and never edited afterwards; scoring uses the 90-minute result.",
       "When citing, please give the site name, the URL and the date viewed: figures update every few hours.",
     ],

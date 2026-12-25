@@ -32,7 +32,7 @@ export type Draft = {
 };
 
 export const KINDS: Record<Kind, string> = { preview: "Nhận định trước trận", recap: "Tường thuật sau trận", analysis: "Phân tích", explainer: "Giải thích", finance: "Tài chính" };
-export const LAYERS: Record<Layer, string> = { data: "Số liệu", model: "Mô hình", mystic: "Huyền học" };
+export const LAYERS: Record<Layer, string> = { data: "Số liệu", model: "Radar AI", mystic: "Huyền học" };
 export const STATUSES: Record<Status, string> = { draft: "Nháp", submitted: "Chờ duyệt", changes_requested: "Cần sửa", approved: "Đã duyệt", published: "Đã đăng", withdrawn: "Đã gỡ" };
 
 export const emptyDraft = (): Draft => ({
