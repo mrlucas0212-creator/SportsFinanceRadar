@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import Link from "@/components/Link";
 import { crest } from "@/components/Crest";
 import { useFavourite } from "@/components/Favourite";
+import { LiveScore, LiveStatus } from "@/components/Live";
 import { LocalTime } from "@/components/LocalTime";
 import { useNow } from "@/components/useNow";
 import { countdown, HOME_TEXT, pickSpot, type BoardTeam, type SpotMatch } from "@/lib/home-text";
@@ -59,10 +60,10 @@ export function Spotlight({ candidates, builtAt, locale }: { candidates: SpotMat
         <div className="my-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:my-4">
           {side(m.home, h)}
           <div className="text-center text-[13px] text-neutral-700">
-            <span className="block font-display text-3xl leading-tight font-semibold text-neutral-900 tabular-nums sm:text-5xl">{time}</span>
+            <span className="block font-display text-3xl leading-tight font-semibold text-neutral-900 tabular-nums sm:text-5xl"><LiveScore id={m.id} iso={m.iso} confirmed={m.confirmed} done={m.done}>{time}</LiveScore></span>
             <LocalTime iso={m.iso} locale={locale} time={false} />
             <span className="mt-1 block min-h-5 font-semibold text-accent">
-              {now !== null && (left ?? <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="pulse-dot size-2 rounded-full bg-accent" />{text.started}</span>)}
+              <LiveStatus id={m.id} iso={m.iso} confirmed={m.confirmed} done={m.done} locale={locale} tail="">{now !== null && (left ?? <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="pulse-dot size-2 rounded-full bg-accent" />{text.started}</span>)}</LiveStatus>
             </span>
             <span className="mt-1 block">{text.draw} {d}%</span>
           </div>

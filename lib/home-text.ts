@@ -20,7 +20,7 @@ export const HOME_TEXT = {
     full: "FT", tbc: "Time to be confirmed", model: "Radar AI", locked: (h: number, d: number, a: number) => `Locked Radar AI forecast: home ${h}%, draw ${d}%, away ${a}%`,
     questions: "Questions of the season", layer: "Radar AI", titleQ: (team: string, league: string) => `${team} to win ${league}?`,
     asOf: () => "From simulations of the rest of the season. Not betting odds.", next: (team: string, p: number) => `Next: ${team} ${p}%`,
-    delay: "Scores update every few hours; they are not live.", count: (n: number) => `${n} matches`,
+    delay: "Scores update every few hours; they are not live.", count: (n: number) => `${n} ${n === 1 ? "match" : "matches"}`,
   },
 } as const;
 

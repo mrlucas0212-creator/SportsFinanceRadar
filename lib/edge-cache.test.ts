@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { LIVE_PATH, LIVE_TTL } from "./live.ts";
 import { cleanUrl, serve, STATE, ttlOf, type Deps, type Store } from "./edge-cache.ts";
 
 const H = "https://vi-du.test";
@@ -27,6 +28,7 @@ const page = (n: number, headers: Record<string, string> = {}) => new Response(`
 test("thời hạn: trang số liệu một giờ, bài viết một phút, quản trị và API không giữ", () => {
   for (const p of ["/vi", "/en", "/vi/tran-dau/a-b", "/en/teams/x", "/sitemap.xml"]) assert.equal(ttlOf(p), 3600, p);
   for (const p of ["/vi/tin-tuc", "/vi/tin-tuc/a", "/en/news/a", "/vi/tac-gia/a", "/en/knowledge", "/vi/kien-thuc/a", "/rss.xml", "/rss.en.xml", "/news-sitemap.xml"]) assert.equal(ttlOf(p), 60, p);
+  assert.equal(ttlOf(LIVE_PATH), LIVE_TTL);
   for (const p of ["/vi/quan-tri", "/en/quan-tri", "/goi-y-du-kien", "/status.json", "/kiem-bai.json", "/_next/image", "/", "/robots.txt", "/video"]) assert.equal(ttlOf(p), null, p);
 });
 

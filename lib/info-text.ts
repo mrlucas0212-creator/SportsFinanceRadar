@@ -95,7 +95,7 @@ const TEXT: Record<InfoPage, Record<Locale, InfoText>> = {
           id: "lock-and-score",
           title: "Locked before, scored after",
           body: [
-            "Model forecasts and mystic readings are locked before kick-off. After that, the database rejects every edit or delete.",
+            "Radar AI forecasts and mystic readings are locked before kick-off. After that, the database rejects every edit or delete.",
             "Each locked forecast is copied to a public ledger on GitHub, where a third party keeps the change history. After the match we score every source and publish the result, good or bad.",
           ],
         },

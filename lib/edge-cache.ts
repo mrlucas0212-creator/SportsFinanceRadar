@@ -6,6 +6,8 @@
 const PAGE_TTL = 3600;
 /** Trang bài và kho tri thức đổi khi ban biên tập đăng hay gỡ, không qua triển khai: chỉ giữ một phút. */
 const EDITORIAL_TTL = 60;
+/** Tỉ số đang đá: phải bằng `LIVE_TTL` trong lib/live.ts (bài thử giữ hai số khớp nhau). */
+const SCORES_TTL = 20;
 /** Quá hạn vẫn cất thêm một ngày, chỉ để dùng khi dựng trang bị lỗi (ví dụ Supabase ngừng). */
 const SPARE = 86_400;
 
@@ -15,6 +17,7 @@ const PAGE = /^\/(vi|en)(\/|$)|^\/sitemap\.xml$/;
 /** Số giây được giữ; null = luôn để Next xử lý. */
 export function ttlOf(path: string): number | null {
   if (/^\/(vi|en)\/quan-tri(\/|$)/.test(path)) return null;
+  if (path === "/truc-tiep.json") return SCORES_TTL;
   return EDITORIAL.test(path) ? EDITORIAL_TTL : PAGE.test(path) ? PAGE_TTL : null;
 }
 

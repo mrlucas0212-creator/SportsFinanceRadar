@@ -18,7 +18,8 @@ import { getLeagueOfMatch, getLeagues, getMatchModel, getMatchStakes, getPastMee
 import { footballText } from "@/lib/football-text";
 import { alternatesOf, leaguePath, schedule, teamPath, type Match, type Team } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
-import { matchStory, storyLabels } from "@/lib/match-story";
+import { matchPreview, previewTime, previewWords } from "@/lib/match-preview";
+import { matchStory, storyLabels, type StoryFacts } from "@/lib/match-story";
 import { matchText, oneDecimal } from "@/lib/match-text";
 import { stakeLines } from "@/lib/stakes-view";
 import { compareSides, recentMatches, type CompareRow } from "@/lib/match-compare";
@@ -28,6 +29,7 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { breadcrumbLd } from "@/lib/schema";
 import { SEARCH_TEXT } from "@/lib/search";
 import { social } from "@/lib/social";
+import { LiveAnnounce, LiveScore, LiveStatus } from "@/components/Live";
 import { ShareButton } from "@/components/ShareButton";
 import { YourPick } from "@/components/YourPick";
 import { modelPick } from "@/lib/picks";
@@ -106,19 +108,22 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
   const topStake = stakeLines(worth.stakes.get(match.id) ?? [], home.id)[0];
   const strength = strengthPoints(league.teams, prior);
   const power = strength && { home: strength.points.find((p) => p.team_id === home.id)!, away: strength.points.find((p) => p.team_id === away.id)!, size: strength.points.length };
-  const story = matchStory(locale, {
+  const facts: StoryFacts = {
     names, home: homeSide, away: awaySide, forecast,
     matchup: power && { home: { attack: power.home.attack_rank, defence: power.home.defence_rank }, away: { attack: power.away.attack_rank, defence: power.away.defence_rank }, size: power.size },
     topScore: forecast?.scoreline[0] ?? null,
     past: past && { meetings: past.rows.length, home_wins: past.home_wins, draws: past.draws, away_wins: past.away_wins, since: seasonLabel(past.first_year) },
     stake: topStake ? { team: topStake.team_id === home.id ? home.short_name : away.short_name, atHome: topStake.team_id === home.id, line: topStake } : null,
     result: outcome && match.home_score !== null && match.away_score !== null ? { outcome, home_score: match.home_score, away_score: match.away_score } : null,
-  });
+  };
+  const story = matchStory(locale, facts);
+  const preview = previewTime(match) ? matchPreview(locale, facts, { schedule: scheduleNotes, runs, luck: luckNotes, pending: isFeatured(league.key) && match.status === "scheduled" }) : [];
   const status =
     match.status === "finished" ? text.status.finished
     : match.status === "postponed" ? text.status.postponed
     : match.status === "cancelled" ? text.status.cancelled
     : match.status === "scheduled" ? null : text.status.live;
+  const live = { id: match.id, iso: match.kickoff_at, confirmed: match.kickoff_confirmed, done: match.status === "finished" };
   const event = {
     "@context": "https://schema.org", "@type": "SportsEvent", name: text.title({ home: home.name, away: away.name }), startDate: match.kickoff_confirmed ? match.kickoff_at : match.kickoff_at.slice(0, 10),
     url: `${SITE_URL}${matchPath(locale, match)}`,
@@ -146,14 +151,17 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
         <Link href={teamPath(locale, home.slug)} className="text-right hover:underline">
           {home.name}
         </Link>
-        <span className="tabular-nums">{match.home_score !== null ? `${match.home_score}–${match.away_score}` : "–"}</span>
+        <span className="tabular-nums"><LiveScore {...live}>{match.home_score !== null ? `${match.home_score}–${match.away_score}` : "–"}</LiveScore></span>
         <Link href={teamPath(locale, away.slug)} className="hover:underline">
           {away.name}
         </Link>
       </h1>
       <p className="mt-3 text-center text-neutral-600">
-        {status && <span className="font-semibold text-neutral-900">{status} · </span>}
-        {match.status === "scheduled" && <ByKickoff iso={match.kickoff_at} confirmed={match.kickoff_confirmed} before={null} after={<span className="font-semibold text-neutral-900">{text.status.awaiting} · </span>} />}
+        <LiveStatus {...live} locale={locale}>
+          {status && <span className="font-semibold text-neutral-900">{status} · </span>}
+          {match.status === "scheduled" && <ByKickoff iso={match.kickoff_at} confirmed={match.kickoff_confirmed} before={null} after={<span className="font-semibold text-neutral-900">{text.status.awaiting} · </span>} />}
+        </LiveStatus>
+        <LiveAnnounce {...live} locale={locale} />
         <LocalTime iso={match.kickoff_at} confirmed={match.kickoff_confirmed} locale={locale} />
       </p>
       {home.venue && <p className="mt-1 text-center text-sm text-neutral-600">{footballText(locale).homeGround(home.short_name, home.venue.name)}</p>}
@@ -169,7 +177,7 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
       </p>
 
       <PageJump label={text.jump.label} items={[
-              [story.length > 0, "tom-tat", text.jump.summary],
+              [story.length > 0, "tom-tat", preview.length > 0 ? previewWords(locale).jump : text.jump.summary],
               [true, "so-lieu", text.layers.data],
               [compared.length > 0, "so-sanh", text.jump.compare],
               [past !== null, "doi-dau", text.jump.past],
@@ -178,7 +186,19 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
               [Boolean(outcome && (forecast || mystic)), "cham-diem", text.jump.scoring],
             ]} />
 
-      {story.length > 0 && (
+      {preview.length > 0 && (
+        <section aria-labelledby="tom-tat" className="mx-auto mt-8 max-w-3xl">
+          <h2 id="tom-tat" className="text-2xl font-bold">{previewWords(locale).title}</h2>
+          {preview.map((b) => (
+            <div key={b.title} className="mt-5 border-l-4 border-neutral-900 pl-4">
+              <h3 className="font-bold">{b.title}</h3>
+              <p className="mt-1 text-lg">{b.lines.join(" ")}</p>
+            </div>
+          ))}
+          <p className="mt-4 text-sm text-neutral-600">{previewWords(locale).note}</p>
+        </section>
+      )}
+      {preview.length === 0 && story.length > 0 && (
         <section aria-labelledby="tom-tat" className="mx-auto mt-8 max-w-3xl border-l-4 border-neutral-900 pl-4">
           <h2 id="tom-tat" className="scroll-mt-14 text-sm font-bold uppercase">
             {storyLabels(locale).label}
