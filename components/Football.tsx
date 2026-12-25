@@ -14,7 +14,6 @@ import { RaceChart } from "@/components/RaceChart";
 import { TopStakes } from "@/components/Stakes";
 import { ByKickoff, LocalTime, ZoneNote } from "@/components/LocalTime";
 import { SeasonOutlook, TeamIndex, TeamProfile, teamProfile } from "@/components/Outlook";
-import { ProbabilityBar } from "@/components/ProbabilityBar";
 import { athletePath } from "@/lib/athlete-text";
 import { leagueInfo, type LeagueKey } from "@/lib/leagues";
 import { getExpectations, getLeague, getLeagues, getMatchStakes, getPredictions, getSeasonForecast, getSeasonTrend, getPastScorers, getScorers, getSquad, type SeasonForecast, type League, type SquadPlayer } from "@/lib/football";
@@ -31,7 +30,6 @@ import type { Locale } from "@/lib/i18n";
 import { goalsByTeam, rankScorers, pastBySlug } from "@/lib/scorers-view";
 import { rankHistory, strengthPoints, venueStandings } from "@/lib/table-view";
 import { RankChart, StrengthChart, Tabs, type RankZone } from "@/components/TableCharts";
-import { matchText } from "@/lib/match-text";
 import { matchPath } from "@/lib/match-view";
 import { parseDate } from "@/packages/mystic/sports/athletes";
 import { ageOn, vietnamToday } from "@/packages/mystic/sports/day-reading";
@@ -575,52 +573,6 @@ export async function MyTeamCard({ locale }: { locale: Locale }) {
   const next = leagues.flatMap((l) => l.teams.flatMap((t) => schedule(l.matches, t.id).upcoming.find((m) => m.status === "scheduled")?.id ?? []));
   const predictions = await getPredictions([...new Set(next)].sort((a, b) => a - b));
   return <MyTeam cards={teamCards(leagues, (id) => predictions.get(id)?.model ?? null, locale)} locale={locale} browse={leaguePath(locale, leagues[0]!.key)} />;
-}
-
-/** Thẻ trận ở trang chủ: mỗi trận sắp đá một thẻ, có thanh xác suất khi mô hình đã khoá. Chưa có dữ liệu thì không hiện gì. */
-export async function UpcomingCards({ locale }: { locale: Locale }) {
-  // Sáu trận gần nhất tính trên mọi giải; mỗi thẻ ghi tên giải của nó.
-  const leagues = await getLeagues();
-  const matches = leagues.flatMap((l) => schedule(l.matches).upcoming.slice(0, 6)).sort((a, b) => a.kickoff_at.localeCompare(b.kickoff_at) || a.id - b.id).slice(0, 6);
-  if (matches.length === 0) return null;
-  const leagueOf = (m: Match) => leagues.find((l) => l.matches.some((x) => x.id === m.id))!;
-  const text = matchText(locale);
-  const predictions = await getPredictions(matches.map((m) => m.id));
-  const team = (id: number) => leagues.flatMap((l) => l.teams).find((t) => t.id === id)!;
-  return (
-    <section aria-labelledby="tran-sap-toi" className="mb-12">
-      <div className="mb-4 flex items-baseline justify-between gap-4">
-        <h2 id="tran-sap-toi" className="text-2xl font-bold">
-          {text.upcomingTitle}
-        </h2>
-        <Link href={leaguePath(locale, leagueOf(matches[0]!).key)} className="text-sm font-semibold underline">
-          {text.allMatches}
-        </Link>
-      </div>
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {matches.map((m) => {
-          const names = { home: team(m.home_team_id).short_name, away: team(m.away_team_id).short_name };
-          const forecast = predictions.get(m.id)?.model;
-          return (
-            <li key={m.id}>
-              <Link href={matchPath(locale, m)} className="block h-full rounded border border-neutral-300 p-4 hover:border-neutral-900">
-                <p className="text-sm text-neutral-600">
-                  {nameOf(leagueOf(m), locale)} · <LocalTime iso={m.kickoff_at} confirmed={m.kickoff_confirmed} locale={locale} />
-                </p>
-                <p className="mt-1 text-lg font-bold">{text.title(names)}</p>
-                <div className="mt-3">
-                  {forecast ? <ProbabilityBar p={forecast} names={names} locale={locale} /> : <p className="text-sm text-neutral-600">{text.modelPending}</p>}
-                </div>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-      <p lang="en" className="mt-3 text-sm text-neutral-600">
-        {leagues[0]!.attribution}.
-      </p>
-    </section>
-  );
 }
 
 /** Một ô xác suất: số và một vạch mảnh để nhìn lướt cũng so được. Dưới 1% thì ghi "<1%", bằng 0 thì để trống. */
