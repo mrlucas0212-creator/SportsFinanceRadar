@@ -3,6 +3,8 @@ import { ScenarioBars } from "@/components/ScenarioBars";
 import { scenarioRows, scenarios, SCENARIO_TITLE, scoreGrid } from "@/lib/score-grid";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getKnowledge } from "@/lib/kb";
+import { KB_TEXT, kbPath, readingFor } from "@/lib/kb-view";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Form, Notes } from "@/components/Football";
@@ -93,6 +95,12 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
   const scheduleNotes = [home, away].flatMap((team) => scheduleLines(locale, team.short_name, { rest: restDays(prior, team.id, match.kickoff_at), load: recentLoad(prior, team.id, match.kickoff_at), record: shortRestRecord(prior, team.id) }));
   const luck = luckTable(prior, expectations);
   const luckNotes = [home, away].map((team) => luckLine(locale, team.short_name, luck.find((r) => r.team_id === team.id))).filter((l): l is string => l !== null);
+  // Đọc thêm: các mục Kiến thức giải thích đúng những điều trang này đang nói tới. Điều riêng của trận (lịch dày, may rủi) đứng trước, nền chung đứng sau.
+  const reading = readingFor(
+    await getKnowledge(locale),
+    [...(scheduleNotes.length > 0 ? ["ngày nghỉ"] : []), ...(luckNotes.length > 0 ? ["may rủi"] : []), ...(forecast && forecast.p_draw >= Math.max(forecast.p_home, forecast.p_away) - 0.05 ? ["hoà"] : [])],
+    [...(forecast ? ["hiệu chuẩn", "Brier"] : []), "sân nhà", "phong độ", "tấn công", "phòng ngự"], locale, match.id,
+  );
   const homeSide = sideSummary(league.teams, prior, home.id, true, league.tiebreakers);
   const awaySide = sideSummary(league.teams, prior, away.id, false, league.tiebreakers);
   const topStake = stakeLines(worth.stakes.get(match.id) ?? [], home.id)[0];
@@ -286,6 +294,20 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
           </table>
           <p className="mt-3 max-w-2xl text-sm text-neutral-600">{text.scoringNote}</p>
         </Layer>
+      )}
+
+      {reading.length > 0 && (
+        <section aria-labelledby="doc-them" className="mt-12 max-w-3xl border-t border-neutral-200 pt-6">
+          <h2 id="doc-them" className="text-xl font-bold">{KB_TEXT[locale].reading}</h2>
+          <ul className="mt-3 space-y-3">
+            {reading.map((e) => (
+              <li key={e.slug}>
+                <Link href={kbPath(locale, e.slug)} className="font-semibold underline-offset-4 hover:underline">{e.title}</Link>
+                <span className="block text-sm text-neutral-600">{KB_TEXT[locale].kind[e.kind]}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {sameRound.length > 0 && (
