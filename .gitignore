@@ -17,3 +17,12 @@ public/the/
 
 # next dev tự sinh tệp này; quy ước của dự án nằm ở CLAUDE.md
 /AGENTS.md
+
+# Engine riêng tư: lấy về bằng scripts/lay-engine.sh, không bao giờ đưa vào kho này.
+/packages/engine/index/
+/packages/engine/match/
+/packages/engine/sim/
+/packages/engine/finance/
+/packages/engine/core/poisson.ts
+/packages/engine/core/rng.ts
+/packages/engine/core/core.test.ts

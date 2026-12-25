@@ -144,7 +144,7 @@ Chữ hiển thị cho người đọc (trang, thuật ngữ, thẻ ảnh, llms.
 
 ## Engine riêng tư (25/12/2026)
 
-Nguồn gốc của engine nằm ở thư mục `engine/` của kho riêng tư; tệp `engine.lock` ghi kho và commit đang dùng. Mọi workflow chạy `scripts/lay-engine.sh` ngay sau bước checkout: có secret `ENGINE_TOKEN` (token chỉ đọc kho engine) thì lấy engine về `packages/engine`. Sửa engine: sửa ở kho riêng tư, đẩy lên, rồi đổi `commit=` trong `engine.lock` bằng một PR ở đây. Không đưa lại mã engine vào kho này. Ba tệp `rules/league.ts`, `core/result.ts`, `core/slug.ts` ở lại vì trình duyệt cần (điều lệ xếp bảng là thông tin công khai).
+Nguồn gốc của engine nằm ở thư mục `engine/` của kho riêng tư; tệp `engine.lock` ghi kho và commit đang dùng. Mọi workflow chạy `scripts/lay-engine.sh` ngay sau bước checkout: có secret `ENGINE_TOKEN` (token chỉ đọc kho engine) thì lấy engine về `packages/engine`. Sửa engine: sửa ở kho riêng tư, đẩy lên, rồi đổi `commit=` trong `engine.lock` bằng một PR ở đây. Trên máy phát triển, sau khi clone chạy `ENGINE_DIR=<đường dẫn kho riêng tư>/engine bash scripts/lay-engine.sh` trước khi chạy bài thử hay build; các tệp lấy về đã nằm trong `.gitignore`. PR từ fork hoặc bot không có secret nên CI của chúng sẽ dừng ở bước lấy engine: đó là chủ ý. Không đưa lại mã engine vào kho này. Ba tệp `rules/league.ts`, `core/result.ts`, `core/slug.ts` ở lại vì trình duyệt cần (điều lệ xếp bảng là thông tin công khai).
 
 ## Tên gọi "Radar AI" (quyết định của chủ dự án, 25/12/2026)
 
