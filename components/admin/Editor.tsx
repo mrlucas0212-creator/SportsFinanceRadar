@@ -42,8 +42,12 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
     let current = true;
     if (!suggestKb || target === null) return;
     fetch(`/goi-y-du-kien?${target}&lang=${d.lang}`)
-      .then((res) => res.json() as Promise<{ topics?: string[] }>)
-      .then((data) => (data.topics?.length ? suggestKb(data.topics, d.lang) : []))
+      .then((res) => res.json() as Promise<{ topics?: string[]; rules?: string }>)
+      // Điều lệ xếp hạng của giải đứng đầu: viết "chỉ cần hoà là đủ" mà sai điều lệ là lỗi nặng nhất của một bài nhận định.
+      .then(async (data) => {
+        const [rules, rest] = await Promise.all([data.rules ? suggestKb([data.rules], d.lang) : [], data.topics?.length ? suggestKb(data.topics, d.lang) : []]);
+        return [...rules.slice(0, 1), ...rest.filter((h) => !rules.slice(0, 1).some((r) => r.id === h.id))];
+      })
       .then((hits) => { if (current) setRelated(hits); }, () => { if (current) setRelated([]); });
     return () => { current = false; };
   }, [target, d.lang, suggestKb]);

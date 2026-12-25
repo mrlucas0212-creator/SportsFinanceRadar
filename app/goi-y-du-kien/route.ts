@@ -1,5 +1,6 @@
 import { matchFacts, sideFacts, type SideFacts } from "@/lib/fact-suggest";
 import { getExpectations, getLeagues, getPredictions, type League } from "@/lib/football";
+import { LEAGUES } from "@/lib/leagues";
 import { featuresBefore, standoutFacts, standouts, topicsOf } from "@/lib/team-features";
 import { standings } from "@/lib/football-view";
 import { before } from "@/lib/match-view";
@@ -40,8 +41,9 @@ export async function GET(request: Request) {
     const model = (await getPredictions([matchId])).get(matchId)?.model ?? null;
     const facts = matchFacts(locale, side(match.home_team_id), side(match.away_team_id), model && { p_home: model.p_home, p_draw: model.p_draw, p_away: model.p_away, expected_goals: model.reasons.expected_goals });
     const [home, away] = [await notable(locale, league, match.home_team_id, match.kickoff_at), await notable(locale, league, match.away_team_id, match.kickoff_at)];
+    // `rules`: tên giải, là thẻ riêng của mục điều lệ xếp hạng của giải đó trong kho (thẻ kho dùng tên tiếng Việt); CMS luôn đưa mục này lên đầu.
     // Bài về một trận luôn liên quan tới cách đọc con số của mô hình; các chủ đề còn lại đến từ điều đáng nói của hai đội.
-    return reply({ facts: [...facts, ...home.facts, ...away.facts], topics: [...new Set([...home.topics, ...away.topics, "Radar AI", "hoà"])] });
+    return reply({ facts: [...facts, ...home.facts, ...away.facts], topics: [...new Set([...home.topics, ...away.topics, "Radar AI", "hoà"])], rules: LEAGUES.find((l) => l.key === league.key)!.name.vi });
   }
 
   const league = leagues.find((l) => l.teams.some((t) => t.id === teamId));
