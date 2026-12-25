@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useState, useSyncExternalStore } from "react";
 import { crest } from "@/components/Crest";
 import { searchItems, SEARCH_TEXT, type SearchItem } from "@/lib/search";

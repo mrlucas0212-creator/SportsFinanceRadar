@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { LineChart } from "@/components/LineChart";
 import { ChartView, Inline, NoteView, PageView, PhotoView, QuoteView, TableView, type FactRow } from "@/components/Rich";
 import { VideoView } from "@/components/VideoView";

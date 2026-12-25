@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { crest } from "@/components/Crest";
 import { IndexTrend } from "@/components/IndexTrend";
 import { ProbabilityBar } from "@/components/ProbabilityBar";

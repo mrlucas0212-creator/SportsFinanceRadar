@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Barlow, Be_Vietnam_Pro, Newsreader, Space_Grotesk } from "next/font/google";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { StaleNotice } from "@/components/StaleNotice";
 import { feedPath } from "@/lib/feed";
 import type { ReactNode } from "react";

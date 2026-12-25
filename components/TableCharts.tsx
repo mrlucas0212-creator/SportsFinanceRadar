@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Children, useId, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 
 /** Vài bảng cùng chỗ, mỗi lúc hiện một. Mọi bảng đều có trong HTML; phím mũi tên đổi thẻ. */

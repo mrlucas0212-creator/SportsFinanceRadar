@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { crest } from "@/components/Crest";
 import { LocalTime } from "@/components/LocalTime";
 import { ARTICLE_TEXT, articlePath, formatDay, type ArticleSummary, type NewsItem } from "@/lib/article-view";

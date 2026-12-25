@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { LineChart } from "@/components/LineChart";
 import { getRatings, ratingsSince, getSeasonForecast, getSeasonSummary, type League } from "@/lib/football";
 import { standings, teamPath } from "@/lib/football-view";

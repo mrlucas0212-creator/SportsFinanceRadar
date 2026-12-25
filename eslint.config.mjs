@@ -10,7 +10,11 @@ export default defineConfig([
     // Ước lượng tham số và worker chỉ chạy ở máy chủ: không được lọt vào mã web hay lõi engine.
     files: ["{app,components,lib}/**/*.{ts,tsx}", "packages/engine/!(fit)/**/*.ts", "packages/mystic/**/*.ts"],
     rules: {
-      "no-restricted-imports": ["error", { patterns: ["**/engine/fit", "**/engine/fit/**", "**/fit/**", "**/worker/**"] }],
+      "no-restricted-imports": ["error", {
+        patterns: ["**/engine/fit", "**/engine/fit/**", "**/fit/**", "**/worker/**"],
+        paths: [{ name: "next/link", message: "Dùng @/components/Link: next/link tải trước mọi liên kết trên màn hình, tốn hạn lượt chạy của Workers." }],
+      }],
     },
   },
+  { files: ["components/Link.tsx"], rules: { "no-restricted-imports": "off" } },
 ]);

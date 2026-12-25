@@ -37,6 +37,18 @@ for (const path of PAGES) {
   }
 }
 
+// Lớp đệm ở máy chủ biên: mở lại cùng một trang thì phải lấy từ đệm. Không lấy được thì trang vẫn chạy, chỉ chậm hơn, nên chỉ cảnh báo.
+try {
+  const states: (string | null)[] = [];
+  for (let i = 0; i < 4; i++) {
+    const res = await fetch(`${site}/vi/bang-diem`, { headers: { "User-Agent": "lucas-sport-kiem-trang" }, signal: AbortSignal.timeout(30_000) });
+    states.push(res.headers.get("x-dem"));
+    await res.arrayBuffer();
+  }
+  if (states.includes("HIT")) console.log("Lớp đệm hoạt động.");
+  else console.log(`::warning::Lớp đệm chưa có tác dụng (${states.map((s) => s ?? "không có").join(", ")}): mỗi lượt xem vẫn phải dựng trang.`);
+} catch { /* Lỗi mạng đã được báo ở phần kiểm trang. */ }
+
 if (problems.length === 0) console.log(`Trang thật ổn: ${site}, ${PAGES.length} trang và tình trạng dữ liệu đều đạt.`);
 else {
   for (const p of problems) console.error(`::error::${p}`);

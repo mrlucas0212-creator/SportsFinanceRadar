@@ -1,7 +1,7 @@
 import { pageMeta } from "@/lib/social";
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { ArticleView, articleMetadata, redirectIfMoved } from "@/components/Articles";
 import { getArticle } from "@/lib/articles";
@@ -9,7 +9,7 @@ import { getPost } from "@/lib/posts";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { formatDate, jsonLd, parseBody } from "@/lib/text";
 
-// Dựng theo lượt xem: kho trang dựng sẵn chỉ đổi khi triển khai lại, mà bài vừa đăng hay vừa gỡ phải có hiệu lực ngay.
+// Dựng theo lượt xem: kho trang dựng sẵn chỉ đổi khi triển khai lại, mà bài vừa đăng hay vừa gỡ phải có hiệu lực trong vòng một phút (hạn của lớp đệm, lib/edge-cache.ts).
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ locale: string; slug: string }> };
 

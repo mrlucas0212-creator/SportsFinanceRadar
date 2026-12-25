@@ -1,6 +1,6 @@
 import { pageMeta } from "@/lib/social";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { findTerm, glossaryAlternates, glossaryPath, glossaryText, termById, TERMS, type Group } from "@/lib/glossary";
 import type { Locale } from "@/lib/i18n";

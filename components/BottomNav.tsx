@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { usePathname } from "next/navigation";
 
 export type NavItem = { href: string; label: string; icon: "home" | "news" | "search" | "index" | "finance" | "score"; /** Tiền tố đường dẫn được coi là đang ở mục này. */ match?: string[] };

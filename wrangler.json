@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "lucas-sport",
-  "main": ".open-next/worker.js",
+  "main": "edge/index.js",
   "compatibility_date": "2026-06-01",
   "compatibility_flags": [
     "nodejs_compat",
@@ -10,6 +10,9 @@
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
+  },
+  "version_metadata": {
+    "binding": "VERSION"
   },
   "observability": {
     "enabled": true

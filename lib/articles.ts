@@ -85,19 +85,12 @@ export const getAuthors = cache(async (): Promise<Author[]> => {
  * nên không hỏi cơ sở dữ liệu theo từng trang. Giữ 60 giây.
  */
 type Linked = ArticleSummary & { team_id: number | null; match_id: number | null };
-let linked: { at: number; rows: Promise<Linked[]> } | null = null;
-function loadLinked(): Promise<Linked[]> {
-  if (linked && Date.now() - linked.at < 60_000) return linked.rows;
-  const rows = (async () => {
-    if (!db) return [];
-    const { data, error } = await db.from("articles").select(`${SUMMARY},team_id,match_id`).eq("status", "published").or("team_id.not.is.null,match_id.not.is.null").order("published_at", { ascending: false }).limit(500).overrideTypes<Linked[], { merge: false }>();
-    if (error) fail("bài gắn với đội và trận", error.message);
-    return data;
-  })();
-  linked = { at: Date.now(), rows };
-  rows.catch(() => { linked = null; });
-  return rows;
-}
+const loadLinked = remember(60_000, async (): Promise<Linked[]> => {
+  if (!db) return [];
+  const { data, error } = await db.from("articles").select(`${SUMMARY},team_id,match_id`).eq("status", "published").or("team_id.not.is.null,match_id.not.is.null").order("published_at", { ascending: false }).limit(500).overrideTypes<Linked[], { merge: false }>();
+  if (error) fail("bài gắn với đội và trận", error.message);
+  return data;
+});
 export async function getArticlesAbout(locale: Locale, about: { team_id: number } | { match_id: number }, limit = 5): Promise<ArticleSummary[]> {
   const rows = await loadLinked();
   return rows.filter((r) => r.lang === locale && ("match_id" in about ? Number(r.match_id) === about.match_id : Number(r.team_id) === about.team_id)).slice(0, limit);

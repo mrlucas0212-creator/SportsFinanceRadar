@@ -2,7 +2,7 @@ import { ProbabilityBar } from "@/components/ProbabilityBar";
 import { ScenarioBars } from "@/components/ScenarioBars";
 import { scenarioRows, scenarios, SCENARIO_TITLE, scoreGrid } from "@/lib/score-grid";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { getKnowledge } from "@/lib/kb";
 import { KB_TEXT, kbPath, readingFor } from "@/lib/kb-view";
 import { notFound } from "next/navigation";
@@ -13,7 +13,7 @@ import { ByKickoff, LocalTime } from "@/components/LocalTime";
 import { MatchStakes } from "@/components/Stakes";
 import { athletePath, athleteText } from "@/lib/athlete-text";
 import { leagueInfo, isFeatured } from "@/lib/leagues";
-import { getLeagues, getMatchModel, getMatchStakes, getPastMeetings, getExpectations, getPredictions, getRatings, type ModelPrediction, type MysticPrediction, getFavourites } from "@/lib/football";
+import { getLeagueOfMatch, getLeagues, getMatchModel, getMatchStakes, getPastMeetings, getExpectations, getPredictions, getRatings, type ModelPrediction, type MysticPrediction, getFavourites } from "@/lib/football";
 import { footballText } from "@/lib/football-text";
 import { alternatesOf, leaguePath, schedule, teamPath, type Match, type Team } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
@@ -42,8 +42,7 @@ import { afterLine, aroundMatch, trendLine, trendSeries, TREND_TEXT, verdict } f
 type Names = { home: string; away: string };
 
 async function find(locale: Locale, slug: string) {
-  const leagues = await getLeagues();
-  const league = leagues.find((l) => l.matches.some((m) => (locale === "vi" ? m.slug_vi : m.slug_en) === slug));
+  const league = await getLeagueOfMatch(locale, slug);
   const match = league?.matches.find((m) => (locale === "vi" ? m.slug_vi : m.slug_en) === slug);
   if (!league || !match) notFound();
   const team = (id: number) => league.teams.find((t) => t.id === id)!;

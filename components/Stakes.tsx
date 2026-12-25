@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { ByKickoff, LocalTime } from "@/components/LocalTime";
 import type { Match, Team } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
