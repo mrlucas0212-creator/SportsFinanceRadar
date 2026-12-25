@@ -1,3 +1,4 @@
+import { figuresOf, hrefsOf, plainBody } from "../rich.ts";
 import { bodyOf, sourcesOf, type Draft, type Kind, type Report } from "./article.ts";
 
 /**
@@ -45,7 +46,7 @@ export function subjectOf(d: Pick<Draft, "focus">, pair: ScoreContext["pair"]): 
 }
 
 export function scoreDraft(d: Draft, ctx: ScoreContext): Score {
-  const body = bodyOf(d), vi = d.lang === "vi";
+  const written = bodyOf(d), body = plainBody(written), vi = d.lang === "vi";
   const subject = subjectOf(d, ctx.pair);
   const share = (text: string) => { const have = new Set(folded(text)); return subject.length === 0 ? 0 : subject.filter((alt) => alt.some((w) => have.has(w))).length / subject.length; };
   const names = (text: string) => share(text) >= 0.75, touches = (text: string) => share(text) > 0;
@@ -79,6 +80,9 @@ export function scoreDraft(d: Draft, ctx: ScoreContext): Score {
   add("seo", "paragraphs", 1, "Đoạn ngắn, dễ đọc trên điện thoại", longest <= 120, `Đoạn dài nhất ${longest} từ; tách còn dưới 120.`);
   const links = [d.match_id, d.team_id, d.competition_id].filter((x) => x !== null).length;
   add("seo", "links", 2, "Liên kết tới trang trận, đội, giải", links >= 2 ? "pass" : links === 1 ? "part" : "miss", "Gắn bài với giải, đội hoặc trận để trang tự nối liên kết nội bộ.");
+  const inside = hrefsOf(written).filter((h) => h.startsWith("/")).length;
+  add("seo", "in_links", 1, "Liên kết nội bộ ngay trong câu chữ", inside >= 2 ? "pass" : inside === 1 ? "part" : "miss", `Đang có ${inside} liên kết tới trang khác của mình; nên có ít nhất 2. Mục "Nối trong bài" gợi ý sẵn chỗ gắn.`);
+  add("seo", "visual", 1, "Có hình mang thông tin", d.match_id !== null || written.cover !== undefined || figuresOf(written).some((f) => f.kind !== "page" && f.kind !== "quote"), "Thêm một biểu đồ hoặc bảng từ dữ kiện, một chỉ số tài chính, hoặc một ảnh có nguồn.");
   add("seo", "one_topic", 2, "Không tranh ý với bài khác", ctx.clash === null, `Đang tranh ý với "${ctx.clash}". Gộp hoặc đổi góc.`);
 
   // --- AEO/GEO: máy trích từng khối, nên mỗi khối phải tự đứng được ---

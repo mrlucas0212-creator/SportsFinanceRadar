@@ -5,17 +5,18 @@ import { db, fail } from "./db";
 import type { Locale } from "./i18n";
 import { getMatchBlock, getMatchFaces } from "./match-faces";
 import { remember } from "./remember";
+import { readImage } from "./rich";
 
 /** Bài đã đăng, đọc bằng quyền của người đọc ẩn danh: RLS chỉ trả bài đã đăng và đã tới giờ. */
 const SUMMARY = "lang,kind,slug,title,summary,published_at,updated_at,noindex,author:authors!inner(slug,name,bio_vi,bio_en)";
 
 export const getArticles = cache(async (locale: Locale, limit = 30, author?: string): Promise<NewsItem[]> => {
   if (!db) return [];
-  let query = db.from("articles").select(`${SUMMARY},match_id,competition:competitions(slug_en)`).eq("lang", locale).eq("status", "published").order("published_at", { ascending: false }).limit(limit);
+  let query = db.from("articles").select(`${SUMMARY},match_id,cover:body->cover,competition:competitions(slug_en)`).eq("lang", locale).eq("status", "published").order("published_at", { ascending: false }).limit(limit);
   if (author) query = query.eq("authors.slug", author);
-  const { data, error } = await query.overrideTypes<(ArticleSummary & { match_id: number | null; competition: { slug_en: string } | null })[], { merge: false }>();
+  const { data, error } = await query.overrideTypes<(ArticleSummary & { match_id: number | null; cover: unknown; competition: { slug_en: string } | null })[], { merge: false }>();
   if (error) fail("danh sách bài viết", error.message);
-  return data.map(({ competition, match_id, ...a }) => ({ ...a, match_id: match_id === null ? null : Number(match_id), league: competition?.slug_en ?? null }));
+  return data.map(({ competition, match_id, cover, ...a }) => ({ ...a, cover: readImage(cover), match_id: match_id === null ? null : Number(match_id), league: competition?.slug_en ?? null }));
 });
 
 /** Bản ngôn ngữ kia của bài, nhớ một phút: chỉ đổi khi bản đó được đăng hay gỡ, nên liên kết đổi ngôn ngữ có thể chậm tối đa một phút. */
@@ -47,7 +48,7 @@ export const getMovedSlug = cache(async (locale: Locale, slug: string): Promise<
 export const getArticle = cache(async (locale: Locale, slug: string): Promise<Article | null> => {
   if (!db) return null;
   type Row = Omit<Article, "twin_slug" | "links" | "corrections"> & { id: number; translation_group: string; competition: ArticleLinks["competition"]; team: ArticleLinks["team"]; match_id: number | null };
-  const { data, error } = await db.from("articles").select(`${SUMMARY},id,translation_group,body,sources,seo_title,seo_description,competition:competitions(slug_en,name_vi,name_en),team:teams(slug_en,name_en),match_id`).eq("lang", locale).eq("slug", slug).eq("status", "published").maybeSingle().overrideTypes<Row, { merge: false }>();
+  const { data, error } = await db.from("articles").select(`${SUMMARY},id,translation_group,body,sources,seo_title,seo_description,competition:competitions(slug_en,name_vi,name_en),team:teams(id,slug_en,name_en),match_id`).eq("lang", locale).eq("slug", slug).eq("status", "published").maybeSingle().overrideTypes<Row, { merge: false }>();
   if (error) fail("bài viết", error.message);
   if (!data) return null;
   // Hai lượt hỏi đi cùng lúc; trận đọc qua `getMatchFaces` để khối số liệu trong bài dùng lại, không hỏi lần hai.

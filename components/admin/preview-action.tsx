@@ -21,7 +21,7 @@ export async function previewArticle(token: string, d: Draft): Promise<{ node: R
   const one = async <T,>(table: string, columns: string, id: number | null): Promise<T | null> => (id === null ? null : ((await db.from(table).select(columns).eq("id", id).maybeSingle()).data as T | null));
   const [author, competition, team, { faces }] = await Promise.all([
     one<Author>("authors", "slug,name,bio_vi,bio_en", d.author_id), one<NonNullable<Article["links"]["competition"]>>("competitions", "slug_en,name_vi,name_en", d.competition_id),
-    one<NonNullable<Article["links"]["team"]>>("teams", "slug_en,name_en", d.team_id), getMatchFaces([d.match_id]),
+    one<NonNullable<Article["links"]["team"]>>("teams", "id,slug_en,name_en", d.team_id), getMatchFaces([d.match_id]),
   ]);
   const face = d.match_id === null ? undefined : faces.get(d.match_id);
   const now = new Date().toISOString();

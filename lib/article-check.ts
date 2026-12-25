@@ -1,4 +1,5 @@
 import type { Json } from "../packages/engine/core/result.ts";
+import type { ImageFigure } from "./rich.ts";
 
 export type Lang = "vi" | "en";
 export type Layer = "data" | "model" | "mystic";
@@ -11,6 +12,8 @@ export type ArticleBody = {
   faq: { q: string; a: string }[];
   /** Câu tìm kiếm chính bài nhắm tới. Không hiện cho người đọc; chỉ dùng để chấm bài. */
   focus?: string;
+  /** Ảnh bìa: đầu bài, thẻ tin và thẻ chia sẻ. Đọc qua `readImage()`. */
+  cover?: ImageFigure;
 };
 
 export type Rejection = {
@@ -34,7 +37,7 @@ export type CheckInput = {
   max_overlap: number;
 };
 
-const BANNED: Record<Lang, string[]> = {
+export const BANNED: Record<Lang, string[]> = {
   vi: ["chắc thắng", "chắc chắn thắng", "kèo thơm", "nên vào", "vào tiền", "bao trúng", "ăn chắc"],
   en: ["sure win", "sure bet", "guaranteed win", "can't lose", "lock of the day", "bet on", "free money"],
 };
@@ -58,10 +61,10 @@ function hasPhrase(text: string, phrase: string): boolean {
 
 // --- Con số ---
 
-const NUMBER = /(\d+(?:[.,]\d+)*)(\s*(?:%|phần trăm\b|per ?cent\b))?/giu;
+export const NUMBER = /(\d+(?:[.,]\d+)*)(\s*(?:%|phần trăm\b|per ?cent\b))?/giu;
 
 /** "1.234" và "1,234" là hàng nghìn khi nhóm sau đủ ba chữ số; còn lại dấu phẩy hay chấm là phần thập phân. */
-function numberTokens(text: string): string[] {
+export function numberTokens(text: string): string[] {
   return [...text.normalize("NFC").matchAll(NUMBER)].map(([, raw, percent]) => {
     const grouped = /^[1-9]\d{0,2}([.,])\d{3}(\1\d{3})*$/.test(raw!);
     const value = Number(grouped ? raw!.replace(/[.,]/g, "") : raw!.replace(",", "."));
@@ -94,15 +97,30 @@ const dayForm = (d: string, m: number, y?: string) => `${Number(d)}/${m}${y ? `/
 
 /** Tách ngày giờ ra khỏi văn bản, để số 7 trong "7 giờ tối" không làm "thắng 7 trận" thành hợp lệ. */
 function extractMoments(text: string): { rest: string; moments: string[] } {
-  const moments: string[] = [];
-  let rest = text.normalize("NFC");
+  const { rest, spots } = momentSpots(text.normalize("NFC"));
+  return { rest, moments: spots.map((s) => s.form) };
+}
+type Spot = { from: number; to: number; form: string };
+/** Ngày giờ kèm vị trí. Chỗ đã tách thay bằng khoảng trắng cùng độ dài, nên vị trí của phần còn lại không đổi. */
+function momentSpots(text: string): { rest: string; spots: Spot[] } {
+  const spots: Spot[] = [];
+  let rest = text;
   for (const [pattern, form] of MOMENTS) {
     rest = rest.replace(pattern, (...args) => {
-      moments.push(form(args.slice(1, 4) as string[]));
-      return " ";
+      const found = String(args[0]), from = args.find((x, i) => i > 0 && typeof x === "number") as number;
+      spots.push({ from, to: from + found.length, form: form(args.slice(1, 4) as string[]) });
+      return " ".repeat(found.length);
     });
   }
-  return { rest, moments };
+  return { rest, spots };
+}
+
+/** Các con số trong câu mà bảng dữ kiện không có, kèm vị trí để ô soạn gạch chân. Cùng luật với bộ kiểm chặn đăng. */
+export function strayNumbers(text: string, values: readonly string[]): { from: number; to: number }[] {
+  if (text !== text.normalize("NFC")) return []; // vị trí sẽ lệch; bộ kiểm chính vẫn bắt được
+  const allowed = new Set(values.flatMap((v) => leafForms(v, ["facts"]))), { rest, spots } = momentSpots(text);
+  const numbers = [...rest.matchAll(NUMBER)].map((m): Spot => ({ from: m.index, to: m.index + m[0].length, form: numberTokens(m[0])[0]! }));
+  return [...spots, ...numbers].filter((s) => !allowed.has(s.form)).map(({ from, to }) => ({ from, to })).sort((a, b) => a.from - b.from);
 }
 
 /** Thời điểm ISO được viết theo giờ Việt Nam hoặc UTC; ngày không kèm giờ thì giữ nguyên ngày. Năm đứng riêng cũng được. */

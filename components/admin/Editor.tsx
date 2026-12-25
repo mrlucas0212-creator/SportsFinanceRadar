@@ -5,12 +5,21 @@ import { backupKey, dropBackup, readBackup, writeBackup } from "@/lib/admin/back
 import { intentClash, type DeskItem } from "@/lib/admin/desk";
 import { vnMoment } from "@/lib/admin/time";
 import { fieldOfPlace, goTo } from "@/lib/admin/go-to";
+import dynamic from "next/dynamic";
+import type { Part } from "@/components/admin/RichField";
+import { ImagePanel, type RichTools } from "@/components/admin/insert";
+import { Weave } from "@/components/admin/Weave";
+import { applyIdea, linkIdeas, numberIdeas } from "@/lib/admin/weave";
+import { canTie, hrefsOf, imageUrl, inlineText, plainBody, renameFact } from "@/lib/rich";
 import { ScoreCard } from "@/components/admin/ScoreCard";
 import { pointsOf, scoreFor } from "@/lib/admin/score";
-import { checkDraft, groupFindings, STATUSES, KINDS, LAYERS, matchLabel, slugify, type Draft, type Kind, type MatchOption, type Report } from "@/lib/admin/article";
+import { bodyOf, checkDraft, groupFindings, STATUSES, KINDS, LAYERS, matchLabel, slugify, type Draft, type Kind, type MatchOption, type Report } from "@/lib/admin/article";
 import type { Layer } from "@/lib/article-check";
 import { factStates, mergeFacts, type Fact } from "@/lib/fact-suggest";
 import { citation, financeTopics, KB_CONFIDENCE, KB_KIND, kbCaution, type KbAction, type KbHit } from "@/lib/kb-view";
+
+// Bộ soạn chỉ chạy ở trình duyệt: để ngoài gói của máy chủ, vì máy chủ không bao giờ vẽ nó.
+const RichField = dynamic(() => import("@/components/admin/RichField"), { ssr: false, loading: () => <div className="min-h-44 rounded-lg border border-neutral-300" /> });
 
 const field = "w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-base";
 const label = "block text-sm font-semibold";
@@ -18,13 +27,13 @@ const label = "block text-sm font-semibold";
 const area = `${field} [field-sizing:content]`;
 const box = "rounded-xl border border-neutral-200 px-3";
 const fold = "flex min-h-11 cursor-pointer flex-wrap items-center gap-x-2 py-2 font-semibold";
-const small = "rounded-lg border border-neutral-300 px-3 py-2 text-sm font-semibold hover:bg-neutral-50";
+const small = "rounded-lg border border-neutral-300 px-3 py-2 text-sm font-semibold hover:bg-neutral-50 disabled:opacity-40";
 
 export type Option = { id: number; name: string };
-type Props = { initial: Draft; leagues: Option[]; teams: Option[]; initialMatches: MatchOption[]; loadMatches: (teamId: number) => Promise<MatchOption[]>; authors: Option[]; /** Tra kho tri thức; không khai thì ẩn mục tra. */ searchKb?: (query: string, lang: string) => Promise<KbHit[]>; /** Gợi ý mục kho theo chủ đề của bài; gọi tự động sau khi gợi ý dữ kiện. */ suggestKb?: (topics: string[], lang: string) => Promise<KbHit[]>; /** Chỉ khai cho người được duyệt mục kho. */ reviewKb?: (id: number, action: KbAction) => Promise<void>; names: string[]; published: string[]; /** Mọi bài trong kho, để báo khi hai bài nhắm cùng một ý. */ others: readonly DeskItem[]; locked: boolean; busy: boolean; saveLabel: string; /** Trả true khi đã lưu xong. */ onSave: (draft: Draft, report: Report) => Promise<boolean>; onDirty: (dirty: boolean) => void; /** Bản cũ vừa chọn trong lịch sử, để đổ vào biểu mẫu. */ restored: Draft | null; preview: (draft: Draft) => Promise<{ node: ReactNode } | { error: string }>; onClose: () => void };
+type Props = { initial: Draft; leagues: Option[]; teams: Option[]; initialMatches: MatchOption[]; loadMatches: (teamId: number) => Promise<MatchOption[]>; authors: Option[]; /** Tra kho tri thức; không khai thì ẩn mục tra. */ searchKb?: (query: string, lang: string) => Promise<KbHit[]>; /** Gợi ý mục kho theo chủ đề của bài; gọi tự động sau khi gợi ý dữ kiện. */ suggestKb?: (topics: string[], lang: string) => Promise<KbHit[]>; /** Chỉ khai cho người được duyệt mục kho. */ reviewKb?: (id: number, action: KbAction) => Promise<void>; names: string[]; tools: RichTools; published: string[]; /** Mọi bài trong kho, để báo khi hai bài nhắm cùng một ý. */ others: readonly DeskItem[]; locked: boolean; busy: boolean; saveLabel: string; /** Trả true khi đã lưu xong. */ onSave: (draft: Draft, report: Report) => Promise<boolean>; onDirty: (dirty: boolean) => void; /** Bản cũ vừa chọn trong lịch sử, để đổ vào biểu mẫu. */ restored: Draft | null; preview: (draft: Draft) => Promise<{ node: ReactNode } | { error: string }>; onClose: () => void };
 
 /** Biểu mẫu soạn bài có cấu trúc. Bộ kiểm chạy lại sau mỗi lần gõ; còn lỗi chặn thì vẫn lưu nháp được nhưng không gửi duyệt được. */
-export function Editor({ initial, leagues, teams, initialMatches, loadMatches, authors, searchKb, suggestKb, reviewKb, names, published, others, locked, busy, saveLabel, onSave, onDirty, preview, restored, onClose }: Props) {
+export function Editor({ initial, leagues, teams, initialMatches, loadMatches, authors, searchKb, suggestKb, reviewKb, names, tools, published, others, locked, busy, saveLabel, onSave, onDirty, preview, restored, onClose }: Props) {
   const [d, setD] = useState<Draft>(initial);
   // Đổ bản cũ vào biểu mẫu mà không coi là đã lưu: phần khác bản đang lưu vẫn hiện "Có phần chưa lưu".
   const [seen, setSeen] = useState<Draft | null>(null);
@@ -150,10 +159,32 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setD((old) => ({ ...old, [key]: value }));
   const states = site !== null && site.target === `${target}|${d.lang}` ? factStates(d.facts, site.facts) : null;
   const manual = states?.filter((s, i) => s.state === "manual" && d.facts[i]!.value.trim()).length ?? 0;
+  // Liên kết trong trang mà mở ra 404 thì chặn đăng: người đọc và máy tìm kiếm đều mất lối. Mỗi địa chỉ chỉ hỏi một lần.
+  const [dead, setDead] = useState<Record<string, boolean>>({});
+  const inside = hrefsOf(bodyOf(d)).filter((h) => h.startsWith("/")).join(" ");
+  useEffect(() => {
+    let current = true;
+    const ask = inside.split(" ").filter((h) => h && !(h in dead));
+    if (ask.length === 0) return;
+    const timer = setTimeout(() => {
+      void Promise.all(ask.map((h) => fetch(h, { method: "HEAD" }).then((r) => [h, r.status === 404 || r.status === 410] as const, () => null)))
+        .then((got) => { const known = got.filter((x) => x !== null); if (current && known.length > 0) setDead((old) => ({ ...old, ...Object.fromEntries(known) })); });
+    }, 600);
+    return () => { current = false; clearTimeout(timer); };
+  }, [inside, dead]);
+  // Đổi nhãn một dòng dữ kiện thì con số đã gắn trong bài đi theo. `held`: nhãn mà bài đang dùng, vì lúc gõ dở nhãn có thể trống hoặc trùng dòng khác.
+  const held = useRef("");
+  const relabel = (i: number, next: string) => {
+    const to = next.trim(), from = held.current, facts = d.facts.map((f, j) => (j === i ? { ...f, label: next } : f));
+    if (!from || from === to || !canTie(to) || d.facts.some((f, j) => j !== i && (f.label.trim() === to || f.label.trim() === from))) return set("facts", facts);
+    held.current = to;
+    setD((old) => ({ ...old, facts, answer_box: renameFact(old.answer_box, from, to), sections: old.sections.map((s) => ({ ...s, text: renameFact(s.text, from, to) })) }));
+  };
   const fullReport = (draft: Draft): Report => {
     const base = checkDraft(draft, names, published), clash = intentClash(draft, others);
     const drift = states?.flatMap((s, i) => (s.state === "drift" ? [{ where: `Dữ kiện ${i + 1}`, message: `Bài ghi ${draft.facts[i]?.value}, trang đang là ${s.now}. Cập nhật số hoặc đổi nhãn cho đúng thời điểm.` }] : [])) ?? [];
-    return { ...base, warnings: [...drift, ...(clash ? [{ where: "Trùng ý", message: `${clash.why === "match" ? "Đã có bài cùng loại về trận này" : "Tiêu đề nhắm cùng một ý với bài"}: "${clash.other.title}" (${STATUSES[clash.other.status].toLowerCase()}). Nên gộp hoặc đổi góc.` }] : []), ...base.warnings] };
+    const gone = draft.sections.flatMap((s, i) => hrefsOf(bodyOf({ ...draft, sections: [s] })).filter((h) => dead[h]).map((h) => ({ where: `Phần ${i + 1}`, message: `Liên kết ${h} không mở được (trang không tồn tại).` })));
+    return { ...base, errors: [...base.errors, ...gone], warnings: [...drift, ...(clash ? [{ where: "Trùng ý", message: `${clash.why === "match" ? "Đã có bài cùng loại về trận này" : "Tiêu đề nhắm cùng một ý với bài"}: "${clash.other.title}" (${STATUSES[clash.other.status].toLowerCase()}). Nên gộp hoặc đổi góc.` }] : []), ...base.warnings] };
   };
   const scoreIt = (draft: Draft, checked: Report) => {
     const m = matches.find((x) => x.id === draft.match_id);
@@ -162,7 +193,8 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
   // Kiểm sau khi gõ xong một nhịp: so trùng với cả kho bài không được làm chậm ô nhập.
   const settled = useDeferredValue(d);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `fullReport` chỉ đọc các giá trị đã liệt kê.
-  const report = useMemo(() => fullReport(settled), [settled, names, published, others, site]);
+  const report = useMemo(() => fullReport(settled), [settled, names, published, others, site, dead]);
+  const ideas = useMemo(() => ({ links: linkIdeas(settled, tools.targets), numbers: numberIdeas(settled) }), [settled, tools]);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `scoreIt` chỉ đọc các giá trị đã liệt kê.
   const score = useMemo(() => scoreIt(settled, report), [settled, report, matches, authors, others]);
   const count = (text: string) => <span className="ml-2 font-normal text-neutral-600">{text.trim().length} ký tự</span>;
@@ -170,13 +202,48 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
   const drop = <T,>(key: "sections" | "facts" | "faq", list: T[], i: number) => set(key, list.filter((_, j) => j !== i) as never);
 
   const picked = matches.find((m) => m.id === d.match_id);
+  // Bảng dữ kiện có thể gọi đội bằng tên ngắn: lấy đúng cách gọi đang có trong nhãn.
+  const called = (name: string) => tools.targets.find((t) => t.phrases.includes(name))?.phrases.find((p) => d.facts.some((f) => f.label.includes(p))) ?? name;
+  const pair = picked ? ([called(picked.home), called(picked.away)] as const) : null;
+  const addFact = (f: Fact) => setD((old) => ({ ...old, facts: [...old.facts, f] }));
+  // Đổi thứ tự, bỏ hay cắt phần thì dựng lại các ô soạn: lịch sử hoàn tác của ô này không được trộn chữ của phần khác.
+  const [turn, setTurn] = useState(0);
+  const reorder = (sections: Draft["sections"]) => { set("sections", sections); setTurn((n) => n + 1); };
+  const [cut, setCut] = useState<{ count: number; before: Pick<Draft, "sections" | "title"> } | null>(null);
+  const body = useRef<HTMLElement>(null);
+  const onSplit = (i: number, parts: Part[]) => {
+    // Tài liệu dán vào mở bằng tên bài: dùng luôn làm tiêu đề nếu bài chưa có.
+    const named = !d.title.trim() && parts.length > 1 && parts[0]!.heading && !parts[0]!.text ? parts[0]!.heading : null, fresh = named ? parts.slice(1) : parts;
+    setCut({ count: fresh.length, before: { sections: d.sections, title: d.title } });
+    let at = i + 1; // vị trí phần mới đầu tiên
+    setD((old) => {
+      const here = old.sections[i]!, blank = !here.heading.trim() && !here.text.trim();
+      at = blank ? i : i + 1;
+      return { ...old, ...(named && { title: named, slug: old.id === null && old.slug === "" ? slugify(named) : old.slug }), sections: [...old.sections.slice(0, blank ? i : i + 1), ...fresh.map((p) => ({ layer: here.layer, ...p })), ...old.sections.slice(i + 1)] };
+    });
+    setTurn((n) => n + 1);
+    // Con trỏ tới tiêu đề còn trống đầu tiên, để gõ tiếp ngay.
+    setTimeout(() => { const heads = [...(body.current?.querySelectorAll<HTMLInputElement>("input[aria-label^='Tiêu đề phần']") ?? [])]; (heads.slice(at, at + fresh.length).find((h) => !h.value) ?? heads[at])?.focus(); }, 60);
+  };
+  // Ctrl S lưu dù con trỏ đang ở đâu, và không mở hộp lưu trang của trình duyệt.
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    const save = (e: KeyboardEvent) => { if (!(e.ctrlKey || e.metaKey) || e.altKey || e.key.toLowerCase() !== "s") return; e.preventDefault(); if (!locked && !busy && !sheet.current?.open) form.current?.requestSubmit(); };
+    window.addEventListener("keydown", save);
+    return () => window.removeEventListener("keydown", save);
+  }, [locked, busy]);
+  const [covering, setCovering] = useState(false);
+  const total = useMemo(() => { const b = plainBody(bodyOf(settled)); return [settled.summary, b.answer_box, ...b.sections.flatMap((s) => [s.heading, ...s.paragraphs]), ...b.faq.flatMap((f) => [f.q, f.a])].join(" ").split(/\s+/).filter(Boolean).length; }, [settled]);
   const about = [d.lang === "vi" ? "Tiếng Việt" : "Tiếng Anh", KINDS[d.kind], picked ? `${picked.home} – ${picked.away}` : teams.find((t) => t.id === d.team_id)?.name ?? leagues.find((l) => l.id === d.competition_id)?.name, authors.find((a) => a.id === d.author_id)?.name ?? "chưa chọn tác giả"].filter(Boolean).join(" · ");
   // Bài mới mở sẵn mọi mục; bài đã lưu thì gập phần thiết lập và bảng dữ kiện, trừ khi có số lệch với trang.
   const [fresh] = useState(initial.id === null);
   const drifted = states?.filter((s) => s.state === "drift").length ?? 0;
+  // Bảng tự mở khi có số lệch, và ở nguyên đó sau khi sửa xong: không gập lại dưới tay người đang sửa.
+  const [wasOff, setWasOff] = useState(false);
+  if (drifted > 0 && !wasOff) setWasOff(true);
 
   return (
-    <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); const checked = fullReport(d); void onSave(d, { ...checked, score: pointsOf(scoreIt(d, checked)), checked_at: new Date().toISOString() }).then((ok) => { if (ok) { dropBackup(store); setBackup(null); } }); }}>
+    <form className="space-y-5" ref={form} onSubmit={(e) => { e.preventDefault(); const checked = fullReport(d); void onSave(d, { ...checked, score: pointsOf(scoreIt(d, checked)), checked_at: new Date().toISOString() }).then((ok) => { if (ok) { dropBackup(store); setBackup(null); } }); }}>
       {backup && (
         <div role="status" className="flex flex-wrap items-center gap-2 rounded-lg border border-neutral-900 p-3 text-sm">
           <p className="min-w-0 flex-1 font-semibold">Máy này còn một bản chưa lưu, gõ lúc {vnMoment(backup.at)}.</p>
@@ -254,14 +321,28 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
         <label className={label}>Tiêu đề{count(d.title)}
           <input data-o="title" aria-label="Tiêu đề" className={`${field} text-lg font-semibold`} value={d.title} onChange={(e) => setD((old) => ({ ...old, title: e.target.value, slug: old.id === null && old.slug === slugify(old.title) ? slugify(e.target.value) : old.slug }))} />
         </label>
+        <section data-o="cover" aria-label="Ảnh bìa" className="scroll-mt-4" onDragOver={(e) => e.preventDefault()}>
+          <h3 className="text-sm font-semibold">Ảnh bìa<span className="ml-2 font-normal text-neutral-600">{d.match_id !== null ? "không bắt buộc; để trống thì dùng hình của trận" : "đầu bài, thẻ tin và thẻ chia sẻ"}</span></h3>
+          {covering ? <div className="mt-1 rounded-lg border border-neutral-300 p-3"><ImagePanel cover tools={tools} start={d.cover} done={(cover) => { set("cover", cover); setCovering(false); }} close={() => setCovering(false)} /></div>
+            : d.cover ? (
+              <div className="mt-1 flex flex-wrap items-center gap-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={imageUrl(tools.imageBase, d.cover.file, 800)} alt={d.cover.alt} className="aspect-video w-40 rounded-lg object-cover" />
+                <p className="min-w-0 flex-1 text-sm">{d.cover.alt}<span className="block text-neutral-600">{d.cover.credit}</span></p>
+                <button type="button" className={small} onClick={() => setCovering(true)}>Đổi hoặc sửa</button>
+                <button type="button" className={small} onClick={() => set("cover", null)}>Bỏ ảnh bìa</button>
+              </div>
+            ) : <button type="button" className="mt-1 min-h-14 w-full rounded-lg border border-dashed border-neutral-400 px-3 text-sm font-semibold hover:bg-neutral-50" onClick={() => setCovering(true)}>Chọn ảnh bìa: tải lên hoặc dùng lại ảnh đã có</button>}
+        </section>
         <label className={label}>Tóm tắt (hiện ở danh sách bài){count(d.summary)}
           <textarea data-o="summary" className={area} rows={2} value={d.summary} onChange={(e) => set("summary", e.target.value)} />
         </label>
-        <label className={label}>Hộp trả lời (câu trả lời ngắn cho câu hỏi chính của bài){count(d.answer_box)}
-          <textarea data-o="answer_box" className={area} rows={3} value={d.answer_box} onChange={(e) => set("answer_box", e.target.value)} />
-        </label>
+        <div className={label}>Hộp trả lời (câu trả lời ngắn cho câu hỏi chính của bài){count(inlineText(d.answer_box, d.facts))}
+          <RichField label="Hộp trả lời" spot="answer_box" blocks={false} value={d.answer_box} onChange={(v) => set("answer_box", v)} facts={d.facts} lang={d.lang} disabled={locked || busy} tools={tools} onFact={addFact} />
+          <p className="font-normal text-neutral-600">40–80 từ, trả lời thẳng câu hỏi chính và nêu tên chủ thể ngay câu đầu. Google và trợ lý AI hay trích nguyên đoạn này.</p>
+        </div>
 
-        <details data-o="facts" open={fresh || drifted > 0} className={`${box} scroll-mt-4`}>
+        <details data-o="facts" open={fresh || wasOff} className={`${box} scroll-mt-4`}>
           <summary className={fold}>Bảng dữ kiện<span className={`text-sm ${drifted > 0 ? "text-red-700" : "font-normal text-neutral-600"}`}>{d.facts.length} dòng{states && d.facts.length > 0 ? drifted > 0 ? ` · ${drifted} số lệch với trang` : manual > 0 ? ` · ${manual} dòng tự nhập` : " · khớp số trên trang" : ""}</span></summary>
           <div className="pb-3">
           <p className="text-sm text-neutral-600">Mọi con số trong bài phải có ở đây. Người duyệt đối chiếu bảng này với số trên trang.</p>
@@ -270,11 +351,11 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
           <div className={d.facts.length > 8 ? "mt-2 max-h-96 overflow-y-auto overscroll-contain pr-2 pb-1" : ""}>
           {d.facts.map((f, i) => (
             <div key={i} className="mt-2 grid grid-cols-[1fr_7rem_auto] items-center gap-2 sm:grid-cols-[1fr_11rem_7.5rem_auto]">
-              <input className={field} aria-label={`Nhãn dữ kiện ${i + 1}`} placeholder="Ví dụ: Điểm của Arsenal" value={f.label} onChange={(e) => rows("facts", d.facts, i, { label: e.target.value })} />
+              <input className={field} aria-label={`Nhãn dữ kiện ${i + 1}`} placeholder="Ví dụ: Điểm của Arsenal" value={f.label} onFocus={() => { held.current = f.label.trim(); }} onChange={(e) => relabel(i, e.target.value)} />
               <input className={field} aria-label={`Giá trị dữ kiện ${i + 1}`} placeholder="42" value={f.value} onChange={(e) => rows("facts", d.facts, i, { value: e.target.value })} />
               {states && f.value.trim() && (() => {
                 const s = states[i]!;
-                return <p className={`text-xs max-sm:order-last max-sm:col-span-3 max-sm:-mt-1 ${s.state === "drift" ? "font-semibold text-red-700" : s.state === "match" ? "text-green-700" : "text-neutral-600"}`}>{s.state === "match" ? "✓ Khớp số trên trang" : s.state === "drift" ? `Lệch: trang đang là ${s.now}` : "Tự nhập, cần đối chiếu"}</p>;
+                return <p className={`text-xs max-sm:order-last max-sm:col-span-3 max-sm:-mt-1 ${s.state === "drift" ? "font-semibold text-red-700" : s.state === "match" ? "text-green-700" : "text-neutral-600"}`}>{s.state === "match" ? "✓ Khớp số trên trang" : s.state === "drift" ? <>{`Lệch: trang đang là ${s.now}`} <button type="button" className="underline underline-offset-2" onClick={() => rows("facts", d.facts, i, { value: s.now })}>Dùng số này</button></> : "Tự nhập, cần đối chiếu"}</p>;
               })()}
               <button type="button" aria-label={`Bỏ dữ kiện ${i + 1}`} className={`${small} sm:col-start-4`} onClick={() => drop("facts", d.facts, i)}>Bỏ</button>
             </div>
@@ -291,19 +372,23 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
       </fieldset>
 
       <fieldset disabled={locked || busy} className="min-w-0 space-y-5">
-        <section data-o="sections" className="scroll-mt-4">
-          <h3 className="font-semibold">Thân bài</h3>
-          <p className="text-sm text-neutral-600">Mỗi phần thuộc một lớp. Các đoạn cách nhau một dòng trống.</p>
+        <section ref={body} data-o="sections" className="scroll-mt-4">
+          <h3 className="font-semibold">Thân bài<span className="ml-2 text-sm font-normal text-neutral-600">{total} từ, đọc khoảng {Math.max(1, Math.round(total / 220))} phút</span></h3>
+          <p className="text-sm text-neutral-600">Gõ <strong>/</strong> để chèn khối, con số hoặc liên kết. Dán cả bài từ Word hay Google Docs: mỗi tiêu đề thành một phần. Chữ gạch chân là chỗ cần sửa, bấm vào để sửa.</p>
+          {cut && <p role="status" className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-neutral-900 p-2 text-sm"><span className="flex-1">Đã tách thành {cut.count} phần.</span><button type="button" className={small} onClick={() => { setD((old) => ({ ...old, ...cut.before })); setTurn((n) => n + 1); setCut(null); }}>Quay lại như trước</button><button type="button" className={small} onClick={() => setCut(null)}>Giữ</button></p>}
           {d.sections.map((s, i) => (
-            <div key={i} className="mt-3 space-y-2 rounded-xl border border-neutral-200 p-3">
+            <div key={`${turn}-${i}`} className="mt-3 space-y-2 rounded-xl border border-neutral-200 p-3">
               <div className="grid grid-cols-[1fr_auto] gap-2 sm:grid-cols-[8.5rem_1fr_auto]">
                 <select className={field} aria-label={`Lớp của phần ${i + 1}`} value={s.layer} onChange={(e) => rows("sections", d.sections, i, { layer: e.target.value as Layer })}>
                   {Object.entries(LAYERS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                 </select>
                 <input className={`${field} font-semibold max-sm:order-last max-sm:col-span-2`} aria-label={`Tiêu đề phần ${i + 1}`} placeholder="Tiêu đề phần" value={s.heading} onChange={(e) => rows("sections", d.sections, i, { heading: e.target.value })} />
-                <button type="button" className={small} onClick={() => drop("sections", d.sections, i)}>Bỏ</button>
+                <span className="flex gap-1">
+                  {([-1, 1] as const).map((step) => <button key={step} type="button" className={small} disabled={!d.sections[i + step]} aria-label={`Đưa phần ${i + 1} ${step < 0 ? "lên" : "xuống"}`} onClick={() => { const next = [...d.sections]; [next[i], next[i + step]] = [next[i + step]!, next[i]!]; reorder(next); }}>{step < 0 ? "↑" : "↓"}</button>)}
+                  <button type="button" className={small} onClick={() => reorder(d.sections.filter((_, j) => j !== i))}>Bỏ</button>
+                </span>
               </div>
-              <textarea className={`${area} min-h-32 leading-relaxed`} aria-label={`Nội dung phần ${i + 1}`} rows={8} value={s.text} onChange={(e) => rows("sections", d.sections, i, { text: e.target.value })} />
+              <RichField label={`Nội dung phần ${i + 1}`} blocks value={s.text} onChange={(text) => setD((old) => ({ ...old, sections: old.sections.map((x, j) => (j === i ? { ...x, text } : x)) }))} facts={d.facts} lang={d.lang} disabled={locked || busy} tools={tools} pair={pair} onFact={addFact} onSplit={(parts) => onSplit(i, parts)} />
             </div>
           ))}
           <button type="button" className={`${small} mt-2`} onClick={() => set("sections", [...d.sections, { layer: "data", heading: "", text: "" }])}>Thêm phần</button>
@@ -348,6 +433,7 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
       </div>
       <aside aria-label="Điểm, bộ kiểm và kho tri thức" className="min-w-0 space-y-4 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-6.5rem)] lg:overflow-y-auto lg:overscroll-contain">
       <ScoreCard score={score} />
+      <Weave links={ideas.links} numbers={ideas.numbers} locked={locked || busy} apply={(idea) => setD((old) => applyIdea(old, idea))} />
 
       <section aria-live="polite" id="bo-kiem" className="scroll-mt-4 rounded-xl border border-neutral-200 p-3">
         <h3 className="font-semibold">Bộ kiểm trước khi đăng</h3>

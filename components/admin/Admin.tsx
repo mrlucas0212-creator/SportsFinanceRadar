@@ -13,6 +13,10 @@ import { fromVnInput, toVnInput, vnMoment } from "@/lib/admin/time";
 import type { Fact, LockedForecast, Score } from "@/lib/fact-suggest";
 import { SITE_URL } from "@/lib/site";
 import type { Stake } from "@/lib/stakes-view";
+import { uploadPhoto } from "@/lib/admin/photo";
+import { photosOf } from "@/lib/rich";
+import type { LinkTarget } from "@/lib/admin/weave";
+import type { Locale } from "@/lib/i18n";
 import { KbQueue } from "@/components/admin/KbQueue";
 import { Editor, type Option } from "@/components/admin/Editor";
 import Link from "next/link";
@@ -44,7 +48,8 @@ const plain = "min-h-11 rounded-lg border border-neutral-300 px-4 font-semibold 
 /** Trang quản trị bài viết. Trình duyệt nói chuyện thẳng với Supabase bằng khoá công khai và phiên đăng nhập; quyền do cơ sở dữ liệu ép, giao diện chỉ ẩn nút cho gọn. */
 const ROLES = { owner: "Chủ dự án", editor: "Biên tập viên", writer: "Người viết", data: "Người phụ trách số liệu" } as const;
 
-export function Admin({ url, anonKey, names, previewArticle }: { url: string; anonKey: string; names: string[]; previewArticle: typeof Preview }) {
+type Props = { url: string; anonKey: string; names: string[]; targets: Record<Locale, LinkTarget[]>; charts: { slug: string; vi: string; en: string }[]; previewArticle: typeof Preview };
+export function Admin({ url, anonKey, names, targets, charts, previewArticle }: Props) {
   const db: SupabaseClient = useMemo(() => createClient(url, anonKey, { auth: { storageKey: "lucas-admin" } }), [url, anonKey]);
   const [stage, setStage] = useState<Stage>({ at: "loading" });
   const [error, setError] = useState("");
@@ -63,6 +68,14 @@ export function Admin({ url, anonKey, names, previewArticle }: { url: string; an
   const [restored, setRestored] = useState<{ nonce: number; draft: Draft } | null>(null);
 
   const say = (e: { message: string } | null) => { setError(e ? errorText(e.message) : ""); return !e; };
+
+  // Bài khác đang trên web cũng là chỗ dẫn tới được; tìm theo tiêu đề trong bảng Liên kết.
+  const lang = open?.draft.lang ?? "vi", openId = open?.draft.id ?? null;
+  const tools = useMemo(() => ({
+    targets: [...targets[lang], ...items.filter((x) => x.status === "published" && x.lang === lang && x.id !== openId).map((x): LinkTarget => ({ phrases: [x.title], href: articlePath(lang, x.slug), what: lang === "vi" ? "bài viết" : "article" }))],
+    indicators: charts.map((c) => ({ slug: c.slug, name: c[lang] })), imageBase: url, upload: (file: File) => uploadPhoto(db.storage, file),
+    library: async () => { const { data, error: e } = await db.from("articles").select("body").order("updated_at", { ascending: false }).limit(200); if (e) throw new Error(e.message); return photosOf((data ?? []).map((x) => x.body)); },
+  }), [targets, charts, items, lang, openId, url, db]);
 
   const load = useCallback(async () => {
     const [list, who, comps, clubs] = await Promise.all([
@@ -460,7 +473,7 @@ export function Admin({ url, anonKey, names, previewArticle }: { url: string; an
               <div className="pb-3"><History db={db} articleId={open.draft.id} current={open.draft} people={extra?.people ?? new Map()} canRestore={!locked} onRestore={(draft) => { if (!dirty || window.confirm("Phần chưa lưu trong biểu mẫu sẽ bị thay. Nạp lại bản cũ?")) setRestored({ nonce: open.nonce, draft }); }} /></div>
             </details>
           )}
-          <Editor key={`${open.draft.id ?? "new"}-${open.draft.lang}-${open.nonce}`} initial={open.draft} leagues={leagues} teams={teams} initialMatches={open.matches} loadMatches={loadMatches} authors={authors} searchKb={searchKb} suggestKb={suggestKb} reviewKb={stage.role === "owner" || stage.role === "editor" ? reviewKb : undefined} names={names} published={open.published} others={items} busy={busy} saveLabel={open.live ? "Lưu bản sửa" : "Lưu nháp"} onDirty={setDirty} preview={preview} restored={restored?.nonce === open.nonce ? restored.draft : null}
+          <Editor key={`${open.draft.id ?? "new"}-${open.draft.lang}-${open.nonce}`} initial={open.draft} leagues={leagues} teams={teams} initialMatches={open.matches} loadMatches={loadMatches} authors={authors} searchKb={searchKb} suggestKb={suggestKb} reviewKb={stage.role === "owner" || stage.role === "editor" ? reviewKb : undefined} names={names} tools={tools} published={open.published} others={items} busy={busy} saveLabel={open.live ? "Lưu bản sửa" : "Lưu nháp"} onDirty={setDirty} preview={preview} restored={restored?.nonce === open.nonce ? restored.draft : null}
             locked={locked} onSave={save} onClose={() => setOpen(null)} />
         </div>
       ) : kbOpen ? (
