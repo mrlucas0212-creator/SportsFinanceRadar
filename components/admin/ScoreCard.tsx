@@ -1,6 +1,7 @@
 "use client";
 
-import { grade, GROUPS, nextFixes, type Group, type Score } from "@/lib/admin/score";
+import { fieldOfCheck, goTo } from "@/lib/admin/go-to";
+import { FAIR, GOOD, grade, GROUPS, nextFixes, type Group, type Score } from "@/lib/admin/score";
 
 const MARK = { pass: "✓", part: "!", miss: "✗" } as const;
 const SAY = { pass: "Đạt", part: "Đạt một phần", miss: "Chưa đạt" } as const;
@@ -10,9 +11,20 @@ const points = (n: number) => n.toLocaleString("vi-VN", { maximumFractionDigits:
 export function ScoreCard({ score }: { score: Score }) {
   const fixes = nextFixes(score);
   return (
-    <section aria-labelledby="diem-bai" className="rounded-xl border border-neutral-200 p-3">
-      <h3 id="diem-bai" className="font-semibold">Điểm chuẩn SEO và AEO/GEO</h3>
-      <p className="mt-1"><span className="text-3xl font-bold tabular-nums">{score.total}</span><span className="text-neutral-600">/100 · {grade(score.total)}</span></p>
+    <section aria-labelledby="diem-bai" className="scroll-mt-4 rounded-xl border border-neutral-200 p-3">
+      <div className="flex items-center gap-3">
+        <div className="relative grid size-16 shrink-0 place-items-center">
+          <svg aria-hidden="true" viewBox="0 0 36 36" className="absolute inset-0 -rotate-90">
+            <circle cx="18" cy="18" r="16" fill="none" strokeWidth="3" className="stroke-neutral-200" />
+            <circle cx="18" cy="18" r="16" fill="none" strokeWidth="3" strokeLinecap="round" pathLength="100" strokeDasharray={`${score.total} 100`} className={score.total >= GOOD ? "stroke-green-700" : score.total >= FAIR ? "stroke-amber-700" : "stroke-red-700"} />
+          </svg>
+          <span className="text-xl font-bold tabular-nums">{score.total}</span>
+        </div>
+        <div className="min-w-0">
+          <h3 id="diem-bai" className="scroll-mt-20 font-semibold">Điểm chuẩn SEO và AEO/GEO</h3>
+          <p className="text-sm text-neutral-600">{grade(score.total)}</p>
+        </div>
+      </div>
       {score.capped && <p className="mt-1 text-sm font-semibold text-red-700">Còn lỗi chặn đăng nên điểm dừng ở 40. Sửa hết lỗi chặn thì điểm thật hiện ra.</p>}
       <dl className="mt-3 grid grid-cols-3 gap-2">
         {(Object.keys(GROUPS) as Group[]).map((g) => (
@@ -25,7 +37,7 @@ export function ScoreCard({ score }: { score: Score }) {
       {fixes.length > 0 && (
         <>
           <h4 className="mt-4 text-sm font-semibold">Nên sửa trước</h4>
-          <ol className="mt-1 space-y-1 text-sm">{fixes.slice(0, 3).map((c) => <li key={c.id}><strong className="tabular-nums">+{points(c.gain)}</strong> {c.fix}</li>)}</ol>
+          <ol className="mt-1 space-y-1 text-sm">{fixes.slice(0, 3).map((c) => <li key={c.id}><button type="button" className="w-full py-1 text-left underline-offset-4 hover:underline" onClick={() => goTo(fieldOfCheck(c.id) ?? "title")}><strong className="tabular-nums">+{points(c.gain)}</strong> {c.fix}</button></li>)}</ol>
         </>
       )}
       <details className="mt-3">

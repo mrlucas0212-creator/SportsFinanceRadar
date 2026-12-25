@@ -1,17 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { DeskItem, Idea, RecapIdea, Task } from "@/lib/admin/desk";
 import { vnMoment } from "@/lib/admin/time";
 
 const small = "min-h-11 rounded-lg border border-neutral-300 px-3 text-sm font-semibold hover:bg-neutral-50 disabled:opacity-50";
 
 /** Trang đầu của quản trị: việc cần làm trước, danh sách bài sau. Nhóm trống thì không hiện. */
-export function Desk({ tasks, items, ideas, recaps, busy, canWrite, onOpen, onWrite, onRecap }: { tasks: Task[]; items: readonly DeskItem[]; ideas: Idea[]; recaps: RecapIdea[]; busy: boolean; canWrite: boolean; onOpen: (id: number) => void; onWrite: (idea: Idea) => void; onRecap: (idea: RecapIdea) => void }) {
+export function Desk({ tasks, items, ideas, recaps, busy, canWrite, onOpen, onWrite, onRecap, children }: { /** Danh sách bài: máy tính nằm dưới Việc cần làm, điện thoại nằm cuối. */ children: ReactNode; tasks: Task[]; items: readonly DeskItem[]; ideas: Idea[]; recaps: RecapIdea[]; busy: boolean; canWrite: boolean; onOpen: (id: number) => void; onWrite: (idea: Idea) => void; onRecap: (idea: RecapIdea) => void }) {
   const [all, setAll] = useState<ReadonlySet<string>>(new Set());
   const title = (id: number) => items.find((x) => x.id === id)?.title ?? `Bài ${id}`;
   return (
-    <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
+    <div className="mt-5 grid items-start gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_23rem] lg:grid-rows-[auto_1fr]">
       <section aria-labelledby="viec-can-lam" className="min-w-0">
         <h2 id="viec-can-lam" className="font-display text-xl font-semibold">Việc cần làm</h2>
         {tasks.length === 0 ? <p className="mt-2 text-neutral-600">Không có việc nào đang chờ.</p> : (
@@ -31,7 +31,7 @@ export function Desk({ tasks, items, ideas, recaps, busy, canWrite, onOpen, onWr
         )}
       </section>
       {canWrite && (
-        <div className="min-w-0 space-y-6">
+        <div className="min-w-0 space-y-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
         {recaps.length > 0 && (
           <section aria-labelledby="tran-vua-xong">
             <h2 id="tran-vua-xong" className="font-display text-xl font-semibold">Trận vừa xong</h2>
@@ -48,14 +48,17 @@ export function Desk({ tasks, items, ideas, recaps, busy, canWrite, onOpen, onWr
         </section>
         </div>
       )}
+      <div className="min-w-0">{children}</div>
     </div>
   );
 }
 
 function Rows<T extends Idea>({ list, busy, label, onWrite, note }: { list: readonly T[]; busy: boolean; label: string; onWrite: (x: T) => void; note?: (x: T) => string }) {
+  const [all, setAll] = useState(false);
   return (
+    <>
     <ul className="mt-3 divide-y divide-neutral-200 rounded-xl border border-neutral-200">
-      {list.map((x) => (
+      {(all ? list : list.slice(0, 3)).map((x) => (
         <li key={x.match.id} className="flex items-center gap-3 p-3">
           <div className="min-w-0 flex-1">
             <p className="font-semibold">{x.match.home} – {x.match.away}</p>
@@ -66,5 +69,7 @@ function Rows<T extends Idea>({ list, busy, label, onWrite, note }: { list: read
         </li>
       ))}
     </ul>
+    {!all && list.length > 3 && <button type="button" className={`${small} mt-2`} onClick={() => setAll(true)}>Xem cả {list.length} trận</button>}
+    </>
   );
 }

@@ -78,3 +78,16 @@ a:hover > .crest { filter: drop-shadow(0 0 3px var(--c-accent)) drop-shadow(0 0 
 .league-strip { scrollbar-width: none; }
 .league-strip::-webkit-scrollbar { display: none; }
 .bottom-nav { padding-bottom: env(safe-area-inset-bottom); }
+
+/* Trang quản trị: bỏ điều hướng, chân trang và thanh đáy của người đọc; chỉ giữ logo và nút sáng tối. */
+body:has(.admin-root) > :is(footer, .bottom-nav),
+body:has(.admin-root) > header .league-strip,
+body:has(.admin-root) > header nav a { display: none; }
+body:has(.admin-root) > header { position: static; }
+body:has(.admin-root) > header > div { padding-block: 0.375rem; }
+body:has(.admin-root) > header > div { max-width: 82rem; }
+body:has(.admin-root) > main { max-width: 82rem; padding-block: 1rem; }
+/* Mục gập có mũi tên; chữ trong ô nhập không đậm theo nhãn. */
+.admin-root summary::before { content: "▸"; margin-right: 0.5rem; transition: rotate 0.15s; }
+.admin-root details[open] > summary::before { rotate: 90deg; }
+.admin-root label > :is(input, select, textarea):not([data-o="title"]) { font-weight: 400; }

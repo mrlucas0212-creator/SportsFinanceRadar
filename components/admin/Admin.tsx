@@ -17,7 +17,7 @@ import { KbQueue } from "@/components/admin/KbQueue";
 import { Editor, type Option } from "@/components/admin/Editor";
 import Link from "next/link";
 import { articlePath } from "@/lib/article-view";
-import { pointsOf, scoreFor, type Points } from "@/lib/admin/score";
+import { FAIR, pointsOf, scoreFor, type Points } from "@/lib/admin/score";
 import { canPublishNow, checkDraft, emptyDraft, fromRow, fullText, matchWindow, nextSteps, PATH, pathIndex, STATUSES, toPayload, twinDraft, type Draft, type EditKind, type MatchOption, type Report, type Role, type Row, type Status, errorText, visibility } from "@/lib/admin/article";
 
 type Item = DeskItem & { slug: string; review_note: string; check_report: Report | null };
@@ -42,6 +42,8 @@ const primary = "min-h-11 rounded-lg bg-neutral-900 px-4 font-semibold text-whit
 const plain = "min-h-11 rounded-lg border border-neutral-300 px-4 font-semibold hover:bg-neutral-50";
 
 /** Trang quản trị bài viết. Trình duyệt nói chuyện thẳng với Supabase bằng khoá công khai và phiên đăng nhập; quyền do cơ sở dữ liệu ép, giao diện chỉ ẩn nút cho gọn. */
+const ROLES = { owner: "Chủ dự án", editor: "Biên tập viên", writer: "Người viết", data: "Người phụ trách số liệu" } as const;
+
 export function Admin({ url, anonKey, names, previewArticle }: { url: string; anonKey: string; names: string[]; previewArticle: typeof Preview }) {
   const db: SupabaseClient = useMemo(() => createClient(url, anonKey, { auth: { storageKey: "lucas-admin" } }), [url, anonKey]);
   const [stage, setStage] = useState<Stage>({ at: "loading" });
@@ -352,12 +354,43 @@ export function Admin({ url, anonKey, names, previewArticle }: { url: string; an
   const canPublish = open !== null && open.draft.id !== null && open.live === null && (open.status === "approved" ? lead : canPublishNow(open.status, stage.role, open.mine));
   const locked = open !== null && ((open.live === null && open.status !== "draft" && open.status !== "changes_requested") || (stage.role === "writer" && !open.mine) || stage.role === "data");
   const wanted = find.trim().toLowerCase();
+  const list = (
+    <>
+          <h2 className="font-display text-xl font-semibold">Mọi bài</h2>
+          {items.length > 8 && <input type="search" aria-label="Tìm bài theo tiêu đề" placeholder="Tìm theo tiêu đề" className={`${field} mt-3 max-w-md`} value={find} onChange={(e) => setFind(e.target.value)} />}
+          {items.length > 0 && (
+            <ul className="mt-4 flex flex-wrap gap-2" aria-label="Lọc theo trạng thái">
+              {([null, "submitted", "approved", "changes_requested", "draft", "published", "withdrawn"] as const).map((s) => {
+                const n = s === null ? items.length : items.filter((x) => x.status === s).length;
+                return n === 0 ? null : <li key={s ?? "all"}><button aria-pressed={only === s} onClick={() => setOnly(s)} className="min-h-11 rounded-full border border-neutral-300 px-4 text-sm font-semibold aria-pressed:border-neutral-900 aria-pressed:bg-neutral-900 aria-pressed:text-white">{s === null ? "Tất cả" : STATUSES[s]} <span className="font-normal opacity-80">{n}</span></button></li>;
+              })}
+            </ul>
+          )}
+          {items.length === 0 ? <p className="mt-4 text-neutral-600">Chưa có bài nào.</p> : (
+            <ul className="mt-4 divide-y divide-neutral-200 rounded-xl border border-neutral-200">
+              {items.filter((x) => (only === null || x.status === only) && (wanted === "" || x.title.toLowerCase().includes(wanted))).map((item) => (
+                <li key={item.id}>
+                  <button className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 px-3 py-3 text-left hover:bg-neutral-50 sm:grid sm:grid-cols-[6.5rem_1.5rem_minmax(0,1fr)_auto_13rem_3rem]" onClick={() => edit(item)}>
+                    <span className="justify-self-start rounded-full border border-neutral-300 px-2 py-0.5 text-xs font-semibold">{isScheduled(item, clock) ? "Hẹn giờ" : STATUSES[item.status]}</span>
+                    <span className="text-xs font-semibold uppercase text-neutral-600">{item.lang}</span>
+                    <span className="order-last basis-full font-semibold sm:order-none">{item.title}</span>
+                    <span className="text-xs text-red-700 empty:max-sm:hidden">{item.check_report && item.check_report.errors.length > 0 ? `${item.check_report.errors.length} lỗi chặn` : ""}</span>
+                    {(() => { const p = pointsFor(item); return <span className="text-xs tabular-nums text-neutral-600 empty:max-sm:hidden">{p && <>Điểm <strong className={p.total < FAIR ? "text-red-700" : "text-neutral-900"}>{p.total}</strong> · SEO {p.seo} · AEO/GEO {p.aeo}</>}</span>; })()}
+                    <span className="text-xs text-neutral-600">{item.updated_at.slice(8, 10)}/{item.updated_at.slice(5, 7)}</span>
+                  </button>
+                  {item.review_note && item.status === "changes_requested" && <p className="px-3 pb-3 text-sm text-neutral-600">Ghi chú của người duyệt: {item.review_note}</p>}
+                </li>
+              ))}
+            </ul>
+          )}
+    </>
+  );
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-2xl font-semibold">Quản trị bài viết</h1>
+        <h1 className="min-w-0 font-display text-2xl font-semibold [overflow-wrap:anywhere]">{open ? open.draft.title || "Bài mới" : "Quản trị bài viết"}</h1>
         <div className="flex flex-wrap items-center gap-2 text-sm">
-          <span>Vai trò: <strong>{stage.role}</strong> · Xác thực hai bước: <strong>{stage.strong ? "đã bật" : "chưa"}</strong></span>
+          <span className="text-neutral-600">{ROLES[stage.role]}{stage.strong ? "" : " · chưa xác thực hai bước"}</span>
           {!stage.strong && <button className={plain} onClick={enroll} disabled={busy}>Bật xác thực hai bước</button>}
           <button className={plain} onClick={signOut}>Đăng xuất</button>
         </div>
@@ -365,27 +398,27 @@ export function Admin({ url, anonKey, names, previewArticle }: { url: string; an
       {lead && !stage.strong && <p className="mt-3 rounded-lg border border-neutral-300 px-3 py-2 text-sm">Duyệt, đăng và gỡ bài cần xác thực hai bước. Bật một lần, sau đó mỗi lần đăng nhập nhập thêm mã 6 số.</p>}
       {alert}
       {open ? (
-        <div className="mt-6">
+        <div className="mt-4">
           {(() => {
             const here = pathIndex(open.status), seen = visibility(open.status, scheduled ? vnMoment(open.published_at!) : null);
             return (
-              <div className="mb-4 rounded-xl border border-neutral-200 p-4">
+              <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl border border-neutral-200 px-3 py-2">
                 <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
                   {PATH.map((step, i) => (
                     <li key={step.status} aria-current={i === here ? "step" : undefined} className={`flex items-center gap-2 ${i === here ? "font-bold" : i < here ? "text-neutral-700" : "text-neutral-600"}`}>
                       {i > 0 && <span aria-hidden="true" className="text-neutral-600">→</span>}
-                      <span className={`rounded-full border px-3 py-1 ${i === here ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-300"}`}>{i < here ? "✓ " : ""}{i === 0 && open.status !== "draft" && here === 0 ? STATUSES[open.status] : step.label}</span>
+                      <span className={`rounded-full border px-2.5 py-0.5 ${i === here ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-300"}`}>{i < here ? "✓ " : ""}{i === 0 && open.status !== "draft" && here === 0 ? STATUSES[open.status] : step.label}</span>
                     </li>
                   ))}
                 </ol>
-                <p role="status" className="mt-3 font-semibold">{seen.live ? "🟢" : "⚪"} {seen.text}</p>
-                {seen.live && <p className="mt-1"><Link href={articlePath(open.draft.lang, open.draft.slug)} target="_blank" className="font-semibold underline">Xem bài trên web</Link></p>}
+                <p role="status" className="min-w-0 flex-1 basis-72 text-sm"><span aria-hidden="true" className={`mr-1.5 inline-block size-2.5 rounded-full ${seen.live ? "bg-green-700" : "bg-neutral-400"}`} />{seen.text}</p>
+                {seen.live && <p className="text-sm"><Link href={articlePath(open.draft.lang, open.draft.slug)} target="_blank" className="font-semibold underline">Xem bài trên web</Link></p>}
               </div>
             );
           })()}
           {open.live ? (
             <LiveEdit live={open.live} saved={open.draft} hasSaved={extra?.edits.has(open.draft.id!) ?? false} kickedOff={kickedOff} dirty={dirty} busy={busy} onApply={applyEdit} onDiscard={discardEdit}
-              stop={!lead ? "Bản sửa đã lưu sẽ hiện ở bàn làm việc của người duyệt." : !stage.strong ? "Cần xác thực hai bước để đưa bản sửa lên web." : open.blocked ? "Bản sửa còn lỗi chặn; xem khung kiểm ở cuối trang." : stage.role === "editor" && extra?.edits.get(open.draft.id!)?.saved_by === stage.userId ? "Biên tập viên không tự duyệt bản sửa của mình; nhờ người khác." : null} />
+              stop={!lead ? "Bản sửa đã lưu sẽ hiện ở bàn làm việc của người duyệt." : !stage.strong ? "Cần xác thực hai bước để đưa bản sửa lên web." : open.blocked ? "Bản sửa còn lỗi chặn; xem khung Bộ kiểm." : stage.role === "editor" && extra?.edits.get(open.draft.id!)?.saved_by === stage.userId ? "Biên tập viên không tự duyệt bản sửa của mình; nhờ người khác." : null} />
           ) : (
           <div className="mb-4 flex flex-wrap items-center gap-2">
             {open.draft.id !== null && extra?.canEditLive && isLive({ status: open.status, published_at: open.published_at }, clock) && stage.role !== "data" && (lead || open.mine) && (
@@ -420,7 +453,7 @@ export function Admin({ url, anonKey, names, previewArticle }: { url: string; an
           {dirty && !open.live && open.draft.id !== null && nextSteps(open.status, stage.role, open.mine).some((s) => FORWARD.has(s.to)) && <p className="mb-4 text-sm text-red-700">Còn phần chưa lưu; lưu nháp trước khi gửi duyệt.</p>}
           {/* Nói bằng chữ vì sao nút bị khoá: chú thích khi rê chuột không có trên điện thoại. */}
           {open.draft.id !== null && !open.live && !stage.strong && nextSteps(open.status, stage.role, open.mine).some((s) => s.strong) && <p className="mb-4 text-sm text-red-700">Nút duyệt và đăng đang khoá vì phiên này chưa xác thực hai bước.</p>}
-          {open.draft.id !== null && !open.live && open.blocked && nextSteps(open.status, stage.role, open.mine).some((s) => FORWARD.has(s.to)) && <p className="mb-4 text-sm text-red-700">Bản đã lưu còn lỗi chặn; sửa theo khung kiểm ở cuối trang rồi lưu lại.</p>}
+          {open.draft.id !== null && !open.live && open.blocked && nextSteps(open.status, stage.role, open.mine).some((s) => FORWARD.has(s.to)) && <p className="mb-4 text-sm text-red-700">Bản đã lưu còn lỗi chặn; sửa theo khung Bộ kiểm rồi lưu lại.</p>}
           {open.draft.id !== null && (
             <details className="mb-4 rounded-xl border border-neutral-200 px-4" key={`ls-${open.draft.id}-${open.revision ?? 0}`}>
               <summary className="flex min-h-11 cursor-pointer items-center font-semibold">Lịch sử lưu và khôi phục</summary>
@@ -441,35 +474,9 @@ export function Admin({ url, anonKey, names, previewArticle }: { url: string; an
             {stage.role !== "data" && <button className={primary} onClick={() => edit(null)}>Viết bài mới</button>}
             <button className={plain} onClick={() => setKbOpen(true)}>Kho tri thức</button>
           </div>
-          {!extra ? null : <Desk tasks={tasks} items={items} ideas={ideas} recaps={recaps} busy={busy} canWrite={stage.role !== "data"} onOpen={(id) => void edit(items.find((x) => x.id === id)!)} onWrite={(idea) => void writePreview(idea)} onRecap={(idea) => void writeRecap(idea)} />}
           {extra && !extra.canEditLive && <p className="mt-4 rounded-lg border border-neutral-300 px-3 py-2 text-sm">Sửa bài đang đăng và hẹn giờ đang tắt vì cơ sở dữ liệu chưa chạy SQL 0046.</p>}
-          <h2 className="mt-8 font-display text-xl font-semibold">Mọi bài</h2>
-          {items.length > 8 && <input type="search" aria-label="Tìm bài theo tiêu đề" placeholder="Tìm theo tiêu đề" className={`${field} mt-3 max-w-md`} value={find} onChange={(e) => setFind(e.target.value)} />}
-          {items.length > 0 && (
-            <ul className="mt-4 flex flex-wrap gap-2" aria-label="Lọc theo trạng thái">
-              {([null, "submitted", "approved", "changes_requested", "draft", "published", "withdrawn"] as const).map((s) => {
-                const n = s === null ? items.length : items.filter((x) => x.status === s).length;
-                return n === 0 ? null : <li key={s ?? "all"}><button aria-pressed={only === s} onClick={() => setOnly(s)} className="min-h-11 rounded-full border border-neutral-300 px-4 text-sm font-semibold aria-pressed:border-neutral-900 aria-pressed:bg-neutral-900 aria-pressed:text-white">{s === null ? "Tất cả" : STATUSES[s]} <span className="font-normal opacity-80">{n}</span></button></li>;
-              })}
-            </ul>
-          )}
-          {items.length === 0 ? <p className="mt-4 text-neutral-600">Chưa có bài nào.</p> : (
-            <ul className="mt-4 divide-y divide-neutral-200 rounded-xl border border-neutral-200">
-              {items.filter((x) => (only === null || x.status === only) && (wanted === "" || x.title.toLowerCase().includes(wanted))).map((item) => (
-                <li key={item.id}>
-                  <button className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 px-3 py-3 text-left hover:bg-neutral-50" onClick={() => edit(item)}>
-                    <span className="rounded-full border border-neutral-300 px-2 py-0.5 text-xs font-semibold">{isScheduled(item, clock) ? "Hẹn giờ" : STATUSES[item.status]}</span>
-                    <span className="text-xs font-semibold uppercase text-neutral-600">{item.lang}</span>
-                    <span className="order-last basis-full font-semibold sm:order-none sm:min-w-0 sm:flex-1 sm:basis-0 sm:truncate">{item.title}</span>
-                    {item.check_report && item.check_report.errors.length > 0 && <span className="text-xs text-red-700">{item.check_report.errors.length} lỗi chặn</span>}
-                    {(() => { const p = pointsFor(item); return p && <span className="text-xs tabular-nums text-neutral-600">Điểm <strong className="text-neutral-900">{p.total}</strong> · SEO {p.seo} · AEO/GEO {p.aeo}</span>; })()}
-                    <span className="text-xs text-neutral-600">{item.updated_at.slice(0, 10)}</span>
-                  </button>
-                  {item.review_note && item.status === "changes_requested" && <p className="px-3 pb-3 text-sm text-neutral-600">Ghi chú của người duyệt: {item.review_note}</p>}
-                </li>
-              ))}
-            </ul>
-          )}
+          {!extra ? null : <Desk tasks={tasks} items={items} ideas={ideas} recaps={recaps} busy={busy} canWrite={stage.role !== "data"} onOpen={(id) => void edit(items.find((x) => x.id === id)!)} onWrite={(idea) => void writePreview(idea)} onRecap={(idea) => void writeRecap(idea)} >{list}</Desk>}
+          {!extra && list}
         </div>
       )}
     </div>
