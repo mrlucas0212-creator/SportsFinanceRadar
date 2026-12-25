@@ -74,7 +74,7 @@ export async function LeagueView({ locale, leagueKey }: { locale: Locale; league
   const open = upcoming.filter((m) => m.status === "scheduled" && Date.parse(m.kickoff_at) > now);
   const [forecast, { stakes }, scorers] = await Promise.all([getSeasonForecast(league.season_id), getMatchStakes(open.map((m) => m.id)), getScorers(league.season_id)]);
   // Mục điều lệ đã đăng của giải này, nếu có ở ngôn ngữ đang xem: người đọc bấm sang để đọc đủ suất châu Âu, xuống hạng, play-off.
-  const rules = rulesEntry(await getKnowledge(locale), leagueInfo(leagueKey).name.vi);
+  const rules = rulesEntry(await getKnowledge(locale), leagueInfo(leagueKey).name[locale], locale);
   const topScorer = rankScorers(scorers, goalsByTeam(league.matches), 1)[0];
   const facts = leagueFacts({ teams: league.teams, matches: league.matches, tiebreakers: league.tiebreakers, zones: league.zones, title: (forecast?.teams ?? []).map((t) => ({ team_id: t.team_id, p: t.title })), scorer: topScorer ?? null });
   const story = facts ? leagueStory(locale, facts) : [];

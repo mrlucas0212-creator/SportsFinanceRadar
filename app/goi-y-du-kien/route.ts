@@ -43,7 +43,7 @@ export async function GET(request: Request) {
     const [home, away] = [await notable(locale, league, match.home_team_id, match.kickoff_at), await notable(locale, league, match.away_team_id, match.kickoff_at)];
     // `rules`: tên giải, là thẻ riêng của mục điều lệ xếp hạng của giải đó trong kho (thẻ kho dùng tên tiếng Việt); CMS luôn đưa mục này lên đầu.
     // Bài về một trận luôn liên quan tới cách đọc con số của mô hình; các chủ đề còn lại đến từ điều đáng nói của hai đội.
-    return reply({ facts: [...facts, ...home.facts, ...away.facts], topics: [...new Set([...home.topics, ...away.topics, "Radar AI", "hoà"])], rules: LEAGUES.find((l) => l.key === league.key)!.name.vi });
+    return reply({ facts: [...facts, ...home.facts, ...away.facts], topics: [...new Set([...home.topics, ...away.topics, "Radar AI", "hoà"])], rules: LEAGUES.find((l) => l.key === league.key)!.name[locale] });
   }
 
   const league = leagues.find((l) => l.teams.some((t) => t.id === teamId));

@@ -49,4 +49,6 @@ test("rulesEntry: tìm đúng mục điều lệ của giải, không nhầm m�
   ];
   assert.equal(rulesEntry(list, "La Liga")?.slug, "c");
   assert.equal(rulesEntry(list, "Ligue 1"), null);
+  assert.equal(rulesEntry([{ slug: "e", kind: "rule" as const, tags: ["rules", "standings", "Premier League"] }], "Premier League", "en")?.slug, "e");
+  assert.equal(rulesEntry(list, "La Liga", "en"), null);
 });
