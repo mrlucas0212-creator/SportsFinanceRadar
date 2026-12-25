@@ -153,6 +153,11 @@ for (const table of PRIVATE) {
   report(!error, `0039 đóng và chấm câu hỏi cả mùa: ${error ? (error.code === "PGRST205" || error.code === "42P01" ? "CHƯA chạy" : error.message) : "đã có"}`);
 }
 {
+  // Người ngoài gọi được hàm tìm và nhận danh sách (rỗng khi chưa có mục công khai) nghĩa là 0042 đã chạy.
+  const { error } = await db.rpc("search_kb", { p_query: "a" });
+  report(!error, `0042 kho tri thức: ${error ? (error.code === "PGRST202" ? "CHƯA chạy" : error.message) : "đã có, tìm kiếm chạy được"}`);
+}
+{
   const { error } = await db.from("data_issues").select("id").limit(1);
   report(error?.code === DENIED, `0041 sổ vấn đề dữ liệu: ${error?.code === DENIED ? "đã có, người ngoài bị từ chối" : error ? (error.code === "PGRST205" ? "CHƯA chạy" : error.message) : "NGƯỜI NGOÀI ĐỌC ĐƯỢC"}`);
 }
