@@ -68,7 +68,7 @@ export function relatedEntries<T extends Pick<KbEntry, "slug" | "tags">>(entry: 
 }
 
 /** Từ khoá trong tiêu đề và tóm tắt của bài tài chính, mỗi nhóm dẫn tới một thẻ của kho tri thức. */
-const FINANCE_TOPICS: readonly (readonly [RegExp, string])[] = [
+export const FINANCE_TOPICS: readonly (readonly [RegExp, string])[] = [
   [/lãi suất|interest rate|€str|estr|euribor|lợi suất|yield/i, "lãi suất"],
   [/lạm phát|inflation|giá tiêu dùng|cpi|hicp/i, "lạm phát"],
   [/tỉ giá|tỷ giá|exchange rate|eur\/usd|usd\/|đồng euro|đô la/i, "tỉ giá"],
@@ -79,3 +79,21 @@ const FINANCE_TOPICS: readonly (readonly [RegExp, string])[] = [
 
 /** Chủ đề kho tri thức cho một bài tài chính, suy ra từ chữ người viết đã gõ. Không khớp gì thì trả về mảng rỗng. */
 export const financeTopics = (text: string): string[] => FINANCE_TOPICS.filter(([re]) => re.test(text)).map(([, tag]) => tag);
+
+/** Fold thẻ để so: không phân biệt hoa thường và dấu, giống `kb_fold` trong cơ sở dữ liệu. */
+const foldTag = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase().trim();
+
+/**
+ * Chủ đề mà CMS tự gợi ý nhưng kho chưa có mục dùng được (mục lỗi thời không tính). Đây là danh sách việc nạp kho tiếp theo:
+ * bài chạm tới một chủ đề ở đây thì người viết không được gợi ý gì.
+ */
+export function kbGaps(topics: readonly string[], entries: readonly { tags: readonly string[]; status: string }[]): string[] {
+  const have = new Set(entries.filter((e) => e.status !== "deprecated").flatMap((e) => e.tags.map(foldTag)));
+  return [...new Set(topics)].filter((t) => !have.has(foldTag(t)));
+}
+
+/** Nguồn chỉ cho dùng phi thương mại: mục từ nguồn này nên giữ nội bộ khi trang có quảng cáo. */
+export const internalOnly = (licenceNote: string | null): boolean => /phi thương mại|non-?commercial|\bNC\b/i.test(licenceNote ?? "");
+
+/** Nhãn trạng thái của một mục kho trong CMS. */
+export const KB_STATUS = { draft: "Nháp", reviewed: "Đã duyệt", published: "Đang công khai", deprecated: "Lỗi thời" } as const;

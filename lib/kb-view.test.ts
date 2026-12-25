@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { citation, financeTopics, kbCaution, kbPath, relatedEntries } from "./kb-view.ts";
+import { citation, financeTopics, internalOnly, kbCaution, kbGaps, kbPath, relatedEntries } from "./kb-view.ts";
 
 test("dòng dẫn nguồn: đủ phần nào ghi phần đó", () => {
   assert.equal(citation({ source_title: "The Numbers Game", source_authors: "Anderson & Sally", source_year: 2013, locator: "tr. 45" }), "The Numbers Game (Anderson & Sally, 2013), tr. 45");
@@ -28,4 +28,15 @@ test("financeTopics: suy chủ đề từ chữ của bài tài chính, cả hai
   assert.deepEqual(financeTopics("The Fed and the EUR/USD exchange rate"), ["tỉ giá", "Fed"]);
   assert.deepEqual(financeTopics("Lịch công bố tuần này"), []);
   assert.deepEqual(financeTopics("Federer thắng trận"), []);
+});
+
+test("kbGaps: chủ đề chưa có mục dùng được, không phân biệt dấu và hoa thường; mục lỗi thời không tính", () => {
+  const entries = [{ tags: ["Sân nhà", "radar ai"], status: "draft" }, { tags: ["may rủi"], status: "deprecated" }];
+  assert.deepEqual(kbGaps(["sân nhà", "may rủi", "Radar AI", "ngày nghỉ", "ngày nghỉ"], entries), ["may rủi", "ngày nghỉ"]);
+});
+
+test("internalOnly: nhận ra nguồn phi thương mại", () => {
+  assert.equal(internalOnly("CC BY-NC-SA 4.0 (README): phi thương mại, chia sẻ tương tự."), true);
+  assert.equal(internalOnly("MIT (tệp LICENSE)."), false);
+  assert.equal(internalOnly(null), false);
 });
