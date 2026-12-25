@@ -1,0 +1,111 @@
+import type { Locale } from "./i18n.ts";
+
+/**
+ * Bảng dữ kiện của một đội NGAY TRƯỚC một thời điểm, tính từ tỉ số các trận của mùa.
+ * Một hàm duy nhất cho mọi nơi dùng (gợi ý cho người viết, trang trận, mô hình sau này), nên số ở các nơi luôn khớp.
+ * Quy tắc chống rò rỉ: chỉ dùng trận đã có kết quả và có giờ bóng lăn TRƯỚC mốc `at`. Sắp theo giờ bóng lăn, không theo số lượt.
+ */
+export type FeatureMatch = { id: number; kickoff_at: string; status: string; home_team_id: number; away_team_id: number; home_score: number | null; away_score: number | null };
+export type Shares = { p_home: number; p_draw: number; p_away: number };
+export type FeatureKey = "ppg" | "form5" | "scored" | "conceded" | "clean" | "blank" | "home_ppg" | "away_ppg" | "rest_days" | "load14" | "schedule5" | "vs_model";
+export type TeamFeatures = { team_id: number; played: number; values: Partial<Record<FeatureKey, number>> };
+
+/**
+ * Sổ đăng ký: mỗi dữ kiện một dòng. `min`: số trận tối thiểu để con số có nghĩa. `better`: cao hay thấp là tốt; null là không có chiều tốt xấu.
+ * Thêm dữ kiện mới thì thêm ở đây và trong `featuresBefore`, rồi tăng FEATURE_SET.
+ */
+export const FEATURE_SET = 1;
+type Spec = { min: number; better: "high" | "low" | null; digits: number; vi: (n: string) => string; en: (n: string) => string };
+export const FEATURES: Record<FeatureKey, Spec> = {
+  ppg: { min: 3, better: "high", digits: 2, vi: (n) => `Điểm mỗi trận của ${n}`, en: (n) => `${n} points per match` },
+  form5: { min: 5, better: "high", digits: 0, vi: (n) => `Điểm của ${n} trong 5 trận gần nhất`, en: (n) => `${n} points from the last 5 matches` },
+  scored: { min: 3, better: "high", digits: 2, vi: (n) => `Bàn thắng mỗi trận của ${n}`, en: (n) => `${n} goals scored per match` },
+  conceded: { min: 3, better: "low", digits: 2, vi: (n) => `Bàn thua mỗi trận của ${n}`, en: (n) => `${n} goals conceded per match` },
+  clean: { min: 5, better: "high", digits: 0, vi: (n) => `Tỉ lệ trận sạch lưới của ${n} (%)`, en: (n) => `${n} clean-sheet rate (%)` },
+  blank: { min: 5, better: "low", digits: 0, vi: (n) => `Tỉ lệ trận không ghi bàn của ${n} (%)`, en: (n) => `${n} share of matches without scoring (%)` },
+  home_ppg: { min: 3, better: "high", digits: 2, vi: (n) => `Điểm mỗi trận sân nhà của ${n}`, en: (n) => `${n} points per home match` },
+  away_ppg: { min: 3, better: "high", digits: 2, vi: (n) => `Điểm mỗi trận sân khách của ${n}`, en: (n) => `${n} points per away match` },
+  rest_days: { min: 1, better: null, digits: 0, vi: (n) => `Số ngày nghỉ của ${n} trước trận`, en: (n) => `${n} days of rest before the match` },
+  load14: { min: 1, better: null, digits: 0, vi: (n) => `Số trận của ${n} trong 14 ngày trước`, en: (n) => `${n} matches in the previous 14 days` },
+  schedule5: { min: 8, better: null, digits: 2, vi: (n) => `Điểm mỗi trận trung bình của 5 đối thủ gần nhất của ${n}`, en: (n) => `Average points per match of ${n}'s last 5 opponents` },
+  vs_model: { min: 5, better: "high", digits: 1, vi: (n) => `Điểm của ${n} so với kỳ vọng của mô hình`, en: (n) => `${n} points against the model's expectation` },
+};
+
+const DAY = 86_400_000;
+const round = (v: number, digits: number) => Math.round(v * 10 ** digits) / 10 ** digits;
+type Seen = { m: FeatureMatch; home: boolean; gf: number; ga: number; points: number };
+
+function seen(matches: readonly FeatureMatch[], teamId: number, at: string): Seen[] {
+  return matches
+    .filter((m) => m.status === "finished" && m.home_score !== null && m.away_score !== null && m.kickoff_at < at && (m.home_team_id === teamId || m.away_team_id === teamId))
+    .sort((a, b) => a.kickoff_at.localeCompare(b.kickoff_at) || a.id - b.id)
+    .map((m) => {
+      const home = m.home_team_id === teamId;
+      const [gf, ga] = home ? [m.home_score!, m.away_score!] : [m.away_score!, m.home_score!];
+      return { m, home, gf, ga, points: gf > ga ? 3 : gf === ga ? 1 : 0 };
+    });
+}
+const sum = (list: readonly Seen[], f: (s: Seen) => number) => list.reduce((t, s) => t + f(s), 0);
+const ppgOf = (list: readonly Seen[]) => sum(list, (s) => s.points) / list.length;
+
+/** `expectations`: xác suất tính lại của mô hình cho từng trận (bảng `match_expectations`); không có thì không có `vs_model`. */
+export function featuresBefore(matches: readonly FeatureMatch[], teamId: number, at: string, expectations?: ReadonlyMap<number, Shares>): TeamFeatures {
+  const list = seen(matches, teamId, at);
+  const n = list.length;
+  const values: TeamFeatures["values"] = {};
+  const put = (key: FeatureKey, sample: number, value: () => number) => { if (sample >= FEATURES[key].min) values[key] = round(value(), FEATURES[key].digits); };
+  put("ppg", n, () => ppgOf(list));
+  put("form5", n, () => sum(list.slice(-5), (s) => s.points));
+  put("scored", n, () => sum(list, (s) => s.gf) / n);
+  put("conceded", n, () => sum(list, (s) => s.ga) / n);
+  put("clean", n, () => (100 * list.filter((s) => s.ga === 0).length) / n);
+  put("blank", n, () => (100 * list.filter((s) => s.gf === 0).length) / n);
+  const home = list.filter((s) => s.home), away = list.filter((s) => !s.home);
+  put("home_ppg", home.length, () => ppgOf(home));
+  put("away_ppg", away.length, () => ppgOf(away));
+  const time = new Date(at).getTime();
+  put("rest_days", n, () => Math.floor((time - new Date(list.at(-1)!.m.kickoff_at).getTime()) / DAY));
+  put("load14", n, () => list.filter((s) => time - new Date(s.m.kickoff_at).getTime() <= 14 * DAY).length);
+  // Độ khó lịch vừa qua: phong độ cả mùa (tới mốc) của năm đối thủ gần nhất, không tính các trận gặp chính đội này.
+  put("schedule5", n, () => {
+    const rivals = list.slice(-5).map((s) => seen(matches, s.home ? s.m.away_team_id : s.m.home_team_id, at).filter((r) => r.m.home_team_id !== teamId && r.m.away_team_id !== teamId));
+    const usable = rivals.filter((r) => r.length > 0);
+    return usable.reduce((t, r) => t + ppgOf(r), 0) / Math.max(1, usable.length);
+  });
+  if (expectations) {
+    const priced = list.filter((s) => expectations.has(s.m.id));
+    put("vs_model", priced.length, () => sum(priced, (s) => { const p = expectations.get(s.m.id)!; return s.points - (3 * (s.home ? p.p_home : p.p_away) + p.p_draw); }));
+  }
+  return { team_id: teamId, played: n, values };
+}
+
+/** Một dữ kiện kèm thứ hạng của nó trong giải (1 là tốt nhất theo `better`; dữ kiện không có chiều tốt xấu thì 1 là cao nhất). */
+export type Standout = { key: FeatureKey; value: number; rank: number; of: number };
+
+/**
+ * Dữ kiện đáng nói của một đội: những con số đứng trong `edge` vị trí đầu hoặc cuối giải, xếp theo độ cực đoan.
+ * Người viết được gợi ý điều nổi bật thật, không phải mọi con số. Đồng hạng thì lấy hạng tốt nhất chung.
+ */
+export function standouts(team: TeamFeatures, league: readonly TeamFeatures[], edge = 3): Standout[] {
+  const out: (Standout & { extreme: number })[] = [];
+  for (const key of Object.keys(FEATURES) as FeatureKey[]) {
+    const value = team.values[key];
+    if (value === undefined || FEATURES[key].better === null) continue;
+    const all = league.map((t) => t.values[key]).filter((v): v is number => v !== undefined);
+    if (all.length < 2 * edge + 2) continue;
+    const ahead = all.filter((v) => (FEATURES[key].better === "low" ? v < value : v > value)).length;
+    const behind = all.filter((v) => (FEATURES[key].better === "low" ? v > value : v < value)).length;
+    if (ahead < edge || behind < edge) out.push({ key, value, rank: ahead + 1, of: all.length, extreme: Math.min(ahead, behind) });
+  }
+  return out.sort((a, b) => a.extreme - b.extreme).map(({ extreme: _, ...s }) => s);
+}
+
+const RANK: Record<Locale, (label: string) => string> = { vi: (l) => `Thứ hạng trong giải: ${l.charAt(0).toLowerCase()}${l.slice(1)}`, en: (l) => `League rank: ${l}` };
+/** Dòng cho "Bảng dữ kiện" của bài viết: mỗi dữ kiện đáng nói thành hai dòng, con số và thứ hạng của nó trong giải. */
+export function standoutFacts(locale: Locale, name: string, list: readonly Standout[]): { label: string; value: string }[] {
+  const number = (v: number, digits: number) => v.toLocaleString(locale === "vi" ? "vi-VN" : "en-GB", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  return list.flatMap((s) => {
+    const label = FEATURES[s.key][locale](name);
+    return [{ label, value: number(s.value, FEATURES[s.key].digits) }, { label: RANK[locale](label), value: String(s.rank) }];
+  });
+}
