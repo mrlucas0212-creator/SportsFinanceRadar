@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { citation, financeTopics, internalOnly, kbCaution, kbGaps, kbPath, relatedEntries } from "./kb-view.ts";
+import { citation, financeTopics, internalOnly, kbCaution, kbGaps, kbPath, relatedEntries, rulesEntry } from "./kb-view.ts";
 
 test("dòng dẫn nguồn: đủ phần nào ghi phần đó", () => {
   assert.equal(citation({ source_title: "The Numbers Game", source_authors: "Anderson & Sally", source_year: 2013, locator: "tr. 45" }), "The Numbers Game (Anderson & Sally, 2013), tr. 45");
@@ -39,4 +39,14 @@ test("internalOnly: nhận ra nguồn phi thương mại", () => {
   assert.equal(internalOnly("CC BY-NC-SA 4.0 (README): phi thương mại, chia sẻ tương tự."), true);
   assert.equal(internalOnly("MIT (tệp LICENSE)."), false);
   assert.equal(internalOnly(null), false);
+});
+
+test("rulesEntry: tìm đúng mục điều lệ của giải, không nhầm mục khác có cùng tên giải", () => {
+  const list = [
+    { slug: "a", kind: "insight" as const, tags: ["La Liga", "điều lệ"] },
+    { slug: "b", kind: "rule" as const, tags: ["điều lệ", "xếp hạng", "Serie A"] },
+    { slug: "c", kind: "rule" as const, tags: ["Điều lệ", "xếp hạng", "la liga"] },
+  ];
+  assert.equal(rulesEntry(list, "La Liga")?.slug, "c");
+  assert.equal(rulesEntry(list, "Ligue 1"), null);
 });

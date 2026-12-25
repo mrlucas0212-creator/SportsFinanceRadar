@@ -8,6 +8,7 @@ type FootballText = {
   football: string;
   allLeagues: string;
   tiebreakers: Record<Tiebreaker, string>;
+  rulesLink: string;
   leagueIntro: (season: string) => string;
   /** Tiêu đề thẻ trang: nêu thứ người đọc tìm (bảng xếp hạng, lịch, dự báo). */
   leagueTitle: (name: string, season: string) => string;
@@ -67,6 +68,7 @@ const TEXT: Record<Locale, FootballText> = {
   vi: {
     football: "Bóng đá",
     allLeagues: "Các giải",
+    rulesLink: "Đọc điều lệ xếp hạng đầy đủ.",
     tiebreakers: { goal_diff: "hiệu số", goals_for: "bàn thắng", wins: "số trận thắng", head_to_head_points: "điểm đối đầu", head_to_head_goal_diff: "hiệu số đối đầu", head_to_head_away_goals: "bàn sân khách khi đối đầu", away_goals: "bàn sân khách", away_wins: "số trận thắng sân khách", opponent_points: "tổng điểm của các đối thủ", opponent_goal_diff: "tổng hiệu số của các đối thủ", opponent_goals_for: "tổng bàn thắng của các đối thủ", head_to_head_goals_for: "bàn thắng đối đầu" },
     leagueIntro: (s) => `Mùa ${s}: bảng xếp hạng, trận sắp tới và kết quả mới nhất.`,
     leagueTitle: (name, s) => `Bảng xếp hạng ${name} ${s}, lịch thi đấu và dự báo`,
@@ -129,6 +131,7 @@ const TEXT: Record<Locale, FootballText> = {
   en: {
     football: "Football",
     allLeagues: "Leagues",
+    rulesLink: "Read the full ranking rules.",
     tiebreakers: { goal_diff: "goal difference", goals_for: "goals scored", wins: "wins", head_to_head_points: "head-to-head points", head_to_head_goal_diff: "head-to-head goal difference", head_to_head_away_goals: "head-to-head away goals", away_goals: "away goals", away_wins: "away wins", opponent_points: "opponents' combined points", opponent_goal_diff: "opponents' combined goal difference", opponent_goals_for: "opponents' combined goals", head_to_head_goals_for: "head-to-head goals" },
     leagueIntro: (s) => `The ${s} season: table, upcoming matches and latest results.`,
     leagueTitle: (name, s) => `${name} ${s} table, fixtures and forecast`,
