@@ -76,3 +76,17 @@ test("vị trí trên bảng không vào điều đáng nói; Radar Index thì c
   assert.equal(standoutFacts("vi", "Arsenal", standouts(league[0]!, league))[0]!.label, "Radar Index của Arsenal trước trận");
   assert.equal(standoutFacts("vi", "Arsenal", standouts(league[0]!, league))[1]!.label, "Thứ hạng trong giải: Radar Index của Arsenal trước trận");
 });
+
+// Trang trận còn hai hàm riêng cho lịch thi đấu (ngày nghỉ, số trận 14 ngày). Bài thử này giữ chúng khớp với bộ dữ kiện chung:
+// đổi cách đếm ở một nơi mà quên nơi kia thì hỏng ngay ở đây, thay vì hai con số lệch nhau trên trang.
+test("ngày nghỉ và mật độ trận của trang trận khớp với bộ dữ kiện chung", async () => {
+  const { recentLoad } = await import("./match-context.ts");
+  const { restDays, before } = await import("./match-view.ts");
+  const full = SEASON.map((m) => ({ ...m, round: null, kickoff_confirmed: true })) as never[];
+  for (const d of [8, 15, 22, 25, 30, 40]) for (const team of [1, 2, 3]) {
+    const at = day(d), f = featuresBefore(SEASON, team, at).values;
+    const prior = before(full, { id: -1, kickoff_at: at } as never) as never[];
+    assert.equal(recentLoad(prior, team, at), f.load14 ?? 0, `mật độ trận, đội ${team}, ngày ${d}`);
+    assert.equal(restDays(prior, team, at) ?? undefined, f.rest_days, `ngày nghỉ, đội ${team}, ngày ${d}`);
+  }
+});
