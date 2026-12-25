@@ -153,6 +153,11 @@ for (const table of PRIVATE) {
   report(!error, `0039 đóng và chấm câu hỏi cả mùa: ${error ? (error.code === "PGRST205" || error.code === "42P01" ? "CHƯA chạy" : error.message) : "đã có"}`);
 }
 {
+  // Hàm cũ báo "hành động không hợp lệ" trước khi tìm mục; hàm mới nhận "publish" nên báo không có mục.
+  const { error } = await db.rpc("kb_review", { p_id: -1, p_action: "publish" });
+  report(error?.code === "P0002" || error?.code === "42501", `0044 đăng công khai mục kho: ${error?.code === "22023" ? "CHƯA chạy" : error?.code === "PGRST202" ? "CHƯA chạy 0043" : "đã có"}`);
+}
+{
   const { error } = await db.rpc("suggest_kb", { p_tags: ["a"] });
   report(!error, `0043 gợi ý và duyệt kho tri thức: ${error ? (error.code === "PGRST202" ? "CHƯA chạy" : error.message) : "đã có"}`);
 }

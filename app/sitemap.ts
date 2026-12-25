@@ -20,6 +20,8 @@ import { getIndicators } from "@/lib/indicators";
 import { getCategories, getPosts } from "@/lib/posts";
 import { articlePath, authorPath } from "@/lib/article-view";
 import { getArticles, getAuthors } from "@/lib/articles";
+import { getKnowledge } from "@/lib/kb";
+import { kbPath, type KbEntry } from "@/lib/kb-view";
 import { ATHLETES, athleteSlug } from "@/packages/mystic/sports/athletes";
 import { SITE_URL } from "@/lib/site";
 
@@ -33,6 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [categories, posts, indicators, leagues, cup, europe, authors, questions, ...articles] = await Promise.all([
     getCategories(), getPosts({ limit: 1000 }), getIndicators(), getLeagues(), getChampionsLeague(), hasEuropeIndex(), getAuthors(), getQuestions(), ...LOCALES.map((l) => getArticles(l, 1000)),
   ]);
+  const knowledge: KbEntry[][] = await Promise.all(LOCALES.map((l) => getKnowledge(l)));
   const shown = new Set((await questionSlugs("vi")).map((x) => x.slug));
   // Bài có cấu trúc: mỗi ngôn ngữ một danh sách riêng; ngôn ngữ chưa có bài thì chưa đưa trang danh sách và trang tác giả vào.
   const written = LOCALES.flatMap((l, i) => {
@@ -66,6 +69,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         alternates: { languages: langs((x) => `${SITE_URL}${glossaryPath(x, term)}`) },
       })),
     ),
+    // Trang Kiến thức: chỉ khi ngôn ngữ đó đã có mục; mỗi mục một ngôn ngữ nên không có bản thay thế.
+    ...LOCALES.flatMap((l, i) => {
+      const list = knowledge[i] ?? [];
+      return list.length === 0 ? [] : [{ url: `${SITE_URL}${kbPath(l)}` }, ...list.map((e) => ({ url: `${SITE_URL}${kbPath(l, e.slug)}`, lastModified: e.updated_at }))];
+    }),
     // Trang dự báo chỉ có khi giải của câu hỏi đang có số liệu; `questionSlugs` đã lọc đúng như trang.
     ...(shown.size > 0 ? [undefined, ...questions.filter((q) => shown.has(q.slug.vi))] : []).flatMap((q) =>
       LOCALES.map((l) => ({
