@@ -97,7 +97,7 @@ export function standouts(team: TeamFeatures, league: readonly TeamFeatures[], e
     const behind = all.filter((v) => (FEATURES[key].better === "low" ? v > value : v < value)).length;
     if (ahead < edge || behind < edge) out.push({ key, value, rank: ahead + 1, of: all.length, extreme: Math.min(ahead, behind) });
   }
-  return out.sort((a, b) => a.extreme - b.extreme).map(({ extreme: _, ...s }) => s);
+  return out.sort((a, b) => a.extreme - b.extreme).map((s) => ({ key: s.key, value: s.value, rank: s.rank, of: s.of }));
 }
 
 const RANK: Record<Locale, (label: string) => string> = { vi: (l) => `Thứ hạng trong giải: ${l.charAt(0).toLowerCase()}${l.slice(1)}`, en: (l) => `League rank: ${l}` };
