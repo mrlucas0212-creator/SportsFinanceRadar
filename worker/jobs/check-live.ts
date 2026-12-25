@@ -1,5 +1,5 @@
 // Kiểm trang thật từ bên ngoài: tình trạng dữ liệu còn tươi và các trang chính mở được. Có vấn đề thì thoát mã 1 để GitHub báo đỏ và gửi thư.
-import { judge, type Status } from "../../lib/status.ts";
+import { judge, watch, type Status } from "../../lib/status.ts";
 
 const site = (process.env.SITE_URL ?? "https://lucas-sport.radarss.workers.dev").replace(/\/$/, "");
 const PAGES = ["/vi", "/en", "/vi/tai-chinh", "/vi/bang-diem", "/vi/radar-index", "/vi/tim-kiem", "/vi/tin-tuc", "/vi/du-bao", "/sitemap.xml", "/robots.txt"];
@@ -13,7 +13,12 @@ const get = async (path: string) => {
 try {
   const res = await get("/status.json");
   if (res.status !== 200) problems.push(`/status.json trả mã ${res.status}.`);
-  else problems.push(...judge(JSON.parse(res.text) as Status, new Date()));
+  else {
+    const status = JSON.parse(res.text) as Status;
+    problems.push(...judge(status, new Date()));
+    // Mô hình lệch thực tế không phải trang hỏng: nêu thành cảnh báo để người xem, không làm đỏ lượt kiểm.
+    for (const w of watch(status)) console.log(`::warning::${w}`);
+  }
 } catch (e) {
   problems.push(`Không đọc được /status.json: ${e instanceof Error ? e.message : String(e)}`);
 }

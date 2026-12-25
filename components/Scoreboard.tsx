@@ -9,7 +9,7 @@ import type { Locale } from "@/lib/i18n";
 import { matchPath } from "@/lib/match-view";
 import { glossaryPath, termById } from "@/lib/glossary";
 import { methodPath } from "@/lib/method-text";
-import { luckTable, retroScore, scoreboardAlternates, scoreboardText, upsets, scoreboardPath } from "@/lib/scoreboard-view";
+import { luckTable, modelHealth, retroScore, scoreboardAlternates, scoreboardText, upsets, scoreboardPath } from "@/lib/scoreboard-view";
 import { LEDGER_URL } from "@/lib/site";
 import { stakePercent } from "@/lib/stakes-view";
 import { summaryText } from "@/lib/summary-view";
@@ -35,6 +35,7 @@ export async function ScoreboardView({ locale }: { locale: Locale }) {
   const matches = leagues.flatMap((l) => l.matches);
   const expectations = perLeague.flat();
   const retro = retroScore(matches, expectations);
+  const health = modelHealth(matches, expectations, new Date());
   const surprises = retro ? upsets(matches, expectations) : [];
   const byLeague = leagues.map((league, k) => ({ league, score: retroScore(league.matches, perLeague[k]!), luck: luckTable(league.matches, perLeague[k]!) })).filter((x) => x.score);
   const team = (id: number) => leagues.flatMap((l) => l.teams).find((t) => t.id === id)!;
@@ -93,6 +94,7 @@ export async function ScoreboardView({ locale }: { locale: Locale }) {
             <p className="mt-2 max-w-3xl">
               {text.retroIntro(retro.count)} {text.retroVerdict(fixed(retro.brier, 3, locale), fixed(retro.baseline, 3, locale), retro.brier < retro.baseline)} {text.retroHit(Math.round(retro.hit_rate * 100))}
             </p>
+            {health.state !== "few" && <p className="mt-2 max-w-3xl">{text.recent(Math.round(health.window_days / 7), health.count, fixed(health.brier, 3, locale), fixed(health.baseline, 3, locale), health.state === "watch")}</p>}
             <p className="mt-2 max-w-3xl text-sm text-neutral-600">{text.retroCaveat}</p>
             {byLeague.length > 1 && (
               <table className="mt-4 w-full max-w-3xl text-left tabular-nums">

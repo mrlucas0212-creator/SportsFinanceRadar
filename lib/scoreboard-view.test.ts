@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Match } from "./football-view.ts";
-import { favourites, luckTable, retroScore, scoreboardPath, trackRecord, upsets } from "./scoreboard-view.ts";
+import { favourites, luckTable, modelHealth, retroScore, scoreboardPath, trackRecord, upsets } from "./scoreboard-view.ts";
 
 // Trận và xác suất là giả.
 const m = (id: number, home: number, away: number, hs: number, as: number): Match => ({ id, round: "1", kickoff_at: new Date(Date.UTC(2026, 8, 1) + id * 86_400_000).toISOString(), kickoff_confirmed: true, status: "finished", home_team_id: home, away_team_id: away, home_score: hs, away_score: as, slug_vi: `t${id}`, slug_en: `t${id}` });
@@ -50,4 +50,22 @@ test("thành tích theo mức nghiêng: chỉ đếm các trận nghiêng cỡ �
   assert.ok(Math.abs(narrow.to - 0.45) < 1e-9);
   assert.equal(trackRecord(played, 0.9), null);
   assert.deepEqual(favourites([], []), []);
+});
+
+test("độ khớp gần đây: ít trận thì không kết luận; đoán đúng thì ổn; đoán ngược rõ rệt thì báo", () => {
+  // 60 trận, mỗi ngày một trận từ 2/9/2026; đội nhà thắng hai phần ba số trận.
+  const games = Array.from({ length: 60 }, (_, k) => m(k + 1, 1, 2, k % 3 === 0 ? 0 : 2, 1));
+  const now = new Date(Date.UTC(2026, 8, 1) + 61 * 86_400_000);
+  const good = games.map((g) => e(g.id, g.home_score! > g.away_score! ? 0.7 : 0.2, 0.1));
+  const bad = games.map((g) => e(g.id, g.home_score! > g.away_score! ? 0.1 : 0.8, 0.1));
+  assert.equal(modelHealth(games, good, now, 30).state, "few", "30 ngày chỉ có 30 trận");
+  const ok = modelHealth(games, good, now, 42);
+  assert.deepEqual([ok.state, ok.count, ok.window_days], ["ok", 42, 42]);
+  assert.ok(ok.brier < ok.baseline && ok.z < 0);
+  const off = modelHealth(games, bad, now, 42);
+  assert.equal(off.state, "watch");
+  assert.ok(off.brier > off.baseline && off.z > 1.64);
+  // Kém mốc một chút trên vài chục trận chưa đủ để báo: mốc là tần suất, mô hình chỉ lệch nhẹ.
+  const near = games.map((g) => e(g.id, 0.62, 0.02));
+  assert.equal(modelHealth(games, near, now, 42).state, "ok");
 });
