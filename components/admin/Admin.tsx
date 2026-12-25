@@ -3,6 +3,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { KbAction, KbHit } from "@/lib/kb-view";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { KbQueue } from "@/components/admin/KbQueue";
 import { Editor, type Option } from "@/components/admin/Editor";
 import Link from "next/link";
 import { articlePath } from "@/lib/article-view";
@@ -28,6 +29,7 @@ export function Admin({ url, anonKey, names }: { url: string; anonKey: string; n
   const [leagues, setLeagues] = useState<Option[]>([]);
   const [teams, setTeams] = useState<Option[]>([]);
   const [only, setOnly] = useState<Status | null>(null);
+  const [kbOpen, setKbOpen] = useState(false);
   const [open, setOpen] = useState<{ draft: Draft; matches: MatchOption[]; status: Status; mine: boolean; published: string[]; /** Bản đã lưu còn lỗi chặn: chưa cho đi tiếp trong quy trình. */ blocked: boolean } | null>(null);
 
   const say = (e: { message: string } | null) => { setError(e ? errorText(e.message) : ""); return !e; };
@@ -265,9 +267,17 @@ export function Admin({ url, anonKey, names }: { url: string; anonKey: string; n
           <Editor key={`${open.draft.id ?? "new"}-${open.draft.lang}`} initial={open.draft} leagues={leagues} teams={teams} initialMatches={open.matches} loadMatches={loadMatches} authors={authors} searchKb={searchKb} suggestKb={suggestKb} reviewKb={stage.role === "owner" || stage.role === "editor" ? reviewKb : undefined} names={names} published={open.published} busy={busy}
             locked={!(open.status === "draft" || open.status === "changes_requested") || (stage.role === "writer" && !open.mine) || stage.role === "data"} onSave={save} onClose={() => setOpen(null)} />
         </div>
+      ) : kbOpen ? (
+        <div className="mt-6">
+          <button className={plain} onClick={() => setKbOpen(false)}>← Về danh sách bài</button>
+          <KbQueue db={db} lead={lead} />
+        </div>
       ) : (
         <div className="mt-6">
-          {stage.role !== "data" && <button className={primary} onClick={() => edit(null)}>Viết bài mới</button>}
+          <div className="flex flex-wrap gap-2">
+            {stage.role !== "data" && <button className={primary} onClick={() => edit(null)}>Viết bài mới</button>}
+            <button className={plain} onClick={() => setKbOpen(true)}>Kho tri thức</button>
+          </div>
           {items.length > 0 && (
             <ul className="mt-4 flex flex-wrap gap-2" aria-label="Lọc theo trạng thái">
               {([null, "submitted", "approved", "changes_requested", "draft", "published", "withdrawn"] as const).map((s) => {
