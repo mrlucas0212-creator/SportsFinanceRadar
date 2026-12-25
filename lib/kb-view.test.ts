@@ -1,0 +1,16 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { citation, kbCaution } from "./kb-view.ts";
+
+test("dòng dẫn nguồn: đủ phần nào ghi phần đó", () => {
+  assert.equal(citation({ source_title: "The Numbers Game", source_authors: "Anderson & Sally", source_year: 2013, locator: "tr. 45" }), "The Numbers Game (Anderson & Sally, 2013), tr. 45");
+  assert.equal(citation({ source_title: "Báo cáo", source_authors: null, source_year: 2026, locator: null }), "Báo cáo (2026)");
+  assert.equal(citation({ source_title: "Ghi chú", source_authors: null, source_year: null, locator: "mục 2" }), "Ghi chú, mục 2");
+  assert.equal(citation({ source_title: null, source_authors: "x", source_year: 1, locator: "y" }), "");
+});
+
+test("nhắc khi mục còn nháp hoặc độ tin thấp", () => {
+  assert.match(kbCaution({ status: "draft", confidence: "high" })!, /nháp/);
+  assert.match(kbCaution({ status: "published", confidence: "low" })!, /nguồn thứ hai/);
+  assert.equal(kbCaution({ status: "reviewed", confidence: "medium" }), null);
+});
