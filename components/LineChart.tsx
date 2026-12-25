@@ -58,13 +58,13 @@ export function LineChart({ points, indicator, locale, label, help }: Props) {
             <div key={t} className="absolute inset-x-0 h-px bg-neutral-200" style={{ top: `${y(t)}%` }} />
           ))}
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden className="absolute inset-0 h-full w-full overflow-visible">
-            <path d={d} fill="none" stroke="#257de0" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+            <path d={d} fill="none" stroke="var(--c-data)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
           </svg>
           {active !== null && <div className="absolute inset-y-0 w-px bg-neutral-400" style={{ left: `${x(shown)}%` }} />}
           {[...new Set([...alone, shown])].map((i) => (
             <div
               key={i}
-              className="absolute size-2.5 -translate-1/2 rounded-full bg-[#257de0] ring-2 ring-white"
+              className="absolute size-2.5 -translate-1/2 rounded-full bg-data ring-2 ring-white"
               style={{ left: `${x(i)}%`, top: `${y(points[i]!.value)}%` }}
             />
           ))}

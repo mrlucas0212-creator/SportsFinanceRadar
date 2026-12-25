@@ -2,6 +2,7 @@ import { ProbabilityBar } from "@/components/ProbabilityBar";
 import { ScenarioBars } from "@/components/ScenarioBars";
 import { scenarioRows, scenarios, SCENARIO_TITLE, scoreGrid } from "@/lib/score-grid";
 import type { Metadata } from "next";
+import { PageJump } from "@/components/PageJump";
 import Link from "@/components/Link";
 import { getKnowledge } from "@/lib/kb";
 import { KB_TEXT, kbPath, readingFor } from "@/lib/kb-view";
@@ -175,11 +176,7 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
         <ShareButton locale={locale} title={text.title({ home: home.name, away: away.name })} />
       </p>
 
-      {/* Mục lục nhảy nhanh: dính ở mép trên khi cuộn, cuộn ngang được trên điện thoại. Chỉ liệt kê phần thật sự có trên trang. */}
-      <nav aria-label={text.jump.label} className="sticky top-0 z-10 -mx-4 mt-6 overflow-x-auto border-y border-neutral-200 bg-white/95 px-4 backdrop-blur">
-        <ul className="flex gap-1 whitespace-nowrap text-sm font-semibold">
-          {(
-            [
+      <PageJump label={text.jump.label} items={[
               [story.length > 0, "tom-tat", preview.length > 0 ? previewWords(locale).jump : text.jump.summary],
               [true, "so-lieu", text.layers.data],
               [compared.length > 0, "so-sanh", text.jump.compare],
@@ -187,14 +184,7 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
               [true, "mo-hinh", text.layers.model],
               [true, "huyen-hoc", text.layers.mystic],
               [Boolean(outcome && (forecast || mystic)), "cham-diem", text.jump.scoring],
-            ] as [boolean, string, string][]
-          ).filter(([shown]) => shown).map(([, id, label]) => (
-            <li key={id}>
-              <a href={`#${id}`} className="block px-2 py-2.5 hover:underline">{label}</a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+            ]} />
 
       {preview.length > 0 && (
         <section aria-labelledby="tom-tat" className="mx-auto mt-8 max-w-3xl">
@@ -453,7 +443,7 @@ function Compare({ rows, names, locale }: { rows: CompareRow[]; names: Names; lo
       <h3 id="so-sanh" className="scroll-mt-14 text-lg font-bold">{text.title}</h3>
       <p className="mt-3 flex justify-between text-sm font-semibold">
         <span className="flex items-center gap-2"><span className="size-3 rounded-sm bg-neutral-900" aria-hidden />{names.home}</span>
-        <span className="flex items-center gap-2">{names.away}<span className="size-3 rounded-sm bg-red-700" aria-hidden /></span>
+        <span className="flex items-center gap-2">{names.away}<span className="size-3 rounded-sm bg-data" aria-hidden /></span>
       </p>
       <ul className="mt-2">
         {rows.map((r) => {
@@ -467,7 +457,7 @@ function Compare({ rows, names, locale }: { rows: CompareRow[]; names: Names; lo
               <div className="mt-1 grid grid-cols-[3.25rem_1fr_1fr_3.25rem] items-center gap-x-1 tabular-nums" aria-hidden>
                 <span className={wins(r, r.home, r.away) ? "font-bold" : ""}>{show(r, r.home)}</span>
                 <span className="flex h-3 justify-end"><span className="rounded-l-sm bg-neutral-900" style={{ width: `${(r.home / max) * 100}%` }} /></span>
-                <span className="flex h-3"><span className="rounded-r-sm bg-red-700" style={{ width: `${(r.away / max) * 100}%` }} /></span>
+                <span className="flex h-3"><span className="rounded-r-sm bg-data" style={{ width: `${(r.away / max) * 100}%` }} /></span>
                 <span className={`text-right ${wins(r, r.away, r.home) ? "font-bold" : ""}`}>{show(r, r.away)}</span>
               </div>
             </li>

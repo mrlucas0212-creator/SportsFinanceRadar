@@ -56,7 +56,7 @@ export async function SeasonOutlook({ league, locale }: { league: League; locale
             <table className="min-w-[46rem] border-separate border-spacing-0.5 text-center text-xs tabular-nums">
               <thead>
                 <tr>
-                  <th scope="col" className="sticky left-0 bg-white py-1 pr-2 text-left text-sm">{text.team}</th>
+                  <th scope="col" className="sticky left-0 bg-page py-1 pr-2 text-left text-sm">{text.team}</th>
                   <th scope="col" className="px-1 text-sm font-normal text-neutral-600">{text.span}</th>
                   {rows.map((_, k) => (
                     // Nhãn đầy đủ nằm ở aria-label: một span ẩn kiểu sr-only sẽ thoát khỏi khung cuộn và làm tràn trang.
@@ -69,7 +69,7 @@ export async function SeasonOutlook({ league, locale }: { league: League; locale
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.team_id}>
-                    <th scope="row" className="sticky left-0 bg-white py-1 pr-2 text-left text-sm font-semibold whitespace-nowrap">
+                    <th scope="row" className="sticky left-0 bg-page py-1 pr-2 text-left text-sm font-semibold whitespace-nowrap">
                       <Link href={teamPath(locale, team(r.team_id)!.slug)} className="hover:underline">
                         {team(r.team_id)!.short_name ?? team(r.team_id)!.name}
                       </Link>
@@ -78,7 +78,7 @@ export async function SeasonOutlook({ league, locale }: { league: League; locale
                     {r.ranks.map((p, k) => (
                       // Một sắc độ, nhạt tới đậm theo xác suất; chữ đổi sang trắng khi nền đủ đậm.
                       <td key={k} title={text.cell(team(r.team_id)!.name, k + 1, p < 0.01 ? "<1%" : `${Math.round(p * 100)}%`)}
-                        className={p >= 0.45 ? "text-white" : "text-neutral-900"} style={{ backgroundColor: p < 0.01 ? "var(--color-neutral-100)" : `color-mix(in srgb, var(--color-neutral-900) ${Math.round(100 * (0.08 + 0.92 * Math.min(1, p / 0.8)))}%, transparent)` }}>
+                        className={p >= 0.45 ? "text-white" : "text-neutral-900"} style={{ backgroundColor: p < 0.01 ? "var(--c-100)" : `color-mix(in srgb, var(--c-ink) ${Math.round(100 * (0.08 + 0.92 * Math.min(1, p / 0.8)))}%, transparent)` }}>
                         {pct(p)}
                       </td>
                     ))}

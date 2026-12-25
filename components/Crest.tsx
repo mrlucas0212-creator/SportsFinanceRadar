@@ -1,8 +1,8 @@
-const SIZE = { sm: "h-6 w-[1.4rem] text-[7px] leading-none", md: "h-7 w-[1.6rem] text-[0.56rem]", lg: "h-14 w-[3.2rem] text-sm" } as const;
-const PX = { sm: 24, md: 28, lg: 56 } as const;
+const SIZE = { sm: "h-6 w-[1.4rem] text-[7px] leading-none", md: "h-7 w-[1.6rem] text-[0.56rem]", lg: "h-14 w-[3.2rem] text-sm", xl: "h-[4.5rem] w-[4.1rem] text-lg" } as const;
+const PX = { sm: 24, md: 28, lg: 56, xl: 72 } as const;
 
 /**
- * Huy hiệu đội. Có ảnh chính thức (football-data.org cấp, chủ trang đã xin phép) thì trỏ thẳng tới ảnh của nguồn, viền phát sáng theo màu nhấn;
+ * Huy hiệu đội. Có ảnh chính thức (football-data.org cấp, chủ trang đã xin phép) thì trỏ thẳng tới ảnh của nguồn;
  * chưa có thì vẽ mã ba chữ trong hình khiên. Chỉ để nhận diện bằng mắt: tên đội luôn đứng cạnh, nên trình đọc màn hình bỏ qua.
  */
 /** `plate`: đặt ảnh trên nền sáng bo góc, cho biểu trưng giải màu tối không chìm vào nền tối. */

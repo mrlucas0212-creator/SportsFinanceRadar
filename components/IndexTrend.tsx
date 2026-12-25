@@ -23,7 +23,7 @@ export function IndexTrend({ home, away, kickoff, labels, locale }: { home: Seri
   const ends = [home, away].map((s) => y(s.points.at(-1)!.rating));
   // Hai nhãn cuối đường quá sát nhau thì đẩy ra cho đủ một dòng chữ.
   if (Math.abs(ends[0]! - ends[1]!) < 30) { const mid = (ends[0]! + ends[1]!) / 2, up = ends[0]! <= ends[1]! ? 0 : 1; ends[up] = mid - 15; ends[1 - up] = mid + 15; }
-  const styles = [{ stroke: "var(--c-accent)", dash: undefined }, { stroke: "var(--c-alert)", dash: "6 4" }] as const;
+  const styles = [{ stroke: "var(--c-accent)", dash: undefined }, { stroke: "var(--c-data)", dash: "6 4" }] as const;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={labels.title} className="mt-3 w-full max-w-lg text-neutral-600">
       {ticks.map((r) => (

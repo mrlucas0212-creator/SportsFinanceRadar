@@ -202,7 +202,7 @@ function Mystic({ profile, born, locale }: { profile: Profile; born: SolarDate; 
       <p className="mt-4 text-sm text-neutral-600">{text.limits}</p>
       {profile.comparable && (
         <p className="mt-8">
-          <Link href={`${fanPath(locale)}?vs=${profile.slug}`} className="inline-block rounded bg-neutral-900 px-5 py-3 font-semibold text-white hover:bg-red-700">
+          <Link href={`${fanPath(locale)}?vs=${profile.slug}`} className="inline-block rounded bg-neutral-900 px-5 py-3 font-semibold text-white hover:bg-accent">
             {text.compare(profile.name)}
           </Link>
         </p>

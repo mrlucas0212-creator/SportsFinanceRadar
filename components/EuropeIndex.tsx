@@ -152,9 +152,9 @@ export async function EuropeIndexView({ locale }: { locale: Locale }) {
                   <span className="whitespace-nowrap text-sm text-neutral-600">{r.low}–{r.high}</span>
                   {/* Dải bất định trên thang chung của cả bảng; con số đã có ngay bên cạnh nên hình này chỉ để so bằng mắt. */}
                   <svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true" className="mt-1 hidden h-2 w-full sm:block">
-                    <line x1="0" x2="100" y1="3" y2="3" stroke="var(--color-neutral-200)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-                    <line x1={at(r.low)} x2={at(r.high)} y1="3" y2="3" stroke="var(--color-neutral-500)" strokeWidth="3" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-                    <line x1={at(r.rating)} x2={at(r.rating)} y1="0" y2="6" stroke="var(--color-neutral-900)" strokeWidth="3" vectorEffect="non-scaling-stroke" />
+                    <line x1="0" x2="100" y1="3" y2="3" stroke="var(--c-200)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+                    <line x1={at(r.low)} x2={at(r.high)} y1="3" y2="3" stroke="var(--c-500)" strokeWidth="3" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+                    <line x1={at(r.rating)} x2={at(r.rating)} y1="0" y2="6" stroke="var(--c-ink)" strokeWidth="3" vectorEffect="non-scaling-stroke" />
                   </svg>
                 </td>
               </tr>

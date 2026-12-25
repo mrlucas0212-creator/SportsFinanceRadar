@@ -32,7 +32,7 @@ function subscribe(notify: () => void) {
   };
 }
 /** undefined: chưa biết (máy chủ và lần vẽ đầu); null: chưa chọn. */
-const useFavourite = () => useSyncExternalStore<string | null | undefined>(subscribe, read, () => undefined);
+export const useFavourite = () => useSyncExternalStore<string | null | undefined>(subscribe, read, () => undefined);
 
 const BUTTON = "rounded border border-neutral-900 px-3 py-1.5 text-sm font-semibold hover:bg-neutral-900 hover:text-white";
 
@@ -61,43 +61,45 @@ export function FavouriteButton({ slug, locale }: { slug: string; locale: Locale
   );
 }
 
+const CARD = "rounded-2xl border border-neutral-200 bg-white p-4 shadow-card";
 const TONE = { win: "bg-green-700", draw: "bg-neutral-500", loss: "bg-red-700" } as const;
 
 /** Trang chủ: thẻ của đội đã chọn, hoặc một dòng mời chọn. `cards` được dựng sẵn cho mọi đội; trình duyệt chỉ chọn thẻ nào để hiện. */
 export function MyTeam({ cards, locale, browse }: { cards: TeamCard[]; locale: Locale; browse: string }) {
   const text = favouriteText(locale);
   const mine = useFavourite();
-  if (mine === undefined) return null;
-  const card = cards.find((c) => c.slug === mine);
+  const card = mine ? cards.find((c) => c.slug === mine) : undefined;
+  // Lần vẽ đầu chưa biết người đọc đã chọn đội chưa: hiện lời mời (đúng với đa số) để cột không giật.
   if (!card) {
     return (
-      <p className="mb-12 text-sm text-neutral-600">
-        {text.prompt}{" "}
-        <Link href={browse} className="font-semibold underline">
+      <section aria-labelledby="doi-cua-ban" className={CARD}>
+        <h2 id="doi-cua-ban" className="text-lg font-semibold">{text.title}</h2>
+        <p className="mt-1 mb-3 text-sm text-neutral-600">{text.prompt}</p>
+        <Link href={browse} className="flex min-h-11 items-center justify-center rounded-xl border border-neutral-300 px-3 text-sm font-semibold hover:border-accent hover:text-accent">
           {text.promptLink}
         </Link>
-      </p>
+      </section>
     );
   }
   return (
-    <section aria-labelledby="doi-cua-ban" className="mb-12 rounded border border-neutral-900 p-5">
+    <section aria-labelledby="doi-cua-ban" className={CARD}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id="doi-cua-ban" className="text-sm font-semibold tracking-wide text-neutral-600 uppercase">
+        <h2 id="doi-cua-ban" className="text-lg font-semibold">
           {text.title}
         </h2>
         <button type="button" className="text-sm underline" onClick={() => write(null)}>
           {text.remove}
         </button>
       </div>
-      <p className="mt-1 text-2xl font-bold">
+      <p className="mt-1 text-xl font-bold">
         <Link href={card.href} className="hover:underline">
           {card.name}
         </Link>
       </p>
-      <p className="mt-1">
+      <p className="mt-1 text-sm">
         {card.league} · {text.position(card.rank, card.points, card.played)}
       </p>
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+      <div className="mt-3 grid gap-3">
         {card.next && (
           <div>
             <h3 className="text-sm text-neutral-600">{text.next}</h3>
@@ -127,7 +129,7 @@ export function MyTeam({ cards, locale, browse }: { cards: TeamCard[]; locale: L
           </div>
         )}
       </div>
-      <p className="mt-4 text-sm text-neutral-600">{text.stored}</p>
+      <p className="mt-3 text-xs text-neutral-600">{text.stored}</p>
     </section>
   );
 }
