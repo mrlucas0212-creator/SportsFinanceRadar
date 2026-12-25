@@ -21,7 +21,7 @@ import { getCategories, getPosts } from "@/lib/posts";
 import { articlePath, authorPath } from "@/lib/article-view";
 import { getArticles, getAuthors } from "@/lib/articles";
 import { getKnowledge } from "@/lib/kb";
-import { kbPath, type KbEntry } from "@/lib/kb-view";
+import { kbEntryAlternates, kbPath, type KbEntry } from "@/lib/kb-view";
 import { ATHLETES, athleteSlug } from "@/packages/mystic/sports/athletes";
 import { SITE_URL } from "@/lib/site";
 
@@ -69,10 +69,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         alternates: { languages: langs((x) => `${SITE_URL}${glossaryPath(x, term)}`) },
       })),
     ),
-    // Trang Kiến thức: chỉ khi ngôn ngữ đó đã có mục; mỗi mục một ngôn ngữ nên không có bản thay thế.
+    // Trang Kiến thức: chỉ khi ngôn ngữ đó đã có mục; mục nào có bản ngôn ngữ kia đang đăng thì khai kèm.
     ...LOCALES.flatMap((l, i) => {
       const list = knowledge[i] ?? [];
-      return list.length === 0 ? [] : [{ url: `${SITE_URL}${kbPath(l)}` }, ...list.map((e) => ({ url: `${SITE_URL}${kbPath(l, e.slug)}`, lastModified: e.updated_at }))];
+      return list.length === 0 ? [] : [{ url: `${SITE_URL}${kbPath(l)}` }, ...list.map((e) => {
+        const { languages } = kbEntryAlternates(e, new Set((knowledge[1 - i] ?? []).map((x) => x.slug)));
+        return { url: `${SITE_URL}${kbPath(l, e.slug)}`, lastModified: e.updated_at, ...(languages ? { alternates: { languages: Object.fromEntries(Object.entries(languages).map(([k, v]) => [k, `${SITE_URL}${v}`])) } } : {}) };
+      })];
     }),
     // Trang dự báo chỉ có khi giải của câu hỏi đang có số liệu; `questionSlugs` đã lọc đúng như trang.
     ...(shown.size > 0 ? [undefined, ...questions.filter((q) => shown.has(q.slug.vi))] : []).flatMap((q) =>

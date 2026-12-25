@@ -12,7 +12,7 @@ const load = remember(60_000, async (locale: string): Promise<KbEntry[]> => {
   if (!db) return [];
   const { data, error } = await db
     .from("kb_entries")
-    .select("slug,lang,kind,title,body,tags,confidence,locator,updated_at,valid_from,valid_to,source:kb_sources(title,authors,year,url,kind)")
+    .select("slug,twin_slug,lang,kind,title,body,tags,confidence,locator,updated_at,valid_from,valid_to,source:kb_sources(title,authors,year,url,kind)")
     .eq("lang", locale).eq("status", "published").eq("public", true).order("updated_at", { ascending: false }).limit(500)
     .overrideTypes<KbEntry[], { merge: false }>();
   if (error) fail("kho tri thức công khai", error.message);

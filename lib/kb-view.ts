@@ -23,9 +23,20 @@ export const kbCaution = (h: Pick<KbHit, "status" | "confidence">): string | nul
 
 /** Một mục đã đăng trên trang Kiến thức công khai. */
 export type KbEntry = Pick<KbHit, "slug" | "kind" | "title" | "body" | "tags" | "confidence" | "locator"> & {
-  lang: "vi" | "en"; updated_at: string; valid_from: string | null; valid_to: string | null;
+  lang: "vi" | "en"; /** Slug của cùng mục ở ngôn ngữ kia, nếu có. */ twin_slug: string | null; updated_at: string; valid_from: string | null; valid_to: string | null;
   source: { title: string; authors: string | null; year: number | null; url: string | null; kind: "book" | "report" | "paper" | "official" | "own" } | null;
 };
+
+/**
+ * Địa chỉ chính tắc và bản ngôn ngữ kia của một mục. Chỉ khai bản kia khi nó đang đăng (`otherSlugs` là các slug đã đăng ở ngôn ngữ kia),
+ * để nút đổi ngôn ngữ và hreflang không dẫn tới trang 404.
+ */
+export function kbEntryAlternates(e: Pick<KbEntry, "lang" | "slug" | "twin_slug">, otherSlugs: ReadonlySet<string>) {
+  const canonical = kbPath(e.lang, e.slug), other = e.lang === "vi" ? "en" : "vi";
+  if (!e.twin_slug || !otherSlugs.has(e.twin_slug)) return { canonical };
+  const paths = { [e.lang]: canonical, [other]: kbPath(other, e.twin_slug) } as Record<"vi" | "en", string>;
+  return { canonical, languages: { ...paths, "x-default": paths.vi } };
+}
 
 const KB_ROOT = { vi: "/vi/kien-thuc", en: "/en/knowledge" } as const;
 export const kbPath = (locale: "vi" | "en", slug?: string) => (slug ? `${KB_ROOT[locale]}/${slug}` : KB_ROOT[locale]);

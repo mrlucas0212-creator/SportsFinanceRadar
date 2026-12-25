@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readingFor, citation, financeTopics, internalOnly, kbCaution, kbGaps, kbPath, relatedEntries, rulesEntry } from "./kb-view.ts";
+import { kbEntryAlternates, readingFor, citation, financeTopics, internalOnly, kbCaution, kbGaps, kbPath, relatedEntries, rulesEntry } from "./kb-view.ts";
 
 test("dòng dẫn nguồn: đủ phần nào ghi phần đó", () => {
   assert.equal(citation({ source_title: "The Numbers Game", source_authors: "Anderson & Sally", source_year: 2013, locator: "tr. 45" }), "The Numbers Game (Anderson & Sally, 2013), tr. 45");
@@ -67,4 +67,11 @@ test("rulesEntry: tìm đúng mục điều lệ của giải, không nhầm m�
   assert.equal(rulesEntry(list, "Ligue 1"), null);
   assert.equal(rulesEntry([{ slug: "e", kind: "rule" as const, tags: ["rules", "standings", "Premier League"] }], "Premier League", "en")?.slug, "e");
   assert.equal(rulesEntry(list, "La Liga", "en"), null);
+});
+
+test("bản ngôn ngữ kia của một mục chỉ được khai khi đang đăng", () => {
+  const e = { lang: "vi" as const, slug: "a", twin_slug: "a-en" };
+  assert.deepEqual(kbEntryAlternates(e, new Set(["a-en"])), { canonical: "/vi/kien-thuc/a", languages: { vi: "/vi/kien-thuc/a", en: "/en/knowledge/a-en", "x-default": "/vi/kien-thuc/a" } });
+  assert.deepEqual(kbEntryAlternates(e, new Set()), { canonical: "/vi/kien-thuc/a" });
+  assert.deepEqual(kbEntryAlternates({ lang: "en", slug: "b", twin_slug: null }, new Set(["x"])), { canonical: "/en/knowledge/b" });
 });
