@@ -42,6 +42,9 @@ const grotesk = Space_Grotesk({ subsets: ["vietnamese", "latin"], weight: ["600"
 // Chạy trước khi vẽ trang để không nháy sai chế độ. Chỉ đọc lựa chọn đã lưu.
 const THEME_SCRIPT = `try{var t=localStorage.getItem(${JSON.stringify(THEME_KEY)});if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}`;
 
+/** Mã công khai của Cloudflare Web Analytics (nằm trong HTML của mọi trang, không phải bí mật). Chỉ nhận đúng dạng 32 ký tự hex. */
+const BEACON = /^[0-9a-f]{32}$/.test(process.env.NEXT_PUBLIC_CF_BEACON_TOKEN ?? "") ? process.env.NEXT_PUBLIC_CF_BEACON_TOKEN : null;
+
 export const revalidate = 300;
 
 type Props = { children: ReactNode; params: Promise<{ locale: string }> };
@@ -217,6 +220,8 @@ export default async function RootLayout({ children, params }: Props) {
           </a>
         </footer>
         <BottomNav items={bottom} label={nav.label} />
+        {/* Đếm lượt xem bằng Cloudflare Web Analytics: không cookie, không lưu gì trên máy người đọc. Chỉ bật khi đã khai mã (biến CF_BEACON_TOKEN của kho mã); trang quyền riêng tư nói rõ. */}
+        {BEACON && <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: BEACON })} />}
       </body>
     </html>
   );
