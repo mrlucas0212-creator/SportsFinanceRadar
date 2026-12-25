@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { FEATURES, featuresBefore, standoutFacts, standouts, topicsOf, type FeatureMatch, type TeamFeatures } from "./team-features.ts";
+import { FEATURES, featuresBefore, leagueFeaturesBefore, standoutFacts, standouts, topicsOf, type FeatureMatch, type TeamFeatures } from "./team-features.ts";
 
 const day = (n: number) => new Date(Date.UTC(2026, 7, 1) + n * 86_400_000).toISOString();
 let id = 0;
@@ -54,4 +54,25 @@ test("chủ đề kho tri thức rút từ dữ kiện đáng nói, không lặp
 
 test("mọi dữ kiện trong sổ đăng ký có nhãn hai ngữ khác nhau", () => {
   for (const spec of Object.values(FEATURES)) assert.notEqual(spec.vi("X"), spec.en("X"));
+});
+
+test("dữ kiện cả giải: Radar Index và vị trí trên bảng chỉ dùng thứ có trước mốc", () => {
+  const at = day(30);
+  const ratings = [{ team_id: 1, as_of: day(10), rating: 1601.4 }, { team_id: 1, as_of: day(20), rating: 1622.6 }, { team_id: 1, as_of: at, rating: 1999 }, { team_id: 2, as_of: day(40), rating: 1500 }];
+  let seenByRank: readonly FeatureMatch[] = [];
+  const all = leagueFeaturesBefore([1, 2], SEASON, at, { ratings, rankOf: (prior) => { seenByRank = prior; return new Map([[1, 3]]); } });
+  assert.equal(all[0]!.values.index, 1623, "điểm gần nhất trước mốc, không lấy điểm đúng mốc hay sau mốc");
+  assert.equal(all[1]!.values.index, undefined);
+  assert.equal(all[0]!.values.rank, 3);
+  assert.equal(all[1]!.values.rank, undefined);
+  assert.ok(seenByRank.length > 0 && seenByRank.every((m) => m.kickoff_at < at && m.status === "finished"));
+  assert.deepEqual({ ...all[0]!.values, index: undefined, rank: undefined }, { ...featuresBefore(SEASON, 1, at).values, index: undefined, rank: undefined });
+  assert.deepEqual(leagueFeaturesBefore([1], SEASON, at)[0], featuresBefore(SEASON, 1, at), "không có ngữ cảnh thì như hàm một đội");
+});
+
+test("vị trí trên bảng không vào điều đáng nói; Radar Index thì có", () => {
+  const league: TeamFeatures[] = Array.from({ length: 10 }, (_, i) => ({ team_id: i + 1, played: 10, values: { rank: i + 1, index: 1700 - 10 * i } }));
+  assert.deepEqual(standouts(league[0]!, league), [{ key: "index", value: 1700, rank: 1, of: 10 }]);
+  assert.equal(standoutFacts("vi", "Arsenal", standouts(league[0]!, league))[0]!.label, "Radar Index của Arsenal trước trận");
+  assert.equal(standoutFacts("vi", "Arsenal", standouts(league[0]!, league))[1]!.label, "Thứ hạng trong giải: Radar Index của Arsenal trước trận");
 });
