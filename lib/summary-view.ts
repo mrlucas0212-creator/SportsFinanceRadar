@@ -127,7 +127,7 @@ type Words = {
 const WORDS: Record<Locale, Words> = {
   vi: {
     thresholdsTitle: "Mốc điểm cuối mùa",
-    thresholdsIntro: (n) => `Số điểm của đội về đích ở từng vị trí chốt, qua ${n} lần mô phỏng phần còn lại của mùa.`,
+    thresholdsIntro: () => `Số điểm của đội về đích ở từng vị trí chốt, qua các lần mô phỏng phần còn lại của mùa.`,
     threshold: { title: () => "Đội vô địch", top4: (r) => `Đội đứng thứ ${r} (suất top 4 cuối cùng)`, safety: (r) => `Đội đứng thứ ${r} (vị trí trụ hạng cuối cùng)` },
     points: (n) => `${n} điểm`,
     range: (low, high) => (low === high ? `gần như chắc chắn ${low}` : `8 trên 10 lần: từ ${low} tới ${high}`),
@@ -156,7 +156,7 @@ const WORDS: Record<Locale, Words> = {
   },
   en: {
     thresholdsTitle: "Points targets",
-    thresholdsIntro: (n) => `Points of the team finishing in each key position, across ${n} simulations of the rest of the season.`,
+    thresholdsIntro: () => `Points of the team finishing in each key position, across simulations of the rest of the season.`,
     threshold: { title: () => "Champions", top4: (r) => `Team finishing ${ordinal(r)} (last top-four place)`, safety: (r) => `Team finishing ${ordinal(r)} (last safe place)` },
     points: (n) => `${n} points`,
     range: (low, high) => (low === high ? `almost certainly ${low}` : `8 times in 10: between ${low} and ${high}`),

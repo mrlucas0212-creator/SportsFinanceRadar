@@ -98,7 +98,7 @@ export async function Home({ locale, teaser, news }: { locale: Locale; /** Dải
             );
           })}
         </ul>
-        {forecasts.find(Boolean) && <p className="mt-3 text-xs text-neutral-600">{text.asOf(forecasts.find(Boolean)!.iterations)}</p>}
+        {forecasts.find(Boolean) && <p className="mt-3 text-xs text-neutral-600">{text.asOf()}</p>}
         <HomeMovers locale={locale} />
       </aside>
       <nav className="order-3 space-y-4 lg:order-1 lg:row-start-1" aria-label={text.all}>
