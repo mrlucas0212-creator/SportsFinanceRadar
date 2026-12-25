@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { FEATURES, featuresBefore, standoutFacts, standouts, type FeatureMatch, type TeamFeatures } from "./team-features.ts";
+import { FEATURES, featuresBefore, standoutFacts, standouts, topicsOf, type FeatureMatch, type TeamFeatures } from "./team-features.ts";
 
 const day = (n: number) => new Date(Date.UTC(2026, 7, 1) + n * 86_400_000).toISOString();
 let id = 0;
@@ -45,6 +45,11 @@ test("dữ kiện đáng nói: chỉ lấy con số ở đầu hoặc cuối gi�
   assert.deepEqual(standouts(league[0]!, league.slice(0, 5)), [], "giải quá ít đội có số thì không xếp");
   assert.deepEqual(standoutFacts("vi", "Arsenal", standouts(league[0]!, league)).slice(0, 2), [{ label: "Điểm mỗi trận của Arsenal", value: "2,50" }, { label: "Thứ hạng trong giải: điểm mỗi trận của Arsenal", value: "1" }]);
   assert.equal(standoutFacts("en", "Arsenal", standouts(league[0]!, league))[3]!.label, "League rank: Arsenal goals conceded per match");
+});
+
+test("chủ đề kho tri thức rút từ dữ kiện đáng nói, không lặp", () => {
+  assert.deepEqual(topicsOf([{ key: "home_ppg", value: 2, rank: 1, of: 20 }, { key: "away_ppg", value: 2, rank: 2, of: 20 }, { key: "vs_model", value: 7, rank: 1, of: 20 }]), ["sân nhà", "may rủi", "mô hình"]);
+  assert.deepEqual(topicsOf([]), []);
 });
 
 test("mọi dữ kiện trong sổ đăng ký có nhãn hai ngữ khác nhau", () => {
