@@ -7,13 +7,18 @@ import { vnMoment } from "@/lib/admin/time";
 const small = "min-h-11 rounded-lg border border-neutral-300 px-3 text-sm font-semibold hover:bg-neutral-50 disabled:opacity-50";
 
 /** Trang đầu của quản trị: việc cần làm trước, danh sách bài sau. Nhóm trống thì không hiện. */
-export function Desk({ tasks, items, ideas, recaps, busy, canWrite, onOpen, onWrite, onRecap, children }: { /** Danh sách bài: máy tính nằm dưới Việc cần làm, điện thoại nằm cuối. */ children: ReactNode; tasks: Task[]; items: readonly DeskItem[]; ideas: Idea[]; recaps: RecapIdea[]; busy: boolean; canWrite: boolean; onOpen: (id: number) => void; onWrite: (idea: Idea) => void; onRecap: (idea: RecapIdea) => void }) {
+export function Desk({ audit, tasks, items, ideas, recaps, busy, canWrite, onOpen, onWrite, onRecap, children }: { /** Lượt máy chủ kiểm bài đang đăng gần nhất. */ audit: { at: string; articles: number; matched: number; manual: number } | null; /** Danh sách bài: máy tính nằm dưới Việc cần làm, điện thoại nằm cuối. */ children: ReactNode; tasks: Task[]; items: readonly DeskItem[]; ideas: Idea[]; recaps: RecapIdea[]; busy: boolean; canWrite: boolean; onOpen: (id: number) => void; onWrite: (idea: Idea) => void; onRecap: (idea: RecapIdea) => void }) {
   const [all, setAll] = useState<ReadonlySet<string>>(new Set());
   const title = (id: number) => items.find((x) => x.id === id)?.title ?? `Bài ${id}`;
+  const notes = (t: Task, id: number) => {
+    const list = t.notes?.get(id) ?? [];
+    return list.length === 0 ? null : <ul className="mb-2 list-disc pl-5 text-sm [overflow-wrap:anywhere]">{list.slice(0, 4).map((n, i) => <li key={i}>{n}</li>)}{list.length > 4 && <li>Và {list.length - 4} chỗ nữa, xem trong bài.</li>}</ul>;
+  };
   return (
     <div className="mt-5 grid items-start gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_23rem] lg:grid-rows-[auto_1fr]">
       <section aria-labelledby="viec-can-lam" className="min-w-0">
         <h2 id="viec-can-lam" className="font-display text-xl font-semibold">Việc cần làm</h2>
+        {audit && audit.articles > 0 && <p className="mt-1 text-sm text-neutral-600">Máy kiểm lại {audit.articles} bài đang đăng lúc {vnMoment(audit.at)}: {audit.matched} dữ kiện khớp số trên trang{audit.manual > 0 && `, ${audit.manual} dữ kiện máy không tự so được`}. Kiểm lại sau mỗi lần cập nhật số liệu.</p>}
         {tasks.length === 0 ? <p className="mt-2 text-neutral-600">Không có việc nào đang chờ.</p> : (
           <ul className="mt-3 space-y-3">
             {tasks.map((t) => {
@@ -22,7 +27,7 @@ export function Desk({ tasks, items, ideas, recaps, busy, canWrite, onOpen, onWr
                 <li key={t.key} className={`rounded-xl border p-3 ${t.urgent ? "border-red-700" : "border-neutral-200"}`}>
                   <h3 className={`font-semibold ${t.urgent ? "text-red-700" : ""}`}>{t.urgent && "Gấp: "}{t.title} <span className="font-normal">({t.ids.length})</span></h3>
                   <p className="text-sm text-neutral-600">{t.why}</p>
-                  <ul className="mt-1">{shown.map((id) => <li key={id}><button type="button" disabled={busy} className="min-h-11 w-full text-left text-sm font-semibold underline [overflow-wrap:anywhere]" onClick={() => onOpen(id)}>{title(id)}</button></li>)}</ul>
+                  <ul className="mt-1">{shown.map((id) => <li key={id}><button type="button" disabled={busy} className="min-h-11 w-full text-left text-sm font-semibold underline [overflow-wrap:anywhere]" onClick={() => onOpen(id)}>{title(id)}</button>{notes(t, id)}</li>)}</ul>
                   {shown.length < t.ids.length && <button type="button" className={small} onClick={() => setAll(new Set([...all, t.key]))}>Xem cả {t.ids.length} bài</button>}
                 </li>
               );

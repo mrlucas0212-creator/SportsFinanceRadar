@@ -15,7 +15,8 @@ import { ScoreCard } from "@/components/admin/ScoreCard";
 import { pointsOf, scoreFor } from "@/lib/admin/score";
 import { bodyOf, checkDraft, groupFindings, STATUSES, KINDS, LAYERS, matchLabel, slugify, type Draft, type Kind, type MatchOption, type Report } from "@/lib/admin/article";
 import type { Layer } from "@/lib/article-check";
-import { factStates, mergeFacts, type Fact } from "@/lib/fact-suggest";
+import type { SiteNumbers } from "@/lib/fact-read";
+import { factStates, mergeFacts, type Fact, type SiteView } from "@/lib/fact-suggest";
 import { citation, financeTopics, KB_CONFIDENCE, KB_KIND, kbCaution, type KbAction, type KbHit } from "@/lib/kb-view";
 
 // Bộ soạn chỉ chạy ở trình duyệt: để ngoài gói của máy chủ, vì máy chủ không bao giờ vẽ nó.
@@ -61,7 +62,7 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
     try { setShown(await preview(d)); } catch { setShown({ error: "Không dựng được bản xem trước. Kiểm tra mạng rồi thử lại." }); }
   }
   // Số đang có trên trang của trận hoặc đội đã gắn, để đối chiếu bảng dữ kiện. null: chưa lấy được, không kết luận gì.
-  const [site, setSite] = useState<{ target: string; facts: Fact[] } | null>(null);
+  const [site, setSite] = useState<{ target: string; views: SiteView[] } | null>(null);
   const [matches, setMatches] = useState<MatchOption[]>(initialMatches);
   const num = (v: string) => (v ? Number(v) : null);
   // Đổi đội thì bỏ trận đã chọn (trận thuộc đội cũ) rồi nạp các trận quanh hôm nay của đội mới.
@@ -89,8 +90,9 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
     let current = true;
     if (!suggestKb || target === null) return;
     fetch(`/goi-y-du-kien?${target}&lang=${d.lang}`)
-      .then((res) => res.json() as Promise<{ facts?: Fact[]; topics?: string[]; rules?: string }>)
-      .then((data) => { if (current && data.facts?.length) setSite({ target: `${target}|${d.lang}`, facts: data.facts }); return data; })
+      .then((res) => res.json() as Promise<{ facts?: Fact[]; numbers?: SiteNumbers[]; topics?: string[]; rules?: string }>)
+      // Dòng gợi ý so theo nhãn; bộ số thô để đọc hiểu cả nhãn người viết tự đặt.
+      .then((data) => { if (current && data.facts?.length) setSite({ target: `${target}|${d.lang}`, views: [{ facts: data.facts, numbers: data.numbers?.[0] }, ...(data.numbers ?? []).slice(1).map((numbers) => ({ facts: [], numbers }))] }); return data; })
       // Điều lệ xếp hạng của giải đứng đầu: viết "chỉ cần hoà là đủ" mà sai điều lệ là lỗi nặng nhất của một bài nhận định.
       .then(async (data) => {
         const [rules, rest] = await Promise.all([data.rules ? suggestKb([data.rules], d.lang) : [], data.topics?.length ? suggestKb(data.topics, d.lang) : []]);
@@ -157,7 +159,7 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
     setSuggesting(false);
   }
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setD((old) => ({ ...old, [key]: value }));
-  const states = site !== null && site.target === `${target}|${d.lang}` ? factStates(d.facts, site.facts) : null;
+  const states = site !== null && site.target === `${target}|${d.lang}` ? factStates(d.facts, site.views, d.lang) : null;
   const manual = states?.filter((s, i) => s.state === "manual" && d.facts[i]!.value.trim()).length ?? 0;
   // Liên kết trong trang mà mở ra 404 thì chặn đăng: người đọc và máy tìm kiếm đều mất lối. Mỗi địa chỉ chỉ hỏi một lần.
   const [dead, setDead] = useState<Record<string, boolean>>({});
@@ -343,10 +345,10 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
         </div>
 
         <details data-o="facts" open={fresh || wasOff} className={`${box} scroll-mt-4`}>
-          <summary className={fold}>Bảng dữ kiện<span className={`text-sm ${drifted > 0 ? "text-red-700" : "font-normal text-neutral-600"}`}>{d.facts.length} dòng{states && d.facts.length > 0 ? drifted > 0 ? ` · ${drifted} số lệch với trang` : manual > 0 ? ` · ${manual} dòng tự nhập` : " · khớp số trên trang" : ""}</span></summary>
+          <summary className={fold}>Bảng dữ kiện<span className={`text-sm ${drifted > 0 ? "text-red-700" : "font-normal text-neutral-600"}`}>{d.facts.length} dòng{states && d.facts.length > 0 ? drifted > 0 ? ` · ${drifted} số lệch với trang` : manual > 0 ? ` · ${manual} dòng cần tự đối chiếu` : " · khớp số trên trang" : ""}</span></summary>
           <div className="pb-3">
           <p className="text-sm text-neutral-600">Mọi con số trong bài phải có ở đây. Người duyệt đối chiếu bảng này với số trên trang.</p>
-          {states && d.facts.length > 0 && <p className="mt-2 text-sm font-semibold">{manual === 0 ? "Mọi dữ kiện đều có trên trang của trận hoặc đội." : `${manual} dữ kiện tự nhập: trang không có nhãn này, người duyệt phải tự đối chiếu.`}</p>}
+          {states && d.facts.length > 0 && <p className="mt-2 text-sm font-semibold">{manual === 0 ? "Mọi dữ kiện đều đã so được với số trên trang." : `${manual} dữ kiện máy không so được với trang: người duyệt phải tự đối chiếu.`}</p>}
           {/* Bài gắn trận có hơn 20 dòng: cuộn trong khung để thân bài không bị đẩy xuống xa. */}
           <div className={d.facts.length > 8 ? "mt-2 max-h-96 overflow-y-auto overscroll-contain pr-2 pb-1" : ""}>
           {d.facts.map((f, i) => (
@@ -355,7 +357,7 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
               <input className={field} aria-label={`Giá trị dữ kiện ${i + 1}`} placeholder="42" value={f.value} onChange={(e) => rows("facts", d.facts, i, { value: e.target.value })} />
               {states && f.value.trim() && (() => {
                 const s = states[i]!;
-                return <p className={`text-xs max-sm:order-last max-sm:col-span-3 max-sm:-mt-1 ${s.state === "drift" ? "font-semibold text-red-700" : s.state === "match" ? "text-green-700" : "text-neutral-600"}`}>{s.state === "match" ? "✓ Khớp số trên trang" : s.state === "drift" ? <>{`Lệch: trang đang là ${s.now}`} <button type="button" className="underline underline-offset-2" onClick={() => rows("facts", d.facts, i, { value: s.now })}>Dùng số này</button></> : "Tự nhập, cần đối chiếu"}</p>;
+                return <p className={`text-xs max-sm:order-last max-sm:col-span-3 max-sm:-mt-1 ${s.state === "drift" ? "font-semibold text-red-700" : s.state === "match" || s.state === "part" ? "text-green-700" : "text-neutral-600"}`}>{s.state === "match" ? "✓ Khớp số trên trang" : s.state === "part" ? "✓ Số chính khớp, phần còn lại cần đọc lại" : s.state === "drift" ? <>{`Lệch: trang đang là ${s.now}`} <button type="button" className="underline underline-offset-2" onClick={() => rows("facts", d.facts, i, { value: s.now })}>Dùng số này</button></> : "Tự nhập, cần đối chiếu"}</p>;
               })()}
               <button type="button" aria-label={`Bỏ dữ kiện ${i + 1}`} className={`${small} sm:col-start-4`} onClick={() => drop("facts", d.facts, i)}>Bỏ</button>
             </div>

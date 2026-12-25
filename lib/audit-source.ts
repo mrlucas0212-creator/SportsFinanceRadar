@@ -1,0 +1,76 @@
+import "server-only";
+import { checkDraft, fromRow, type Row } from "./admin/article";
+import { allowedNames } from "./admin/names";
+import { matchMoments, matchNumbers, teamMoments, type ArticleAudit, type Audited, type AuditFile, type AuditIssue } from "./article-audit";
+import { db, fail } from "./db";
+import { getForecast, siteAfter, siteBefore, siteTeam } from "./fact-source";
+import { factStates, type SiteView } from "./fact-suggest";
+import { getChampionsLeague, getLeagues, type League } from "./football";
+
+type Live = Row & Audited & { updated_at: string; published_at: string };
+const PAGE = 200;
+
+/** Bài đang đăng, đọc bằng quyền người đọc ẩn danh: đúng những gì đang ở trên web. */
+async function getLive(): Promise<Live[]> {
+  const out: Live[] = [];
+  for (let from = 0; db; from += PAGE) {
+    const { data, error } = await db.from("articles").select("*").eq("status", "published").order("id").range(from, from + PAGE - 1).overrideTypes<Live[], { merge: false }>();
+    if (error) fail("bài đang đăng", error.message);
+    out.push(...data);
+    if (data.length < PAGE) break;
+  }
+  return out;
+}
+
+/** Số của trang tại các thời điểm bài được phép nói tới, và điều cần báo về chính trận đó. */
+async function viewsOf(a: Live, leagues: readonly League[], now: Date): Promise<{ views: SiteView[]; issues: AuditIssue[] }> {
+  if (a.match_id != null) {
+    const id = Number(a.match_id), league = leagues.find((l) => l.matches.some((m) => m.id === id));
+    const cup = league ? null : await getChampionsLeague();
+    const match = (league ?? cup)?.matches.find((m) => m.id === id);
+    if (!match) return { views: [], issues: [] };
+    const off = a.kind === "preview" && (match.status === "postponed" || match.status === "cancelled");
+    const issues: AuditIssue[] = off ? [{ kind: "number", where: "Trận đấu", text: match.status === "postponed" ? "trận đã hoãn, bài vẫn ghi giờ đá cũ." : "trận đã huỷ." }] : [];
+    const forecast = await getForecast(id);
+    // Trận cúp: chỉ so giờ đá và dự đoán đã khoá.
+    if (!league) return { views: [{ facts: [], numbers: matchNumbers(cup!, [], match, forecast, false) }], issues };
+    const after = a.kind === "preview" ? null : siteAfter(a.lang, league, match, forecast);
+    const views = await Promise.all(matchMoments(league.matches, match, a, now.getTime()).map((m) => siteBefore(a.lang, league, match, m.prior, forecast, m.at)));
+    return { views: after ? [after, ...views] : views, issues };
+  }
+  if (a.team_id != null) {
+    const id = Number(a.team_id), league = leagues.find((l) => l.teams.some((t) => t.id === id));
+    if (!league) return { views: [], issues: [] };
+    return { issues: [], views: await Promise.all(teamMoments(league.matches, a, now.toISOString()).map((m) => siteTeam(a.lang, league, id, m.prior, m.at))) };
+  }
+  return { views: [], issues: [] };
+}
+
+async function audit(a: Live, leagues: readonly League[], names: string[], now: Date): Promise<ArticleAudit> {
+  const draft = fromRow(a), { views, issues } = await viewsOf(a, leagues, now);
+  const states = factStates(draft.facts, views, a.lang);
+  return {
+    id: Number(a.id), slug: a.slug, lang: a.lang, updated_at: a.updated_at,
+    matched: states.filter((s) => s.state === "match" || s.state === "part").length, manual: states.filter((s) => s.state === "manual").length,
+    issues: [
+      ...issues,
+      ...states.flatMap((s, i): AuditIssue[] => (s.state === "drift" ? [{ kind: "number", where: draft.facts[i]!.label, text: `bài ghi “${draft.facts[i]!.value}”, trang là “${s.now}”.` }] : [])),
+      // Máy chủ tự chạy lại bộ kiểm: báo cáo lưu trong bài do trình duyệt tính nên không phải bằng chứng.
+      ...checkDraft(draft, names, []).errors.map((e): AuditIssue => ({ kind: "text", where: e.where, text: e.message })),
+    ],
+  };
+}
+
+export async function auditArticles(now: Date): Promise<AuditFile> {
+  const [live, leagues] = await Promise.all([getLive(), getLeagues()]);
+  const names = allowedNames(leagues), articles: ArticleAudit[] = [];
+  for (const a of live) {
+    try {
+      articles.push(await audit(a, leagues, names, now));
+    } catch (e) {
+      // Một bài hỏng không được chặn việc dựng và đặt cả trang.
+      articles.push({ id: Number(a.id), slug: a.slug, lang: a.lang, updated_at: a.updated_at, matched: 0, manual: 0, issues: [{ kind: "text", where: "Lượt kiểm", text: `máy chưa kiểm được bài này (${e instanceof Error ? e.message : String(e)}).` }] });
+    }
+  }
+  return { built_at: now.toISOString(), articles };
+}
