@@ -1,7 +1,7 @@
 import { matchFacts, sideFacts, type SideFacts } from "@/lib/fact-suggest";
-import { getExpectations, getLeagues, getPredictions, type League } from "@/lib/football";
+import { getExpectations, getLeagues, getPredictions, getRatings, type League } from "@/lib/football";
 import { LEAGUES } from "@/lib/leagues";
-import { featuresBefore, standoutFacts, standouts, topicsOf } from "@/lib/team-features";
+import { leagueFeaturesBefore, standoutFacts, standouts, topicsOf } from "@/lib/team-features";
 import { standings } from "@/lib/football-view";
 import { before } from "@/lib/match-view";
 import { currentRuns } from "@/lib/streaks";
@@ -11,8 +11,11 @@ export const dynamic = "force-dynamic";
 
 /** Dữ kiện đáng nói của một đội tại mốc `at`: con số đứng đầu hoặc cuối giải, kèm thứ hạng của nó. */
 async function notable(locale: "vi" | "en", league: League, teamId: number, at: string) {
-  const expectations = new Map((await getExpectations(league.season_id)).map((e) => [e.match_id, e]));
-  const all = league.teams.map((t) => featuresBefore(league.matches, t.id, at, expectations));
+  const [expected, ratings] = await Promise.all([getExpectations(league.season_id), getRatings(league.teams.map((t) => t.id), new Date(Date.parse(at) - 40 * 86_400_000).toISOString())]);
+  const all = leagueFeaturesBefore(league.teams.map((t) => t.id), league.matches, at, {
+    expectations: new Map(expected.map((e) => [e.match_id, e])), ratings,
+    rankOf: (prior) => new Map(standings(league.teams, league.matches.filter((m) => prior.some((p) => p.id === m.id)), league.tiebreakers).filter((r) => r.played > 0).map((r) => [r.team_id, r.rank])),
+  });
   const list = standouts(all.find((f) => f.team_id === teamId)!, all);
   return { facts: standoutFacts(locale, league.teams.find((t) => t.id === teamId)!.short_name, list), topics: topicsOf(list) };
 }

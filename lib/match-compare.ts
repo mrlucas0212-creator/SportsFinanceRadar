@@ -1,4 +1,5 @@
 import { resultFor, type Match, type Result } from "./football-view.ts";
+import { FEATURES, featuresBefore } from "./team-features.ts";
 
 /**
  * So sánh hai đội trước một trận, chỉ từ tỉ số các trận của mùa đã xong trước giờ bóng lăn.
@@ -8,41 +9,21 @@ export type CompareKey = "ppg" | "venue_ppg" | "scored" | "conceded" | "clean" |
 export type CompareRow = { key: CompareKey; home: number; away: number; kind: "rate" | "share"; better: "high" | "low" };
 export type Recent = { match: Match; opponent_id: number; at_home: boolean; goals_for: number; goals_against: number; result: Result };
 
-const MIN_PLAYED = 3; // dưới ba trận thì tỉ lệ chưa nói được gì
-const MIN_VENUE = 2;
+const FAR = "9999-12-31T00:00:00Z"; // `prior` đã chỉ gồm các trận trước trận đang xem
 
-type Tally = { played: number; points: number; scored: number; conceded: number; clean: number; blank: number };
-function tally(prior: Match[], teamId: number, side?: "home" | "away"): Tally {
-  const t: Tally = { played: 0, points: 0, scored: 0, conceded: 0, clean: 0, blank: 0 };
-  for (const m of prior) {
-    const home = m.home_team_id === teamId;
-    if ((!home && m.away_team_id !== teamId) || m.home_score === null || m.away_score === null) continue;
-    if (side && (side === "home") !== home) continue;
-    const [gf, ga] = home ? [m.home_score, m.away_score] : [m.away_score, m.home_score];
-    t.played++;
-    t.points += gf > ga ? 3 : gf === ga ? 1 : 0;
-    t.scored += gf;
-    t.conceded += ga;
-    if (ga === 0) t.clean++;
-    if (gf === 0) t.blank++;
-  }
-  return t;
-}
-
-/** Các dòng so sánh. Rỗng khi một trong hai đội chưa đá đủ ba trận; dòng sân nhà–sân khách chỉ có khi mỗi bên đã có hai trận ở sân tương ứng. */
+/**
+ * Các dòng so sánh, lấy từ bảng dữ kiện chung của đội (`featuresBefore`) nên luôn khớp với số gợi ý cho người viết.
+ * Dòng nào một trong hai đội chưa đủ số trận tối thiểu của dữ kiện đó thì bỏ; dòng sân là sân nhà của chủ nhà so với sân khách của đội khách.
+ */
 export function compareSides(prior: Match[], homeId: number, awayId: number): CompareRow[] {
-  const [h, a] = [tally(prior, homeId), tally(prior, awayId)];
-  if (h.played < MIN_PLAYED || a.played < MIN_PLAYED) return [];
-  const [hv, av] = [tally(prior, homeId, "home"), tally(prior, awayId, "away")];
-  const per = (x: number, n: number) => x / n;
-  return [
-    { key: "ppg", home: per(h.points, h.played), away: per(a.points, a.played), kind: "rate", better: "high" },
-    ...(hv.played >= MIN_VENUE && av.played >= MIN_VENUE ? [{ key: "venue_ppg", home: per(hv.points, hv.played), away: per(av.points, av.played), kind: "rate", better: "high" } as const] : []),
-    { key: "scored", home: per(h.scored, h.played), away: per(a.scored, a.played), kind: "rate", better: "high" },
-    { key: "conceded", home: per(h.conceded, h.played), away: per(a.conceded, a.played), kind: "rate", better: "low" },
-    { key: "clean", home: per(h.clean, h.played), away: per(a.clean, a.played), kind: "share", better: "high" },
-    { key: "blank", home: per(h.blank, h.played), away: per(a.blank, a.played), kind: "share", better: "low" },
-  ];
+  const [h, a] = [featuresBefore(prior, homeId, FAR).values, featuresBefore(prior, awayId, FAR).values];
+  const row = (key: CompareKey, home: number | undefined, away: number | undefined): CompareRow[] => {
+    if (home === undefined || away === undefined) return [];
+    const share = key === "clean" || key === "blank";
+    return [{ key, home: share ? home / 100 : home, away: share ? away / 100 : away, kind: share ? "share" : "rate", better: FEATURES[key === "venue_ppg" ? "home_ppg" : key].better as "high" | "low" }];
+  };
+  if (h.ppg === undefined || a.ppg === undefined) return [];
+  return [...row("ppg", h.ppg, a.ppg), ...row("venue_ppg", h.home_ppg, a.away_ppg), ...row("scored", h.scored, a.scored), ...row("conceded", h.conceded, a.conceded), ...row("clean", h.clean, a.clean), ...row("blank", h.blank, a.blank)];
 }
 
 /** Các trận gần nhất của một đội trước trận này, mới nhất trước. */
