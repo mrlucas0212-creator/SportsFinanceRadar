@@ -49,6 +49,29 @@ export function retroScore(matches: Match[], expectations: Expectation[]): Retro
   };
 }
 
+export type Health = { window_days: number; count: number; brier: number; baseline: number; /** Chênh lệch với mốc tính theo số lần sai số chuẩn; dương là mô hình kém mốc. */ z: number; state: "ok" | "watch" | "few" };
+const MIN_RECENT = 40;
+/**
+ * Mô hình có còn khớp thực tế trong những tuần gần đây không. Mốc là tần suất thắng, hoà, thua của mọi trận đã đá trong mùa.
+ * Báo "watch" khi mô hình kém mốc vượt `alarm` lần sai số chuẩn (1,64 ≈ 5% báo nhầm khi mô hình thật ra chỉ ngang mốc), không phải mỗi khi kém một chút:
+ * vài chục trận thì chênh lệch nhỏ chỉ là may rủi.
+ */
+export function modelHealth(matches: Match[], expectations: Expectation[], now: Date, days = 42, alarm = 1.64): Health {
+  const played = pair(matches, expectations);
+  const recent = played.filter((x) => now.getTime() - Date.parse(x.match.kickoff_at) <= days * 86_400_000);
+  if (recent.length < MIN_RECENT) return { window_days: days, count: recent.length, brier: 0, baseline: 0, z: 0, state: "few" };
+  const share = (o: Outcome) => played.filter((x) => x.outcome === o).length / played.length;
+  const base: Shares = { p_home: share("home"), p_draw: share("draw"), p_away: share("away") };
+  const model = recent.map((x) => brier(x.p, x.outcome));
+  const ref = recent.map((x) => brier(base, x.outcome));
+  const diff = model.map((m, k) => m - ref[k]!);
+  const md = mean(diff);
+  const se = Math.sqrt(mean(diff.map((d) => (d - md) ** 2)) / (diff.length - 1));
+  const z = se > 0 ? md / se : 0;
+  const round = (x: number) => Math.round(x * 1e4) / 1e4;
+  return { window_days: days, count: recent.length, brier: round(mean(model)), baseline: round(mean(ref)), z: Math.round(z * 100) / 100, state: z > alarm ? "watch" : "ok" };
+}
+
 /** Một trận đã đá, rút gọn: xác suất của kết quả mô hình cho là dễ xảy ra nhất, và kết quả đó có xảy ra không. */
 export type Favourite = { top: number; hit: 0 | 1 };
 export function favourites(matches: Match[], expectations: Expectation[]): Favourite[] {
@@ -113,6 +136,7 @@ type Words = {
   retroTitle: string;
   retroIntro: (n: number) => string;
   retroVerdict: (brier: string, baseline: string, better: boolean) => string;
+  recent: (weeks: number, n: number, brier: string, baseline: string, watch: boolean) => string;
   retroHit: (pct: number) => string;
   retroCaveat: string;
   calibrationTitle: string;
@@ -144,6 +168,7 @@ const WORDS: Record<Locale, Words> = {
     retroTitle: "Kiểm lại mô hình trên mùa này",
     retroIntro: (n) => `Với ${n} trận đã đá, chúng tôi tính lại xác suất trước trận bằng mô hình hiện tại, mỗi trận chỉ dùng kết quả có trước ngày đá.`,
     retroVerdict: (b, base, better) => `Điểm Brier của mô hình là ${b}; mốc "không biết gì về hai đội" là ${base}. ${better ? "Mô hình tốt hơn mốc này." : "Mô hình chưa tốt hơn mốc này."}`,
+    recent: (w, n, b, base, watch) => `Riêng ${w} tuần gần nhất (${n} trận): Brier ${b}, mốc ${base}. ${watch ? "Mô hình đang kém mốc rõ rệt trong giai đoạn này, vượt mức có thể coi là may rủi; chúng tôi đang xem lại." : "Không có dấu hiệu mô hình lệch khỏi thực tế."}`,
     retroHit: (pct) => `Kết quả mô hình cho là dễ xảy ra nhất đã xảy ra ở ${pct}% số trận.`,
     retroCaveat: "Đây là phép tính lại sau, không phải dự đoán đã khoá: tham số mô hình được chọn trên các mùa trước, nhưng không ai kiểm được chúng tôi đã không sửa gì. Vì vậy nó nằm ngoài bảng chính thức ở trên.",
     calibrationTitle: "Nói 30% thì có xảy ra 30% không",
@@ -173,6 +198,7 @@ const WORDS: Record<Locale, Words> = {
     retroTitle: "Checking the model on this season",
     retroIntro: (n) => `For the ${n} matches played so far, we recalculated pre-match probabilities with the current model, each match using only results from before its match day.`,
     retroVerdict: (b, base, better) => `The model's Brier score is ${b}; the "know nothing about the teams" baseline is ${base}. ${better ? "The model beats the baseline." : "The model does not beat the baseline yet."}`,
+    recent: (w, n, b, base, watch) => `Over the last ${w} weeks alone (${n} matches): Brier ${b}, baseline ${base}. ${watch ? "The model is clearly behind the baseline in this stretch, by more than luck would explain. We are reviewing it." : "No sign that the model has drifted from reality."}`,
     retroHit: (pct) => `The outcome the model rated likeliest happened in ${pct}% of matches.`,
     retroCaveat: "This is a recalculation after the fact, not a locked forecast: the model's parameters were chosen on earlier seasons, but nobody can verify we changed nothing. That is why it sits outside the official table above.",
     calibrationTitle: "When it says 30%, does it happen 30% of the time?",
