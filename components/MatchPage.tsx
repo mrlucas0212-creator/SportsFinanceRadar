@@ -99,7 +99,7 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
   const reading = readingFor(
     await getKnowledge(locale),
     [...(scheduleNotes.length > 0 ? ["ngày nghỉ"] : []), ...(luckNotes.length > 0 ? ["may rủi"] : []), ...(forecast && forecast.p_draw >= Math.max(forecast.p_home, forecast.p_away) - 0.05 ? ["hoà"] : [])],
-    [...(forecast ? ["hiệu chuẩn", "Brier"] : []), "sân nhà", "phong độ", "tấn công", "phòng ngự"], locale, match.id,
+    [...(forecast ? ["hiệu chuẩn", "Brier"] : []), "sân nhà", "phong độ", "tấn công", "phòng ngự"], locale, match.id, 3, ["sân trung lập"],
   );
   const homeSide = sideSummary(league.teams, prior, home.id, true, league.tiebreakers);
   const awaySide = sideSummary(league.teams, prior, away.id, false, league.tiebreakers);
