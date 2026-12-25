@@ -98,8 +98,17 @@ export const internalOnly = (licenceNote: string | null): boolean => /phi thươ
 /** Nhãn trạng thái của một mục kho trong CMS. */
 export const KB_STATUS = { draft: "Nháp", reviewed: "Đã duyệt", published: "Đang công khai", deprecated: "Lỗi thời" } as const;
 
-/** Mục điều lệ xếp hạng của một giải trong các mục đã đăng: loại "rule", có thẻ "điều lệ" và thẻ là tên tiếng Việt của giải. */
-export function rulesEntry<T extends Pick<KbEntry, "kind" | "tags">>(entries: readonly T[], leagueNameVi: string): T | null {
-  const want = foldTag(leagueNameVi), rules = foldTag("điều lệ");
+/** Thẻ kho tri thức tiếng Việt và thẻ tiếng Anh tương ứng. Mục tiếng Anh mang thẻ tiếng Anh vì thẻ hiện ra cho người đọc. */
+export const TOPIC_EN: Record<string, string> = {
+  "sân nhà": "home advantage", "ngày nghỉ": "rest days", "lịch thi đấu": "fixtures", "may rủi": "luck", "Radar AI": "Radar AI", "phòng ngự": "defence", "tấn công": "attack",
+  "phong độ": "form", "hoà": "draws", "hiệu chuẩn": "calibration", "Brier": "Brier", "giới hạn": "limits", "dữ liệu": "data", "lãi suất": "interest rates", "lạm phát": "inflation",
+  "tỉ giá": "exchange rates", "ECB": "ECB", "Fed": "Fed", "SOFR": "SOFR", "điều lệ": "rules", "xếp hạng": "standings",
+};
+/** Chủ đề (thẻ tiếng Việt) ở ngôn ngữ của mục kho cần tìm. Thẻ chưa có bản dịch thì giữ nguyên. */
+export const topicIn = (topic: string, locale: string): string => (locale === "en" ? TOPIC_EN[topic] ?? topic : topic);
+
+/** Mục điều lệ xếp hạng của một giải trong các mục đã đăng: loại "rule", có thẻ "điều lệ" (hoặc "rules") và thẻ là tên giải ở ngôn ngữ đó. */
+export function rulesEntry<T extends Pick<KbEntry, "kind" | "tags">>(entries: readonly T[], leagueName: string, locale: "vi" | "en" = "vi"): T | null {
+  const want = foldTag(leagueName), rules = foldTag(topicIn("điều lệ", locale));
   return entries.find((e) => e.kind === "rule" && e.tags.some((t) => foldTag(t) === rules) && e.tags.some((t) => foldTag(t) === want)) ?? null;
 }

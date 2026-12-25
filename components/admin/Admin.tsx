@@ -1,7 +1,7 @@
 "use client";
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { KbAction, KbHit } from "@/lib/kb-view";
+import { topicIn, type KbAction, type KbHit } from "@/lib/kb-view";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { KbQueue } from "@/components/admin/KbQueue";
 import { Editor, type Option } from "@/components/admin/Editor";
@@ -105,7 +105,7 @@ export function Admin({ url, anonKey, names }: { url: string; anonKey: string; n
 
   // Giữ nguyên một hàm giữa các lần vẽ: biểu mẫu gọi nó trong một hiệu ứng.
   const suggestKb = useCallback(async (topics: string[], lang: string): Promise<KbHit[]> => {
-    const { data, error: e } = await db.rpc("suggest_kb", { p_tags: topics, p_lang: lang, p_limit: 5 });
+    const { data, error: e } = await db.rpc("suggest_kb", { p_tags: topics.map((t) => topicIn(t, lang)), p_lang: lang, p_limit: 5 });
     if (e) throw new Error(e.message);
     return (data ?? []) as KbHit[];
   }, [db]);
