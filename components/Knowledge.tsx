@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Locale } from "@/lib/i18n";
 import { getKnowledge } from "@/lib/kb";
-import { citation, KB_KINDS, KB_TEXT, kbAlternates, kbPath, relatedEntries, type KbEntry } from "@/lib/kb-view";
+import { citation, KB_KINDS, KB_TEXT, kbAlternates, kbPath, relatedEntries, type KbEntry, kbEntryAlternates } from "@/lib/kb-view";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { pageMeta } from "@/lib/social";
 import { formatDate, jsonLd } from "@/lib/text";
@@ -19,7 +19,8 @@ export async function knowledgeMetadata(locale: Locale): Promise<Metadata> {
 
 export async function entryMetadata(locale: Locale, slug: string): Promise<Metadata> {
   const entry = (await getKnowledge(locale)).find((e) => e.slug === slug) ?? notFound();
-  return pageMeta(locale, entry.title, lead(entry.body), { canonical: kbPath(locale, slug) });
+  const other = await getKnowledge(locale === "vi" ? "en" : "vi");
+  return pageMeta(locale, entry.title, lead(entry.body), kbEntryAlternates(entry, new Set(other.map((e) => e.slug))));
 }
 
 const sourceLine = (locale: Locale, e: KbEntry) => (e.source?.kind === "own" ? KB_TEXT[locale].own /* nơi dẫn của phép tự đo là tài liệu nội bộ, người đọc không mở được */ : citation({ source_title: e.source?.title ?? null, source_authors: e.source?.authors ?? null, source_year: e.source?.year ?? null, locator: e.locator }));
