@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { footballStatus, judge, type Status } from "./status.ts";
+import { footballStatus, judge, watch, type Status } from "./status.ts";
 
 const now = new Date("2026-12-24T12:00:00Z");
 const ok: Status = {
@@ -37,4 +37,15 @@ test("đếm trận quá giờ: chỉ trận đã chốt giờ, quá 6 tiếng, 
     { kickoff_at: "2026-12-26T12:30:00Z", kickoff_confirmed: true, status: "scheduled" },
   ], now);
   assert.deepEqual(s, { league: "x", matches: 6, finished: 1, last_result_at: "2026-12-22T20:00:00Z", next_kickoff_at: "2026-12-26T12:30:00Z", overdue: 1 });
+});
+
+test("mô hình lệch thực tế là cảnh báo riêng, không phải vấn đề của trang; từng giải cần lệch rõ hơn", () => {
+  const h = (state: "ok" | "watch" | "few", z: number) => ({ window_days: 42, count: 60, brier: 0.66, baseline: 0.64, z, state });
+  assert.deepEqual(watch(ok), [], "trang dựng trước khi có mục này");
+  assert.deepEqual(watch({ ...ok, model: { all: h("ok", 0.5), leagues: [{ league: "la-liga", ...h("watch", 2) }] } }), [], "một giải lệch 2 lần sai số chưa đủ");
+  const lines = watch({ ...ok, model: { all: h("watch", 1.9), leagues: [{ league: "la-liga", ...h("watch", 2.5) }, { league: "serie-a", ...h("few", 9) }] } });
+  assert.equal(lines.length, 2);
+  assert.match(lines[0]!, /mọi giải/);
+  assert.match(lines[1]!, /la-liga/);
+  assert.deepEqual(judge({ ...ok, model: { all: h("watch", 3), leagues: [] } }, now), []);
 });
