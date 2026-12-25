@@ -36,10 +36,10 @@ test("thẻ trận đã đá: có tỉ số; có dự đoán thì nói mô hình
 
 test("thẻ giải: bốn đội đứng đầu theo khả năng vô địch; chưa có dự báo thì không có thẻ", () => {
   const odds = [{ name: "B", title: 0.14 }, { name: "A", title: 0.82 }, { name: "E", title: 0 }, { name: "C", title: 0.02 }, { name: "D", title: 0.011 }];
-  const card = leagueCard("vi", "Ngoại hạng Anh", "2026/27", odds, 10000)!;
+  const card = leagueCard("vi", "Ngoại hạng Anh", "2026/27", odds)!;
   assert.deepEqual(card.rows, [{ name: "A", percent: 82 }, { name: "B", percent: 14 }, { name: "C", percent: 2 }, { name: "D", percent: 1 }]);
-  assert.equal(card.caption, "10.000 lần mô phỏng phần còn lại của mùa");
-  assert.equal(leagueCard("en", "Premier League", "2026/27", [], 10000), null);
+  assert.equal(card.caption, "Từ mô phỏng phần còn lại của mùa");
+  assert.equal(leagueCard("en", "Premier League", "2026/27", []), null);
 });
 
 test("cửa sổ vẽ thẻ: chỉ trận quanh hôm nay", () => {

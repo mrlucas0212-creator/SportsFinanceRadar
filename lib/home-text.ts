@@ -8,7 +8,7 @@ export const HOME_TEXT = {
     empty: "Không có trận nào của các giải Sports Finance Radar theo dõi trong ngày này.", emptyFilter: "Không có trận nào khớp bộ lọc trong ngày này.",
     full: "KT", tbc: "Chưa chốt giờ", model: "Mô hình", locked: (h: number, d: number, a: number) => `Mô hình đã khoá: chủ nhà ${h}%, hoà ${d}%, khách ${a}%`,
     questions: "Câu hỏi của mùa", layer: "Mô hình", titleQ: (team: string, league: string) => `${team} vô địch ${league}?`,
-    asOf: (n: number) => `Theo ${n.toLocaleString("vi-VN")} lần mô phỏng phần còn lại của mùa. Không phải tỷ lệ cược.`, next: (team: string, p: number) => `Kế tiếp: ${team} ${p}%`,
+    asOf: () => "Theo mô phỏng phần còn lại của mùa. Không phải tỷ lệ cược.", next: (team: string, p: number) => `Kế tiếp: ${team} ${p}%`,
     delay: "Tỉ số cập nhật vài giờ một lần, không phải trực tiếp.", count: (n: number) => `${n} trận`,
   },
   en: {
@@ -17,7 +17,7 @@ export const HOME_TEXT = {
     empty: "No matches on this day in the competitions Sports Finance Radar follows.", emptyFilter: "No matches fit this filter on this day.",
     full: "FT", tbc: "Time to be confirmed", model: "Model", locked: (h: number, d: number, a: number) => `Locked model forecast: home ${h}%, draw ${d}%, away ${a}%`,
     questions: "Questions of the season", layer: "Model", titleQ: (team: string, league: string) => `${team} to win ${league}?`,
-    asOf: (n: number) => `From ${n.toLocaleString("en-GB")} simulations of the rest of the season. Not betting odds.`, next: (team: string, p: number) => `Next: ${team} ${p}%`,
+    asOf: () => "From simulations of the rest of the season. Not betting odds.", next: (team: string, p: number) => `Next: ${team} ${p}%`,
     delay: "Scores update every few hours; they are not live.", count: (n: number) => `${n} matches`,
   },
 } as const;

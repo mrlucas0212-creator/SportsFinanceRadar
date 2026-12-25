@@ -25,7 +25,7 @@ const TEXT: Record<Locale, Text> = {
   vi: {
     title: "Cách tính",
     description: "Sports Finance Radar tính sức mạnh đội bóng, xác suất trận đấu, dự báo cả mùa và bài đọc ngày như thế nào, và tự chấm điểm ra sao.",
-    lead: "Mọi con số trên Sports Finance Radar đều có cách tính nói được bằng lời. Trang này giải thích từng con số, và cả những chỗ chúng tôi còn yếu.",
+    lead: "Trang này nói mỗi con số trên Sports Finance Radar có nghĩa gì, dựa trên điều gì và còn yếu ở đâu. Chi tiết cách tính là tài sản riêng của chúng tôi; thứ chúng tôi công khai là kết quả: mọi dự đoán được khoá trước trận và chấm điểm cho ai cũng xem được.",
     link: "Cách tính",
     sections: [
       {
@@ -42,16 +42,15 @@ const TEXT: Record<Locale, Text> = {
         id: "suc-manh",
         title: "Sức mạnh đội bóng",
         body: [
-          "Mỗi đội có một điểm sức mạnh. Thắng đội mạnh hơn thì điểm tăng nhiều, thắng đội yếu hơn thì tăng ít; thua thì ngược lại. Đá sân nhà được tính là một lợi thế.",
-          "Đi kèm điểm sức mạnh là độ chắc chắn. Đội mới lên hạng hoặc vừa nghỉ dài thì chúng tôi biết ít hơn, nên độ chắc chắn thấp hơn và dự đoán cho họ cũng dè dặt hơn.",
-          "Điểm được tính lại từ đầu qua các mùa gần đây mỗi lần cần dùng, nên một kết quả bị nguồn sửa sẽ tự được tính lại đúng.",
+          "Mỗi đội có một điểm sức mạnh, gọi là Radar Index, cập nhật sau từng trận theo kết quả và theo đối thủ đã gặp.",
+          "Đi kèm điểm sức mạnh là độ chắc chắn. Đội mới lên hạng hoặc vừa nghỉ dài thì chúng tôi biết ít hơn, nên dự đoán cho họ cũng dè dặt hơn.",
         ],
       },
       {
         id: "tran-dau",
         title: "Xác suất một trận đấu",
         body: [
-          "Từ chênh lệch sức mạnh, mô hình ước lượng số bàn mỗi đội thường ghi trong một trận như vậy, rồi tính khả năng của từng tỉ số. Cộng các tỉ số lại thành ba con số: chủ nhà thắng, hoà, khách thắng.",
+          "Từ sức mạnh hai đội và việc ai đá sân nhà, mô hình đưa ra ba con số: chủ nhà thắng, hoà, khách thắng.",
           "Dự đoán được khoá khi còn khoảng 48 giờ tới giờ bóng lăn. Sau khi khoá, không ai sửa được, kể cả chúng tôi: mỗi dự đoán mang một mã băm và giờ khoá do cơ sở dữ liệu tự ghi.",
           "Mô hình chưa biết chấn thương, đội hình ra sân hay thẻ phạt. Đây là điểm yếu lớn nhất hiện nay.",
         ],
@@ -60,25 +59,23 @@ const TEXT: Record<Locale, Text> = {
         id: "ca-mua",
         title: "Dự báo cả mùa",
         body: [
-          "Mô hình đá thử phần còn lại của mùa 10.000 lần. Mỗi lần, tỉ số từng trận được rút ngẫu nhiên theo xác suất ở trên, và sức mạnh mỗi đội cũng được xê dịch trong khoảng chưa chắc chắn của nó. Cuối mỗi lần, bảng xếp hạng được xếp theo đúng điều lệ của giải.",
-          "Xác suất vô địch của một đội là tỉ lệ số lần đội đó đứng đầu. Bảng chỉ được tính lại khi có kết quả trận mới.",
+          "Mô hình mô phỏng phần còn lại của mùa rất nhiều lần, mỗi lần xếp bảng theo đúng điều lệ của giải, rồi đếm xem mỗi đội về đích ở đâu.",
+          "Xác suất vô địch của một đội là tỉ lệ số lần đội đó đứng đầu. Bảng được tính lại khi có kết quả trận mới.",
         ],
       },
       {
         id: "chau-au",
         title: "Radar Index châu Âu và Champions League",
         body: [
-          "Ở cúp châu Âu, các đội đến từ nhiều giải khác nhau. Radar Index được tính chung một bảng cho năm giải quốc nội và Champions League: mọi đội bắt đầu từ cùng một mức, và mỗi trận cúp giữa hai đội khác giải là một lần đo chênh lệch giữa hai giải đó. Không có hệ số riêng cho từng giải.",
-          "Bảng chỉ số chung được chụp mỗi ngày một lần, lúc đầu ngày theo giờ UTC. Đội chưa có trận nào trong dữ liệu nhận mức trung bình với độ chưa chắc chắn lớn nhất và được ghi là ước lượng.",
-          "Cơ hội vào tốp 8 và tốp 24 đến từ 10.000 lần đá thử các trận còn lại của vòng phân hạng, tính lại khi có kết quả mới ở cúp hoặc ở năm giải quốc nội. Mô hình học theo tỉ số sau 90 phút, kể cả khi trận có hiệp phụ.",
+          "Ở cúp châu Âu, các đội đến từ nhiều giải khác nhau. Radar Index đặt mọi câu lạc bộ của năm giải quốc nội và Champions League lên cùng một thang, nên so được đội của giải này với đội của giải kia.",
+          "Đội chưa có đủ trận trong dữ liệu được ghi rõ là ước lượng. Cơ hội vào tốp 8 và tốp 24 đến từ việc mô phỏng các trận còn lại của vòng phân hạng.",
         ],
       },
       {
         id: "huyen-hoc",
         title: "Bài đọc ngày",
         body: [
-          "Bài đọc ngày so địa chi năm sinh của từng cầu thủ trưởng thành trong đội với địa chi của ngày thi đấu tại nơi diễn ra trận. Quan hệ hợp (tam hợp, lục hợp) được tính là thuận, quan hệ xung hoặc hại là nghịch.",
-          "Đội có nhiều quan hệ thuận hơn được nghiêng nhẹ so với mốc tần suất chung của giải. Mức nghiêng được giữ nhỏ có chủ ý.",
+          "Bài đọc ngày dựa trên lịch can chi: so năm sinh của các cầu thủ trưởng thành trong đội với ngày thi đấu, theo các quan hệ hợp và xung truyền thống.",
           "Chúng tôi không khẳng định bài đọc này dự đoán được bóng đá. Nó được khoá trước trận và chấm điểm công khai y như mô hình, để ai cũng tự thấy kết quả.",
         ],
       },
@@ -118,7 +115,7 @@ const TEXT: Record<Locale, Text> = {
   en: {
     title: "How it works",
     description: "How Sports Finance Radar works out team strength, match probabilities, season forecasts and day readings, and how it scores itself.",
-    lead: "Every number on Sports Finance Radar comes from a method we can explain in plain words. This page walks through each one, including where we are still weak.",
+    lead: "This page says what each number on Sports Finance Radar means, what it is based on and where it is still weak. The detailed method is our own work and stays private; what we make public is the outcome: every forecast is locked before kick-off and scored where anyone can see.",
     link: "How it works",
     sections: [
       {
@@ -135,16 +132,15 @@ const TEXT: Record<Locale, Text> = {
         id: "strength",
         title: "Team strength",
         body: [
-          "Each team carries a strength rating. Beating a stronger side moves it up a lot, beating a weaker side only a little; losing works the other way. Playing at home counts as an advantage.",
+          "Each team carries a strength rating, the Radar Index, updated after every match from the result and the opponent faced.",
           "Alongside the rating sits a measure of how sure we are. We know less about a newly promoted side or a team returning from a long break, so their forecasts are more cautious.",
-          "Ratings are rebuilt from recent seasons each time they are needed, so a result corrected by the source is picked up automatically.",
         ],
       },
       {
         id: "matches",
         title: "Match probabilities",
         body: [
-          "From the gap in strength, the model estimates how many goals each side usually scores in a game like this, then the chance of every scoreline. Adding the scorelines up gives three numbers: home win, draw, away win.",
+          "From the two teams' strength and who is at home, the model gives three numbers: home win, draw, away win.",
           "A forecast is locked about 48 hours before kick-off. Once locked, nobody can edit it, including us: each one carries a hash and a lock time written by the database itself.",
           "The model does not yet know about injuries, line-ups or suspensions. That is its biggest weakness today.",
         ],
@@ -153,25 +149,23 @@ const TEXT: Record<Locale, Text> = {
         id: "season",
         title: "Season forecast",
         body: [
-          "The model plays out the rest of the season 10,000 times. Each time, every score is drawn at random from the probabilities above, and each team's strength is nudged within its range of uncertainty. At the end of each run the table is ranked by the league's own rules.",
-          "A team's title chance is the share of runs it finishes top. The table is only recalculated when a new result comes in.",
+          "The model simulates the rest of the season many times, ranking the table by the league's own rules each time, then counts where every team finishes.",
+          "A team's title chance is the share of runs it finishes top. The table is recalculated when a new result comes in.",
         ],
       },
       {
         id: "europe",
         title: "Radar Index for Europe and the Champions League",
         body: [
-          "European cup matches bring together clubs from different leagues. Radar Index is kept as one table across the five domestic leagues and the Champions League: every club starts from the same level, and each cup match between clubs from two leagues measures the gap between those leagues. There is no separate factor per league.",
-          "The shared table is recorded once a day, at the start of the day in UTC. A club with no match in our data gets the average level with the widest uncertainty and is marked as an estimate.",
-          "The chances of finishing in the top 8 and top 24 come from playing the remaining league-phase matches 10,000 times, recalculated when there is a new result in the cup or in the five domestic leagues. The model learns from the score after 90 minutes, even when a match goes to extra time.",
+          "European cup matches bring together clubs from different leagues. Radar Index puts every club from the five domestic leagues and the Champions League on one scale, so a club from one league can be compared with a club from another.",
+          "A club without enough matches in our data is clearly marked as an estimate. The chances of finishing in the top 8 and top 24 come from simulating the remaining league-phase matches.",
         ],
       },
       {
         id: "mysticism",
         title: "The day reading",
         body: [
-          "The day reading compares the birth-year branch of each adult player in a squad with the branch of the match day at the venue. Harmonious pairings count in a team's favour; clashing or harmful pairings count against.",
-          "The side with more favourable pairings is tilted slightly away from the league's base rates. The tilt is kept small on purpose.",
+          "The day reading is based on the traditional stem-and-branch calendar: it compares the birth years of a squad's adult players with the match day, using the traditional harmonious and clashing pairings.",
           "We do not claim this reading can predict football. It is locked before kick-off and scored in public exactly like the model, so anyone can see how it does.",
         ],
       },
