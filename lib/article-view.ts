@@ -1,5 +1,6 @@
 import { DEFAULT_LOCALE, type Locale } from "./i18n.ts";
 import type { ArticleBody, Layer } from "./article-check.ts";
+import type { ImageFigure } from "./rich.ts";
 
 /** Trang bài viết công khai: đường dẫn, chữ, và dữ liệu có cấu trúc. Hàm thuần. */
 export type Author = { slug: string; name: string; bio_vi: string; bio_en: string };
@@ -9,7 +10,7 @@ export type ArticleLinks = { competition: { slug_en: string; name_vi: string; na
 export type Article = ArticleSummary & { links: ArticleLinks } & { body: ArticleBody; sources: { name: string; url: string }[]; seo_title: string; seo_description: string; /** Đường dẫn của bản viết bằng ngôn ngữ kia, nếu đã đăng. */ twin_slug: string | null; /** Đính chính công khai, mới nhất trước. */ corrections: Correction[] };
 export type Correction = { note: string; made_at: string };
 /** Bài trong danh sách tin: kèm trận và giải đã gắn. */
-export type NewsItem = ArticleSummary & { match_id: number | null; league: string | null };
+export type NewsItem = ArticleSummary & { match_id: number | null; league: string | null; /** Ảnh bìa, đã kiểm dạng. */ cover: ImageFigure | null };
 export type Kind = "preview" | "recap" | "analysis" | "explainer" | "finance";
 
 const ROOT: Record<Locale, string> = { vi: "/vi/tin-tuc", en: "/en/news" };

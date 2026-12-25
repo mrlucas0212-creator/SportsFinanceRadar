@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { blockText, chartRows, figuresOf, hrefsOf, imageUrl, measure, parseBlock, parseInline, plainBody, renameFact, safeHref, splitBlocks, writeBlock, writeInline, type Run } from "./rich.ts";
+import { blockText, chartRows, figuresOf, hrefsOf, imageUrl, measure, parseBlock, parseInline, photosOf, plainBody, readImage, readTable, renameFact, safeHref, splitBlocks, type Run, writeBlock, writeInline, youtubeId } from "./rich.ts";
 
 const facts = [{ label: "Điểm của Arsenal", value: "42" }, { label: "Điểm của Fulham", value: "21" }, { label: "Xác suất Arsenal thắng (Radar AI)", value: "57%" }, { label: "Tỉ số", value: "2–1" }];
 
@@ -70,4 +70,20 @@ test("bản chữ thường của cả bài: không còn ký hiệu, số đoạ
   assert.deepEqual(plain.sections[0]!.paragraphs, ["x y", ""]);
   assert.deepEqual(hrefsOf(body), ["/vi/bong-da"]);
   assert.deepEqual(figuresOf(body), [{ kind: "indicator", slug: "cpi" }]);
+});
+
+test("đường dẫn YouTube, bảng dán, ảnh dùng lại", () => {
+  for (const u of ["https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=3s", "https://youtu.be/dQw4w9WgXcQ?si=x", "youtube.com/shorts/dQw4w9WgXcQ", "https://m.youtube.com/watch?app=x&v=dQw4w9WgXcQ"]) assert.equal(youtubeId(u), "dQw4w9WgXcQ");
+  for (const u of ["https://evil.com/watch?v=dQw4w9WgXcQ", "https://youtu.be/ngan", "https://www.youtube.com/@kenh"]) assert.equal(youtubeId(u), null);
+  assert.deepEqual(readTable("| A | B |\n|---|---|\n| 1 | 2 |"), { head: ["A", "B"], rows: [["1", "2"]] });
+  assert.equal(readTable("một dòng"), null);
+  const image = { kind: "image", file: `${"a".repeat(32)}-1600.webp`, w: 1600, h: 900, alt: "Khán đài kín chỗ", caption: "", credit: "Lan", rights: "own", source: "" };
+  assert.equal(readImage({ ...image, file: "https://evil.com/a.png" }), null);
+  const { kind: _kind, ...rest } = image; void _kind;
+  assert.equal(photosOf([{ cover: image as never, sections: [{ layer: "data", heading: "", paragraphs: [`::image ${JSON.stringify(rest)}`] }] }, {}]).length, 1);
+});
+
+test("khối hỏng hay không an toàn thì không ra trang", () => {
+  for (const s of ['::video {"id":"x"}', '::page {"href":"https://evil.com","title":"x"}', '::page {"href":"//evil.com","title":"x"}', '::table {"title":"x","head":["a"],"rows":[["1"]]}', '::table {"title":"x","head":["a","b"],"rows":[["1"]]}']) assert.equal(parseBlock(s).type, "broken");
+  assert.deepEqual(hrefsOf({ sections: [{ layer: "data", heading: "", paragraphs: ['::page {"href":"/vi/bong-da","title":"x","note":""}'] }] }), ["/vi/bong-da"]);
 });

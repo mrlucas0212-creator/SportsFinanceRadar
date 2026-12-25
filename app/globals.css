@@ -95,4 +95,11 @@ body:has(.admin-root) > main { max-width: 82rem; padding-block: 1rem; }
 .rich > * + * { margin-top: 0.75rem; }
 .rich li + li { margin-top: 0.25rem; }
 .rich .ProseMirror-selectednode [data-chip], .rich [data-chip].ProseMirror-selectednode { outline: 2px solid currentColor; }
+.rich h2, .rich h3 { font-size: 1.125rem; font-weight: 600; }
+.rich [data-note] { border-left: 4px solid currentColor; padding-left: 0.75rem; }
+.rich [data-note]::before { content: attr(data-label); display: block; font-size: 0.875rem; font-weight: 600; opacity: 0.75; }
+.rich [data-flag] { text-decoration: underline wavy; text-underline-offset: 3px; cursor: pointer; }
+.rich [data-flag="number"], .rich [data-flag="banned"] { text-decoration-color: var(--color-red-700, #b91c1c); }
+.rich [data-flag="cliche"], .rich [data-flag="name"] { text-decoration-color: var(--color-amber-800, #92400e); }
+.rich[data-empty]::before { content: attr(data-hint); position: absolute; pointer-events: none; opacity: 0.6; }
 .rich ::selection { background: Highlight; color: HighlightText; }

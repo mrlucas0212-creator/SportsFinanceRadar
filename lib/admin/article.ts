@@ -1,4 +1,4 @@
-import { chartRows, inlineText, parseBlock, plainBody, runsOf, splitBlocks } from "../rich.ts";
+import { chartRows, inlineText, parseBlock, plainBody, readImage, runsOf, splitBlocks, type ImageFigure } from "../rich.ts";
 import { checkArticle, type ArticleBody, type Lang, type Layer, type Rejection } from "../article-check.ts";
 
 /** Trang quản trị: hình dạng bản nháp, đổi qua lại với hàng trong CSDL, và bộ kiểm chặn đăng. Hàm thuần. */
@@ -17,6 +17,8 @@ export type Draft = {
   title: string;
   summary: string;
   answer_box: string;
+  /** Ảnh bìa; không có thì trang dùng hình của trận. */
+  cover: ImageFigure | null;
   /** Mỗi phần: lớp, tiêu đề, và thân bài; các đoạn cách nhau một dòng trống, định dạng theo `lib/rich.ts`. */
   sections: { layer: Layer; heading: string; text: string }[];
   /** Bảng dữ kiện: mọi con số trong bài phải có ở đây. */
@@ -47,7 +49,7 @@ export const EDIT_KINDS: Record<EditKind, { label: string; hint: string }> = {
 };
 
 export const emptyDraft = (): Draft => ({
-  id: null, translation_group: null, lang: "vi", kind: "analysis", slug: "", title: "", summary: "", answer_box: "",
+  id: null, translation_group: null, lang: "vi", kind: "analysis", slug: "", title: "", summary: "", answer_box: "", cover: null,
   sections: [{ layer: "data", heading: "", text: "" }], facts: [], faq: [], sources: "", seo_title: "", seo_description: "", focus: "", noindex: false, author_id: null, competition_id: null, team_id: null, match_id: null,
 });
 
@@ -63,6 +65,7 @@ export function bodyOf(d: Draft): ArticleBody {
     key_numbers: filled(d.facts).map((f, i) => ({ label: f.label.trim(), value: f.value.trim(), fact_path: `facts.${i}` })),
     faq: filled(d.faq).map((f) => ({ q: f.q.trim(), a: f.a.trim() })),
     ...(d.focus.trim() && { focus: d.focus.trim() }),
+    ...(d.cover && { cover: d.cover }),
   };
 }
 
@@ -90,7 +93,7 @@ export function toPayload(d: Draft, report: Report, base?: number | null) {
 export type Row = { id: number; translation_group: string; lang: Lang; kind: Kind; slug: string; title: string; summary: string; body: ArticleBody; sources: Source[]; seo_title: string; seo_description: string; noindex: boolean; author_id: number; competition_id?: number | null; team_id?: number | null; match_id?: number | null };
 export function fromRow(r: Row): Draft {
   return {
-    id: r.id, translation_group: r.translation_group, lang: r.lang, kind: r.kind, slug: r.slug, title: r.title, summary: r.summary, answer_box: r.body.answer_box ?? "",
+    id: r.id, translation_group: r.translation_group, lang: r.lang, kind: r.kind, slug: r.slug, title: r.title, summary: r.summary, answer_box: r.body.answer_box ?? "", cover: readImage(r.body.cover),
     sections: (r.body.sections ?? []).map((s) => ({ layer: s.layer, heading: s.heading, text: s.paragraphs.join("\n\n") })),
     facts: (r.body.key_numbers ?? []).map((k) => ({ label: k.label, value: k.value })), faq: r.body.faq ?? [],
     sources: (r.sources ?? []).map((s) => `${s.name} | ${s.url}`).join("\n"), seo_title: r.seo_title, seo_description: r.seo_description, focus: r.body.focus ?? "", noindex: r.noindex, author_id: r.author_id, competition_id: r.competition_id ?? null, team_id: r.team_id ?? null, match_id: r.match_id ?? null,
@@ -124,7 +127,7 @@ const TELL: Record<Rejection["rule"], (detail: string) => string> = {
   mystic_layer: (d) => `Nội dung huyền học phải nằm trong phần gắn lớp Huyền học (${d}).`,
 };
 /** Cụm văn mẫu: đúng ngữ pháp nhưng không nói gì về trận đấu hay con số. */
-const CLICHES: Record<Lang, string[]> = {
+export const CLICHES: Record<Lang, string[]> = {
   vi: ["hứa hẹn sẽ", "không thể bỏ lỡ", "màn so tài đỉnh cao", "mãn nhãn", "hãy cùng", "trong bài viết này", "tóm lại", "nhìn chung", "đáng chờ đợi", "kịch tính đến phút cuối"],
   en: ["delve", "in conclusion", "in this article", "promises to be", "must-watch", "look no further", "a testament to", "when it comes to", "mouth-watering", "it remains to be seen"],
 };
@@ -164,6 +167,11 @@ function richErrors(raw: ArticleBody, lang: Lang): Finding[] {
   const lost = (runs: ReturnType<typeof runsOf>, where: string) => {
     for (const r of runs) if (r.fact && inlineText(`{{${r.fact}}}`, facts) === "") out.push({ where, message: `Con số gắn với "${r.fact}" không còn trong bảng dữ kiện, hoặc dòng đó chưa có giá trị.` });
   };
+  const photo = (f: ImageFigure, where: string) => {
+    if (f.alt.length < 10) out.push({ where, message: "Ảnh cần mô tả nội dung, ít nhất 10 ký tự." });
+    if (f.credit === "") out.push({ where, message: "Ảnh cần ghi người chụp hoặc nơi giữ quyền." });
+    if (f.rights !== "own" && f.source === "") out.push({ where, message: "Ảnh không phải của mình cần đường dẫn tới nơi ghi giấy phép." });
+  };
   lost(runsOf(raw.answer_box), "Hộp trả lời");
   raw.sections.forEach((s, i) => s.paragraphs.forEach((p) => {
     const where = `Phần ${i + 1}`, b = parseBlock(p);
@@ -175,12 +183,12 @@ function richErrors(raw: ArticleBody, lang: Lang): Finding[] {
       if ("problem" in drawn) out.push({ where, message: drawn.problem });
       if (b.figure.title.length < 10) out.push({ where, message: "Biểu đồ cần tiêu đề nói điều nó cho thấy, ít nhất 10 ký tự." });
     }
-    if (b.figure.kind === "image") {
-      if (b.figure.alt.length < 10) out.push({ where, message: "Ảnh cần mô tả nội dung, ít nhất 10 ký tự." });
-      if (b.figure.credit === "") out.push({ where, message: "Ảnh cần ghi người chụp hoặc nơi giữ quyền." });
-      if (b.figure.rights !== "own" && b.figure.source === "") out.push({ where, message: "Ảnh không phải của mình cần đường dẫn tới nơi ghi giấy phép." });
-    }
+    if (b.figure.kind === "image") photo(b.figure, where);
+    if (b.figure.kind === "quote" && (b.figure.who === "" || b.figure.source === "")) out.push({ where, message: "Lời trích cần tên người nói và đường dẫn tới nơi đã đăng." });
+    if (b.figure.kind === "video" && b.figure.title.length < 10) out.push({ where, message: "Video cần tên nói rõ nội dung, ít nhất 10 ký tự." });
+    if (b.figure.kind === "table" && b.figure.title.length < 10) out.push({ where, message: "Bảng cần tiêu đề nói bảng so sánh điều gì, ít nhất 10 ký tự." });
   }));
+  if (raw.cover) photo(raw.cover, "Ảnh bìa");
   return out;
 }
 

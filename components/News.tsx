@@ -5,6 +5,7 @@ import { ARTICLE_TEXT, articlePath, formatDay, type ArticleSummary, type NewsIte
 import type { Locale } from "@/lib/i18n";
 import { LEAGUES } from "@/lib/leagues";
 import { percents } from "@/lib/match-view";
+import { imageUrl, type ImageFigure } from "@/lib/rich";
 import { modelHit, NEWS_TEXT, type Faces, type MatchFace } from "@/lib/news-view";
 
 const leagueName = (key: string | null, locale: Locale) => LEAGUES.find((l) => l.key === key)?.name[locale] ?? null;
@@ -37,6 +38,14 @@ function Face({ face, locale, big = false }: { face: MatchFace; locale: Locale; 
   );
 }
 
+/** Ảnh bìa của bài không gắn trận. Chữ của thẻ đã nói đủ nên ảnh không cần đọc thành lời. */
+function Cover({ cover, big = false }: { cover: ImageFigure; big?: boolean }) {
+  const base = process.env.SUPABASE_URL;
+  if (!base) return null;
+  // eslint-disable-next-line @next/next/no-img-element -- ảnh đã nén sẵn hai cỡ lúc tải lên
+  return <img src={imageUrl(base, cover.file, 800)} srcSet={cover.file.includes("-1600.") ? `${imageUrl(base, cover.file, 800)} 800w, ${imageUrl(base, cover.file)} ${cover.w}w` : undefined} sizes={big ? "(min-width: 48rem) 32rem, 100vw" : "(min-width: 40rem) 22rem, 100vw"} alt="" width={cover.w} height={cover.h} loading={big ? "eager" : "lazy"} decoding="async" className={`aspect-video w-full object-cover ${big ? "md:h-full" : ""}`} />;
+}
+
 function Words({ item, face, locale, label, level: H = "h3", big = false }: { item: ArticleSummary & Partial<NewsItem>; face?: MatchFace; locale: Locale; label?: string; level?: "h2" | "h3"; big?: boolean }) {
   const text = NEWS_TEXT[locale];
   const league = leagueName(item.league ?? null, locale), hit = face ? modelHit(face) : null;
@@ -66,8 +75,8 @@ const CARD = "group relative overflow-hidden rounded-2xl border border-neutral-2
 export function LeadCard({ item, faces, locale, label }: { item: NewsItem; faces: Faces; locale: Locale; label: string }) {
   const face = item.match_id === null ? undefined : faces.get(item.match_id);
   return (
-    <article className={`${CARD} ${face ? "md:grid md:grid-cols-2" : ""}`}>
-      {face && <Face face={face} locale={locale} big />}
+    <article className={`${CARD} ${face || item.cover ? "md:grid md:grid-cols-2" : ""}`}>
+      {face ? <Face face={face} locale={locale} big /> : item.cover && <Cover cover={item.cover} big />}
       <Words item={item} face={face} locale={locale} label={label} level="h2" big />
     </article>
   );
@@ -81,7 +90,7 @@ export function NewsGrid({ items, faces, locale, columns = "sm:grid-cols-2 lg:gr
         const face = item.match_id ? faces?.get(item.match_id) : undefined;
         return (
           <li key={item.slug} className={`${CARD} flex flex-col`}>
-            {face && <Face face={face} locale={locale} />}
+            {face ? <Face face={face} locale={locale} /> : item.cover && <Cover cover={item.cover} />}
             <Words item={item} face={face} locale={locale} />
           </li>
         );

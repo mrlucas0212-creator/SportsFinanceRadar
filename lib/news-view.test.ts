@@ -5,7 +5,7 @@ import { arrangeNews, byFilter, modelHit, newsFilters, nextReads, type Faces, ty
 
 const now = Date.parse("2026-12-26T12:00:00Z");
 const item = (slug: string, match_id: number | null, league: string | null = "premier-league", kind: NewsItem["kind"] = "preview"): NewsItem =>
-  ({ lang: "vi", kind, slug, title: slug, summary: "", published_at: "2026-12-24T00:00:00Z", updated_at: "2026-12-24T00:00:00Z", noindex: false, author: { slug: "a", name: "A", bio_vi: "", bio_en: "" }, match_id, league });
+  ({ lang: "vi", kind, slug, title: slug, summary: "", published_at: "2026-12-24T00:00:00Z", updated_at: "2026-12-24T00:00:00Z", noindex: false, author: { slug: "a", name: "A", bio_vi: "", bio_en: "" }, match_id, league, cover: null });
 const face = (id: number, kickoff_at: string, score: [number, number] | null = null, p: MatchFace["p"] = { p_home: 0.5, p_draw: 0.3, p_away: 0.2 }): [number, MatchFace] => [id, {
   match: { id, round: "18", kickoff_at, kickoff_confirmed: true, status: score ? "finished" : "scheduled", home_team_id: 1, away_team_id: 2, home_score: score?.[0] ?? null, away_score: score?.[1] ?? null, slug_vi: "x", slug_en: "x" },
   home: { id: 1, short_name: "A", code: null, crest: null }, away: { id: 2, short_name: "B", code: null, crest: null }, season_start: "2026-08-01", p }];

@@ -6,7 +6,7 @@ const BY_CHECK: Record<string, string> = {
   headings: "sections", facts: "facts", numbers: "sections", cited: "sections", sources: "sources", own_facts: "facts", author: "author", plain: "sections", measured: "sections",
 };
 const BY_PLACE: [RegExp, string][] = [
-  [/^Tiêu đề SEO/, "seo_title"], [/^Mô tả SEO/, "seo_description"], [/^(Tiêu đề|Trùng ý)/, "title"], [/^Đường dẫn/, "slug"], [/^Tóm tắt/, "summary"], [/^Hộp trả lời/, "answer_box"],
+  [/^Tiêu đề SEO/, "seo_title"], [/^Mô tả SEO/, "seo_description"], [/^(Tiêu đề|Trùng ý)/, "title"], [/^Đường dẫn/, "slug"], [/^Tóm tắt/, "summary"], [/^Ảnh bìa/, "cover"], [/^Hộp trả lời/, "answer_box"],
   [/^Tác giả/, "author"], [/^Nguồn/, "sources"], [/^Hỏi đáp/, "faq"], [/^(Bảng dữ kiện|Dữ kiện)/, "facts"], [/^(Thân bài|Phần|Toàn bài)/, "sections"],
 ];
 export const fieldOfCheck = (id: string): string | null => BY_CHECK[id] ?? null;

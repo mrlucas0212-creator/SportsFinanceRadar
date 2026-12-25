@@ -14,7 +14,8 @@ import { pageMeta, social } from "@/lib/social";
 import { ArticleCover, ArticleMatch } from "@/components/ArticleMatch";
 import { InlineText } from "@/components/Rich";
 import { RichBlocks } from "@/components/RichBlocks";
-import { figuresOf, imageUrl, plainBody } from "@/lib/rich";
+import { figuresOf, imageUrl, plainBody, readImage } from "@/lib/rich";
+import { PhotoView } from "@/components/Rich";
 import { termsIn } from "@/lib/article-terms";
 import { glossaryPath, glossaryText } from "@/lib/glossary";
 import manifest from "@/lib/cards-manifest.json";
@@ -92,9 +93,9 @@ export async function ArticlesIndex({ locale, filter }: { locale: Locale; filter
   );
 }
 
-/** Ảnh chụp đầu tiên trong bài, với đường dẫn đầy đủ. Bài gắn trận vẫn ưu tiên thẻ của trận: thẻ có hai đội và xác suất đã khoá. */
+/** Ảnh bìa người viết đã chọn; không có thì ảnh chụp đầu tiên trong bài, trừ bài gắn trận: thẻ của trận có hai đội và xác suất đã khoá. */
 function photoOf(a: Article) {
-  const base = process.env.SUPABASE_URL, f = a.links.match ? undefined : figuresOf(a.body).find((x) => x.kind === "image");
+  const base = process.env.SUPABASE_URL, f = readImage(a.body.cover) ?? (a.links.match ? undefined : figuresOf(a.body).find((x) => x.kind === "image"));
   return base && f ? { url: imageUrl(base, f.file), w: f.w, h: f.h, alt: f.alt, credit: f.credit, licence: f.source } : null;
 }
 function shareOf(a: Article): Parameters<typeof cardImage>[2] {
@@ -106,7 +107,7 @@ function shareOf(a: Article): Parameters<typeof cardImage>[2] {
 
 export function articleMetadata(a: Article): Metadata {
   const shared = pageMeta(a.lang, a.seo_title || a.title, a.seo_description || a.summary, articleAlternates(a));
-  // Ảnh khi chia sẻ: thẻ của trận; bài không gắn trận thì ảnh chụp đầu tiên, rồi thẻ của chỉ số trong bài, của đội, của giải; cuối cùng là thẻ chung của trang.
+  // Ảnh khi chia sẻ: ảnh bìa đã chọn; thẻ của trận; bài không gắn trận thì ảnh chụp đầu tiên, rồi thẻ của chỉ số trong bài, của đội, của giải; cuối cùng là thẻ chung của trang.
   const card = social(a.lang, { title: a.title, description: a.summary, path: articleAlternates(a).canonical }, shareOf(a)), photo = photoOf(a);
   return {
     ...shared,
@@ -129,7 +130,7 @@ export function ArticleView({ article: a, preview = false }: { article: Article;
     ...(a.links.team ? [[teamPath(locale, a.links.team.slug_en), a.links.team.name_en] as [string, string]] : []),
     ...(league ? [[leaguePath(locale, league.key), league.name[locale]] as [string, string]] : []),
   ];
-  const plain = plainBody(a.body);
+  const plain = plainBody(a.body), cover = readImage(a.body.cover), base = process.env.SUPABASE_URL;
   const terms = termsIn(locale, [a.title, a.summary, plain.answer_box, ...plain.sections.flatMap((s) => [s.heading, ...s.paragraphs])]);
   return (
     <article className="mx-auto max-w-2xl">
@@ -149,7 +150,7 @@ export function ArticleView({ article: a, preview = false }: { article: Article;
           <ul className="mt-1 space-y-1">{a.corrections.map((c, i) => <li key={i}><time dateTime={c.made_at} className="text-neutral-600">{formatDay(c.made_at, locale)}</time>: {c.note}</li>)}</ul>
         </aside>
       )}
-      {a.links.match && <ArticleCover matchId={a.links.match.id} locale={locale} alt={a.title} />}
+      {cover && base ? <PhotoView figure={cover} base={base} locale={locale} first /> : a.links.match && <ArticleCover matchId={a.links.match.id} locale={locale} alt={a.title} />}
       {a.body.answer_box && (
         <aside aria-label={text.answer} className="mt-6 rounded-xl border border-neutral-200 bg-neutral-50 p-4">
           <p className="text-xs font-semibold uppercase tracking-wide text-neutral-600">{text.answer}</p>

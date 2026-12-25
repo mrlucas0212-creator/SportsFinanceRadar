@@ -1,4 +1,4 @@
-import { parseBlock } from "../rich.ts";
+import { parseBlock, type ImageFigure } from "../rich.ts";
 import { bodyOf, KINDS, LAYERS, type Draft, type EditKind } from "./article.ts";
 
 /** So hai bản của một bài: người duyệt đọc phần đổi thay vì đọc lại cả bài. Hàm thuần. */
@@ -16,13 +16,22 @@ export function trimCommon(before: string, after: string, context = 5): { before
   return { before: a.length ? cut(a) : "", after: b.length ? cut(b) : "" };
 }
 
+const imageLine = (f: ImageFigure) => `[Ảnh ${f.file.slice(0, 6)}: ${f.alt}. ${f.caption} Nguồn: ${f.credit}, ${f.rights} ${f.source}]`;
 /** Hình viết thành một câu cho người duyệt đọc; đoạn chữ giữ nguyên ký hiệu để thấy cả thay đổi về liên kết và số đã gắn. */
 function legible(p: string): string {
   const b = parseBlock(p);
   if (b.type === "broken") return "[Hình hỏng]";
   if (b.type !== "figure") return p;
   const f = b.figure;
-  return f.kind === "chart" ? `[Biểu đồ: ${f.title}. Dữ kiện: ${f.facts.join(", ")}]` : f.kind === "indicator" ? `[Biểu đồ chỉ số: ${f.slug}]` : `[Ảnh ${f.file.slice(0, 6)}: ${f.alt}. ${f.caption} Nguồn: ${f.credit}, ${f.rights} ${f.source}]`;
+  switch (f.kind) {
+    case "chart": return `[Biểu đồ: ${f.title}. Dữ kiện: ${f.facts.join(", ")}]`;
+    case "indicator": return `[Biểu đồ chỉ số: ${f.slug}]`;
+    case "image": return imageLine(f);
+    case "quote": return `[Trích dẫn: "${f.text}" ${f.who}. ${f.source}]`;
+    case "video": return `[Video ${f.id}: ${f.title}]`;
+    case "page": return `[Thẻ trang ${f.href}: ${f.title}. ${f.note}]`;
+    case "table": return `[Bảng ${f.title}: ${[f.head, ...f.rows].map((r) => r.join(" | ")).join(" / ")}]`;
+  }
 }
 
 export function diffDraft(old: Draft, next: Draft): Change[] {
@@ -34,6 +43,7 @@ export function diffDraft(old: Draft, next: Draft): Change[] {
   add("Tiêu đề", old.title, next.title);
   add("Đường dẫn", old.slug, next.slug);
   add("Loại bài", KINDS[old.kind], KINDS[next.kind]);
+  add("Ảnh bìa", old.cover ? imageLine(old.cover) : "", next.cover ? imageLine(next.cover) : "");
   add("Tóm tắt", old.summary, next.summary);
   add("Hộp trả lời", old.answer_box, next.answer_box);
   const a = bodyOf(old), b = bodyOf(next);

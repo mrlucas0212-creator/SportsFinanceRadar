@@ -14,6 +14,7 @@ import type { Fact, LockedForecast, Score } from "@/lib/fact-suggest";
 import { SITE_URL } from "@/lib/site";
 import type { Stake } from "@/lib/stakes-view";
 import { uploadPhoto } from "@/lib/admin/photo";
+import { photosOf } from "@/lib/rich";
 import type { LinkTarget } from "@/lib/admin/weave";
 import type { Locale } from "@/lib/i18n";
 import { KbQueue } from "@/components/admin/KbQueue";
@@ -73,6 +74,7 @@ export function Admin({ url, anonKey, names, targets, charts, previewArticle }: 
   const tools = useMemo(() => ({
     targets: [...targets[lang], ...items.filter((x) => x.status === "published" && x.lang === lang && x.id !== openId).map((x): LinkTarget => ({ phrases: [x.title], href: articlePath(lang, x.slug), what: lang === "vi" ? "bài viết" : "article" }))],
     indicators: charts.map((c) => ({ slug: c.slug, name: c[lang] })), imageBase: url, upload: (file: File) => uploadPhoto(db.storage, file),
+    library: async () => { const { data, error: e } = await db.from("articles").select("body").order("updated_at", { ascending: false }).limit(200); if (e) throw new Error(e.message); return photosOf((data ?? []).map((x) => x.body)); },
   }), [targets, charts, items, lang, openId, url, db]);
 
   const load = useCallback(async () => {

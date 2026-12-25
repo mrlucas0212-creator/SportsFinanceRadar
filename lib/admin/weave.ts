@@ -1,4 +1,4 @@
-import { canTie, parseBlock, runsOf, safeHref, splitBlocks, writeBlock, type Run } from "../rich.ts";
+import { canTie, hrefsOf, mapRuns, parseBlock, runsOf, safeHref, splitBlocks, writeBlock, type Run } from "../rich.ts";
 import type { Draft } from "./article.ts";
 
 /**
@@ -18,6 +18,7 @@ const finder = (phrase: string, number: boolean) =>
 function locate(text: string, phrase: string, number: boolean): { block: number; run: number; at: number; found: string; around: string } | null {
   const re = finder(phrase, number), blocks = splitBlocks(text);
   for (let block = 0; block < blocks.length; block += 1) {
+    if (blocks[block]!.startsWith("### ")) continue; // tiêu đề nhỏ không gắn liên kết hay con số
     const runs = runsOf(blocks[block]!);
     for (let run = 0; run < runs.length; run += 1) {
       const r = runs[run]!, m = r.fact || r.href ? null : re.exec(r.text);
@@ -35,14 +36,14 @@ function replaceAt(text: string, spot: NonNullable<ReturnType<typeof locate>>, m
     if (seen !== spot.run) return [r];
     return [{ ...r, text: r.text.slice(0, spot.at) }, make({ ...r, text: spot.found }), { ...r, text: r.text.slice(spot.at + spot.found.length) }].filter((x) => x.text || x.fact);
   });
-  if (b.type === "p") blocks[spot.block] = writeBlock({ ...b, runs: turn(b.runs) });
-  else if (b.type === "ul" || b.type === "ol") blocks[spot.block] = writeBlock({ ...b, items: b.items.map(turn) });
+  const next = mapRuns(b, turn);
+  if (next.type !== "broken") blocks[spot.block] = writeBlock(next);
   return blocks.join("\n\n");
 }
 
 /** Mỗi đích chỉ gợi ý một lần, ở chỗ nhắc đầu tiên; đích đã được dẫn trong bài thì thôi. Cụm dài xét trước để "Radar Index" không bị "Index" giành chỗ. */
 export function linkIdeas(d: Pick<Draft, "sections">, targets: readonly LinkTarget[], limit = 6): Idea[] {
-  const used = new Set(d.sections.flatMap((s) => splitBlocks(s.text).flatMap((b) => runsOf(b).flatMap((r) => (r.href ? [r.href] : [])))));
+  const used = new Set(hrefsOf({ sections: d.sections.map((s) => ({ ...s, paragraphs: splitBlocks(s.text) })) }));
   const taken = new Set<string>(), out: Idea[] = [];
   for (const { phrase, t } of targets.flatMap((t) => t.phrases.filter((p) => p.trim().length >= 3).map((phrase) => ({ phrase, t }))).sort((a, b) => b.phrase.length - a.phrase.length)) {
     if (used.has(t.href)) continue;

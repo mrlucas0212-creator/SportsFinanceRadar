@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { LineChart } from "@/components/LineChart";
-import { ChartView, Inline, PhotoView, type FactRow } from "@/components/Rich";
+import { ChartView, Inline, NoteView, PageView, PhotoView, QuoteView, TableView, type FactRow } from "@/components/Rich";
+import { VideoView } from "@/components/VideoView";
 import type { Locale } from "@/lib/i18n";
 import { financePath, formatPeriod, withUnit } from "@/lib/indicator-view";
 import { getIndicators } from "@/lib/indicators";
@@ -32,12 +33,21 @@ export function RichBlocks({ paragraphs, facts, locale }: { paragraphs: string[]
     const b = parseBlock(p);
     if (b.type === "broken") return null;
     if (b.type === "p") return <p key={i} className="mt-4 text-lg leading-relaxed"><Inline runs={b.runs} facts={facts} /></p>;
+    if (b.type === "h3") return <h3 key={i} className="mt-6 text-xl font-semibold"><Inline runs={b.runs} facts={facts} /></h3>;
+    if (b.type === "note") return <NoteView key={i} tone={b.tone} runs={b.runs} facts={facts} locale={locale} />;
     if (b.type !== "figure") {
       const List = b.type;
       return <List key={i} className={`mt-4 space-y-2 pl-6 text-lg leading-relaxed ${b.type === "ul" ? "list-disc" : "list-decimal"}`}>{b.items.map((runs, j) => <li key={j}><Inline runs={runs} facts={facts} /></li>)}</List>;
     }
-    if (b.figure.kind === "chart") return <ChartView key={i} figure={b.figure} facts={facts} locale={locale} />;
-    if (b.figure.kind === "indicator") return <IndicatorFigure key={i} slug={b.figure.slug} locale={locale} />;
-    return base ? <PhotoView key={i} figure={b.figure} base={base} locale={locale} /> : null;
+    const f = b.figure;
+    switch (f.kind) {
+      case "chart": return <ChartView key={i} figure={f} facts={facts} locale={locale} />;
+      case "indicator": return <IndicatorFigure key={i} slug={f.slug} locale={locale} />;
+      case "quote": return <QuoteView key={i} figure={f} locale={locale} />;
+      case "video": return <VideoView key={i} figure={f} locale={locale} />;
+      case "page": return <PageView key={i} figure={f} locale={locale} />;
+      case "table": return <TableView key={i} figure={f} facts={facts} />;
+      case "image": return base ? <PhotoView key={i} figure={f} base={base} locale={locale} /> : null;
+    }
   });
 }
