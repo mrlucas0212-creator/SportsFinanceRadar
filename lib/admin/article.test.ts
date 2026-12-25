@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bodyOf, checkDraft, emptyDraft, fromRow, nextSteps, slugify, sourcesOf, toPayload, type Draft, matchLabel, twinDraft, canPublishNow, pathIndex, visibility } from "./article.ts";
+import { bodyOf, checkDraft, groupFindings, emptyDraft, fromRow, nextSteps, slugify, sourcesOf, toPayload, type Draft, matchLabel, twinDraft, canPublishNow, pathIndex, visibility } from "./article.ts";
 
 const long = "Arsenal đứng đầu bảng sau mười tám vòng và giữ khoảng cách với nhóm bám đuổi. ".repeat(30);
 const good = (): Draft => ({
@@ -110,4 +110,13 @@ test("trạng thái nói thẳng người đọc đã thấy bài chưa; duyệt
   assert.equal(canPublishNow("submitted", "editor", true), false); // biên tập viên không tự duyệt bài mình
   assert.equal(canPublishNow("submitted", "writer", true), false);
   assert.equal(canPublishNow("approved", "owner", false), false);
+});
+
+test("gọi tắt tên đội không bị nhắc; tên gõ sai vẫn nhắc, và nhắc trùng lời gộp một dòng", () => {
+  const d = { ...good(), title: "Arsenal và Brighton ở Việt Nam sau vòng 18" };
+  assert.ok(!checkDraft(d, [...names, "Brighton & Hove Albion"], []).warnings.some((w) => w.message.startsWith("Tên riêng")));
+  const wrong = checkDraft({ ...d, title: "Trận của Brigthon sau vòng 18", faq: [{ q: "Vì sao Brigthon thắng?", a: "vì Brigthon hay hơn." }] }, names, []).warnings;
+  const seen = groupFindings(wrong).filter((w) => w.message.includes("Brigthon"));
+  assert.equal(seen.length, 1);
+  assert.equal(seen[0]!.where, "Tiêu đề, Hỏi đáp 1");
 });

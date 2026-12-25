@@ -61,3 +61,14 @@ export function mergeFacts(current: readonly Fact[], suggested: readonly Fact[])
   const have = new Set(kept.map((f) => f.label));
   return [...updated, ...suggested.filter((f) => !have.has(f.label))];
 }
+
+/** `match`: trùng nhãn và trùng số với trang; `drift`: trang đang có số khác; `manual`: trang không có nhãn này, người duyệt phải tự đối chiếu. */
+export type FactState = { state: "match" | "manual" } | { state: "drift"; now: string };
+/** Đối chiếu bảng dữ kiện của bài với số đang có trên trang. Bộ kiểm chỉ biết "số có trong bảng"; phép này cho biết bảng có đúng không. */
+export function factStates(facts: readonly Fact[], site: readonly Fact[]): FactState[] {
+  const known = new Map(site.map((f) => [f.label.trim(), f.value.trim()]));
+  return facts.map((f) => {
+    const now = known.get(f.label.trim());
+    return now === undefined ? { state: "manual" } : now === f.value.trim() ? { state: "match" } : { state: "drift", now };
+  });
+}

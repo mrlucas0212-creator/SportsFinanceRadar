@@ -180,6 +180,11 @@ for (const table of PRIVATE) {
   report(error?.code === DENIED || error?.code === "PGRST202", `kín resolve_season_questions(): ${error?.code === DENIED ? "người ngoài bị từ chối" : error?.code === "PGRST202" ? "chưa có hàm" : (error?.message ?? "NGƯỜI NGOÀI GỌI ĐƯỢC")}`);
 }
 
+{
+  const { error } = await db.rpc("article_edit_apply", { p_id: -1, p_kind: "typo" });
+  report(error?.code === DENIED, `0046 sửa bài đang đăng: ${error?.code === DENIED ? "đã có, người ngoài bị từ chối" : error?.code === "PGRST202" ? "CHƯA chạy" : (error?.message ?? "NGƯỜI NGOÀI GỌI ĐƯỢC")}`);
+}
+
 // 0027 (chấm theo 90 phút) chỉ đổi thân hàm score_predictions(): khoá công khai không đọc được thân hàm nên không kiểm ở đây.
 {
   // anon không được gọi; hàm chưa có thì PostgREST trả PGRST202.

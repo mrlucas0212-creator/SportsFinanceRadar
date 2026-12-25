@@ -1,9 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { checkDraft, KINDS, LAYERS, matchLabel, slugify, type Draft, type Kind, type MatchOption, type Report } from "@/lib/admin/article";
+import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { backupKey, dropBackup, readBackup, writeBackup } from "@/lib/admin/backup";
+import { intentClash, type DeskItem } from "@/lib/admin/desk";
+import { vnMoment } from "@/lib/admin/time";
+import { checkDraft, groupFindings, STATUSES, KINDS, LAYERS, matchLabel, slugify, type Draft, type Kind, type MatchOption, type Report } from "@/lib/admin/article";
 import type { Layer } from "@/lib/article-check";
-import { mergeFacts, type Fact } from "@/lib/fact-suggest";
+import { factStates, mergeFacts, type Fact } from "@/lib/fact-suggest";
 import { citation, financeTopics, KB_CONFIDENCE, KB_KIND, kbCaution, type KbAction, type KbHit } from "@/lib/kb-view";
 
 const field = "w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-base";
@@ -11,11 +14,38 @@ const label = "block text-sm font-semibold";
 const small = "rounded-lg border border-neutral-300 px-3 py-2 text-sm font-semibold hover:bg-neutral-50";
 
 export type Option = { id: number; name: string };
-type Props = { initial: Draft; leagues: Option[]; teams: Option[]; initialMatches: MatchOption[]; loadMatches: (teamId: number) => Promise<MatchOption[]>; authors: Option[]; /** Tra kho tri thức; không khai thì ẩn mục tra. */ searchKb?: (query: string, lang: string) => Promise<KbHit[]>; /** Gợi ý mục kho theo chủ đề của bài; gọi tự động sau khi gợi ý dữ kiện. */ suggestKb?: (topics: string[], lang: string) => Promise<KbHit[]>; /** Chỉ khai cho người được duyệt mục kho. */ reviewKb?: (id: number, action: KbAction) => Promise<void>; names: string[]; published: string[]; locked: boolean; busy: boolean; onSave: (draft: Draft, report: Report) => void; onClose: () => void };
+type Props = { initial: Draft; leagues: Option[]; teams: Option[]; initialMatches: MatchOption[]; loadMatches: (teamId: number) => Promise<MatchOption[]>; authors: Option[]; /** Tra kho tri thức; không khai thì ẩn mục tra. */ searchKb?: (query: string, lang: string) => Promise<KbHit[]>; /** Gợi ý mục kho theo chủ đề của bài; gọi tự động sau khi gợi ý dữ kiện. */ suggestKb?: (topics: string[], lang: string) => Promise<KbHit[]>; /** Chỉ khai cho người được duyệt mục kho. */ reviewKb?: (id: number, action: KbAction) => Promise<void>; names: string[]; published: string[]; /** Mọi bài trong kho, để báo khi hai bài nhắm cùng một ý. */ others: readonly DeskItem[]; locked: boolean; busy: boolean; saveLabel: string; /** Trả true khi đã lưu xong. */ onSave: (draft: Draft, report: Report) => Promise<boolean>; onDirty: (dirty: boolean) => void; /** Bản cũ vừa chọn trong lịch sử, để đổ vào biểu mẫu. */ restored: Draft | null; preview: (draft: Draft) => Promise<{ node: ReactNode } | { error: string }>; onClose: () => void };
 
 /** Biểu mẫu soạn bài có cấu trúc. Bộ kiểm chạy lại sau mỗi lần gõ; còn lỗi chặn thì vẫn lưu nháp được nhưng không gửi duyệt được. */
-export function Editor({ initial, leagues, teams, initialMatches, loadMatches, authors, searchKb, suggestKb, reviewKb, names, published, locked, busy, onSave, onClose }: Props) {
+export function Editor({ initial, leagues, teams, initialMatches, loadMatches, authors, searchKb, suggestKb, reviewKb, names, published, others, locked, busy, saveLabel, onSave, onDirty, preview, restored, onClose }: Props) {
   const [d, setD] = useState<Draft>(initial);
+  // Đổ bản cũ vào biểu mẫu mà không coi là đã lưu: phần khác bản đang lưu vẫn hiện "Có phần chưa lưu".
+  const [seen, setSeen] = useState<Draft | null>(null);
+  if (restored !== seen) {
+    setSeen(restored);
+    if (restored) setD({ ...restored, id: initial.id, translation_group: initial.translation_group, lang: initial.lang });
+  }
+  const dirty = !locked && JSON.stringify({ ...d, id: null }) !== JSON.stringify({ ...initial, id: null });
+  useEffect(() => onDirty(dirty), [dirty, onDirty]);
+  // Mất mạng, lỡ đóng thẻ hay hết phiên thì chữ vẫn còn trên máy này cho tới khi lưu được.
+  const store = backupKey(initial.id, initial.lang);
+  const [backup, setBackup] = useState(() => (locked ? null : readBackup(store, initial)));
+  useEffect(() => {
+    if (!dirty) return;
+    const timer = setTimeout(() => writeBackup(store, d), 800);
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => { clearTimeout(timer); window.removeEventListener("beforeunload", warn); };
+  }, [d, dirty, store]);
+  const sheet = useRef<HTMLDialogElement>(null);
+  const [shown, setShown] = useState<{ node: ReactNode } | { error: string } | null>(null);
+  async function openPreview() {
+    setShown(null);
+    sheet.current?.showModal();
+    try { setShown(await preview(d)); } catch { setShown({ error: "Không dựng được bản xem trước. Kiểm tra mạng rồi thử lại." }); }
+  }
+  // Số đang có trên trang của trận hoặc đội đã gắn, để đối chiếu bảng dữ kiện. null: chưa lấy được, không kết luận gì.
+  const [site, setSite] = useState<{ target: string; facts: Fact[] } | null>(null);
   const [matches, setMatches] = useState<MatchOption[]>(initialMatches);
   const num = (v: string) => (v ? Number(v) : null);
   // Đổi đội thì bỏ trận đã chọn (trận thuộc đội cũ) rồi nạp các trận quanh hôm nay của đội mới.
@@ -42,7 +72,8 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
     let current = true;
     if (!suggestKb || target === null) return;
     fetch(`/goi-y-du-kien?${target}&lang=${d.lang}`)
-      .then((res) => res.json() as Promise<{ topics?: string[]; rules?: string }>)
+      .then((res) => res.json() as Promise<{ facts?: Fact[]; topics?: string[]; rules?: string }>)
+      .then((data) => { if (current && data.facts?.length) setSite({ target: `${target}|${d.lang}`, facts: data.facts }); return data; })
       // Điều lệ xếp hạng của giải đứng đầu: viết "chỉ cần hoà là đủ" mà sai điều lệ là lỗi nặng nhất của một bài nhận định.
       .then(async (data) => {
         const [rules, rest] = await Promise.all([data.rules ? suggestKb([data.rules], d.lang) : [], data.topics?.length ? suggestKb(data.topics, d.lang) : []]);
@@ -110,13 +141,47 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
     setSuggesting(false);
   }
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setD((old) => ({ ...old, [key]: value }));
-  const report = checkDraft(d, names, published);
+  // Tường thuật nói về số sau trận, còn trang trả số trước trận: hai thứ khác nhau là đúng, nên không đối chiếu.
+  const states = site !== null && site.target === `${target}|${d.lang}` && d.kind !== "recap" ? factStates(d.facts, site.facts) : null;
+  const manual = states?.filter((s, i) => s.state === "manual" && d.facts[i]!.value.trim()).length ?? 0;
+  const fullReport = (draft: Draft): Report => {
+    const base = checkDraft(draft, names, published), clash = intentClash(draft, others);
+    const drift = states?.flatMap((s, i) => (s.state === "drift" ? [{ where: `Dữ kiện ${i + 1}`, message: `Bài ghi ${draft.facts[i]?.value}, trang đang là ${s.now}. Cập nhật số hoặc đổi nhãn cho đúng thời điểm.` }] : [])) ?? [];
+    return { ...base, warnings: [...drift, ...(clash ? [{ where: "Trùng ý", message: `${clash.why === "match" ? "Đã có bài cùng loại về trận này" : "Tiêu đề nhắm cùng một ý với bài"}: "${clash.other.title}" (${STATUSES[clash.other.status].toLowerCase()}). Nên gộp hoặc đổi góc.` }] : []), ...base.warnings] };
+  };
+  // Kiểm sau khi gõ xong một nhịp: so trùng với cả kho bài không được làm chậm ô nhập.
+  const settled = useDeferredValue(d);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `fullReport` chỉ đọc các giá trị đã liệt kê.
+  const report = useMemo(() => fullReport(settled), [settled, names, published, others, site]);
   const count = (text: string) => <span className="ml-2 font-normal text-neutral-600">{text.trim().length} ký tự</span>;
   const rows = <T,>(key: "sections" | "facts" | "faq", list: T[], i: number, patch: Partial<T>) => set(key, list.map((row, j) => (j === i ? { ...row, ...patch } : row)) as never);
   const drop = <T,>(key: "sections" | "facts" | "faq", list: T[], i: number) => set(key, list.filter((_, j) => j !== i) as never);
 
   return (
-    <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); onSave(d, { ...report, checked_at: new Date().toISOString() }); }}>
+    <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); void onSave(d, { ...fullReport(d), checked_at: new Date().toISOString() }).then((ok) => { if (ok) { dropBackup(store); setBackup(null); } }); }}>
+      {backup && (
+        <div role="status" className="flex flex-wrap items-center gap-2 rounded-lg border border-neutral-900 p-3 text-sm">
+          <p className="min-w-0 flex-1 font-semibold">Máy này còn một bản chưa lưu, gõ lúc {vnMoment(backup.at)}.</p>
+          <button type="button" className={small} onClick={() => { setD({ ...backup.draft, id: initial.id, translation_group: initial.translation_group }); setBackup(null); }}>Khôi phục</button>
+          <button type="button" className={small} onClick={() => { dropBackup(store); setBackup(null); }}>Bỏ bản đó</button>
+        </div>
+      )}
+      <dialog ref={sheet} aria-label="Xem trước bài" className="m-auto h-[92dvh] w-[min(100vw-1rem,52rem)] rounded-xl bg-white p-0 text-neutral-900 backdrop:bg-black/60">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-neutral-200 bg-white px-4 py-2">
+          <p className="text-sm font-semibold">Xem trước, gồm cả phần chưa lưu. Người đọc chưa thấy bản này.</p>
+          <button type="button" className={`${small} min-h-11 shrink-0`} onClick={() => sheet.current?.close()}>Đóng</button>
+        </div>
+        <div className="p-4">
+          <div className="mb-6 rounded-xl border border-neutral-200 p-3">
+            <p className="text-xs font-semibold text-neutral-600">Trên trang kết quả tìm kiếm</p>
+            <p className="mt-1 text-lg text-accent [overflow-wrap:anywhere]">{d.seo_title || "(Chưa có tiêu đề SEO)"}</p>
+            <p className="text-sm text-neutral-600 [overflow-wrap:anywhere]">{d.seo_description || "(Chưa có mô tả SEO)"}</p>
+          </div>
+          {shown === null ? <p role="status">Đang dựng bản xem trước…</p> : "error" in shown ? <p role="alert" className="text-red-700">{shown.error}</p>
+            // Liên kết trong bản xem trước không được đưa người viết rời khỏi biểu mẫu.
+            : <div onClickCapture={(e) => { if ((e.target as HTMLElement).closest("a")) { e.preventDefault(); e.stopPropagation(); } }}>{shown.node}</div>}
+        </div>
+      </dialog>
       <fieldset disabled={locked || busy} className="space-y-5">
         <div className="grid gap-4 sm:grid-cols-3">
           <label className={label}>Ngôn ngữ
@@ -177,11 +242,16 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
         <section>
           <h3 className="font-semibold">Bảng dữ kiện</h3>
           <p className="text-sm text-neutral-600">Mọi con số trong bài phải có ở đây. Người duyệt đối chiếu bảng này với số trên trang.</p>
+          {states && d.facts.length > 0 && <p className="mt-2 text-sm font-semibold">{manual === 0 ? "Mọi dữ kiện đều có trên trang của trận hoặc đội." : `${manual} dữ kiện tự nhập: trang không có nhãn này, người duyệt phải tự đối chiếu.`}</p>}
           {d.facts.map((f, i) => (
             <div key={i} className="mt-2 grid grid-cols-[1fr_8rem_auto] gap-2">
               <input className={field} aria-label={`Nhãn dữ kiện ${i + 1}`} placeholder="Ví dụ: Điểm của Arsenal" value={f.label} onChange={(e) => rows("facts", d.facts, i, { label: e.target.value })} />
               <input className={field} aria-label={`Giá trị dữ kiện ${i + 1}`} placeholder="42" value={f.value} onChange={(e) => rows("facts", d.facts, i, { value: e.target.value })} />
               <button type="button" className={small} onClick={() => drop("facts", d.facts, i)}>Bỏ</button>
+              {states && f.value.trim() && (() => {
+                const s = states[i]!;
+                return <p className={`col-span-3 -mt-1 text-xs ${s.state === "drift" ? "font-semibold text-red-700" : s.state === "match" ? "text-green-700" : "text-neutral-600"}`}>{s.state === "match" ? "✓ Khớp số trên trang" : s.state === "drift" ? `Lệch: trang đang là ${s.now}` : "Tự nhập, cần đối chiếu"}</p>;
+              })()}
             </div>
           ))}
           <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -273,12 +343,14 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
         {report.errors.length === 0 ? <p className="mt-1 text-sm text-green-700">Không còn lỗi chặn. Bài gửi duyệt được.</p> : (
           <ul className="mt-1 space-y-1 text-sm text-red-700">{report.errors.map((e, i) => <li key={i}><strong>{e.where}:</strong> {e.message}</li>)}</ul>
         )}
-        {report.warnings.length > 0 && <ul className="mt-2 space-y-1 text-sm text-neutral-600">{report.warnings.map((w, i) => <li key={i}><strong>Nhắc – {w.where}:</strong> {w.message}</li>)}</ul>}
+        {report.warnings.length > 0 && <ul className="mt-2 space-y-1 text-sm text-neutral-600">{groupFindings(report.warnings).map((w) => <li key={w.message}><strong>Nhắc – {w.where}:</strong> {w.message}</li>)}</ul>}
       </section>
 
-      <div className="flex flex-wrap gap-2">
-        {!locked && <button type="submit" disabled={busy} className="min-h-11 rounded-lg bg-neutral-900 px-4 font-semibold text-white disabled:opacity-50">{busy ? "Đang lưu…" : "Lưu nháp"}</button>}
-        <button type="button" className="min-h-11 rounded-lg border border-neutral-300 px-4 font-semibold" onClick={onClose}>Về danh sách</button>
+      <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center gap-2 border-t border-neutral-200 bg-white px-1 py-3 max-md:bottom-16">
+        {!locked && <button type="submit" disabled={busy} className="min-h-11 rounded-lg bg-neutral-900 px-3 font-semibold max-sm:text-sm sm:px-4 text-white disabled:opacity-50">{busy ? "Đang lưu…" : saveLabel}</button>}
+        <button type="button" className="min-h-11 rounded-lg border border-neutral-300 px-3 font-semibold max-sm:text-sm sm:px-4 hover:bg-neutral-50" onClick={() => void openPreview()}>Xem trước</button>
+        <button type="button" className="min-h-11 rounded-lg border border-neutral-300 px-3 font-semibold max-sm:text-sm sm:px-4" onClick={() => { if (!dirty || window.confirm("Còn phần chưa lưu. Rời đi? Bản đang gõ vẫn được giữ trên máy này.")) onClose(); }}>Về danh sách</button>
+        {dirty && <span role="status" className="text-sm font-semibold">Có phần chưa lưu</span>}
       </div>
     </form>
   );

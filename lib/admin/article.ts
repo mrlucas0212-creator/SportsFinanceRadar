@@ -3,6 +3,8 @@ import { checkArticle, type ArticleBody, type Lang, type Layer, type Rejection }
 /** Trang quản trị: hình dạng bản nháp, đổi qua lại với hàng trong CSDL, và bộ kiểm chặn đăng. Hàm thuần. */
 export type Kind = "preview" | "recap" | "analysis" | "explainer" | "finance";
 export type Status = "draft" | "submitted" | "changes_requested" | "approved" | "published" | "withdrawn";
+/** Cách đưa bản sửa của bài đang đăng lên web. */
+export type EditKind = "typo" | "update" | "correction";
 export type Role = "owner" | "editor" | "writer" | "data";
 
 export type Draft = {
@@ -34,6 +36,12 @@ export type Draft = {
 export const KINDS: Record<Kind, string> = { preview: "Nhận định trước trận", recap: "Tường thuật sau trận", analysis: "Phân tích", explainer: "Giải thích", finance: "Tài chính" };
 export const LAYERS: Record<Layer, string> = { data: "Số liệu", model: "Radar AI", mystic: "Huyền học" };
 export const STATUSES: Record<Status, string> = { draft: "Nháp", submitted: "Chờ duyệt", changes_requested: "Cần sửa", approved: "Đã duyệt", published: "Đã đăng", withdrawn: "Đã gỡ" };
+
+export const EDIT_KINDS: Record<EditKind, { label: string; hint: string }> = {
+  typo: { label: "Lỗi chữ", hint: "Chính tả, dấu câu, câu lủng củng. Ngày cập nhật giữ nguyên." },
+  update: { label: "Bổ sung", hint: "Thêm hoặc làm mới thông tin, không có gì từng sai. Ngày cập nhật đổi." },
+  correction: { label: "Đính chính", hint: "Bài từng nói sai. Dòng ghi chú hiện công khai ở bài." },
+};
 
 export const emptyDraft = (): Draft => ({
   id: null, translation_group: null, lang: "vi", kind: "analysis", slug: "", title: "", summary: "", answer_box: "",
@@ -67,15 +75,16 @@ export function sourcesOf(text: string): { sources: Source[]; bad: string[] } {
   return { sources, bad };
 }
 
-/** Tham số gửi cho hàm `article_save`. */
-export function toPayload(d: Draft, report: Report) {
+/** Tham số gửi cho hàm `article_save` và `article_edit_save`. `base`: mã lần lưu cuối người viết đã thấy, để không đè lên bản người khác vừa lưu; bỏ trống khi tạo bài. */
+export function toPayload(d: Draft, report: Report, base?: number | null) {
   return {
+    ...(base !== undefined && { base_revision: base }),
     translation_group: d.translation_group, lang: d.lang, kind: d.kind, slug: d.slug.trim(), title: d.title.trim(), summary: d.summary.trim(), body: bodyOf(d), sources: sourcesOf(d.sources).sources,
     seo_title: d.seo_title.trim(), seo_description: d.seo_description.trim(), noindex: d.noindex, author_id: d.author_id, competition_id: d.competition_id, team_id: d.team_id, match_id: d.match_id, check_report: report,
   };
 }
 
-type Row = { id: number; translation_group: string; lang: Lang; kind: Kind; slug: string; title: string; summary: string; body: ArticleBody; sources: Source[]; seo_title: string; seo_description: string; noindex: boolean; author_id: number; competition_id?: number | null; team_id?: number | null; match_id?: number | null };
+export type Row = { id: number; translation_group: string; lang: Lang; kind: Kind; slug: string; title: string; summary: string; body: ArticleBody; sources: Source[]; seo_title: string; seo_description: string; noindex: boolean; author_id: number; competition_id?: number | null; team_id?: number | null; match_id?: number | null };
 export function fromRow(r: Row): Draft {
   return {
     id: r.id, translation_group: r.translation_group, lang: r.lang, kind: r.kind, slug: r.slug, title: r.title, summary: r.summary, answer_box: r.body.answer_box ?? "",
@@ -110,8 +119,40 @@ const TELL: Record<Rejection["rule"], (detail: string) => string> = {
   duplicate: (d) => `Bài ${d} với một bài đã đăng.`,
   mystic_layer: (d) => `Nội dung huyền học phải nằm trong phần gắn lớp Huyền học (${d}).`,
 };
+/** Cụm văn mẫu: đúng ngữ pháp nhưng không nói gì về trận đấu hay con số. */
+const CLICHES: Record<Lang, string[]> = {
+  vi: ["hứa hẹn sẽ", "không thể bỏ lỡ", "màn so tài đỉnh cao", "mãn nhãn", "hãy cùng", "trong bài viết này", "tóm lại", "nhìn chung", "đáng chờ đợi", "kịch tính đến phút cuối"],
+  en: ["delve", "in conclusion", "in this article", "promises to be", "must-watch", "look no further", "a testament to", "when it comes to", "mouth-watering", "it remains to be seen"],
+};
+/** Tên hạ tầng không có nghĩa gì với người đọc. */
+const INTERNAL = ["supabase", "cloudflare", "migration", "lucas index", "lucas sport"];
+
+/** Nhắc về cách viết. Không chấm điểm tổng: điểm hình thức cao không có nghĩa là bài có ích hay sẽ được lập chỉ mục. */
+function styleNotes(d: Draft, body: ArticleBody): Finding[] {
+  const out: Finding[] = [];
+  const text = ` ${[d.title, d.summary, body.answer_box, ...body.sections.flatMap((s) => [s.heading, ...s.paragraphs]), ...body.faq.flatMap((f) => [f.q, f.a])].join(" \n ").normalize("NFC").toLowerCase()} `;
+  const has = (phrase: string) => new RegExp(`(?<![\\p{L}\\p{N}])${phrase}(?![\\p{L}\\p{N}])`, "u").test(text);
+  const stale = CLICHES[d.lang].filter(has);
+  if (stale.length > 0) out.push({ where: "Giọng văn", message: `Cụm văn mẫu: ${stale.map((x) => `"${x}"`).join(", ")}. Thay bằng một điều cụ thể.` });
+  const inner = INTERNAL.filter(has);
+  if (inner.length > 0) out.push({ where: "Tên nội bộ", message: `Bỏ tên nội bộ: ${inner.join(", ")}.` });
+  if (d.lang === "vi" && has("mô hình")) out.push({ where: "Cách gọi", message: "Trên trang, hệ thống dự báo gọi là Radar AI, không gọi là mô hình." });
+  if (d.lang === "en" && /[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệịỉọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/u.test(text)) out.push({ where: "Bản tiếng Anh", message: "Còn chữ tiếng Việt trong bài." });
+  const count = (s: string) => s.split(/\s+/).filter(Boolean).length;
+  body.sections.forEach((s, i) => s.paragraphs.forEach((p, j) => { if (count(p) > 120) out.push({ where: `Phần ${i + 1}, đoạn ${j + 1}`, message: `Đoạn dài ${count(p)} từ; tách ra để đọc trên điện thoại.` }); }));
+  if (count(body.answer_box) > 80) out.push({ where: "Hộp trả lời", message: `Dài ${count(body.answer_box)} từ. Dưới 80 từ thì dễ được trích nguyên câu.` });
+  return out;
+}
+
 /** Bài người viết tay: tên riêng và "dữ kiện riêng của Lucas" chỉ nhắc, không chặn; các luật còn lại chặn đăng. */
 const SOFT = new Set<Rejection["rule"]>(["name", "no_lucas_fact"]);
+
+/** Gộp các nhắc trùng lời vào một dòng: một tên lặp hai mươi lần chỉ là một việc phải xem. */
+export function groupFindings(list: Finding[]): Finding[] {
+  const by = new Map<string, Set<string>>();
+  for (const f of list) by.set(f.message, (by.get(f.message) ?? new Set()).add(f.where));
+  return [...by].map(([message, where]) => ({ message, where: where.size > 3 ? `${[...where].slice(0, 3).join(", ")} và ${where.size - 3} chỗ khác` : [...where].join(", ") }));
+}
 
 /** Bộ kiểm chặn đăng: luật của `checkArticle` cộng các trường bắt buộc. `names`: tên đội, giải, thuật ngữ được phép; `published`: toàn văn bài đã đăng cùng ngôn ngữ. */
 export function checkDraft(d: Draft, names: string[], published: string[]): Report {
@@ -120,6 +161,7 @@ export function checkDraft(d: Draft, names: string[], published: string[]): Repo
   const need = (ok: boolean, where: string, message: string) => { if (!ok) errors.push({ where, message }); };
   const body = bodyOf(d);
   need(d.title.trim().length >= 10, "Tiêu đề", "Tiêu đề cần ít nhất 10 ký tự.");
+  need(!/[:–—-]\s*$/.test(d.title), "Tiêu đề", "Tiêu đề còn dở dang: viết nốt điều bài muốn nói sau dấu cuối.");
   need(/^[a-z0-9]+(-[a-z0-9]+)*$/.test(d.slug.trim()), "Đường dẫn", "Đường dẫn chỉ gồm chữ thường không dấu, số và gạch nối.");
   need(d.summary.trim().length >= 40, "Tóm tắt", "Tóm tắt cần ít nhất 40 ký tự.");
   need(body.answer_box.length >= 40, "Hộp trả lời", "Hộp trả lời cần ít nhất 40 ký tự: câu trả lời ngắn cho câu hỏi chính của bài.");
@@ -134,21 +176,24 @@ export function checkDraft(d: Draft, names: string[], published: string[]): Repo
 
   const hasMystic = body.sections.some((s) => s.layer === "mystic");
   const facts = { facts: body.key_numbers.map((k) => k.value), mystic: hasMystic ? ["khối huyền học"] : [] };
-  for (const r of checkArticle({ title: d.title, body, facts, lang: d.lang, glossary: names, published, min_words: MIN_WORDS[d.kind], max_overlap: 0.3 })) {
+  // Người viết hay gọi tắt ("Brighton" cho "Brighton & Hove Albion"): nhận từng từ trong tên. Luật này chỉ để bắt lỗi chính tả.
+  const glossary = [...new Set(names.flatMap((n) => [n, ...n.split(/[\s&]+/).filter((w) => w.length >= 3)]))];
+  for (const r of checkArticle({ title: d.title, body, facts, lang: d.lang, glossary, published, min_words: MIN_WORDS[d.kind], max_overlap: 0.3 })) {
     (SOFT.has(r.rule) ? warnings : errors).push({ where: place(r.where), message: TELL[r.rule](r.detail) });
   }
-  return { errors, warnings };
+  return { errors, warnings: [...warnings, ...styleNotes(d, body)] };
 }
 
 /** Các bước chuyển trạng thái một vai trò được bấm; CSDL vẫn kiểm lại. */
-export function nextSteps(status: Status, role: Role, mine: boolean): { to: Status; label: string; strong: boolean }[] {
+export function nextSteps(status: Status, role: Role, mine: boolean, scheduled = false): { to: Status; label: string; strong: boolean }[] {
   const lead = role === "owner" || role === "editor";
   const canSubmit = lead || (role === "writer" && mine);
   const steps: { to: Status; label: string; strong: boolean; ok: boolean }[] = [];
   if (status === "draft" || status === "changes_requested") steps.push({ to: "submitted", label: "Gửi duyệt", strong: false, ok: canSubmit });
   if (status === "submitted") steps.push({ to: "approved", label: "Duyệt", strong: true, ok: role === "owner" || (role === "editor" && !mine) }, { to: "changes_requested", label: "Yêu cầu sửa", strong: true, ok: lead });
   if (status === "approved") steps.push({ to: "published", label: "Đăng bài", strong: true, ok: lead }, { to: "changes_requested", label: "Trả lại để sửa", strong: true, ok: lead });
-  if (status === "published") steps.push({ to: "withdrawn", label: "Gỡ bài", strong: true, ok: lead });
+  if (status === "published" && scheduled) steps.push({ to: "approved", label: "Huỷ hẹn", strong: true, ok: lead });
+  else if (status === "published") steps.push({ to: "withdrawn", label: "Gỡ bài", strong: true, ok: lead });
   if (status === "withdrawn") steps.push({ to: "draft", label: "Đưa về nháp", strong: true, ok: lead });
   return steps.filter((s) => s.ok).map(({ to, label, strong }) => ({ to, label, strong }));
 }
@@ -186,8 +231,9 @@ export const PATH: { status: Status; label: string }[] = [
 ];
 export const pathIndex = (status: Status): number => Math.max(0, PATH.findIndex((s) => s.status === status));
 
-/** Một câu trả lời thẳng: người đọc đã thấy bài chưa, và còn thiếu bước nào. */
-export function visibility(status: Status): { live: boolean; text: string } {
+/** Một câu trả lời thẳng: người đọc đã thấy bài chưa, và còn thiếu bước nào. `scheduled`: bài hẹn giờ, chuỗi giờ đã viết sẵn để hiện. */
+export function visibility(status: Status, scheduled: string | null = null): { live: boolean; text: string } {
+  if (status === "published" && scheduled) return { live: false, text: `Đang hẹn giờ: tự lên web lúc ${scheduled} (giờ Việt Nam). Muốn sửa thì huỷ hẹn trước.` };
   if (status === "published") return { live: true, text: "Bài đang hiện trên web. Mục Tin tức có ngay; trang chủ và trang trận hiện bài sau lần cập nhật kế tiếp (tối đa khoảng 3 giờ)." };
   const next: Record<Exclude<Status, "published">, string> = {
     draft: "Lưu nháp rồi bấm Gửi duyệt.", submitted: "Còn hai bước: Duyệt, rồi Đăng bài.", changes_requested: "Sửa theo ghi chú rồi gửi duyệt lại.",

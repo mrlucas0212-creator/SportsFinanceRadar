@@ -43,8 +43,8 @@ const MYSTIC_TERMS: Record<Lang, string[]> = {
 };
 
 const COMMON_NAMES: Record<Lang, string[]> = {
-  vi: ["Radar Index", "Radar AI", "AI", "Sports Finance Radar", "Sports", "Finance", "Radar", "Index", "CLB", "HLV", "FC", "VAR"],
-  en: ["Radar Index", "Radar AI", "AI", "Sports Finance Radar", "Sports", "Finance", "Radar", "Index", "FC", "VAR", "I", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+  vi: ["Radar Index", "Radar AI", "AI", "Sports Finance Radar", "Sports", "Finance", "Radar", "Index", "CLB", "HLV", "FC", "VAR", "Việt Nam"],
+  en: ["Radar Index", "Radar AI", "AI", "Sports Finance Radar", "Sports", "Finance", "Radar", "Index", "FC", "VAR", "I", "Vietnam", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
 };
 
 const fold = (s: string) => s.normalize("NFC").toLowerCase().replace(/[’‘]/g, "'");
@@ -192,9 +192,19 @@ function nameChecker(names: string[], glossary: string[]): (run: string[]) => bo
 
 // --- Trùng lặp ---
 
-function shingles(text: string): Set<string> {
+const cut = (text: string): Set<string> => {
   const w = words(text);
   return new Set(w.slice(0, Math.max(w.length - 4, 0)).map((_, i) => w.slice(i, i + 5).join(" ")));
+};
+/** Bài đã đăng không đổi giữa hai lần gõ phím: nhớ kết quả để trang quản trị không tách lại cả kho sau mỗi chữ. */
+const remembered = new Map<string, Set<string>>();
+function shinglesOfPublished(text: string): Set<string> {
+  const old = remembered.get(text);
+  if (old) return old;
+  if (remembered.size >= 400) remembered.clear();
+  const fresh = cut(text);
+  remembered.set(text, fresh);
+  return fresh;
 }
 
 function overlap(mine: Set<string>, other: Set<string>): number {
@@ -275,9 +285,9 @@ export function checkArticle(input: CheckInput): Rejection[] {
   }
 
   // 4. Không trùng bài đã đăng.
-  const mine = shingles(full);
+  const mine = cut(full);
   published.forEach((other, i) => {
-    const share = overlap(mine, shingles(other));
+    const share = overlap(mine, shinglesOfPublished(other));
     if (share > max_overlap) reject("duplicate", `published[${i}]`, `trùng ${Math.round(share * 100)}%`);
   });
 

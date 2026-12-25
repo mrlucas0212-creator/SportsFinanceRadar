@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArticleView, articleMetadata } from "@/components/Articles";
+import { ArticleView, articleMetadata, redirectIfMoved } from "@/components/Articles";
 import { getArticle } from "@/lib/articles";
 import { getPost } from "@/lib/posts";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
@@ -21,7 +21,11 @@ async function findNew(props: Props) {
 }
 
 async function find(props: Props) {
-  return (await getPost((await props.params).slug)) ?? notFound();
+  const { slug } = await props.params;
+  const post = await getPost(slug);
+  if (post) return post;
+  await redirectIfMoved("vi", slug);
+  notFound();
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
