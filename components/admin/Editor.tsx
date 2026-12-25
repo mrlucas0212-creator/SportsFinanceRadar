@@ -4,6 +4,8 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode 
 import { backupKey, dropBackup, readBackup, writeBackup } from "@/lib/admin/backup";
 import { intentClash, type DeskItem } from "@/lib/admin/desk";
 import { vnMoment } from "@/lib/admin/time";
+import { ScoreCard } from "@/components/admin/ScoreCard";
+import { pointsOf, scoreFor } from "@/lib/admin/score";
 import { checkDraft, groupFindings, STATUSES, KINDS, LAYERS, matchLabel, slugify, type Draft, type Kind, type MatchOption, type Report } from "@/lib/admin/article";
 import type { Layer } from "@/lib/article-check";
 import { factStates, mergeFacts, type Fact } from "@/lib/fact-suggest";
@@ -67,7 +69,8 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
   const [related, setRelated] = useState<KbHit[]>([]);
   // Mở bài gắn với một trận hoặc một đội là có ngay các mục kho liên quan, kể cả khi bài đang khoá chờ duyệt: người duyệt cũng cần chúng.
   // Đây là phần thêm: lỗi mạng hay kho chưa có hàm thì bỏ qua, không báo lỗi.
-  const target = d.match_id !== null ? `match=${d.match_id}` : d.team_id !== null ? `team=${d.team_id}` : null;
+  // Bài sau trận hỏi số sau trận; các loại khác hỏi số trước giờ bóng lăn.
+  const target = d.match_id !== null ? `match=${d.match_id}${d.kind === "recap" ? "&after=1" : ""}` : d.team_id !== null ? `team=${d.team_id}` : null;
   useEffect(() => {
     let current = true;
     if (!suggestKb || target === null) return;
@@ -128,7 +131,6 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
   const [suggesting, setSuggesting] = useState(false);
   // Lấy các con số đang hiện trên trang của trận (hoặc đội) đã gắn rồi gộp vào bảng dữ kiện.
   async function suggest() {
-    const target = d.match_id !== null ? `match=${d.match_id}` : `team=${d.team_id}`;
     setSuggesting(true);
     setHint("");
     try {
@@ -141,24 +143,29 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
     setSuggesting(false);
   }
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setD((old) => ({ ...old, [key]: value }));
-  // Tường thuật nói về số sau trận, còn trang trả số trước trận: hai thứ khác nhau là đúng, nên không đối chiếu.
-  const states = site !== null && site.target === `${target}|${d.lang}` && d.kind !== "recap" ? factStates(d.facts, site.facts) : null;
+  const states = site !== null && site.target === `${target}|${d.lang}` ? factStates(d.facts, site.facts) : null;
   const manual = states?.filter((s, i) => s.state === "manual" && d.facts[i]!.value.trim()).length ?? 0;
   const fullReport = (draft: Draft): Report => {
     const base = checkDraft(draft, names, published), clash = intentClash(draft, others);
     const drift = states?.flatMap((s, i) => (s.state === "drift" ? [{ where: `Dữ kiện ${i + 1}`, message: `Bài ghi ${draft.facts[i]?.value}, trang đang là ${s.now}. Cập nhật số hoặc đổi nhãn cho đúng thời điểm.` }] : [])) ?? [];
     return { ...base, warnings: [...drift, ...(clash ? [{ where: "Trùng ý", message: `${clash.why === "match" ? "Đã có bài cùng loại về trận này" : "Tiêu đề nhắm cùng một ý với bài"}: "${clash.other.title}" (${STATUSES[clash.other.status].toLowerCase()}). Nên gộp hoặc đổi góc.` }] : []), ...base.warnings] };
   };
+  const scoreIt = (draft: Draft, checked: Report) => {
+    const m = matches.find((x) => x.id === draft.match_id);
+    return scoreFor(draft, checked, { pair: m ? [m.home, m.away] : null, author: authors.find((a) => a.id === draft.author_id)?.name ?? null, clash: intentClash(draft, others)?.other.title ?? null });
+  };
   // Kiểm sau khi gõ xong một nhịp: so trùng với cả kho bài không được làm chậm ô nhập.
   const settled = useDeferredValue(d);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `fullReport` chỉ đọc các giá trị đã liệt kê.
   const report = useMemo(() => fullReport(settled), [settled, names, published, others, site]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `scoreIt` chỉ đọc các giá trị đã liệt kê.
+  const score = useMemo(() => scoreIt(settled, report), [settled, report, matches, authors, others]);
   const count = (text: string) => <span className="ml-2 font-normal text-neutral-600">{text.trim().length} ký tự</span>;
   const rows = <T,>(key: "sections" | "facts" | "faq", list: T[], i: number, patch: Partial<T>) => set(key, list.map((row, j) => (j === i ? { ...row, ...patch } : row)) as never);
   const drop = <T,>(key: "sections" | "facts" | "faq", list: T[], i: number) => set(key, list.filter((_, j) => j !== i) as never);
 
   return (
-    <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); void onSave(d, { ...fullReport(d), checked_at: new Date().toISOString() }).then((ok) => { if (ok) { dropBackup(store); setBackup(null); } }); }}>
+    <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); const checked = fullReport(d); void onSave(d, { ...checked, score: pointsOf(scoreIt(d, checked)), checked_at: new Date().toISOString() }).then((ok) => { if (ok) { dropBackup(store); setBackup(null); } }); }}>
       {backup && (
         <div role="status" className="flex flex-wrap items-center gap-2 rounded-lg border border-neutral-900 p-3 text-sm">
           <p className="min-w-0 flex-1 font-semibold">Máy này còn một bản chưa lưu, gõ lúc {vnMoment(backup.at)}.</p>
@@ -228,6 +235,9 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
         </section>
         <label className={label}>Tiêu đề
           <input className={field} value={d.title} onChange={(e) => setD((old) => ({ ...old, title: e.target.value, slug: old.id === null && old.slug === slugify(old.title) ? slugify(e.target.value) : old.slug }))} />
+        </label>
+        <label className={label}>Câu tìm kiếm chính (không hiện cho người đọc)
+          <input className={field} value={d.focus} placeholder={d.match_id !== null ? "Để trống: lấy tên hai đội của trận" : "Ví dụ: Radar Index là gì"} onChange={(e) => set("focus", e.target.value)} />
         </label>
         <label className={label}>Đường dẫn
           <input className={field} value={d.slug} onChange={(e) => set("slug", e.target.value)} />
@@ -338,6 +348,8 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
         </label>
       </fieldset>
 
+      <ScoreCard score={score} />
+
       <section aria-live="polite" className="rounded-xl border border-neutral-200 p-3">
         <h3 className="font-semibold">Bộ kiểm trước khi đăng</h3>
         {report.errors.length === 0 ? <p className="mt-1 text-sm text-green-700">Không còn lỗi chặn. Bài gửi duyệt được.</p> : (
@@ -350,6 +362,7 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
         {!locked && <button type="submit" disabled={busy} className="min-h-11 rounded-lg bg-neutral-900 px-3 font-semibold max-sm:text-sm sm:px-4 text-white disabled:opacity-50">{busy ? "Đang lưu…" : saveLabel}</button>}
         <button type="button" className="min-h-11 rounded-lg border border-neutral-300 px-3 font-semibold max-sm:text-sm sm:px-4 hover:bg-neutral-50" onClick={() => void openPreview()}>Xem trước</button>
         <button type="button" className="min-h-11 rounded-lg border border-neutral-300 px-3 font-semibold max-sm:text-sm sm:px-4" onClick={() => { if (!dirty || window.confirm("Còn phần chưa lưu. Rời đi? Bản đang gõ vẫn được giữ trên máy này.")) onClose(); }}>Về danh sách</button>
+        <span className="text-sm tabular-nums max-sm:order-last">Điểm <strong>{score.total}</strong> · SEO {score.seo} · AEO/GEO {score.aeo}</span>
         {dirty && <span role="status" className="text-sm font-semibold">Có phần chưa lưu</span>}
       </div>
     </form>

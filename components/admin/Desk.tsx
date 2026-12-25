@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import type { DeskItem, Idea, Task } from "@/lib/admin/desk";
+import type { DeskItem, Idea, RecapIdea, Task } from "@/lib/admin/desk";
 import { vnMoment } from "@/lib/admin/time";
 
 const small = "min-h-11 rounded-lg border border-neutral-300 px-3 text-sm font-semibold hover:bg-neutral-50 disabled:opacity-50";
 
 /** Trang đầu của quản trị: việc cần làm trước, danh sách bài sau. Nhóm trống thì không hiện. */
-export function Desk({ tasks, items, ideas, busy, canWrite, onOpen, onWrite }: { tasks: Task[]; items: readonly DeskItem[]; ideas: Idea[]; busy: boolean; canWrite: boolean; onOpen: (id: number) => void; onWrite: (idea: Idea) => void }) {
+export function Desk({ tasks, items, ideas, recaps, busy, canWrite, onOpen, onWrite, onRecap }: { tasks: Task[]; items: readonly DeskItem[]; ideas: Idea[]; recaps: RecapIdea[]; busy: boolean; canWrite: boolean; onOpen: (id: number) => void; onWrite: (idea: Idea) => void; onRecap: (idea: RecapIdea) => void }) {
   const [all, setAll] = useState<ReadonlySet<string>>(new Set());
   const title = (id: number) => items.find((x) => x.id === id)?.title ?? `Bài ${id}`;
   return (
@@ -31,24 +31,40 @@ export function Desk({ tasks, items, ideas, busy, canWrite, onOpen, onWrite }: {
         )}
       </section>
       {canWrite && (
-        <section aria-labelledby="tran-dang-viet" className="min-w-0">
+        <div className="min-w-0 space-y-6">
+        {recaps.length > 0 && (
+          <section aria-labelledby="tran-vua-xong">
+            <h2 id="tran-vua-xong" className="font-display text-xl font-semibold">Trận vừa xong</h2>
+            <p className="mt-1 text-sm text-neutral-600">Trận đã có bài nhận định, hoặc kết quả bất ngờ, mà chưa có bài sau trận. Trúng hay trượt đều nên viết: người đọc tin trang vì trang tự chấm mình.</p>
+            <Rows list={recaps} busy={busy} label="Soạn bài sau trận" onWrite={onRecap} note={(x) => (x.promised ? "Đã đăng nhận định" : "Kết quả bất ngờ")} />
+          </section>
+        )}
+        <section aria-labelledby="tran-dang-viet">
           <h2 id="tran-dang-viet" className="font-display text-xl font-semibold">Trận đáng viết</h2>
           <p className="mt-1 text-sm text-neutral-600">Trận sắp đá đã có dự đoán khoá mà chưa có bài nhận định. Bấm Soạn bài là có sẵn liên kết, giờ đá, bảng dữ kiện và nguồn; phần nhận định do người viết.</p>
           {ideas.length === 0 ? <p className="mt-2 text-neutral-600">Chưa có trận nào. Dự đoán được khoá khoảng hai ngày trước giờ đá.</p> : (
-            <ul className="mt-3 divide-y divide-neutral-200 rounded-xl border border-neutral-200">
-              {ideas.map((x) => (
-                <li key={x.match.id} className="flex items-center gap-3 p-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="font-semibold">{x.match.home} – {x.match.away}</p>
-                    <p className="text-sm text-neutral-600">{vnMoment(x.match.kickoff_at)}. {x.reason}</p>
-                  </div>
-                  <button type="button" className={`${small} shrink-0`} disabled={busy} aria-label={`Soạn bài ${x.match.home} – ${x.match.away}`} onClick={() => onWrite(x)}>Soạn bài</button>
-                </li>
-              ))}
-            </ul>
+            <Rows list={ideas} busy={busy} label="Soạn bài" onWrite={onWrite} />
           )}
         </section>
+        </div>
       )}
     </div>
+  );
+}
+
+function Rows<T extends Idea>({ list, busy, label, onWrite, note }: { list: readonly T[]; busy: boolean; label: string; onWrite: (x: T) => void; note?: (x: T) => string }) {
+  return (
+    <ul className="mt-3 divide-y divide-neutral-200 rounded-xl border border-neutral-200">
+      {list.map((x) => (
+        <li key={x.match.id} className="flex items-center gap-3 p-3">
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold">{x.match.home} – {x.match.away}</p>
+            {note && <p className="text-xs font-semibold text-neutral-600">{note(x)}</p>}
+            <p className="text-sm text-neutral-600">{vnMoment(x.match.kickoff_at)}. {x.reason}</p>
+          </div>
+          <button type="button" className={`${small} shrink-0`} disabled={busy} aria-label={`${label} ${x.match.home} – ${x.match.away}`} onClick={() => onWrite(x)}>Soạn bài</button>
+        </li>
+      ))}
+    </ul>
   );
 }

@@ -39,6 +39,7 @@ export function diffDraft(old: Draft, next: Draft): Change[] {
   add("Nguồn", old.sources, next.sources);
   add("Tiêu đề SEO", old.seo_title, next.seo_title);
   add("Mô tả SEO", old.seo_description, next.seo_description);
+  add("Câu tìm kiếm chính", old.focus, next.focus);
   add("Lập chỉ mục", old.noindex ? "không" : "có", next.noindex ? "không" : "có");
   const link = (d: Draft) => `giải ${d.competition_id ?? "–"}, đội ${d.team_id ?? "–"}, trận ${d.match_id ?? "–"}`;
   add("Gắn với", link(old), link(next));
