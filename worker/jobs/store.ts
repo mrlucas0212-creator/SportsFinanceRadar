@@ -1,3 +1,4 @@
+import type { Finding, ScoredAt } from "../../lib/data-checks.ts";
 import type { ExpectStore } from "./expectations.ts";
 import { createClient } from "@supabase/supabase-js";
 import type { FootballStore } from "./ingest-football.ts";
@@ -97,7 +98,7 @@ export function createFootballStore(url: string, serviceKey: string): FootballSt
   };
 }
 
-export function createPredictStore(url: string, serviceKey: string): PredictStore & ForecastStore & ResolveStore & ExpectStore & SharedStore & VenueStore & ScorerStore & PastStore & { scorePredictions(): Promise<number>; maintainStorage(): Promise<StorageReport | null>; shadowReport(): Promise<{ shadow_version: string; matches: number; brier_primary: number; brier_shadow: number; shadow_better_by: number; standard_error: number | null }[] | null> } {
+export function createPredictStore(url: string, serviceKey: string): PredictStore & ForecastStore & ResolveStore & ExpectStore & SharedStore & VenueStore & ScorerStore & PastStore & { scorePredictions(): Promise<number>; maintainStorage(): Promise<StorageReport | null>; shadowReport(): Promise<{ shadow_version: string; matches: number; brier_primary: number; brier_shadow: number; shadow_better_by: number; standard_error: number | null }[] | null>; scoredAt(seasonId: number): Promise<ScoredAt[]>; recordIssues(seasonId: number, findings: Finding[]): Promise<{ opened: number; closed: number } | null> } {
   const db = connect(url, serviceKey);
   return {
     ...jobStore(db),
@@ -124,6 +125,25 @@ export function createPredictStore(url: string, serviceKey: string): PredictStor
       const { data, error } = await db.from("predictions").select("match_id,source,model_version_id").in("match_id", matchIds);
       check("đọc dự đoán", error);
       return (data ?? []).map((r) => ({ match_id: Number(r.match_id), source: String(r.source), model_version_id: r.model_version_id === null ? null : Number(r.model_version_id) }));
+    },
+    async scoredAt(seasonId: number): Promise<ScoredAt[]> {
+      const rows: ScoredAt[] = [];
+      for (let from = 0; ; from += 1000) {
+        const { data, error } = await db.from("prediction_scores").select("home_score,away_score,prediction:predictions!inner(match_id,match:matches!inner(season_id))")
+          .eq("prediction.match.season_id", seasonId).order("prediction_id").range(from, from + 999)
+          .overrideTypes<{ home_score: number; away_score: number; prediction: { match_id: number } }[], { merge: false }>();
+        if (error && (error.code === "PGRST205" || error.code === "42P01")) return [];
+        check("đọc tỉ số lúc chấm", error);
+        rows.push(...(data ?? []).map((r) => ({ match_id: Number(r.prediction.match_id), home_score: Number(r.home_score), away_score: Number(r.away_score) })));
+        if ((data ?? []).length < 1000) return rows;
+      }
+    },
+    /** Đối chiếu kết quả kiểm với sổ vấn đề; `null` khi cơ sở dữ liệu chưa có migration 0041. */
+    async recordIssues(seasonId: number, findings: Finding[]): Promise<{ opened: number; closed: number } | null> {
+      const { data, error } = await db.rpc("record_data_issues", { p_season_id: seasonId, p_findings: findings });
+      if (error && (error.code === "PGRST202" || error.code === "42883")) return null;
+      check("ghi sổ vấn đề dữ liệu", error);
+      return data as { opened: number; closed: number };
     },
     /** Bảng so bản bóng với bản chính; `null` khi cơ sở dữ liệu chưa có migration 0040. */
     async shadowReport(): Promise<{ shadow_version: string; matches: number; brier_primary: number; brier_shadow: number; shadow_better_by: number; standard_error: number | null }[] | null> {

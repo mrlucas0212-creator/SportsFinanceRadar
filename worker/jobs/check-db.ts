@@ -153,6 +153,10 @@ for (const table of PRIVATE) {
   report(!error, `0039 đóng và chấm câu hỏi cả mùa: ${error ? (error.code === "PGRST205" || error.code === "42P01" ? "CHƯA chạy" : error.message) : "đã có"}`);
 }
 {
+  const { error } = await db.from("data_issues").select("id").limit(1);
+  report(error?.code === DENIED, `0041 sổ vấn đề dữ liệu: ${error?.code === DENIED ? "đã có, người ngoài bị từ chối" : error ? (error.code === "PGRST205" ? "CHƯA chạy" : error.message) : "NGƯỜI NGOÀI ĐỌC ĐƯỢC"}`);
+}
+{
   // Người ngoài bị từ chối (42501) nghĩa là view đã có và đang kín; không tìm thấy nghĩa là chưa chạy.
   const { error } = await db.from("shadow_comparison").select("shadow_version").limit(1);
   report(error?.code === DENIED, `0040 so bản bóng: ${error?.code === DENIED ? "đã có, người ngoài bị từ chối" : error ? (error.code === "PGRST205" ? "CHƯA chạy" : error.message) : "NGƯỜI NGOÀI ĐỌC ĐƯỢC"}`);

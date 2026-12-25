@@ -2,6 +2,7 @@
 import { createFootballDataOrg, FREE_PLAN, rememberSeasons } from "../ingest/football-data-org/client.ts";
 import { createRateLimiter } from "../ingest/rate-limiter.ts";
 import { declared, ingestFootball } from "./ingest-football.ts";
+import { checkData } from "./check-data.ts";
 import { fillExpectations } from "./expectations.ts";
 import { forecastSeasons } from "./forecast-season.ts";
 import { resolveQuestions } from "./resolve-questions.ts";
@@ -27,6 +28,8 @@ const competitions = all.filter((c) => !c.ingest_only);
 if (waiting.length > 0) console.log(`Chưa khai báo trong cơ sở dữ liệu, bỏ qua: ${waiting.map((c) => c.code).join(", ")}`);
 if (all.length === 0) throw new Error("Chưa khai báo mùa giải nào trong cơ sở dữ liệu");
 const { failures, warnings } = await ingestFootball({ store: createFootballStore(url, key), provider, competitions: all });
+// Kiểm dữ liệu vừa nạp trước khi mô hình dùng: điều sai thành cảnh báo cho người xem, không chặn lượt chạy.
+warnings.push(...(await checkData({ store, source: provider.name, competitions: all })).warnings);
 // Khoá dự đoán sau khi nạp, để mô hình thấy kết quả mới nhất.
 const window_hours = Number(process.env.PREDICT_WINDOW_HOURS) || undefined;
 // Cúp liên giải chỉ đi qua việc khoá dự đoán; mô hình chưa được kiểm trên trận cúp thì việc này tự bỏ qua.

@@ -5,8 +5,12 @@ export type Status = {
   football: { league: string; matches: number; finished: number; last_result_at: string | null; next_kickoff_at: string | null; /** Trận đã chốt giờ, quá giờ bóng lăn hơn 6 tiếng mà chưa có kết quả. */ overdue: number }[];
   /** Độ khớp của mô hình trận trong sáu tuần gần nhất: gộp mọi giải và từng giải. Trang dựng trước khi có mục này thì không có. */
   model?: { all: ModelHealth; leagues: (ModelHealth & { league: string })[] };
+  /** Kết quả kiểm chất lượng dữ liệu trận, theo giải; giải không có gì thì không có trong danh sách. Trang dựng trước khi có mục này thì không có. */
+  checks?: { league: string; found: CheckSummary[] }[];
   finance: { slug: string; frequency: "daily" | "monthly" | "yearly"; latest_period: string | null; fetched_at: string; mode: string }[];
 };
+
+import type { CheckSummary } from "./data-checks.ts";
 
 export type ModelHealth = { window_days: number; count: number; brier: number; baseline: number; z: number; state: "ok" | "watch" | "few" };
 
@@ -16,9 +20,10 @@ export type ModelHealth = { window_days: number; count: number; brier: number; b
  */
 export function watch(status: Status): string[] {
   const m = status.model;
-  if (!m) return [];
+  const data = (status.checks ?? []).flatMap((c) => c.found.filter((f) => f.severity === "warn").map((f) => `${c.league}: dữ liệu trận bất thường (${f.check}, ${f.count} chỗ${f.match_ids.length ? `; trận ${f.match_ids.join(", ")}` : ""}): ${f.detail}.`));
+  if (!m) return data;
   const line = (name: string, h: ModelHealth) => `Mô hình trận kém mốc ở ${name} trong ${h.window_days} ngày gần nhất: Brier ${h.brier} so với ${h.baseline} trên ${h.count} trận (lệch ${h.z} lần sai số chuẩn).`;
-  return [...(m.all.state === "watch" ? [line("mọi giải", m.all)] : []), ...m.leagues.filter((l) => l.state !== "few" && l.z > 2.33).map((l) => line(l.league, l))];
+  return [...data, ...(m.all.state === "watch" ? [line("mọi giải", m.all)] : []), ...m.leagues.filter((l) => l.state !== "few" && l.z > 2.33).map((l) => line(l.league, l))];
 }
 
 type MatchLike = { kickoff_at: string; kickoff_confirmed: boolean; status: string };
@@ -50,6 +55,7 @@ export function judge(status: Status, now: Date, maxBuildAgeHours = 9): string[]
     if (f.matches === 0) problems.push(`${f.league}: không có trận nào.`);
     if (f.overdue > 0) problems.push(`${f.league}: ${f.overdue} trận đã quá giờ bóng lăn hơn 6 tiếng mà chưa có kết quả.`);
   }
+  for (const c of status.checks ?? []) for (const f of c.found) if (f.severity === "error") problems.push(`${c.league}: dữ liệu trận sai (${f.check}, ${f.count} chỗ; trận ${f.match_ids.join(", ")}): ${f.detail}.`);
   if (status.finance.length === 0) problems.push("Không có chuỗi số tài chính nào trong tình trạng dữ liệu.");
   for (const s of status.finance) {
     if (s.mode !== "live") problems.push(`${s.slug}: đang hiện số ${s.mode === "sample" ? "mẫu" : "chụp sẵn"}, không phải số từ cơ sở dữ liệu.`);
