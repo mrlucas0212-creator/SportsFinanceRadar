@@ -13,7 +13,7 @@ const TEXT = {
   vi: {
     layer: "Mô hình", title: "Radar Index châu Âu",
     description: "Xếp hạng sức mạnh các câu lạc bộ của năm giải hàng đầu châu Âu và Champions League trên cùng một thang điểm, kèm dải bất định và sức mạnh trung bình từng giải.",
-    intro: (teams: number) => `${teams} câu lạc bộ trên cùng một thang điểm. Radar Index được tính chung một bảng cho năm giải quốc nội và Champions League: mỗi trận cúp giữa hai đội khác giải là một lần đo chênh lệch giữa hai giải đó.`,
+    intro: (teams: number) => `${teams} câu lạc bộ trên cùng một thang điểm. Radar Index đặt các đội của năm giải quốc nội và Champions League lên cùng một thang, nên so được đội của giải này với đội của giải kia.`,
     asOf: (d: string) => `Chụp đầu ngày ${d} (giờ UTC), gồm các trận đã xong trước đó.`,
     leagues: "Sức mạnh từng giải", leagueCols: { league: "Giải", teams: "Số đội", mean: "Trung bình", top: "Nửa trên", best: "Đội cao nhất" },
     cupOnly: "Đội chỉ dự Champions League",
@@ -30,7 +30,7 @@ const TEXT = {
   en: {
     layer: "Model", title: "Radar Index: Europe",
     description: "A strength ranking of clubs from Europe's five big leagues and the Champions League on one scale, with uncertainty ranges and the average strength of each league.",
-    intro: (teams: number) => `${teams} clubs on one scale. The Radar Index is computed in a single table across the five domestic leagues and the Champions League: every cup match between clubs from different leagues is a measurement of the gap between those leagues.`,
+    intro: (teams: number) => `${teams} clubs on one scale. The Radar Index puts clubs from the five domestic leagues and the Champions League on one scale, so a club from one league can be compared with a club from another.`,
     asOf: (d: string) => `Snapshot taken at the start of ${d} (UTC); it includes matches finished before then.`,
     leagues: "League strength", leagueCols: { league: "League", teams: "Clubs", mean: "Average", top: "Top half", best: "Highest club" },
     cupOnly: "Champions League-only clubs",
