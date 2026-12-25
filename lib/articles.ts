@@ -47,7 +47,7 @@ export const getMovedSlug = cache(async (locale: Locale, slug: string): Promise<
 export const getArticle = cache(async (locale: Locale, slug: string): Promise<Article | null> => {
   if (!db) return null;
   type Row = Omit<Article, "twin_slug" | "links" | "corrections"> & { id: number; translation_group: string; competition: ArticleLinks["competition"]; team: ArticleLinks["team"]; match_id: number | null };
-  const { data, error } = await db.from("articles").select(`${SUMMARY},id,translation_group,body,sources,seo_title,seo_description,competition:competitions(slug_en,name_vi,name_en),team:teams(slug_en,name_en),match_id`).eq("lang", locale).eq("slug", slug).eq("status", "published").maybeSingle().overrideTypes<Row, { merge: false }>();
+  const { data, error } = await db.from("articles").select(`${SUMMARY},id,translation_group,body,sources,seo_title,seo_description,competition:competitions(slug_en,name_vi,name_en),team:teams(id,slug_en,name_en),match_id`).eq("lang", locale).eq("slug", slug).eq("status", "published").maybeSingle().overrideTypes<Row, { merge: false }>();
   if (error) fail("bài viết", error.message);
   if (!data) return null;
   // Hai lượt hỏi đi cùng lúc; trận đọc qua `getMatchFaces` để khối số liệu trong bài dùng lại, không hỏi lần hai.

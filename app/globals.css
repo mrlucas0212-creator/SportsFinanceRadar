@@ -91,3 +91,8 @@ body:has(.admin-root) > main { max-width: 82rem; padding-block: 1rem; }
 .admin-root summary::before { content: "▸"; margin-right: 0.5rem; transition: rotate 0.15s; }
 .admin-root details[open] > summary::before { rotate: 90deg; }
 .admin-root label > :is(input, select, textarea):not([data-o="title"]) { font-weight: 400; }
+/* Ô soạn bài: khoảng cách như trang bài thật, để người viết thấy đúng nhịp đoạn. */
+.rich > * + * { margin-top: 0.75rem; }
+.rich li + li { margin-top: 0.25rem; }
+.rich .ProseMirror-selectednode [data-chip], .rich [data-chip].ProseMirror-selectednode { outline: 2px solid currentColor; }
+.rich ::selection { background: Highlight; color: HighlightText; }

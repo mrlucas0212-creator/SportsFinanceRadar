@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { fieldOfCheck, fieldOfPlace } from "./go-to.ts";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
-const spots = new Set([...read("../../components/admin/Editor.tsx").matchAll(/data-o="([^"]+)"/g)].map((m) => m[1]));
+const spots = new Set([...read("../../components/admin/Editor.tsx").matchAll(/(?:data-o|spot)="([^"]+)"/g)].map((m) => m[1]));
 
 test("mọi mục chấm đều dẫn tới một ô có thật trong biểu mẫu", () => {
   const ids = [...read("./score.ts").matchAll(/add\("(?:seo|aeo|trust)", "([^"]+)"/g)].map((m) => m[1]!);

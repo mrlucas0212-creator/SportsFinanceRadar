@@ -12,6 +12,9 @@ import type { Locale } from "@/lib/i18n";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { pageMeta, social } from "@/lib/social";
 import { ArticleCover, ArticleMatch } from "@/components/ArticleMatch";
+import { InlineText } from "@/components/Rich";
+import { RichBlocks } from "@/components/RichBlocks";
+import { figuresOf, imageUrl, plainBody } from "@/lib/rich";
 import { termsIn } from "@/lib/article-terms";
 import { glossaryPath, glossaryText } from "@/lib/glossary";
 import manifest from "@/lib/cards-manifest.json";
@@ -89,15 +92,27 @@ export async function ArticlesIndex({ locale, filter }: { locale: Locale; filter
   );
 }
 
+/** Ảnh chụp đầu tiên trong bài, với đường dẫn đầy đủ. Bài gắn trận vẫn ưu tiên thẻ của trận: thẻ có hai đội và xác suất đã khoá. */
+function photoOf(a: Article) {
+  const base = process.env.SUPABASE_URL, f = a.links.match ? undefined : figuresOf(a.body).find((x) => x.kind === "image");
+  return base && f ? { url: imageUrl(base, f.file), w: f.w, h: f.h, alt: f.alt, credit: f.credit, licence: f.source } : null;
+}
+function shareOf(a: Article): Parameters<typeof cardImage>[2] {
+  if (a.links.match) return { match: a.links.match.id };
+  const slug = figuresOf(a.body).find((x) => x.kind === "indicator")?.slug, cards = manifest as CardManifest;
+  if (slug && cards.indicators?.[slug]?.[a.lang]) return { indicator: slug };
+  return { team: a.links.team?.id, league: LEAGUES.find((l) => l.key === a.links.competition?.slug_en)?.key };
+}
+
 export function articleMetadata(a: Article): Metadata {
   const shared = pageMeta(a.lang, a.seo_title || a.title, a.seo_description || a.summary, articleAlternates(a));
-  // Bài gắn trận dùng thẻ ảnh của trận khi chia sẻ; bài khác giữ thẻ chung của trang.
-  const card = a.links.match ? social(a.lang, { title: a.title, description: a.summary, path: articleAlternates(a).canonical }, { match: a.links.match.id }) : shared;
+  // Ảnh khi chia sẻ: thẻ của trận; bài không gắn trận thì ảnh chụp đầu tiên, rồi thẻ của chỉ số trong bài, của đội, của giải; cuối cùng là thẻ chung của trang.
+  const card = social(a.lang, { title: a.title, description: a.summary, path: articleAlternates(a).canonical }, shareOf(a)), photo = photoOf(a);
   return {
     ...shared,
-    twitter: card.twitter,
+    twitter: photo ? { ...card.twitter, card: "summary_large_image", images: [photo.url] } : card.twitter,
     ...(a.noindex && { robots: { index: false, follow: true } }),
-    openGraph: { ...shared.openGraph, images: card.openGraph?.images ?? shared.openGraph?.images, type: "article", publishedTime: a.published_at, modifiedTime: a.updated_at, authors: [a.author.name] },
+    openGraph: { ...shared.openGraph, images: photo ? [{ url: photo.url, width: photo.w, height: photo.h, alt: photo.alt }] : (card.openGraph?.images ?? shared.openGraph?.images), type: "article", publishedTime: a.published_at, modifiedTime: a.updated_at, authors: [a.author.name] },
   };
 }
 
@@ -114,10 +129,11 @@ export function ArticleView({ article: a, preview = false }: { article: Article;
     ...(a.links.team ? [[teamPath(locale, a.links.team.slug_en), a.links.team.name_en] as [string, string]] : []),
     ...(league ? [[leaguePath(locale, league.key), league.name[locale]] as [string, string]] : []),
   ];
-  const terms = termsIn(locale, [a.title, a.summary, a.body.answer_box, ...a.body.sections.flatMap((s) => [s.heading, ...s.paragraphs])]);
+  const plain = plainBody(a.body);
+  const terms = termsIn(locale, [a.title, a.summary, plain.answer_box, ...plain.sections.flatMap((s) => [s.heading, ...s.paragraphs])]);
   return (
     <article className="mx-auto max-w-2xl">
-      {!preview && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(articleLd(a, { name: SITE_NAME, url: SITE_URL }, a.links.match ? cardImage(manifest as CardManifest, a.lang, { match: a.links.match.id }) : null)) }} />}
+      {!preview && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(articleLd(a, { name: SITE_NAME, url: SITE_URL }, photoOf(a) ?? cardImage(manifest as CardManifest, a.lang, shareOf(a)))) }} />}
       {crumbs(locale, a.title)}
       <p className="mt-4 text-sm font-semibold uppercase tracking-wide text-accent">{text.kind[a.kind]}</p>
       <h1 className="mt-1 font-display text-3xl font-semibold leading-tight sm:text-4xl">{a.title}</h1>
@@ -137,7 +153,7 @@ export function ArticleView({ article: a, preview = false }: { article: Article;
       {a.body.answer_box && (
         <aside aria-label={text.answer} className="mt-6 rounded-xl border border-neutral-200 bg-neutral-50 p-4">
           <p className="text-xs font-semibold uppercase tracking-wide text-neutral-600">{text.answer}</p>
-          <p className="mt-1 text-lg leading-relaxed">{a.body.answer_box}</p>
+          <p className="mt-1 text-lg leading-relaxed"><InlineText text={a.body.answer_box} facts={a.body.key_numbers} /></p>
         </aside>
       )}
       {a.links.match && <ArticleMatch matchId={a.links.match.id} locale={locale} />}
@@ -146,7 +162,7 @@ export function ArticleView({ article: a, preview = false }: { article: Article;
           <p className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide ${LAYER_STYLE[s.layer]}`}>{text.layer[s.layer]}</p>
           <h2 className="mt-2 font-display text-2xl font-semibold">{s.heading}</h2>
           {s.layer === "mystic" && <p className="mt-1 text-sm text-mystic">{text.mysticNote}</p>}
-          {s.paragraphs.map((p, j) => <p key={j} className="mt-4 text-lg leading-relaxed">{p}</p>)}
+          <RichBlocks paragraphs={s.paragraphs} facts={a.body.key_numbers} locale={locale} />
         </section>
       ))}
       {a.body.key_numbers.length > 0 && (

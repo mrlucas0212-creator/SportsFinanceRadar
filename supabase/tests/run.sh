@@ -9,6 +9,10 @@ for f in migrations/*.sql; do [[ $f == *.down.sql ]] || up+=("$f"); done
 run -c "create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;"
 # Supabase mặc định cấp mọi quyền trên bảng mới; giả lập để migration phải tự thu hồi.
 run -c "alter default privileges in schema public grant all on tables to anon, authenticated, service_role;"
+# Supabase có sẵn lược đồ `storage`; giả lập phần migration dùng tới, với quyền bảng rộng như thật để chính sách RLS là thứ duy nhất chặn.
+run -c "create schema storage; create table storage.buckets (id text primary key, name text not null, public boolean, file_size_limit bigint, allowed_mime_types text[]);
+  create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets (id), name text); alter table storage.objects enable row level security;
+  grant usage on schema storage to anon, authenticated; grant all on all tables in schema storage to anon, authenticated;"
 for f in "${up[@]}"; do run -f "$f"; done
 for f in tests/*.sql; do run -f "$f"; done
 for ((i = ${#up[@]} - 1; i >= 0; i--)); do run -f "${up[i]%.sql}.down.sql"; done

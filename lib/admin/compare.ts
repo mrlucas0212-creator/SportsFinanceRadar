@@ -1,3 +1,4 @@
+import { parseBlock } from "../rich.ts";
 import { bodyOf, KINDS, LAYERS, type Draft, type EditKind } from "./article.ts";
 
 /** So hai bản của một bài: người duyệt đọc phần đổi thay vì đọc lại cả bài. Hàm thuần. */
@@ -13,6 +14,15 @@ export function trimCommon(before: string, after: string, context = 5): { before
   const from = Math.max(0, head - context), keep = Math.max(0, tail - context);
   const cut = (w: string[]) => `${from > 0 ? "… " : ""}${w.slice(from, w.length - keep).join(" ")}${keep > 0 ? " …" : ""}`;
   return { before: a.length ? cut(a) : "", after: b.length ? cut(b) : "" };
+}
+
+/** Hình viết thành một câu cho người duyệt đọc; đoạn chữ giữ nguyên ký hiệu để thấy cả thay đổi về liên kết và số đã gắn. */
+function legible(p: string): string {
+  const b = parseBlock(p);
+  if (b.type === "broken") return "[Hình hỏng]";
+  if (b.type !== "figure") return p;
+  const f = b.figure;
+  return f.kind === "chart" ? `[Biểu đồ: ${f.title}. Dữ kiện: ${f.facts.join(", ")}]` : f.kind === "indicator" ? `[Biểu đồ chỉ số: ${f.slug}]` : `[Ảnh ${f.file.slice(0, 6)}: ${f.alt}. ${f.caption} Nguồn: ${f.credit}, ${f.rights} ${f.source}]`;
 }
 
 export function diffDraft(old: Draft, next: Draft): Change[] {
@@ -31,7 +41,7 @@ export function diffDraft(old: Draft, next: Draft): Change[] {
     const x = a.sections[i], y = b.sections[i];
     add(`Phần ${i + 1}, lớp`, x ? LAYERS[x.layer] : "", y ? LAYERS[y.layer] : "");
     add(`Phần ${i + 1}, tiêu đề`, x?.heading ?? "", y?.heading ?? "");
-    for (let j = 0; j < Math.max(x?.paragraphs.length ?? 0, y?.paragraphs.length ?? 0); j += 1) add(`Phần ${i + 1}, đoạn ${j + 1}`, x?.paragraphs[j] ?? "", y?.paragraphs[j] ?? "");
+    for (let j = 0; j < Math.max(x?.paragraphs.length ?? 0, y?.paragraphs.length ?? 0); j += 1) add(`Phần ${i + 1}, đoạn ${j + 1}`, legible(x?.paragraphs[j] ?? ""), legible(y?.paragraphs[j] ?? ""));
   }
   const rows = (label: string, m: string[], n: string[]) => { for (let i = 0; i < Math.max(m.length, n.length); i += 1) add(`${label} ${i + 1}`, m[i] ?? "", n[i] ?? ""); };
   rows("Dữ kiện", a.key_numbers.map((k) => `${k.label}: ${k.value}`), b.key_numbers.map((k) => `${k.label}: ${k.value}`));

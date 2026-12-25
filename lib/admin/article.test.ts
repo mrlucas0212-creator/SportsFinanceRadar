@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bodyOf, checkDraft, groupFindings, emptyDraft, fromRow, nextSteps, slugify, sourcesOf, toPayload, type Draft, matchLabel, twinDraft, canPublishNow, pathIndex, visibility } from "./article.ts";
+import { bodyOf, checkDraft, fullText, groupFindings, emptyDraft, fromRow, nextSteps, slugify, sourcesOf, toPayload, type Draft, matchLabel, twinDraft, canPublishNow, pathIndex, visibility } from "./article.ts";
 
 const long = "Arsenal đứng đầu bảng sau mười tám vòng và giữ khoảng cách với nhóm bám đuổi. ".repeat(30);
 const good = (): Draft => ({
@@ -119,4 +119,23 @@ test("gọi tắt tên đội không bị nhắc; tên gõ sai vẫn nhắc, và
   const seen = groupFindings(wrong).filter((w) => w.message.includes("Brigthon"));
   assert.equal(seen.length, 1);
   assert.equal(seen[0]!.where, "Tiêu đề, Hỏi đáp 1");
+});
+
+test("định dạng: số đã gắn được kiểm như chữ thường; chỗ sẽ trống trên trang thì chặn đăng", () => {
+  const base = good(), at = (text: string, facts = base.facts) => checkDraft({ ...base, facts, sections: [...base.sections, { layer: "data", heading: "Thêm", text }] }, names, []).errors.filter((e) => e.where === `Phần ${base.sections.length + 1}`).map((e) => e.message);
+  const facts = [...base.facts, { label: "Bàn thắng A", value: "77" }, { label: "Bàn thắng B", value: "66" }];
+  assert.deepEqual(at("Có **{{Bàn thắng A}}** bàn, xem [trang đội](/vi/doi/arsenal-1999).", facts), []);
+  assert.match(at("Có {{Bàn thắng A}} bàn.").join(), /không còn trong bảng dữ kiện/);
+  assert.match(at("Có **77** bàn.").join(), /77/, "số in đậm vẫn phải có trong bảng");
+  assert.deepEqual(at('::chart {"title":"A ghi nhiều hơn B","facts":["Bàn thắng A","Bàn thắng B"]}', facts), []);
+  assert.match(at('::chart {"title":"A ghi nhiều hơn B","facts":["Bàn thắng A","Bàn thắng B"]}').join(), /không còn trong bảng/);
+  assert.match(at("::chart {hỏng").join(), /hình hỏng/);
+  const image = { file: `${"a".repeat(32)}-800.webp`, w: 800, h: 450, alt: "khán đài kín chỗ", caption: "", credit: "AP", rights: "licensed", source: "" };
+  assert.match(at(`::image ${JSON.stringify(image)}`).join(), /đường dẫn tới nơi ghi giấy phép/);
+  assert.deepEqual(at(`::image ${JSON.stringify({ ...image, source: "https://example.com/licence" })}`), []);
+});
+
+test("so trùng bài dùng chữ người đọc thấy, không dùng ký hiệu", () => {
+  const body = bodyOf({ ...good(), answer_box: "Có {{Điểm}}", facts: [{ label: "Điểm", value: "42" }] });
+  assert.match(fullText("T", body), /Có 42/);
 });

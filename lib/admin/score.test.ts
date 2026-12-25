@@ -12,7 +12,7 @@ const good = (): Draft => ({
   seo_description: "Radar AI cho Everton 41% thắng, hoà 28%, Sunderland 31%. Tỉ số dễ xảy ra nhất là 1–1. Xem phong độ và thứ hạng hai đội trước giờ đá.",
   summary: "Everton được chơi trên sân nhà nhưng Sunderland đang xếp trên.",
   answer_box: "Radar AI cho Everton 41% khả năng thắng Sunderland, hoà 28% và thua 31%. Tỉ số dễ xảy ra nhất là 1–1. Trận đá lúc 22:00 ngày 26/12 theo giờ Việt Nam trên sân của Everton.",
-  sections: [{ layer: "data", heading: "Everton chỉ thua một trận sân nhà", text: Array(5).fill(text(12, "Đội có 24 điểm.")).join("\n\n") }, { layer: "model", heading: "Radar AI đọc trận này thế nào", text: "Radar AI cho hai đội gần ngang nhau, chênh 10 điểm phần trăm." }],
+  sections: [{ layer: "data", heading: "Everton chỉ thua một trận sân nhà", text: Array(5).fill(text(12, "Đội có 24 điểm.")).join("\n\n") }, { layer: "model", heading: "Radar AI đọc trận này thế nào", text: "[Radar AI](/vi/cach-tinh) cho hai đội gần ngang nhau, chênh 10 điểm phần trăm; xem [Everton](/vi/doi/everton)." }],
   facts: Array.from({ length: 6 }, (_, i) => ({ label: `Dữ kiện ${i}`, value: String(i) })),
   faq: ["Everton – Sunderland đá lúc mấy giờ?", "Everton xếp thứ mấy?", "Đây có phải lời khuyên đặt cược không?"].map((q) => ({ q, a: "Câu trả lời đủ dài để đứng riêng được." })),
   sources: "football-data.org | https://www.football-data.org/\nCách tính | https://x.example/vi/cach-tinh",
@@ -82,4 +82,12 @@ test("chấm từ báo cáo của bộ kiểm; nháp trống không làm hỏng 
   const empty = emptyDraft(), s = scoreFor(empty, checkDraft(empty, [], []), { pair: null, author: null, clash: null });
   assert.ok(Number.isFinite(s.total) && s.total >= 0 && s.total <= CAP);
   assert.equal(s.checks.find((c) => c.id === "own_facts")!.state, "miss");
+});
+
+test("định dạng không làm lệch điểm; liên kết nội bộ và hình được chấm riêng", () => {
+  const d = good(), bold = { ...d, sections: d.sections.map((s) => ({ ...s, text: s.text.replaceAll("Everton giữ", "**Everton** giữ") })) };
+  assert.equal(scoreDraft(bold, ctx).total, scoreDraft(d, ctx).total);
+  assert.equal(state({ ...d, sections: [d.sections[0]!] }, "in_links"), "miss");
+  assert.equal(state({ ...d, match_id: null }, "visual"), "miss");
+  assert.equal(state({ ...d, match_id: null, sections: [...d.sections, { layer: "data", heading: "Điểm hai đội", text: '::chart {"title":"Điểm","facts":["Dữ kiện 1","Dữ kiện 2"]}' }] }, "visual"), "pass");
 });

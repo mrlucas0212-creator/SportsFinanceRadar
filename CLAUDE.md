@@ -127,7 +127,10 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 
 - Repo **công khai**: không commit khoá, `.env.local`, dữ liệu người dùng. Mã ước lượng tham số mô hình, tham số đã ước lượng và tài liệu kế hoạch cũng không để ở đây. Không dùng khoá `service_role` ở web.
 - Mọi bảng bật RLS và cấp quyền rõ ràng; người đọc chỉ thấy bài đã xuất bản và tới giờ đăng.
-- Thân bài hiện dạng chữ thuần. Muốn cho HTML thì phải có bộ lọc trước.
+- Thân bài lưu là chuỗi chữ với bộ ký hiệu nhỏ của `lib/rich.ts` (đậm, nghiêng, liên kết, danh sách, `{{Nhãn dữ kiện}}`, `::chart`, `::indicator`, `::image`); không có HTML tự do. Mọi nơi đọc chữ của bài (bộ kiểm, chấm điểm, so trùng, thuật ngữ) phải đọc qua `plainBody()`. Liên kết chỉ qua `safeHref()`.
+- Con số gắn trong câu chỉ lưu nhãn; số lấy từ bảng dữ kiện của chính bài, không tự đổi theo trang sau khi đăng. Riêng hình `::indicator` là chuỗi sống và nói rõ điều đó dưới hình.
+- Ảnh chụp (0047): nén và bỏ thông tin máy chụp trong trình duyệt (`lib/admin/photo.ts`), tên tệp là dấu vân tay nội dung, bucket công khai `bai-viet` chỉ cho thêm. Bài lưu tên tệp chứ không lưu đường dẫn. Thiếu mô tả, người giữ quyền hoặc nơi ghi giấy phép thì chặn đăng.
+- Ô soạn (`components/admin/RichField.tsx`, Tiptap) nạp bằng `dynamic(..., { ssr: false })` để không vào gói máy chủ.
 - Không bịa tin, tỉ số, trích dẫn; bài mẫu phải ghi rõ là bài mẫu.
 - Lỗi Supabase thì ném lỗi, không hiện như "chưa có bài".
 - Engine là hàm thuần: không đọc DB, không gọi mạng, không dùng `Math.random()`; mô phỏng nhận `seed` và lưu lại.

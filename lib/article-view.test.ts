@@ -37,3 +37,11 @@ test("ảnh của bài vào dữ liệu có cấu trúc khi có, không có thì
   assert.deepEqual(first("/the/vi/tran-1-aaaaaaaa.png").image, ["https://example.test/the/vi/tran-1-aaaaaaaa.png"]);
   assert.equal("image" in first(null), false);
 });
+
+test("ảnh chụp trong dữ liệu có cấu trúc: kích cỡ, người giữ quyền và giấy phép", () => {
+  const image = { url: "https://x.supabase.co/a.webp", w: 1600, h: 900, alt: "Khán đài", credit: "Lan", licence: "" };
+  const of = (i: Parameters<typeof articleLd>[2]) => (articleLd(article, { name: "S", url: "https://s.example" }, i)["@graph"][0] as { image?: unknown[] }).image;
+  assert.deepEqual(of(image), [{ "@type": "ImageObject", url: image.url, width: 1600, height: 900, caption: "Khán đài", creditText: "Lan" }]);
+  assert.equal((of({ ...image, licence: "https://l.example" })![0] as { license: string }).license, "https://l.example");
+  assert.equal(of(null), undefined);
+});

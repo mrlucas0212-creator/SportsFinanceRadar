@@ -1,3 +1,4 @@
+import { chartRows, inlineText, parseBlock, plainBody, runsOf, splitBlocks } from "../rich.ts";
 import { checkArticle, type ArticleBody, type Lang, type Layer, type Rejection } from "../article-check.ts";
 
 /** Trang quản trị: hình dạng bản nháp, đổi qua lại với hàng trong CSDL, và bộ kiểm chặn đăng. Hàm thuần. */
@@ -16,7 +17,7 @@ export type Draft = {
   title: string;
   summary: string;
   answer_box: string;
-  /** Mỗi phần: lớp, tiêu đề, và thân bài; các đoạn cách nhau một dòng trống. */
+  /** Mỗi phần: lớp, tiêu đề, và thân bài; các đoạn cách nhau một dòng trống, định dạng theo `lib/rich.ts`. */
   sections: { layer: Layer; heading: string; text: string }[];
   /** Bảng dữ kiện: mọi con số trong bài phải có ở đây. */
   facts: { label: string; value: string }[];
@@ -53,13 +54,12 @@ export const emptyDraft = (): Draft => ({
 export const slugify = (s: string) =>
   s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "d").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
 
-const paragraphs = (text: string) => text.split(/\n\s*\n/).map((p) => p.replace(/\s*\n\s*/g, " ").trim()).filter(Boolean);
 const filled = <T extends Record<string, string>>(rows: T[]) => rows.filter((r) => Object.values(r).some((v) => v.trim()));
 
 export function bodyOf(d: Draft): ArticleBody {
   return {
     answer_box: d.answer_box.trim(),
-    sections: d.sections.filter((s) => s.heading.trim() || s.text.trim()).map((s) => ({ layer: s.layer, heading: s.heading.trim(), paragraphs: paragraphs(s.text) })),
+    sections: d.sections.filter((s) => s.heading.trim() || s.text.trim()).map((s) => ({ layer: s.layer, heading: s.heading.trim(), paragraphs: splitBlocks(s.text) })),
     key_numbers: filled(d.facts).map((f, i) => ({ label: f.label.trim(), value: f.value.trim(), fact_path: `facts.${i}` })),
     faq: filled(d.faq).map((f) => ({ q: f.q.trim(), a: f.a.trim() })),
     ...(d.focus.trim() && { focus: d.focus.trim() }),
@@ -98,7 +98,8 @@ export function fromRow(r: Row): Draft {
 }
 
 /** Toàn văn một bài, để so trùng với bài đang soạn. */
-export const fullText = (title: string, body: ArticleBody) =>
+export const fullText = (title: string, raw: ArticleBody) => textOf(title, plainBody(raw));
+const textOf = (title: string, body: ArticleBody) =>
   [title, body.answer_box, ...body.sections.flatMap((s) => [s.heading, ...s.paragraphs]), ...body.key_numbers.map((k) => k.label), ...body.faq.flatMap((f) => [f.q, f.a])].join("\n");
 
 export type Finding = { where: string; message: string };
@@ -157,12 +158,40 @@ export function groupFindings(list: Finding[]): Finding[] {
   return [...by].map(([message, where]) => ({ message, where: where.size > 3 ? `${[...where].slice(0, 3).join(", ")} và ${where.size - 3} chỗ khác` : [...where].join(", ") }));
 }
 
+/** Con số gắn vào dòng không còn trong bảng, biểu đồ không vẽ được, ảnh thiếu mô tả hay nguồn: chặn đăng, vì người đọc sẽ thấy chỗ trống. */
+function richErrors(raw: ArticleBody, lang: Lang): Finding[] {
+  const out: Finding[] = [], facts = raw.key_numbers;
+  const lost = (runs: ReturnType<typeof runsOf>, where: string) => {
+    for (const r of runs) if (r.fact && inlineText(`{{${r.fact}}}`, facts) === "") out.push({ where, message: `Con số gắn với "${r.fact}" không còn trong bảng dữ kiện, hoặc dòng đó chưa có giá trị.` });
+  };
+  lost(runsOf(raw.answer_box), "Hộp trả lời");
+  raw.sections.forEach((s, i) => s.paragraphs.forEach((p) => {
+    const where = `Phần ${i + 1}`, b = parseBlock(p);
+    lost(runsOf(p), where);
+    if (b.type === "broken") out.push({ where, message: "Có một hình hỏng. Bỏ hình đó rồi chèn lại." });
+    if (b.type !== "figure") return;
+    if (b.figure.kind === "chart") {
+      const drawn = chartRows(b.figure.facts, facts, lang);
+      if ("problem" in drawn) out.push({ where, message: drawn.problem });
+      if (b.figure.title.length < 10) out.push({ where, message: "Biểu đồ cần tiêu đề nói điều nó cho thấy, ít nhất 10 ký tự." });
+    }
+    if (b.figure.kind === "image") {
+      if (b.figure.alt.length < 10) out.push({ where, message: "Ảnh cần mô tả nội dung, ít nhất 10 ký tự." });
+      if (b.figure.credit === "") out.push({ where, message: "Ảnh cần ghi người chụp hoặc nơi giữ quyền." });
+      if (b.figure.rights !== "own" && b.figure.source === "") out.push({ where, message: "Ảnh không phải của mình cần đường dẫn tới nơi ghi giấy phép." });
+    }
+  }));
+  return out;
+}
+
 /** Bộ kiểm chặn đăng: luật của `checkArticle` cộng các trường bắt buộc. `names`: tên đội, giải, thuật ngữ được phép; `published`: toàn văn bài đã đăng cùng ngôn ngữ. */
 export function checkDraft(d: Draft, names: string[], published: string[]): Report {
   const errors: Finding[] = [];
   const warnings: Finding[] = [];
   const need = (ok: boolean, where: string, message: string) => { if (!ok) errors.push({ where, message }); };
-  const body = bodyOf(d);
+  // Bộ kiểm đọc đúng chữ người đọc sẽ thấy: ký hiệu định dạng đã bỏ, con số đã gắn đã thay bằng số trong bảng.
+  const raw = bodyOf(d), body = plainBody(raw);
+  for (const e of richErrors(raw, d.lang)) errors.push(e);
   need(d.title.trim().length >= 10, "Tiêu đề", "Tiêu đề cần ít nhất 10 ký tự.");
   need(!/[:–—-]\s*$/.test(d.title), "Tiêu đề", "Tiêu đề còn dở dang: viết nốt điều bài muốn nói sau dấu cuối.");
   need(/^[a-z0-9]+(-[a-z0-9]+)*$/.test(d.slug.trim()), "Đường dẫn", "Đường dẫn chỉ gồm chữ thường không dấu, số và gạch nối.");
