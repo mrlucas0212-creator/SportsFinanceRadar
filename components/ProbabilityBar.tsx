@@ -3,7 +3,7 @@ import { matchText } from "@/lib/match-text";
 import { percents, type Shares } from "@/lib/match-view";
 
 const TONES = {
-  model: ["bg-neutral-900", "bg-neutral-300", "bg-red-700"],
+  model: ["bg-accent", "bg-neutral-400", "bg-neutral-900"],
   mystic: ["bg-amber-700", "bg-amber-200", "bg-amber-950"],
 } as const;
 
@@ -22,7 +22,7 @@ export function ProbabilityBar({ p, names, locale, tone = "model" }: { p: Shares
           </span>
         ))}
       </div>
-      <div className="mt-1 flex h-3 gap-0.5 overflow-hidden rounded" aria-hidden>
+      <div className="grow mt-1 flex h-3 gap-0.5 overflow-hidden rounded" aria-hidden>
         {shares.map((share, i) => (
           <span key={i} className={TONES[tone][i]} style={{ width: `${share}%` }} />
         ))}

@@ -1,40 +1,58 @@
 "use client";
 
-import Link from "@/components/Link";
 import { usePathname } from "next/navigation";
+import { useRef } from "react";
+import Link from "@/components/Link";
+import { Icon, navMark } from "@/components/NavIcon";
+import type { Locale } from "@/lib/i18n";
+import { isCurrent, NAV_TEXT, type NavEntry, type SiteNav } from "@/lib/nav";
 
-export type NavItem = { href: string; label: string; icon: "home" | "news" | "search" | "index" | "finance" | "score"; /** Tiền tố đường dẫn được coi là đang ở mục này. */ match?: string[] };
-
-const ICONS: Record<NavItem["icon"], string> = {
-  home: "M4 11.5 12 4l8 7.5V20h-5.5v-5h-5v5H4z",
-  news: "M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7.5 9h6M7.5 12.5h6M7.5 16h4",
-  search: "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zm5 11.5L20 20",
-  index: "M4 19h16M7 16v-5m5 5V6m5 10v-8",
-  finance: "M4 17l5-6 4 3 7-9M15 5h5v5",
-  score: "M5 4h14v16H5zM9 9h6M9 13h6M9 17h3",
-};
-
-/** Thanh điều hướng đáy, chỉ hiện trên màn hình hẹp. Mục đang xem được đánh dấu bằng `aria-current`. */
-export function BottomNav({ items, label }: { items: NavItem[]; label: string }) {
+/** Điện thoại: thanh đáy gồm các mục chính và nút "Thêm" mở tấm chứa mọi giải và nhóm Khám phá. Dùng thẻ dialog của trình duyệt nên phím Esc và tiêu điểm tự đúng. */
+export function BottomNav({ nav, locale }: { nav: SiteNav; locale: Locale }) {
   const path = usePathname();
-  const active = (item: NavItem) => (item.match ? item.match.some((m) => path.startsWith(m)) : path === item.href);
+  const text = NAV_TEXT[locale];
+  const sheet = useRef<HTMLDialogElement>(null);
+  const close = () => sheet.current?.close();
+  const groups: [string, NavEntry[]][] = [[text.leagues, [...nav.leagues, ...nav.others]], [text.explore, nav.explore]];
+  const inSheet = groups.some(([, items]) => items.some((e) => isCurrent(e, path)));
+  const tab = (on: boolean) => `flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${on ? "text-accent" : "text-neutral-600"}`;
   return (
-    <nav aria-label={label} className="bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-neutral-200 bg-white/95 backdrop-blur md:hidden">
-      <ul className="mx-auto grid max-w-lg grid-cols-5">
-        {items.map((item) => {
-          const on = active(item);
-          return (
-            <li key={item.href}>
-              <Link href={item.href} aria-current={on ? "page" : undefined} className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${on ? "text-accent" : "text-neutral-600"}`}>
-                <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={on ? 2.2 : 1.7} strokeLinecap="round" strokeLinejoin="round">
-                  <path d={ICONS[item.icon]} />
-                </svg>
-                {item.label}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+    <>
+      <nav aria-label={text.label} className="bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-neutral-200 bg-white/95 backdrop-blur md:hidden">
+        <ul className="mx-auto grid max-w-lg auto-cols-fr grid-flow-col">
+          {nav.main.map((e) => {
+            const on = isCurrent(e, path);
+            return <li key={e.href}><Link href={e.href} aria-current={on ? "page" : undefined} className={tab(on)}>{navMark(e)}{e.label}</Link></li>;
+          })}
+          <li><button type="button" aria-haspopup="dialog" onClick={() => sheet.current?.showModal()} className={tab(inSheet)}><Icon name="more" size={22} />{text.more}</button></li>
+        </ul>
+      </nav>
+      <dialog ref={sheet} aria-label={text.more} onClick={(e) => { if (e.target === e.currentTarget) close(); }}
+        className="nav-sheet fixed inset-x-0 top-auto bottom-0 m-0 max-h-[85dvh] w-full max-w-none overflow-y-auto rounded-t-2xl border-t border-neutral-300 bg-white text-neutral-900 md:hidden">
+        <div className="px-4 pt-2 pb-6">
+          <div className="sticky top-0 -mx-4 flex items-center justify-between bg-white px-4 py-1">
+            <p className="font-display text-lg font-semibold">{text.more}</p>
+            <button type="button" onClick={close} className="min-h-11 px-2 font-semibold text-accent">{text.close}</button>
+          </div>
+          {groups.map(([title, items]) => items.length > 0 && (
+            <div key={title} className="mt-3">
+              <h2 className="mb-1 font-sans text-[13px] font-semibold text-neutral-600">{title}</h2>
+              <ul className="grid grid-cols-2 gap-2">
+                {items.map((e) => {
+                  const on = isCurrent(e, path);
+                  return (
+                    <li key={e.href}>
+                      <Link href={e.href} onClick={close} aria-current={on ? "page" : undefined} className={`flex min-h-12 items-center gap-2.5 rounded-xl border px-3 text-sm leading-tight font-semibold ${on ? "border-accent text-accent" : "border-neutral-200 bg-neutral-50"}`}>
+                        {navMark(e)}{e.label}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </dialog>
+    </>
   );
 }

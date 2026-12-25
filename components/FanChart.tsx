@@ -70,7 +70,7 @@ export function FanChartTool({ locale, lastYear }: { locale: Locale; lastYear: n
           type="button"
           onClick={submit}
           disabled={!date.day || !date.month || !date.year}
-          className="h-12 rounded bg-neutral-900 px-6 font-semibold text-white hover:bg-red-700 disabled:bg-neutral-200 disabled:text-neutral-600"
+          className="h-12 rounded bg-neutral-900 px-6 font-semibold text-white hover:bg-accent disabled:bg-neutral-200 disabled:text-neutral-600"
         >
           {text.submit}
         </button>

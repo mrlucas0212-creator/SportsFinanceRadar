@@ -19,7 +19,7 @@ export function PostList({ posts }: { posts: PostSummary[] }) {
               className="mb-3 aspect-video w-full object-cover"
             />
           )}
-          <Link href={`/vi/chuyen-muc/${p.category.slug}`} className="text-sm font-semibold text-red-700 hover:underline">
+          <Link href={`/vi/chuyen-muc/${p.category.slug}`} className="text-sm font-semibold text-accent hover:underline">
             {p.category.name}
           </Link>
           <h2 className="mt-1 text-xl leading-snug font-bold">
