@@ -97,3 +97,9 @@ export const internalOnly = (licenceNote: string | null): boolean => /phi thươ
 
 /** Nhãn trạng thái của một mục kho trong CMS. */
 export const KB_STATUS = { draft: "Nháp", reviewed: "Đã duyệt", published: "Đang công khai", deprecated: "Lỗi thời" } as const;
+
+/** Mục điều lệ xếp hạng của một giải trong các mục đã đăng: loại "rule", có thẻ "điều lệ" và thẻ là tên tiếng Việt của giải. */
+export function rulesEntry<T extends Pick<KbEntry, "kind" | "tags">>(entries: readonly T[], leagueNameVi: string): T | null {
+  const want = foldTag(leagueNameVi), rules = foldTag("điều lệ");
+  return entries.find((e) => e.kind === "rule" && e.tags.some((t) => foldTag(t) === rules) && e.tags.some((t) => foldTag(t) === want)) ?? null;
+}

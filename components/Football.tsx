@@ -7,6 +7,8 @@ import { SEARCH_TEXT } from "@/lib/search";
 import { calendarLinkText, calendarPath, teamCalendar } from "@/lib/calendar";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getKnowledge } from "@/lib/kb";
+import { kbPath, rulesEntry } from "@/lib/kb-view";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { methodPath, methodText } from "@/lib/method-text";
@@ -71,6 +73,8 @@ export async function LeagueView({ locale, leagueKey }: { locale: Locale; league
   const now = new Date().getTime();
   const open = upcoming.filter((m) => m.status === "scheduled" && Date.parse(m.kickoff_at) > now);
   const [forecast, { stakes }, scorers] = await Promise.all([getSeasonForecast(league.season_id), getMatchStakes(open.map((m) => m.id)), getScorers(league.season_id)]);
+  // Mục điều lệ đã đăng của giải này, nếu có ở ngôn ngữ đang xem: người đọc bấm sang để đọc đủ suất châu Âu, xuống hạng, play-off.
+  const rules = rulesEntry(await getKnowledge(locale), leagueInfo(leagueKey).name.vi);
   const topScorer = rankScorers(scorers, goalsByTeam(league.matches), 1)[0];
   const facts = leagueFacts({ teams: league.teams, matches: league.matches, tiebreakers: league.tiebreakers, zones: league.zones, title: (forecast?.teams ?? []).map((t) => ({ team_id: t.team_id, p: t.title })), scorer: topScorer ?? null });
   const story = facts ? leagueStory(locale, facts) : [];
@@ -109,7 +113,7 @@ export async function LeagueView({ locale, leagueKey }: { locale: Locale; league
           <Table rows={venueStandings(league.teams, league.matches, "home")} league={league} locale={locale} />
           <Table rows={venueStandings(league.teams, league.matches, "away")} league={league} locale={locale} />
         </Tabs>
-        <p className="mt-3 text-sm text-neutral-600">{text.tableNote((league.tiebreakers ?? DEFAULT_ORDER).map((t) => text.tiebreakers[t]).join(locale === "vi" ? ", rồi " : ", then "))} {text.views.venueNote}</p>
+        <p className="mt-3 text-sm text-neutral-600">{text.tableNote((league.tiebreakers ?? DEFAULT_ORDER).map((t) => text.tiebreakers[t]).join(locale === "vi" ? ", rồi " : ", then "))} {text.views.venueNote}{rules && <> <Link href={kbPath(locale, rules.slug)} className="font-semibold underline">{text.rulesLink}</Link></>}</p>
       </section>
       <WhatIfSection league={league} now={now} locale={locale} />
       <Strength league={league} locale={locale} />
