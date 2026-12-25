@@ -23,6 +23,9 @@ test("mục đọc thêm: mỗi chủ đề một mục, điều riêng của tr
   assert.ok(picks.size > 1);
   assert.deepEqual(readingFor([{ slug: "e", kind: "method" as const, tags: ["home advantage"] }], ["sân nhà"], [], "en", 1).map((e) => e.slug), ["e"]);
   assert.deepEqual(readingFor(list, [], [], "vi", 1), []);
+  const neutral = [{ slug: "tl", kind: "method" as const, tags: ["sân nhà", "sân trung lập"] }, { slug: "nha2", kind: "method" as const, tags: ["sân nhà"] }];
+  for (let seed = 0; seed < 20; seed++) assert.deepEqual(readingFor(neutral, ["sân nhà"], [], "vi", seed, 3, ["sân trung lập"]).map((e) => e.slug), ["nha2"]);
+  assert.deepEqual(readingFor([{ slug: "n", kind: "method" as const, tags: ["home advantage", "neutral venue"] }], ["sân nhà"], [], "en", 1, 3, ["sân trung lập"]), []);
 });
 
 test("nhắc khi mục còn nháp hoặc độ tin thấp", () => {

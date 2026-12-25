@@ -113,11 +113,13 @@ export const KB_STATUS = { draft: "Nháp", reviewed: "Đã duyệt", published: 
  * Các mục đáng đọc thêm cho một trang. Mỗi chủ đề (thẻ tiếng Việt) góp nhiều nhất một mục, để ba mục nói ba chuyện khác nhau:
  * `specific` là điều riêng của trang, giữ đúng thứ tự; `general` là nền chung, được xoay theo `seed` (ví dụ số của trận).
  * Trong một chủ đề, mục được chọn cũng xoay theo `seed`, nên các trang khác nhau dẫn tới các mục khác nhau. Mục điều lệ không tính.
+ * `avoid`: thẻ của các mục không hợp với trang này (ví dụ "sân trung lập" ở một trận giải vô địch).
  */
-export function readingFor<T extends Pick<KbEntry, "slug" | "kind" | "tags">>(entries: readonly T[], specific: readonly string[], general: readonly string[], locale: "vi" | "en", seed: number, limit = 3): T[] {
+export function readingFor<T extends Pick<KbEntry, "slug" | "kind" | "tags">>(entries: readonly T[], specific: readonly string[], general: readonly string[], locale: "vi" | "en", seed: number, limit = 3, avoid: readonly string[] = []): T[] {
+  const skip = avoid.map((t) => foldTag(topicIn(t, locale)));
   const spin = (text: string) => ([...text].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, seed >>> 0) * 2654435761) >>> 0;
   const topics = [...new Set([...specific, ...general.toSorted((a, b) => spin(a) - spin(b))])];
-  const pool = entries.filter((e) => e.kind !== "rule").toSorted((a, b) => spin(a.slug) - spin(b.slug));
+  const pool = entries.filter((e) => e.kind !== "rule" && !e.tags.some((t) => skip.includes(foldTag(t)))).toSorted((a, b) => spin(a.slug) - spin(b.slug));
   const out: T[] = [];
   for (const topic of topics) {
     const tag = foldTag(topicIn(topic, locale));
@@ -132,7 +134,7 @@ export function readingFor<T extends Pick<KbEntry, "slug" | "kind" | "tags">>(en
 export const TOPIC_EN: Record<string, string> = {
   "sân nhà": "home advantage", "ngày nghỉ": "rest days", "lịch thi đấu": "fixtures", "may rủi": "luck", "Radar AI": "Radar AI", "phòng ngự": "defence", "tấn công": "attack",
   "phong độ": "form", "hoà": "draws", "hiệu chuẩn": "calibration", "Brier": "Brier", "giới hạn": "limits", "dữ liệu": "data", "lãi suất": "interest rates", "lạm phát": "inflation",
-  "tỉ giá": "exchange rates", "ECB": "ECB", "Fed": "Fed", "SOFR": "SOFR", "điều lệ": "rules", "xếp hạng": "standings",
+  "tỉ giá": "exchange rates", "ECB": "ECB", "Fed": "Fed", "SOFR": "SOFR", "điều lệ": "rules", "xếp hạng": "standings", "sân trung lập": "neutral venue",
 };
 /** Chủ đề (thẻ tiếng Việt) ở ngôn ngữ của mục kho cần tìm. Thẻ chưa có bản dịch thì giữ nguyên. */
 export const topicIn = (topic: string, locale: string): string => (locale === "en" ? TOPIC_EN[topic] ?? topic : topic);
