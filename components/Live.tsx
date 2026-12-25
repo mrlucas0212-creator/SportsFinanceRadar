@@ -55,7 +55,7 @@ export function useLive({ id, iso, confirmed, done }: LiveOf): LiveView | null {
   return liveView(useSyncExternalStore(subscribe, () => (done ? undefined : latest.get(id)), () => undefined));
 }
 
-export const LiveDot = () => <span aria-hidden="true" className="mr-1 inline-block size-2 rounded-full bg-red-600 align-middle motion-safe:animate-pulse" />;
+export const LiveDot = () => <span aria-hidden="true" className="pulse-dot inline-block size-2 shrink-0 rounded-full bg-accent align-middle" />;
 
 /** Ô tỉ số: bản dựng sẵn là `children`, đổi sang tỉ số đang đá khi có. */
 export function LiveScore({ children, ...match }: LiveOf & { children: ReactNode }) {
@@ -64,10 +64,10 @@ export function LiveScore({ children, ...match }: LiveOf & { children: ReactNode
 }
 
 /** Dòng trạng thái: `children` khi chưa có gì mới. */
-export function LiveStatus({ locale, children, ...match }: LiveOf & { locale: Locale; children: ReactNode }) {
+export function LiveStatus({ locale, tail = " · ", children, ...match }: LiveOf & { locale: Locale; tail?: string; children: ReactNode }) {
   const live = useLive(match);
   if (!live) return <>{children}</>;
-  return <span className="font-semibold text-neutral-900">{live.kind !== "done" && <LiveDot />}{LIVE_TEXT[locale][live.kind]} · </span>;
+  return <span className="font-semibold text-neutral-900">{live.kind !== "done" && <><LiveDot />{" "}</>}{LIVE_TEXT[locale][live.kind]}{tail}</span>;
 }
 
 /** Đọc cho người dùng trình đọc màn hình khi tỉ số đổi. Chỉ đặt ở trang trận, nơi có đúng một trận đang theo dõi. */

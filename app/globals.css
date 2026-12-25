@@ -5,8 +5,13 @@
   --font-display: var(--display), var(--font-be-vietnam), system-ui, sans-serif;
 }
 
-/* Thang màu của trang trỏ vào biến, để mọi thành phần đổi theo chế độ sáng/tối mà không sửa từng nơi. */
-@theme {
+/*
+ * Thang màu của trang trỏ vào biến, để mọi thành phần đổi theo chế độ sáng/tối mà không sửa từng nơi.
+ * Ba lớp nền: `page` (nền trang) tối nhất, `white` (thẻ) nổi lên trên, `neutral-50/100` (hàng tiêu đề, ô đang trỏ) nổi thêm một bậc.
+ * Mỗi màu một nghĩa: accent = Radar AI và lựa chọn đang bật; data = số liệu; mystic = huyền học.
+ */
+@theme inline {
+  --color-page: var(--c-page);
   --color-white: var(--c-surface);
   --color-neutral-50: var(--c-50);
   --color-neutral-100: var(--c-100);
@@ -24,45 +29,57 @@
   --color-amber-700: var(--c-note-strong);
   --color-amber-950: var(--c-note-ink);
   --color-accent: var(--c-accent);
+  --color-data: var(--c-data);
   --color-mystic: var(--c-mystic);
+  --shadow-card: var(--card-shadow);
 }
 
-/* Chế độ sáng "Bản tin số". */
-:root {
-  color-scheme: light;
-  --display: var(--font-newsreader);
-  --c-surface: #ffffff; --c-50: #f6f7f9; --c-100: #eef1f5; --c-200: #dfe4ea; --c-300: #c5cdd8; --c-400: #8a97a8;
-  --c-500: #5e6e84; --c-600: #4a5a70; --c-700: #33445a; --c-ink: #0f1b2d;
-  --c-accent: #2348c9; --c-mystic: #a8480a; --c-alert: #b42318; --c-up: #0b6e4f;
-  --c-note: #fef3c7; --c-note-line: #fde68a; --c-note-strong: #b45309; --c-note-ink: #451a03;
-}
-
-/* Chế độ tối "Sân đêm". Hai khối giống nhau: một theo lựa chọn của người đọc, một theo cài đặt của máy khi chưa chọn. */
-:root[data-theme="dark"] {
+/* Chế độ tối "Sân đêm" là mặc định. `.on-dark`: vùng luôn tối ở cả hai chế độ (thanh trên, trận tâm điểm). */
+:root, .on-dark {
   color-scheme: dark;
-  --display: var(--font-space-grotesk);
-  --c-surface: #0a0e13; --c-50: #121821; --c-100: #18202b; --c-200: #263140; --c-300: #334155; --c-400: #5b6b80;
-  --c-500: #7c8da3; --c-600: #9fb0c3; --c-700: #c5d0dc; --c-ink: #eef2f6;
-  --c-accent: #c5f244; --c-mystic: #b9a2ff; --c-alert: #ff8a8a; --c-up: #5ee0a0;
+  --c-page: #05080c; --c-surface: #131c28; --c-50: #182230; --c-100: #1b2736; --c-200: #2c3b50; --c-300: #3a4c64; --c-400: #62748b;
+  --c-500: #8496ac; --c-600: #a3b3c6; --c-700: #c9d4e0; --c-ink: #f3f7fb;
+  --c-accent: #c5f244; --c-data: #4cc9ff; --c-mystic: #b9a2ff; --c-alert: #ff8a8a; --c-up: #5ee0a0;
   --c-note: #3a2e0b; --c-note-line: #4a3a10; --c-note-strong: #f5c451; --c-note-ink: #ffe9b0;
+  --card-shadow: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 10px 28px rgb(0 0 0 / 0.45);
+  --glow: 0 0 0 1px rgb(197 242 68 / 0.55), 0 0 26px rgb(197 242 68 / 0.28);
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --display: var(--font-space-grotesk);
-    --c-surface: #0a0e13; --c-50: #121821; --c-100: #18202b; --c-200: #263140; --c-300: #334155; --c-400: #5b6b80;
-    --c-500: #7c8da3; --c-600: #9fb0c3; --c-700: #c5d0dc; --c-ink: #eef2f6;
-    --c-accent: #c5f244; --c-mystic: #b9a2ff; --c-alert: #ff8a8a; --c-up: #5ee0a0;
-    --c-note: #3a2e0b; --c-note-line: #4a3a10; --c-note-strong: #f5c451; --c-note-ink: #ffe9b0;
-  }
+.on-dark { color: var(--c-ink); }
+:root { --display: var(--font-space-grotesk); --bar: 3.5rem; scroll-padding-top: calc(var(--bar) + 0.5rem); }
+@media (min-width: 48rem) { :root { --bar: 4rem; } }
+
+/* Chế độ sáng "Bản tin số": chỉ khi người đọc chọn. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --c-page: #e6ebf2; --c-surface: #ffffff; --c-50: #f3f6fa; --c-100: #eaeff5; --c-200: #bcc7d5; --c-300: #a7b4c5; --c-400: #94a2b5;
+  --c-500: #55657b; --c-600: #4a5a70; --c-700: #33445a; --c-ink: #0f1b2d;
+  --c-accent: #2348c9; --c-data: #035f8f; --c-mystic: #8a3b06; --c-alert: #b42318; --c-up: #0b6e4f;
+  --c-note: #fef3c7; --c-note-line: #f2d675; --c-note-strong: #92400e; --c-note-ink: #451a03;
+  --card-shadow: 0 1px 2px rgb(15 27 45 / 0.1), 0 8px 20px rgb(15 27 45 / 0.07);
+  --glow: 0 0 0 1px #2348c9, 0 8px 22px rgb(35 72 201 / 0.22);
 }
 
-/* Huy hiệu đội: quầng sáng neon theo màu nhấn, rõ hơn ở chế độ tối và khi trỏ vào hàng. */
-.crest { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--c-accent) 55%, transparent)); transition: filter 0.2s ease, transform 0.2s ease; }
-:root[data-theme="dark"] .crest { filter: drop-shadow(0 0 2px color-mix(in srgb, var(--c-accent) 90%, transparent)) drop-shadow(0 0 7px color-mix(in srgb, var(--c-accent) 55%, transparent)); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .crest { filter: drop-shadow(0 0 2px color-mix(in srgb, var(--c-accent) 90%, transparent)) drop-shadow(0 0 7px color-mix(in srgb, var(--c-accent) 55%, transparent)); } }
-a:hover > .crest { filter: drop-shadow(0 0 3px var(--c-accent)) drop-shadow(0 0 10px var(--c-accent)); transform: scale(1.12); }
-@media (prefers-reduced-motion: reduce) { .crest { transition: none; } a:hover > .crest { transform: none; } }
+/* Huy hiệu đội: chỉ một viền mảnh để huy hiệu tối màu không chìm vào nền tối. Phát sáng dành cho thẻ đang trỏ và Radar AI, không rải lên mọi huy hiệu. */
+.crest { filter: drop-shadow(0 0 0.75px rgb(255 255 255 / 0.75)); transition: transform 0.2s ease; }
+:root[data-theme="light"] .crest { filter: drop-shadow(0 0 0.75px rgb(15 27 45 / 0.45)); }
+/* Quầng sáng trắng mờ sau huy hiệu lớn: huy hiệu xanh đen (Tottenham) hay đen (Juventus) vẫn rõ trên nền tối. */
+.halo { position: relative; isolation: isolate; }
+.halo::before { content: ""; position: absolute; inset: -30%; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.14) 55%, transparent); }
+.on-dark .crest { filter: drop-shadow(0 0 0.75px rgb(255 255 255 / 0.75)) !important; }
+@media (prefers-reduced-motion: no-preference) {
+  a:hover > .crest, a:hover > span > .crest { transform: scale(1.1); }
+  /* Thanh xác suất chạy một lần khi hiện ra; thẻ bấm được nhấc nhẹ khi trỏ. */
+  .grow { animation: grow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); transform-origin: left; }
+  @keyframes grow { from { transform: scaleX(0); } }
+  .lift { transition: transform 0.18s ease, box-shadow 0.18s ease; }
+  .lift:hover { transform: translateY(-2px); }
+  .pulse-dot { animation: pulse-dot 1.6s ease-in-out infinite; }
+  @keyframes pulse-dot { 50% { opacity: 0.35; } }
+  .nav-sheet[open] { animation: rise 0.22s ease-out; }
+  @keyframes rise { from { transform: translateY(2rem); opacity: 0; } }
+}
+.lift:hover, .lift:focus-within { box-shadow: var(--glow); }
+.nav-sheet::backdrop { background: rgb(0 0 0 / 0.6); }
 
 @layer base {
   h1, h2 { font-family: var(--font-display); letter-spacing: -0.01em; }
@@ -74,19 +91,20 @@ a:hover > .crest { filter: drop-shadow(0 0 3px var(--c-accent)) drop-shadow(0 0 
 /* Biểu trưng giải: nền sáng bo góc để ảnh màu tối không chìm vào nền tối. */
 .crest-plate { background: #fff; border-radius: 6px; padding: 2px; }
 
-/* Khung điện thoại: dải giải đấu cuộn ngang không hiện thanh cuộn; thanh đáy chừa vùng an toàn của máy. */
+/* Điện thoại: dải giải đấu cuộn ngang không hiện thanh cuộn; thanh đáy chừa vùng an toàn của máy. */
 .league-strip { scrollbar-width: none; }
 .league-strip::-webkit-scrollbar { display: none; }
 .bottom-nav { padding-bottom: env(safe-area-inset-bottom); }
 
 /* Trang quản trị: bỏ điều hướng, chân trang và thanh đáy của người đọc; chỉ giữ logo và nút sáng tối. */
-body:has(.admin-root) > :is(footer, .bottom-nav),
-body:has(.admin-root) > header .league-strip,
+body:has(.admin-root) :is(.site-footer, .bottom-nav, .side-nav),
+body:has(.admin-root) > header form,
 body:has(.admin-root) > header nav a { display: none; }
+body:has(.admin-root) > .frame { display: block; max-width: none; }
 body:has(.admin-root) > header { position: static; }
 body:has(.admin-root) > header > div { padding-block: 0.375rem; }
 body:has(.admin-root) > header > div { max-width: 82rem; }
-body:has(.admin-root) > main { max-width: 82rem; padding-block: 1rem; }
+body:has(.admin-root) main { max-width: 82rem; padding-block: 1rem; }
 /* Mục gập có mũi tên; chữ trong ô nhập không đậm theo nhãn. */
 .admin-root summary::before { content: "▸"; margin-right: 0.5rem; transition: rotate 0.15s; }
 .admin-root details[open] > summary::before { rotate: 90deg; }

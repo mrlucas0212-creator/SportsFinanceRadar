@@ -6,6 +6,7 @@ import { jsonLd } from "@/lib/text";
 import { SEARCH_TEXT } from "@/lib/search";
 import { calendarLinkText, calendarPath, teamCalendar } from "@/lib/calendar";
 import type { Metadata } from "next";
+import { PageJump } from "@/components/PageJump";
 import Link from "@/components/Link";
 import { getKnowledge } from "@/lib/kb";
 import { kbPath, rulesEntry } from "@/lib/kb-view";
@@ -42,6 +43,11 @@ import { luckLine } from "@/lib/match-context";
 import { luckTable } from "@/lib/scoreboard-view";
 
 const SHOWN = 10;
+/** Menu ngữ cảnh của trang giải và trang đội. */
+const JUMP = {
+  vi: { label: "Các phần của trang", matches: "Lịch đấu", forecast: "Dự báo", whatIf: "Giả sử", numbers: "Phong độ", squad: "Cầu thủ" },
+  en: { label: "On this page", matches: "Fixtures", forecast: "Forecast", whatIf: "What if", numbers: "Form", squad: "Squad" },
+} as const;
 const RESULT_STYLE: Record<Result, string> = { win: "bg-green-700 text-white", draw: "bg-neutral-200 text-neutral-900", loss: "bg-red-700 text-white" };
 
 const nameOf = (league: Pick<League, "key">, locale: Locale) => leagueInfo(league.key).name[locale];
@@ -60,6 +66,7 @@ export async function leagueMetadata(locale: Locale, key: LeagueKey): Promise<Me
 }
 
 export async function LeagueView({ locale, leagueKey }: { locale: Locale; leagueKey: LeagueKey }) {
+  const jump = JUMP[locale];
   const text = footballText(locale);
   const league = await getLeague(leagueKey);
   if (!league) {
@@ -97,7 +104,10 @@ export async function LeagueView({ locale, leagueKey }: { locale: Locale; league
           <p className="mt-2 text-sm text-neutral-600">{leagueStoryLabels(locale).note}</p>
         </section>
       )}
-      <div className="mt-10 grid gap-12 lg:grid-cols-2">
+      <PageJump label={jump.label} items={[
+        [true, "lich-dau", jump.matches], [Boolean(forecast), "ca-mua", jump.forecast], [true, "bang", text.table], [nextRound(league.matches, now).length > 0, "gia-su", jump.whatIf],
+      ]} />
+      <div id="lich-dau" className="mt-8 grid scroll-mt-14 gap-12 lg:grid-cols-2">
         <Matches title={text.upcoming} matches={upcoming.slice(0, SHOWN)} league={league} locale={locale} />
         <Matches title={text.results} matches={results.slice(0, SHOWN)} league={league} locale={locale} />
       </div>
@@ -106,7 +116,7 @@ export async function LeagueView({ locale, leagueKey }: { locale: Locale; league
       <SeasonOutlook league={league} locale={locale} />
       <Scorers league={league} locale={locale} />
       <section aria-labelledby="bang" className="mt-12">
-        <h2 id="bang" className="text-xl font-bold">
+        <h2 id="bang" className="scroll-mt-16 text-xl font-bold">
           {text.table}
         </h2>
         <Tabs label={text.views.label} labels={[text.views.all, text.views.home, text.views.away]}>
@@ -323,6 +333,7 @@ export async function TeamView({ locale, slug }: { locale: Locale; slug: string 
     name: team.name, path: teamPath(locale, team.slug), crest: team.crest, venue: team.venue?.name,
     league: { name: nameOf(league, locale), path: leaguePath(locale, league.key) }, home: { name: SEARCH_TEXT[locale].nav.home, path: `/${locale}` },
   });
+  const jump = JUMP[locale];
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
@@ -354,14 +365,17 @@ export async function TeamView({ locale, slug }: { locale: Locale; slug: string 
           <p className="mt-2 text-sm text-neutral-600">{teamStoryLabels(locale).note}</p>
         </section>
       )}
+      <PageJump label={jump.label} items={[[true, "lich-dau", jump.matches], [true, "phong-do", jump.numbers], [squad.length > 0, "doi-hinh", jump.squad]]} />
       <TeamProfile league={league} teamId={team.id} locale={locale} />
       <ArticlesAbout locale={locale} about={{ team_id: team.id }} name={team.name} />
-      <div className="mt-10 grid gap-12 lg:grid-cols-2">
+      <div id="lich-dau" className="mt-10 grid scroll-mt-14 gap-12 lg:grid-cols-2">
         <Matches title={text.upcoming} matches={upcoming.slice(0, 5)} league={league} locale={locale} teamId={team.id} />
         <Matches title={text.results} matches={results.slice(0, 5)} league={league} locale={locale} teamId={team.id} />
       </div>
-      <RankSection league={league} teamId={team.id} locale={locale} />
-      <Strength league={league} locale={locale} teamId={team.id} />
+      <div id="phong-do" className="scroll-mt-4">
+        <RankSection league={league} teamId={team.id} locale={locale} />
+        <Strength league={league} locale={locale} teamId={team.id} />
+      </div>
       <TeamIndex league={league} teamId={team.id} locale={locale} />
       <Scorers league={league} locale={locale} teamId={team.id} />
       {squad.length > 0 && <Squad squad={squad} locale={locale} />}
@@ -542,7 +556,7 @@ function Squad({ squad, locale }: { squad: SquadPlayer[]; locale: Locale }) {
     .filter((g) => g.players.length > 0);
   return (
     <section aria-labelledby="doi-hinh" className="mt-12">
-      <h2 id="doi-hinh" className="text-xl font-bold">
+      <h2 id="doi-hinh" className="scroll-mt-16 text-xl font-bold">
         {text.squad}
       </h2>
       {ages && (
@@ -604,7 +618,7 @@ async function SeasonOddsTable({ forecast, league, locale }: { forecast: SeasonF
   const backfilled = races.map((r) => r.race?.backfilled_until).find(Boolean);
   return (
     <section aria-labelledby="ca-mua" className="mt-12">
-      <h2 id="ca-mua" className="text-xl font-bold">
+      <h2 id="ca-mua" className="scroll-mt-16 text-xl font-bold">
         {text.title}
       </h2>
       <p className="mt-2 max-w-3xl text-sm text-neutral-600">{text.intro(number(forecast.iterations))}</p>

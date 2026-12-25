@@ -40,7 +40,7 @@ export async function MethodPage({ locale }: { locale: Locale }) {
       <p className="mt-3 text-lg">{text.lead}</p>
       <nav aria-label={text.title} className="mt-6 flex flex-wrap gap-x-4 gap-y-1 text-sm">
         {text.sections.map((s) => (
-          <a key={s.id} href={`#${s.id}`} className="py-1 underline hover:text-red-700">
+          <a key={s.id} href={`#${s.id}`} className="py-1 underline hover:text-accent">
             {s.title}
           </a>
         ))}

@@ -5,15 +5,19 @@ import { useState, useSyncExternalStore } from "react";
 import { crest } from "@/components/Crest";
 import { LiveDot, useLive } from "@/components/Live";
 import type { Locale } from "@/lib/i18n";
+import { useFavourite } from "@/components/Favourite";
+import { useNow } from "@/components/useNow";
+import { boardFor, dayIn, dayStrip, HOME_TEXT, PLAYING, trimBoard, type BoardGroup, type BoardMatch } from "@/lib/home-text";
 import { LIVE_TEXT } from "@/lib/live";
-import { boardFor, dayIn, dayStrip, HOME_TEXT, type BoardGroup, type BoardMatch } from "@/lib/home-text";
 
 const HOME_ZONE = "Asia/Ho_Chi_Minh";
 const never = () => () => {};
 type Filter = "all" | "next" | "done";
+/** Ngày cuối tuần có hơn ba mươi trận: hiện chừng này trước, phần còn lại mở bằng một nút. */
+const FIRST = 9;
 
 /** Một trận trên lịch: huy hiệu, tỉ số (tự cập nhật khi đang đá), xác suất đã khoá. */
-function Row({ m, locale, time }: { m: BoardMatch; locale: Locale; time: string }) {
+function Row({ m, locale, time, clockNow }: { m: BoardMatch; locale: Locale; time: string; clockNow: number | null }) {
   const text = HOME_TEXT[locale];
   const live = useLive({ id: m.id, iso: m.iso, confirmed: m.confirmed, done: m.done });
   const score = live?.score ?? m.score;
@@ -25,23 +29,27 @@ function Row({ m, locale, time }: { m: BoardMatch; locale: Locale; time: string 
     </span>
   );
   const pct = m.p?.map((x) => Math.round(x * 100)) as [number, number, number] | undefined;
+  const since = clockNow === null || !m.confirmed || m.done || live || score ? -1 : clockNow - Date.parse(m.iso);
   return (
     <>
       <span className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-3">
         {side(m.home, true)}
-        <span className={`min-w-14 rounded-md border px-2 py-1 text-center font-display text-base font-semibold tabular-nums ${score ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-300"}`}>
+        <span className={`min-w-14 rounded-md border px-2 py-1 text-center font-display text-base font-semibold tabular-nums ${score ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-300 bg-neutral-100"}`}>
           {score ? `${score[0]}–${score[1]}` : m.confirmed ? time : "—"}
         </span>
         {side(m.away, false)}
       </span>
-      {(pct || score || live || !m.confirmed) && (
-        <span className="mt-1.5 flex items-center justify-center gap-2 text-xs text-neutral-600">
-          {live ? <span className="font-semibold text-neutral-900">{live.kind !== "done" && <LiveDot />}{live.kind === "done" ? text.full : LIVE_TEXT[locale][live.kind]}</span> : m.done && <span className="font-semibold">{text.full}</span>}
+      {(pct || score || live || !m.confirmed || since >= 0) && (
+        <span className="mt-1.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-neutral-600">
+          {since >= 0 && <span className="flex items-center gap-1.5 font-semibold text-neutral-900">{since < PLAYING && <LiveDot />}{since < PLAYING ? text.started : text.waiting}</span>}
+          {live
+            ? <span className="flex items-center gap-1.5 font-semibold text-neutral-900">{live.kind !== "done" && <LiveDot />}{live.kind === "done" ? text.full : LIVE_TEXT[locale][live.kind]}</span>
+            : m.done && <span className="font-semibold">{text.full}</span>}
           {!m.confirmed && !score && <span>{text.tbc}</span>}
           {pct && (
             <>
-              <span className="font-bold uppercase text-accent">{text.model}</span>
-              <span role="img" aria-label={text.locked(...pct)} className="flex h-1.5 w-28 overflow-hidden rounded-full bg-neutral-200">
+              <span className="font-bold whitespace-nowrap text-accent">{text.model}</span>
+              <span role="img" aria-label={text.locked(...pct)} className="flex h-1.5 w-32 gap-0.5 overflow-hidden rounded-full sm:w-36">
                 <span className="bg-accent" style={{ width: `${pct[0]}%` }} />
                 <span className="bg-neutral-400" style={{ width: `${pct[1]}%` }} />
                 <span className="bg-neutral-900" style={{ width: `${pct[2]}%` }} />
@@ -62,11 +70,14 @@ export function HomeBoard({ groups, today, locale }: { groups: BoardGroup[]; tod
   const now = useSyncExternalStore(never, () => dayIn(new Date().toISOString(), Intl.DateTimeFormat().resolvedOptions().timeZone || HOME_ZONE), () => today);
   const [picked, setPicked] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
+  const [open, setOpen] = useState(false);
+  const mine = useFavourite();
+  const clockNow = useNow();
   const strip = dayStrip(now);
   const busy = new Set(strip.filter((d) => boardFor(groups, d, zone, "all").length > 0));
   // Hôm nay không có trận thì mở sẵn ngày có trận gần nhất: ưu tiên ngày sắp tới, rồi mới tới ngày đã qua.
   const day = picked ?? [now, ...strip.filter((d) => d > now), ...strip.filter((d) => d < now).reverse()].find((d) => busy.has(d)) ?? now;
-  const shown = boardFor(groups, day, zone, filter);
+  const { shown, rest } = trimBoard(boardFor(groups, day, zone, filter), open ? Infinity : FIRST);
   const clock = (m: BoardMatch) => new Intl.DateTimeFormat("en-GB", { timeZone: zone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(m.iso));
   const chip = (value: Filter, label: string) => (
     <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}
@@ -75,17 +86,17 @@ export function HomeBoard({ groups, today, locale }: { groups: BoardGroup[]; tod
     </button>
   );
   return (
-    <section aria-labelledby="lich" className="rounded-2xl border border-neutral-200 bg-white">
+    <section aria-labelledby="lich" className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-card">
       <h2 id="lich" className="px-4 pt-4 text-xl font-bold">{text.board}</h2>
       <div className="flex gap-1 overflow-x-auto px-3 py-3 [scrollbar-width:none]">
         {strip.map((d) => {
           const date = new Date(`${d}T00:00:00Z`);
           return (
-            <button key={d} type="button" aria-pressed={d === day} onClick={() => setPicked(d)}
-              className="min-h-16 min-w-14 flex-1 rounded-xl px-2 text-center text-neutral-600 hover:bg-neutral-100 aria-pressed:bg-neutral-100 aria-pressed:font-bold aria-pressed:text-neutral-900 aria-pressed:ring-1 aria-pressed:ring-neutral-300">
-              <span className="block text-xs font-bold uppercase">{d === now ? text.today : text.days[date.getUTCDay()]}</span>
-              <span className="block text-sm tabular-nums">{`${date.getUTCDate()}/${date.getUTCMonth() + 1}`}</span>
-              <span aria-hidden="true" className={`mx-auto mt-1 block size-1.5 rounded-full ${busy.has(d) ? "bg-accent" : "bg-transparent"}`} />
+            <button key={d} type="button" aria-pressed={d === day} onClick={() => { setPicked(d); setOpen(false); }}
+              className="min-h-16 min-w-14 flex-1 rounded-xl px-2 text-center text-neutral-600 hover:bg-neutral-100 aria-pressed:bg-accent aria-pressed:text-white">
+              <span className="block text-xs font-semibold">{d === now ? text.today : text.days[date.getUTCDay()]}</span>
+              <span className="block font-display font-semibold tabular-nums">{`${date.getUTCDate()}/${date.getUTCMonth() + 1}`}</span>
+              <span aria-hidden="true" className={`mx-auto mt-1 block size-1.5 rounded-full ${busy.has(d) ? "bg-current opacity-70" : "bg-transparent"}`} />
             </button>
           );
         })}
@@ -94,20 +105,21 @@ export function HomeBoard({ groups, today, locale }: { groups: BoardGroup[]; tod
       {shown.length === 0 && <p className="px-4 py-10 text-center text-neutral-600">{filter === "all" ? text.empty : text.emptyFilter}</p>}
       {shown.map((g) => (
         <div key={g.key}>
-          <h3 className="flex items-center gap-2 border-b border-neutral-200 bg-neutral-50 px-4 py-2.5 font-bold">
+          <h3 className="flex items-center gap-2 border-b border-neutral-200 bg-neutral-50 px-4 py-2.5 font-sans font-bold">
             {crest({ crest: g.emblem }, "md", true)}
             <Link href={g.href} className="hover:underline">{g.name}</Link>
             <span className="ml-auto text-xs font-normal text-neutral-600">{text.count(g.matches.length)}</span>
           </h3>
           <ul>
             {g.matches.map((m) => (
-              <li key={m.id} className="border-b border-neutral-200 last:border-b-0">
-                {m.href ? <Link href={m.href} className="block px-4 py-3 hover:bg-neutral-50">{<Row m={m} locale={locale} time={clock(m)} />}</Link> : <div className="px-4 py-3">{<Row m={m} locale={locale} time={clock(m)} />}</div>}
+              <li key={m.id} className={`border-b border-neutral-200 last:border-b-0 ${mine && (m.home.slug === mine || m.away.slug === mine) ? "shadow-[inset_3px_0_0_var(--c-accent)]" : ""}`}>
+                {m.href ? <Link href={m.href} className="block px-4 py-3 hover:bg-neutral-50"><Row m={m} locale={locale} time={clock(m)} clockNow={clockNow} /></Link> : <div className="px-4 py-3"><Row m={m} locale={locale} time={clock(m)} clockNow={clockNow} /></div>}
               </li>
             ))}
           </ul>
         </div>
       ))}
+      {rest > 0 && <button type="button" onClick={() => setOpen(true)} className="min-h-12 w-full border-t border-neutral-200 font-semibold hover:bg-neutral-50 hover:text-accent">{text.showMore(rest)}</button>}
       <p className="border-t border-neutral-200 px-4 py-2.5 text-xs text-neutral-600">{text.delay}</p>
     </section>
   );
