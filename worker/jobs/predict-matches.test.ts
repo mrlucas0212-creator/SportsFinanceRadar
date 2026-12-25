@@ -20,7 +20,7 @@ const season = (year: number) => ({
   }))),
 });
 
-function setup(options: { model?: boolean; fail?: boolean; unconfirmed?: number[] } = {}) {
+function setup(options: { model?: boolean; fail?: boolean; unconfirmed?: number[]; shadow?: boolean } = {}) {
   const game = (id: number, home: number, away: number, hours: number, score?: [number, number]): DbMatch => ({
     id, home_team_id: home, away_team_id: away, kickoff_at: new Date(NOW + hours * HOUR).toISOString(),
     status: score ? "finished" : "scheduled", home_score: score?.[0] ?? null, away_score: score?.[1] ?? null,
@@ -38,6 +38,7 @@ function setup(options: { model?: boolean; fail?: boolean; unconfirmed?: number[
     primaryModel: async () => (options.model === false ? null : { id: 3, version: "thu-1", params: { index: { mean: 1500, initial_sd: 100, min_sd: 30, drift_per_day: 1, home_advantage: 50 }, per_point: 0.002, rho: -0.03 } }),
     squads: async () => [{ team_id: 1, slug: "a", name: "A", born: "1996-07-01" }, { team_id: 1, slug: "tre", name: "Trẻ", born: "2010-07-01" }, { team_id: 11, slug: "b", name: "B", born: "1990-07-01" }],
     lock: async (rows) => void state.locked.push(...rows),
+    ...(options.shadow ? { shadowModels: async () => [{ id: 9, version: "bong-1", params: { index: { mean: 1500, initial_sd: 100, min_sd: 30, drift_per_day: 1, home_advantage: 50, promoted_offset: 60 }, per_point: 0.002, rho: -0.03 } }] } : {}),
   };
   const fetcher = (async (u: string) => (state.calls++, options.fail ? new Response("", { status: 500 }) : new Response(JSON.stringify(season(Number(new URL(u).searchParams.get("season"))))))) as unknown as typeof fetch;
   const run = () => predictMatches({ competitions: ONE, store, now: () => state.now, log: () => {}, provider: createFootballDataOrg({ api_key: "k", acquire: async () => {}, fetch: fetcher }) });
@@ -142,4 +143,21 @@ test("mùa hiện tại: trận có hiệp phụ được tính theo tỉ số s
   const base = { kickoff_at: "2027-02-17T20:00:00Z", status: "finished", home_team_id: 1, away_team_id: 2 };
   const season = currentSeason([{ ...base, id: 1, home_score: 2, away_score: 1, extra: { score_90: { home: 1, away: 1 } } }, { ...base, id: 2, home_score: 3, away_score: 0 }]);
   assert.deepEqual(season.matches.map((m) => [m.home_score, m.away_score]), [[1, 1], [3, 0]]);
+});
+
+test("bản bóng: khoá thêm dự đoán của phiên bản đang chạy bóng trên cùng trận, mỗi phiên bản một lần", async () => {
+  const s = setup({ shadow: true });
+  await s.run();
+  const rows = s.state.locked.filter((r) => r.source === "model");
+  assert.deepEqual(rows.map((r) => `${r.match_id}:${r.model_version_id}`).sort(), ["2:3", "2:9", "3:3", "3:9"]);
+  await s.run();
+  assert.equal(s.state.locked.filter((r) => r.source === "model").length, 4, "chạy lại không khoá thêm");
+});
+
+test("bản bóng thêm sau khi bản chính đã khoá: chỉ khoá phần của bản bóng", async () => {
+  const s = setup({ shadow: true });
+  // Bản chính và bài đọc ngày đã khoá từ lượt trước.
+  s.state.locked.push(...[2, 3].flatMap((id) => [{ match_id: id, source: "model", model_version_id: 3 }, { match_id: id, source: "mystic", model_version_id: null }]) as never[]);
+  await s.run();
+  assert.deepEqual(s.state.locked.slice(4).map((r) => `${r.match_id}:${r.source}:${r.model_version_id}`), ["2:model:9", "3:model:9"]);
 });
