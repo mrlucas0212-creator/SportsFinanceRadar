@@ -39,15 +39,15 @@ const TEXT: Record<InfoPage, Record<Locale, InfoText>> = {
           body: ["Mỗi trang trận và trang cầu thủ có ba lớp, lớp nào cũng có nhãn để bạn biết mình đang đọc gì."],
           points: [
             "Số liệu: lịch, kết quả, bảng xếp hạng, lấy từ nguồn có ghi tên.",
-            "Mô hình: xác suất do chúng tôi tính từ số liệu, kèm lý do.",
-            "Huyền học: bài đọc theo ngày sinh và ngày thi đấu, để giải trí và suy ngẫm. Lớp này không dùng số liệu và không trộn vào mô hình.",
+            "Radar AI: xác suất do chúng tôi tính từ số liệu, kèm lý do.",
+            "Huyền học: bài đọc theo ngày sinh và ngày thi đấu, để giải trí và suy ngẫm. Lớp này không dùng số liệu và không trộn vào Radar AI.",
           ],
         },
         {
           id: "khoa-va-cham",
           title: "Khoá trước, chấm sau",
           body: [
-            "Dự đoán của mô hình và bài đọc huyền học đều được khoá trước giờ bóng lăn. Sau khi khoá, cơ sở dữ liệu từ chối mọi lệnh sửa hay xoá.",
+            "Dự đoán của Radar AI và bài đọc huyền học đều được khoá trước giờ bóng lăn. Sau khi khoá, cơ sở dữ liệu từ chối mọi lệnh sửa hay xoá.",
             "Mỗi dự đoán đã khoá được chép sang một sổ cái công khai trên GitHub, nơi lịch sử thay đổi do bên thứ ba lưu. Sau trận, chúng tôi chấm điểm từng nguồn và công bố cả khi kết quả không đẹp.",
           ],
         },
@@ -67,7 +67,7 @@ const TEXT: Record<InfoPage, Record<Locale, InfoText>> = {
           id: "gioi-han",
           title: "Điều chúng tôi chưa làm được",
           body: [
-            "Mô hình chỉ biết kết quả các trận đã đá. Nó không biết chấn thương, đội hình hay thời tiết, và hiện kém mức dự báo của thị trường.",
+            "Radar AI chỉ biết kết quả các trận đã đá. Nó không biết chấn thương, đội hình hay thời tiết, và hiện kém mức dự báo của thị trường.",
             "Trang đang ở giai đoạn thử, mới có năm giải vô địch quốc gia lớn của châu Âu, Champions League và một số chỉ số tài chính. Các môn khác sẽ được bổ sung dần.",
           ],
         },
@@ -87,8 +87,8 @@ const TEXT: Record<InfoPage, Record<Locale, InfoText>> = {
           body: ["Every match and player page has three layers. Each one is labelled so you know what you are reading."],
           points: [
             "Data: fixtures, results and tables from named sources.",
-            "Model: probabilities we calculate from that data, with reasons.",
-            "Mystic: readings based on birth dates and match days, for entertainment and reflection. This layer uses no match data and is never mixed into the model.",
+            "Radar AI: probabilities we calculate from that data, with reasons.",
+            "Mystic: readings based on birth dates and match days, for entertainment and reflection. This layer uses no match data and is never mixed into Radar AI.",
           ],
         },
         {
@@ -115,7 +115,7 @@ const TEXT: Record<InfoPage, Record<Locale, InfoText>> = {
           id: "limits",
           title: "What we cannot do yet",
           body: [
-            "The model only knows past results. It knows nothing about injuries, line-ups or weather, and it is currently less accurate than market forecasts.",
+            "Radar AI only knows past results. It knows nothing about injuries, line-ups or weather, and it is currently less accurate than market forecasts.",
             "The site is in a trial phase with the five big European leagues, the Champions League and a few finance indicators. Other sports will follow.",
           ],
         },
@@ -147,7 +147,7 @@ const TEXT: Record<InfoPage, Record<Locale, InfoText>> = {
           title: "Những gì nằm trên máy của bạn",
           body: [
             "Khi bạn bấm \"Chọn làm đội của tôi\", trình duyệt ghi tên định danh của đội đó (ví dụ \"arsenal\") vào bộ nhớ của chính nó, để trang chủ hiện đội của bạn trước tiên.",
-            "Khi bạn bấm chọn ở mục \"Bạn đoán\" trên trang trận, trình duyệt ghi lựa chọn đó (số của trận, bạn chọn gì, lúc nào, và sau trận là kết quả cùng lựa chọn của mô hình) vào bộ nhớ của chính nó, tối đa 400 trận, để tính thành tích của bạn. Không có gì được gửi về máy chủ.",
+            "Khi bạn bấm chọn ở mục \"Bạn đoán\" trên trang trận, trình duyệt ghi lựa chọn đó (số của trận, bạn chọn gì, lúc nào, và sau trận là kết quả cùng lựa chọn của Radar AI) vào bộ nhớ của chính nó, tối đa 400 trận, để tính thành tích của bạn. Không có gì được gửi về máy chủ.",
             "Khi bạn bấm nút đổi giao diện sáng hoặc tối, trình duyệt lưu lựa chọn đó (\"light\" hoặc \"dark\") trong bộ nhớ riêng của nó, để lần sau trang mở đúng chế độ bạn chọn.",
             "Ngoài ba thứ trên, trang không lưu gì trên máy bạn. Riêng người của ban biên tập khi đăng nhập trang quản trị thì trình duyệt của họ giữ phiên đăng nhập; người đọc không có phần này.",
             "Huy hiệu các đội là ảnh nằm trên máy chủ của football-data.org. Khi trang hiện huy hiệu, trình duyệt của bạn tải ảnh trực tiếp từ đó, nên máy chủ ấy thấy địa chỉ IP của bạn như mọi trang web bạn ghé; trang không gửi kèm địa chỉ trang bạn đang xem.",
@@ -212,7 +212,7 @@ const TEXT: Record<InfoPage, Record<Locale, InfoText>> = {
           title: "What stays on your device",
           body: [
             "When you press \"Make this my team\", your browser saves that team's identifier (for example \"arsenal\") in its own storage, so the home page can show your team first.",
-            "When you pick a result under \"Your call\" on a match page, your browser saves that pick (the match number, what you chose, when, and after the match the result and the model's choice) in its own storage, for up to 400 matches, to work out your record. Nothing is sent to our servers.",
+            "When you pick a result under \"Your call\" on a match page, your browser saves that pick (the match number, what you chose, when, and after the match the result and Radar AI's choice) in its own storage, for up to 400 matches, to work out your record. Nothing is sent to our servers.",
             "When you press the light or dark switch, your browser saves that choice (\"light\" or \"dark\") in its own storage, so the site opens in the mode you chose next time.",
             "Apart from these three things, the site stores nothing on your device. Editorial staff who sign in to the admin page have their sign-in session kept by their own browser; readers are not affected.",
             "Team crests are images hosted by football-data.org. When a page shows a crest, your browser loads it straight from there, so that server sees your IP address as any website you visit does; the site does not pass along which page you are reading.",

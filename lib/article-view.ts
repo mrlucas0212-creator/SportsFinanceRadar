@@ -37,7 +37,7 @@ export const ARTICLE_TEXT = {
     empty: "Chưa có bài nào.",
     all: "Tất cả tin",
     kind: { preview: "Nhận định trước trận", recap: "Tường thuật sau trận", analysis: "Phân tích", explainer: "Giải thích", finance: "Tài chính" },
-    layer: { data: "Số liệu", model: "Mô hình", mystic: "Huyền học" },
+    layer: { data: "Số liệu", model: "Radar AI", mystic: "Huyền học" },
     mysticNote: "Cho vui. Phần này không phải số liệu và không phải lời khuyên.",
     by: "Tác giả",
     published: "Đăng",

@@ -71,7 +71,7 @@ const TEXT: Record<Locale, StakesText> = {
     what: (team, kind) => `${team} ${{ title: "vô địch", top4: "vào top 4", relegation: "xuống hạng" }[kind]}`,
     sentence: (team, l) =>
       `Khả năng ${team} ${{ title: "vô địch", top4: "vào top 4", relegation: "xuống hạng" }[l.kind]} là ${percent(l.win!)} nếu thắng và ${percent(l.lose!)} nếu thua.`,
-    note: "Chênh lệch gồm cả điểm số của trận và việc một trận thắng cho thấy đội có thể mạnh hơn mô hình đang nghĩ. Đây là xác suất từ mô phỏng, sai số có thể tới vài điểm phần trăm. Không phải lời khuyên đặt cược.",
+    note: "Chênh lệch gồm cả điểm số của trận và việc một trận thắng cho thấy đội có thể mạnh hơn Radar AI đang nghĩ. Đây là xác suất từ mô phỏng, sai số có thể tới vài điểm phần trăm. Không phải lời khuyên đặt cược.",
   },
   en: {
     title: "Next round: the matches that matter most",
@@ -83,7 +83,7 @@ const TEXT: Record<Locale, StakesText> = {
     what: (team, kind) => `${team} ${{ title: "win the title", top4: "finish in the top four", relegation: "are relegated" }[kind]}`,
     sentence: (team, l) =>
       `${team}'s chance of ${{ title: "winning the title", top4: "a top-four finish", relegation: "relegation" }[l.kind]} is ${percent(l.win!)} with a win and ${percent(l.lose!)} with a defeat.`,
-    note: "The gap reflects both the points at stake and the fact that a win suggests the team may be stronger than the model thinks. These are simulated probabilities and can be off by a few percentage points. They are not betting advice.",
+    note: "The gap reflects both the points at stake and the fact that a win suggests the team may be stronger than Radar AI thinks. These are simulated probabilities and can be off by a few percentage points. They are not betting advice.",
   },
 };
 

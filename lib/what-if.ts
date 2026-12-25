@@ -52,7 +52,7 @@ export const whatIfText = (locale: Locale) =>
         none: "Chưa chọn trận nào: bảng dưới đây là bảng hiện tại.",
         summary: (picked: number, moved: number, leader: string, points: number) =>
           `Với ${picked} kết quả bạn chọn: ${moved} đội đổi thứ hạng; ${leader} đứng đầu với ${points} điểm.`,
-        note: "Đây là phép cộng điểm, không phải dự đoán và không dùng mô hình. Đội thắng được tính tỉ số 1–0, trận hoà 0–0; tỉ số thật khác đi thì thứ tự giữa các đội bằng điểm có thể khác. Lựa chọn không được lưu và không gửi đi đâu.",
+        note: "Đây là phép cộng điểm, không phải dự đoán và không dùng Radar AI. Đội thắng được tính tỉ số 1–0, trận hoà 0–0; tỉ số thật khác đi thì thứ tự giữa các đội bằng điểm có thể khác. Lựa chọn không được lưu và không gửi đi đâu.",
         empty: "Chưa có trận sắp tới nào đã chốt giờ.",
       }
     : {
@@ -69,6 +69,6 @@ export const whatIfText = (locale: Locale) =>
         none: "No match picked yet: the table below is the current one.",
         summary: (picked: number, moved: number, leader: string, points: number) =>
           `With your ${picked} ${picked === 1 ? "result" : "results"}: ${moved} ${moved === 1 ? "team changes" : "teams change"} position; ${leader} lead with ${points} points.`,
-        note: "This is adding up points, not a prediction, and it does not use the model. A win counts as 1–0 and a draw as 0–0; with other scores, the order of teams level on points may differ. Your picks are not saved and are not sent anywhere.",
+        note: "This is adding up points, not a prediction, and it does not use Radar AI. A win counts as 1–0 and a draw as 0–0; with other scores, the order of teams level on points may differ. Your picks are not saved and are not sent anywhere.",
         empty: "No coming match has a confirmed kick-off time yet.",
       };

@@ -278,7 +278,7 @@ export type Backtest = BacktestNumbers & { cup?: BacktestNumbers };
 export const getMatchModel = cache(async (): Promise<{ version: string; backtest: Backtest | null } | null> => {
   if (!db) return null;
   const { data, error } = await db.from("model_versions").select("version,backtest").eq("engine", "match").eq("status", "primary").maybeSingle();
-  if (error) fail("phiên bản mô hình", error.message);
+  if (error) fail("phiên bản Radar AI", error.message);
   return data ? { version: String(data.version), backtest: data.backtest as Backtest | null } : null;
 });
 

@@ -11,7 +11,7 @@ import { social } from "@/lib/social";
 
 const TEXT = {
   vi: {
-    layer: "Mô hình", title: "Radar Index châu Âu",
+    layer: "Radar AI", title: "Radar Index châu Âu",
     description: "Xếp hạng sức mạnh các câu lạc bộ của năm giải hàng đầu châu Âu và Champions League trên cùng một thang điểm, kèm dải bất định và sức mạnh trung bình từng giải.",
     intro: (teams: number) => `${teams} câu lạc bộ trên cùng một thang điểm. Radar Index đặt các đội của năm giải quốc nội và Champions League lên cùng một thang, nên so được đội của giải này với đội của giải kia.`,
     asOf: (d: string) => `Chụp đầu ngày ${d} (giờ UTC), gồm các trận đã xong trước đó.`,
@@ -21,14 +21,14 @@ const TEXT = {
     table: "Bảng xếp hạng", cols: { rank: "Hạng", team: "Đội", league: "Giải", index: "Index", range: "Khoảng 90%", change: (days: number) => `${days} ngày` },
     estimate: "ước lượng", estimateLong: "Ước lượng: đội có ít trận trong dữ liệu chung nên điểm kém chắc",
     rangeLabel: (low: number, high: number) => `từ ${low} tới ${high}`,
-    reading: "Cách đọc: hai đội có dải chồng lên nhau nhiều thì mô hình chưa phân biệt được đội nào mạnh hơn. Vạch đậm là điểm Index, thanh xám là khoảng mà mô hình tin 90% rằng sức mạnh thật nằm trong đó.",
+    reading: "Cách đọc: hai đội có dải chồng lên nhau nhiều thì Radar AI chưa phân biệt được đội nào mạnh hơn. Vạch đậm là điểm Index, thanh xám là khoảng mà Radar AI tin 90% rằng sức mạnh thật nằm trong đó.",
     method: (b: { matches: number; seasons: string; brier: number; baseline_brier: number }) =>
       `Cách tính này đã được kiểm lại trên ${b.matches} trận Champions League ${b.seasons}: điểm Brier ${b.brier.toFixed(3).replace(".", ",")} so với ${b.baseline_brier.toFixed(3).replace(".", ",")} của mốc tần suất (càng thấp càng tốt).`,
     limits: `Giới hạn: Index chỉ biết kết quả trận, không biết chấn thương hay chuyển nhượng. Đội ngoài năm giải chỉ có các trận Champions League nên điểm của họ kém chắc; đội có độ bất định từ ${ESTIMATE_SD} trở lên được ghi "ước lượng". Bảng chỉ gồm đội đang đá năm giải hoặc Champions League mùa này. Index ở đây khác Index trên trang từng giải, vốn chỉ tính trong giải đó.`,
     noChange: "–",
   },
   en: {
-    layer: "Model", title: "Radar Index: Europe",
+    layer: "Radar AI", title: "Radar Index: Europe",
     description: "A strength ranking of clubs from Europe's five big leagues and the Champions League on one scale, with uncertainty ranges and the average strength of each league.",
     intro: (teams: number) => `${teams} clubs on one scale. The Radar Index puts clubs from the five domestic leagues and the Champions League on one scale, so a club from one league can be compared with a club from another.`,
     asOf: (d: string) => `Snapshot taken at the start of ${d} (UTC); it includes matches finished before then.`,
@@ -38,7 +38,7 @@ const TEXT = {
     table: "Ranking", cols: { rank: "Rank", team: "Club", league: "League", index: "Index", range: "90% range", change: (days: number) => `${days} days` },
     estimate: "estimate", estimateLong: "Estimate: the club has few matches in the shared data, so its rating is less certain",
     rangeLabel: (low: number, high: number) => `from ${low} to ${high}`,
-    reading: "How to read it: when two clubs' ranges overlap a lot, the model cannot yet tell which is stronger. The dark tick is the Index; the grey bar is the range the model is 90% confident the true strength lies in.",
+    reading: "How to read it: when two clubs' ranges overlap a lot, Radar AI cannot yet tell which is stronger. The dark tick is the Index; the grey bar is the range Radar AI is 90% confident the true strength lies in.",
     method: (b: { matches: number; seasons: string; brier: number; baseline_brier: number }) =>
       `This method was backtested on ${b.matches} Champions League matches (${b.seasons}): a Brier score of ${b.brier.toFixed(3)} against ${b.baseline_brier.toFixed(3)} for the frequency baseline (lower is better).`,
     limits: `Limits: the Index only knows results, not injuries or transfers. Clubs outside the five leagues only have their Champions League matches, so their rating is less certain; clubs with an uncertainty of ${ESTIMATE_SD} or more are marked "estimate". The table only includes clubs playing in the five leagues or the Champions League this season. This Index differs from the one on each league page, which is computed within that league only.`,

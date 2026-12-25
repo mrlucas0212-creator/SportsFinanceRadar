@@ -28,7 +28,7 @@ test("ô lọc chỉ hiện khi có ít nhất hai mục, khoá lạ không lọ
   assert.equal(byFilter(items, null).length, 3);
 });
 
-test("mô hình trúng hay trượt, và bài đọc tiếp ưu tiên cùng giải", () => {
+test("Radar AI trúng hay trượt, và bài đọc tiếp ưu tiên cùng giải", () => {
   assert.equal(modelHit(face(1, "2026-12-22T15:00:00Z", [2, 0])[1]), true);
   assert.equal(modelHit(face(1, "2026-12-22T15:00:00Z", [0, 1])[1]), false);
   assert.equal(modelHit(face(1, "2026-12-28T15:00:00Z")[1]), null);

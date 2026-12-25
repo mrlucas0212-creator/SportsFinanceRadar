@@ -17,13 +17,13 @@ const facts = {
 };
 
 const good: ArticleBody = {
-  answer_box: "Sông Lam Mẫu gặp Biển Xanh Mẫu lúc 19:15 ngày 20/3/2027. Mô hình cho đội chủ nhà 51% cơ hội thắng.",
+  answer_box: "Sông Lam Mẫu gặp Biển Xanh Mẫu lúc 19:15 ngày 20/3/2027. Radar AI cho đội chủ nhà 51% cơ hội thắng.",
   sections: [
     { layer: "data", heading: "Phong độ và lực lượng", paragraphs: [
       "Đội chủ nhà xếp hạng 3 theo Radar Index với 1.535 điểm, còn CLB Biển Xanh Mẫu đứng thứ 8. Lượt đi hai đội hoà 1-1.",
       "Đội khách vắng Trần Văn Thử vì treo giò và chỉ được nghỉ 4 ngày trước trận này.",
     ] },
-    { layer: "model", heading: "Mô hình nói gì", paragraphs: ["Khả năng hoà là 26,7%, đội khách thắng 22%. Tỉ số dễ xảy ra nhất là 1-0, với 12,4%."] },
+    { layer: "model", heading: "Radar AI nói gì", paragraphs: ["Khả năng hoà là 26,7%, đội khách thắng 22%. Tỉ số dễ xảy ra nhất là 1-0, với 12,4%."] },
     { layer: "mystic", heading: "Góc huyền học", paragraphs: ["Theo thần số, đội trưởng chủ nhà đang ở năm cá nhân số 7. Đây là góc văn hoá để tham khảo."] },
   ],
   key_numbers: [{ label: "Chủ nhà thắng", value: "51%", fact_path: "model.p_home" }, { label: "Điểm Index", value: "1.535", fact_path: "teams.home.index" }],
@@ -93,8 +93,8 @@ test("lỗi 5: huyền học lọt ra ngoài khối của nó", () => {
 
 test("bài tiếng Anh dùng cùng luật", () => {
   const body: ArticleBody = {
-    answer_box: "Sông Lam Mẫu host Biển Xanh Mẫu at 7:15 pm on 20 March 2027. Our model gives the hosts a 51.2% chance.",
-    sections: [{ layer: "model", heading: "What the model says", paragraphs: ["The draw sits at 26.7%. The hosts rank 3rd on the Radar Index."] }],
+    answer_box: "Sông Lam Mẫu host Biển Xanh Mẫu at 7:15 pm on 20 March 2027. Radar AI gives the hosts a 51.2% chance.",
+    sections: [{ layer: "model", heading: "What Radar AI says", paragraphs: ["The draw sits at 26.7%. The hosts rank 3rd on the Radar Index."] }],
     key_numbers: [{ label: "Home win", value: "51.2%", fact_path: "model.p_home" }],
     faq: [],
   };

@@ -79,7 +79,7 @@ export const picksText = (locale: Locale) =>
         right: (label: string) => `Bạn chọn ${label}: trúng.`,
         wrong: (label: string, actual: string) => `Bạn chọn ${label}; kết quả là ${actual}.`,
         record: (right: number, n: number) => `Thành tích của bạn: trúng ${right}/${n} trận đã có kết quả.`,
-        versus: (mine: number, model: number, n: number) => `Trên ${n} trận có dự đoán của mô hình: bạn trúng ${mine}, mô hình trúng ${model} (tính kết quả mô hình cho xác suất cao nhất).`,
+        versus: (mine: number, model: number, n: number) => `Trên ${n} trận có dự đoán của Radar AI: bạn trúng ${mine}, Radar AI trúng ${model} (tính kết quả Radar AI cho xác suất cao nhất).`,
         note: "Lựa chọn chỉ lưu trên máy này, không gửi đi đâu và không có tiền hay phần thưởng. Xoá dữ liệu trình duyệt thì mất.",
       }
     : {
@@ -93,6 +93,6 @@ export const picksText = (locale: Locale) =>
         right: (label: string) => `You picked ${label}: correct.`,
         wrong: (label: string, actual: string) => `You picked ${label}; the result was ${actual}.`,
         record: (right: number, n: number) => `Your record: ${right} right out of ${n} settled ${n === 1 ? "match" : "matches"}.`,
-        versus: (mine: number, model: number, n: number) => `Across ${n} ${n === 1 ? "match" : "matches"} with a model prediction: you got ${mine} right, the model ${model} (taking the model's most likely result).`,
+        versus: (mine: number, model: number, n: number) => `Across ${n} ${n === 1 ? "match" : "matches"} with a Radar AI prediction: you got ${mine} right, Radar AI ${model} (taking Radar AI's most likely result).`,
         note: "Picks are stored on this device only. Nothing is sent anywhere and there is no money or prize. Clearing browser data removes them.",
       };
