@@ -3,8 +3,23 @@ export type Status = {
   /** Lúc trang được dựng. Trang dựng lại sau mỗi lượt nạp, nên con số này cũ nghĩa là việc nạp hoặc việc triển khai đã dừng. */
   built_at: string;
   football: { league: string; matches: number; finished: number; last_result_at: string | null; next_kickoff_at: string | null; /** Trận đã chốt giờ, quá giờ bóng lăn hơn 6 tiếng mà chưa có kết quả. */ overdue: number }[];
+  /** Độ khớp của mô hình trận trong sáu tuần gần nhất: gộp mọi giải và từng giải. Trang dựng trước khi có mục này thì không có. */
+  model?: { all: ModelHealth; leagues: (ModelHealth & { league: string })[] };
   finance: { slug: string; frequency: "daily" | "monthly" | "yearly"; latest_period: string | null; fetched_at: string; mode: string }[];
 };
+
+export type ModelHealth = { window_days: number; count: number; brier: number; baseline: number; z: number; state: "ok" | "watch" | "few" };
+
+/**
+ * Điều cần người xem nhưng không phải trang hỏng: mô hình kém mốc trong những tuần gần đây.
+ * Từng giải dùng ngưỡng cao hơn (2,33) vì xét năm giải cùng lúc thì dễ có một giải báo nhầm.
+ */
+export function watch(status: Status): string[] {
+  const m = status.model;
+  if (!m) return [];
+  const line = (name: string, h: ModelHealth) => `Mô hình trận kém mốc ở ${name} trong ${h.window_days} ngày gần nhất: Brier ${h.brier} so với ${h.baseline} trên ${h.count} trận (lệch ${h.z} lần sai số chuẩn).`;
+  return [...(m.all.state === "watch" ? [line("mọi giải", m.all)] : []), ...m.leagues.filter((l) => l.state !== "few" && l.z > 2.33).map((l) => line(l.league, l))];
+}
 
 type MatchLike = { kickoff_at: string; kickoff_confirmed: boolean; status: string };
 const HOUR = 3_600_000;
