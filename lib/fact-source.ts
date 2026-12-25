@@ -1,0 +1,51 @@
+import "server-only";
+import { matchNumbers, sideFactsOf, sideNumbersOf } from "./article-audit";
+import type { SiteNumbers } from "./fact-read";
+import { matchFacts, recapFacts, sideFacts, type Fact } from "./fact-suggest";
+import { getExpectations, getPredictions, getRatings, type League } from "./football";
+import { standings, type Match } from "./football-view";
+import type { Locale } from "./i18n";
+import { leagueFeaturesBefore, standoutFacts, standouts, topicsOf } from "./team-features";
+
+/** Số của trang về một trận hay một đội tại một thời điểm: nguồn chung cho gợi ý dữ kiện trong CMS và cho lượt kiểm bài đang đăng. */
+export type Site = { facts: Fact[]; topics: string[]; numbers: SiteNumbers };
+
+/** Dữ kiện đáng nói của các đội tại mốc `at`, chỉ dùng các trận trong `prior` và Radar Index có tới lúc `known`: con số đứng đầu hoặc cuối giải, kèm thứ hạng của nó. */
+async function notable(locale: Locale, league: League, prior: Match[], teamIds: number[], at: string, known = at) {
+  const [expected, ratings] = await Promise.all([getExpectations(league.season_id), getRatings(league.teams.map((t) => t.id), new Date(Date.parse(at) - 40 * 86_400_000).toISOString(), known)]);
+  const all = leagueFeaturesBefore(league.teams.map((t) => t.id), prior, at, {
+    expectations: new Map(expected.map((e) => [e.match_id, e])), ratings,
+    rankOf: (seen) => new Map(standings(league.teams, prior.filter((m) => seen.some((p) => p.id === m.id)), league.tiebreakers).filter((r) => r.played > 0).map((r) => [r.team_id, r.rank])),
+  });
+  return teamIds.map((id) => {
+    const list = standouts(all.find((f) => f.team_id === id)!, all);
+    return { facts: standoutFacts(locale, league.teams.find((t) => t.id === id)!.short_name, list), topics: topicsOf(list) };
+  });
+}
+
+export async function getForecast(matchId: number) {
+  const model = (await getPredictions([matchId])).get(matchId)?.model ?? null;
+  return model && { p_home: model.p_home, p_draw: model.p_draw, p_away: model.p_away, scoreline: model.scoreline, expected_goals: model.reasons.expected_goals, ratings: { home: model.reasons.home, away: model.reasons.away } };
+}
+type Locked = Awaited<ReturnType<typeof getForecast>>;
+
+/** Trước trận, với các trận đã xong trong `prior`. */
+export async function siteBefore(locale: Locale, league: League, match: Match, prior: Match[], forecast: Locked, known = match.kickoff_at): Promise<Site> {
+  const [home, away] = await notable(locale, league, prior, [match.home_team_id, match.away_team_id], match.kickoff_at, known);
+  const facts = matchFacts(locale, sideFactsOf(league, prior, match.home_team_id), sideFactsOf(league, prior, match.away_team_id), forecast);
+  return { facts: [...facts, ...home!.facts, ...away!.facts], topics: [...new Set([...home!.topics, ...away!.topics])], numbers: matchNumbers(league, prior, match, forecast) };
+}
+
+/** Sau trận. Tính tới đúng giờ đá của trận này: mở lại bài sau nhiều vòng vẫn ra cùng số. null khi trận chưa có kết quả. */
+export function siteAfter(locale: Locale, league: League, match: Match, forecast: Locked): Site | null {
+  if (match.status !== "finished" || match.home_score === null || match.away_score === null) return null;
+  const prior = league.matches.filter((m) => m.status === "finished" && m.kickoff_at < match.kickoff_at);
+  const then = league.matches.filter((m) => m.status === "finished" && m.kickoff_at <= match.kickoff_at);
+  const pair = (id: number) => ({ before: sideFactsOf(league, prior, id), after: sideFactsOf(league, then, id) });
+  return { facts: recapFacts(locale, { home: match.home_score, away: match.away_score }, pair(match.home_team_id), pair(match.away_team_id), forecast), topics: [], numbers: matchNumbers(league, then, match, forecast) };
+}
+
+export async function siteTeam(locale: Locale, league: League, teamId: number, prior: Match[], at: string): Promise<Site> {
+  const [extra] = await notable(locale, league, prior, [teamId], at);
+  return { facts: [...sideFacts(locale, sideFactsOf(league, prior, teamId)), ...extra!.facts], topics: extra!.topics, numbers: { kickoff_at: null, table: true, forecast: null, sides: [sideNumbersOf(league, prior, teamId, null)] } };
+}

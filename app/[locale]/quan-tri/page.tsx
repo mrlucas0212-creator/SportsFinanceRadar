@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Admin } from "@/components/admin/Admin";
 import { previewArticle } from "@/components/admin/preview-action";
-import { CUP_NAME } from "@/lib/cup-view";
+import { allowedNames } from "@/lib/admin/names";
 import { getLeagues } from "@/lib/football";
 import { leaguePath, teamPath } from "@/lib/football-view";
 import { getIndicators } from "@/lib/indicators";
@@ -28,8 +28,7 @@ export default async function Page({ params }: Props) {
   const anonKey = process.env.SUPABASE_ANON_KEY;
   if (!url || !anonKey) return <p>Trang quản trị cần nối Supabase.</p>;
   const [leagues, indicators] = await Promise.all([getLeagues(), getIndicators()]);
-  // Tên riêng được phép trong bài: giải, đội (tên đầy đủ, tên ngắn), thuật ngữ.
-  const names = [...new Set([CUP_NAME, ...leagues.flatMap((l) => [leagueInfo(l.key).name.vi, leagueInfo(l.key).name.en, ...l.teams.flatMap((t) => [t.name, t.short_name])]), ...TERMS.flatMap((t) => [t.vi.term, t.en.term])])];
+  const names = allowedNames(leagues);
   // Trang mà bài có thể dẫn tới, theo từng ngôn ngữ; `phrases` là các cách bài thường gọi trang đó.
   const targets = Object.fromEntries(LOCALES.map((locale): [Locale, LinkTarget[]] => {
     const vi = locale === "vi", seen = new Set<string>();

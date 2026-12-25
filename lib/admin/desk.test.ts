@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checkDraft, emptyDraft, toPayload, visibility, type Draft } from "./article.ts";
 import { diffDraft, editKinds, trimCommon } from "./compare.ts";
-import { deskTasks, intentClash, sameIntent, recapIdeas, seedPreview, seedRecap, storyIdeas, type DeskItem, type DeskMatch, type DoneMatch } from "./desk.ts";
+import { currentAudits, deskTasks, intentClash, sameIntent, recapIdeas, seedPreview, seedRecap, storyIdeas, type DeskItem, type DeskMatch, type DoneMatch } from "./desk.ts";
 import { fromVnInput, toVnInput, vnMoment } from "./time.ts";
 import { factStates, type LockedForecast } from "../fact-suggest.ts";
 
@@ -74,7 +74,7 @@ test("khung bài nhận định: máy điền phần chắc chắn, bộ kiểm 
 });
 
 test("đối chiếu bảng dữ kiện với trang: khớp, lệch, tự nhập", () => {
-  assert.deepEqual(factStates([{ label: "A ", value: "1" }, { label: "B", value: "2" }, { label: "C", value: "3" }], [{ label: "A", value: "1" }, { label: "B", value: "5" }]), [{ state: "match" }, { state: "drift", now: "5" }, { state: "manual" }]);
+  assert.deepEqual(factStates([{ label: "A ", value: "1" }, { label: "B", value: "2" }, { label: "C", value: "3" }], [{ facts: [{ label: "A", value: "1" }, { label: "B", value: "5" }] }], "vi"), [{ state: "match" }, { state: "drift", now: "5" }, { state: "manual" }]);
 });
 
 test("so hai bản chỉ nêu chỗ đổi, kèm ngữ cảnh ngắn", () => {
@@ -141,4 +141,17 @@ test("khung bài sau trận: dẫn về bài nhận định, số điền sẵn 
     assert.ok(errors.some((e) => e.message.includes("dở dang")));
     assert.deepEqual(errors.filter((e) => e.message.startsWith("Con số")), []);
   }
+});
+
+test("bài đang đăng lệch số: việc gấp, nêu rõ chỗ sai; bài đã sửa sau lượt kiểm hoặc đang có bản sửa thì không nhắc", () => {
+  const post = item(1, { ...live, created_by: "me" });
+  const audit = { id: 1, slug: "a", lang: "vi" as const, updated_at: "2026-12-25T00:00:00+00:00", matched: 3, manual: 1, issues: [{ kind: "number" as const, where: "Điểm của Arsenal", text: "Bài ghi 41, trang là 42." }, { kind: "text" as const, where: "Nguồn", text: "Cần ít nhất một nguồn dẫn." }] };
+  const check = (x: DeskItem, edits: number[] = [], me = "me", role: "owner" | "writer" = "owner") => deskTasks({ items: [x], edits: new Set(edits), kickoffs: new Map(), now, me, role, audits: currentAudits([audit], [x]) });
+  const tasks = check(post), drift = tasks.find((t) => t.key === "drift")!;
+  assert.equal(drift.urgent, true);
+  assert.deepEqual(drift.notes!.get(1), ["Điểm của Arsenal: Bài ghi 41, trang là 42."]);
+  assert.ok(tasks.some((t) => t.key === "broken"));
+  assert.ok(!check({ ...post, updated_at: "2026-12-26T01:00:00Z" }).some((t) => t.key === "drift"), "đã sửa sau lượt kiểm");
+  assert.ok(!check(post, [1]).some((t) => t.key === "drift"), "bản sửa đã soạn: nằm ở nhóm chờ đưa lên web");
+  assert.ok(!check(post, [], "khac", "writer").some((t) => t.key === "drift"), "người viết chỉ thấy việc của mình");
 });

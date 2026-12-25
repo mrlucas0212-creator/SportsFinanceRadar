@@ -1,4 +1,5 @@
 import { emptyDraft, slugify, type Draft, type Kind, type Role, type Status } from "./article.ts";
+import type { ArticleAudit, AuditIssue } from "../article-audit.ts";
 import { FAIR } from "./score.ts";
 import { vnDay, vnMoment } from "./time.ts";
 import { resultOf, scoreText, type Fact, type LockedForecast, type Score } from "../fact-suggest.ts";
@@ -9,7 +10,7 @@ import { stakeLines, type Stake, type StakeKind } from "../stakes-view.ts";
 /** Bàn làm việc của ban biên tập: việc cần làm, trận đáng viết, bài tranh ý. Hàm thuần; giờ hiện tại do nơi gọi đưa vào. */
 export type DeskItem = { id: number; translation_group: string; lang: "vi" | "en"; kind: Kind; title: string; status: Status; updated_at: string; published_at: string | null; created_by: string; match_id: number | null };
 export type DeskMatch = { id: number; kickoff_at: string; confirmed: boolean; status: string; home_team_id: number; away_team_id: number; home: string; away: string; competition_id: number | null };
-export type Task = { key: string; title: string; why: string; urgent: boolean; ids: number[] };
+export type Task = { key: string; title: string; why: string; urgent: boolean; ids: number[]; /** Điều cần sửa của từng bài, nếu máy chỉ ra được. */ notes?: ReadonlyMap<number, string[]> };
 
 const DAY = 86_400_000;
 export const isLive = (x: Pick<DeskItem, "status" | "published_at">, now: number) => x.status === "published" && x.published_at !== null && Date.parse(x.published_at) <= now;
@@ -46,8 +47,8 @@ export function intentClash<T extends Subject & { status: Status }>(me: Subject,
 
 // --- Việc cần làm ---
 
-export function deskTasks(input: { items: readonly DeskItem[]; edits: ReadonlySet<number>; kickoffs: ReadonlyMap<number, string>; now: number; me: string; role: Role; /** Điểm chuẩn SEO và AEO/GEO của từng bài. */ points?: ReadonlyMap<number, number> }): Task[] {
-  const { items, edits, kickoffs, now, me, role, points } = input;
+export function deskTasks(input: { items: readonly DeskItem[]; edits: ReadonlySet<number>; kickoffs: ReadonlyMap<number, string>; now: number; me: string; role: Role; /** Điểm chuẩn SEO và AEO/GEO của từng bài. */ points?: ReadonlyMap<number, number>; /** Lượt kiểm bài đang đăng gần nhất, đã lọc bằng `currentAudits`. */ audits?: ReadonlyMap<number, ArticleAudit> }): Task[] {
+  const { items, edits, kickoffs, now, me, role, points, audits } = input;
   const lead = role === "owner" || role === "editor";
   const kick = (x: DeskItem) => { const k = x.match_id === null ? undefined : kickoffs.get(x.match_id); return k === undefined ? null : Date.parse(k); };
   const open = (x: DeskItem) => x.status === "draft" || x.status === "submitted" || x.status === "changes_requested" || x.status === "approved";
@@ -60,9 +61,14 @@ export function deskTasks(input: { items: readonly DeskItem[]; edits: ReadonlySe
   const twins = new Set(items.filter((x) => x.status !== "withdrawn").map((x) => `${x.translation_group}|${x.lang}`));
   const live = pick((x) => isLive(x, now));
   const clash = live.filter((x) => { const c = intentClash(x, live); return c !== null && x.id < c.other.id; });
+  // Bản sửa đã soạn xong thì việc còn lại là đưa nó lên web, đã có nhóm riêng.
+  const issues = (kind: AuditIssue["kind"]) => new Map(live.filter((x) => !edits.has(x.id)).flatMap((x) => { const list = audits?.get(x.id)?.issues.filter((i) => i.kind === kind).map((i) => `${i.where}: ${i.text}`) ?? []; return list.length ? [[x.id, list] as const] : []; }));
+  const drift = issues("number"), broken = issues("text");
   const tasks: (Omit<Task, "ids"> & { list: DeskItem[] })[] = [
     { key: "wrong", title: "Hẹn đăng sau giờ bóng lăn", why: "Trận dời giờ sớm hơn. Huỷ hẹn rồi đăng trước khi trận bắt đầu.", urgent: true, list: wrong },
     { key: "soon", title: "Nhận định chưa lên web, trận đá trong 24 giờ", why: "Qua giờ bóng lăn thì bài nhận định không đăng được nữa.", urgent: true, list: soon },
+    { key: "drift", title: "Bài đang đăng có số lệch với trang", why: "Số liệu đã đổi sau khi đăng, hoặc bài ghi nhầm. Mở bài, soạn bản sửa, bấm Dùng số này rồi sửa câu có con số đó.", urgent: true, list: live.filter((x) => drift.has(x.id)), notes: drift },
+    { key: "broken", title: "Bài đang đăng không qua bộ kiểm", why: "Máy chủ chạy lại bộ kiểm trên bản đang ở trên web và thấy lỗi chặn đăng.", urgent: true, list: live.filter((x) => broken.has(x.id)), notes: broken },
     { key: "submitted", title: "Chờ duyệt", why: "Đọc bài, đối chiếu các dữ kiện tự nhập, rồi duyệt hoặc trả lại.", urgent: false, list: lead ? pick((x) => x.status === "submitted" && rest(x)) : [] },
     { key: "edits", title: "Bản sửa chờ đưa lên web", why: "Người đọc vẫn đang thấy bản cũ.", urgent: false, list: pick((x) => edits.has(x.id)) },
     { key: "approved", title: "Đã duyệt, chưa đăng", why: "Còn một bước: đăng hoặc hẹn giờ.", urgent: false, list: lead ? pick((x) => x.status === "approved" && rest(x)) : [] },
@@ -78,6 +84,12 @@ export function deskTasks(input: { items: readonly DeskItem[]; edits: ReadonlySe
   ];
   return tasks.filter((t) => t.list.length > 0).map(({ list, ...t }) => ({ ...t, ids: list.map((x) => x.id) }));
 }
+
+/** Kết quả kiểm còn hiệu lực: bài đã sửa sau lượt kiểm thì bỏ, chờ lượt sau. */
+export const currentAudits = (audits: readonly ArticleAudit[], items: readonly Pick<DeskItem, "id" | "updated_at">[]): Map<number, ArticleAudit> => {
+  const seen = new Map(items.map((x) => [x.id, Date.parse(x.updated_at)]));
+  return new Map(audits.filter((a) => seen.get(a.id) === Date.parse(a.updated_at)).map((a) => [a.id, a]));
+};
 
 // --- Trận đáng viết ---
 
