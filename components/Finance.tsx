@@ -41,9 +41,9 @@ function Sparkline({ points, indicator }: Pick<IndicatorData, "points" | "indica
   return (
     <div aria-hidden className="relative my-4 mr-1.5 h-14">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="h-full w-full overflow-visible">
-        <path d={d} fill="none" stroke="#257de0" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        <path d={d} fill="none" stroke="var(--c-data)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
       </svg>
-      <div className="absolute size-2 -translate-1/2 rounded-full bg-[#257de0]" style={{ left: `${x(last)}%`, top: `${y(values[last]!)}%` }} />
+      <div className="absolute size-2 -translate-1/2 rounded-full bg-data" style={{ left: `${x(last)}%`, top: `${y(values[last]!)}%` }} />
     </div>
   );
 }
@@ -53,18 +53,18 @@ function IndicatorCards({ items, locale }: { items: IndicatorData[]; locale: Loc
   const notices = new Set(items.flatMap(({ indicator: i, derived }) => (derived?.sources ?? [i.source]).flatMap((s) => s.attribution ?? [])));
   return (
     <>
-    <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {items.map(({ indicator: i, points }) => {
         const last = points.at(-1)!;
         return (
-          <li key={i.slug_vi} className="border-t-2 border-neutral-900 pt-4">
-            <h2 className="text-xl font-bold">
-              <Link href={financePath(locale, i)} className="hover:underline">
+          <li key={i.slug_vi} className="lift relative rounded-2xl border border-neutral-200 bg-white p-4 shadow-card">
+            <h2 className="font-sans font-semibold">
+              <Link href={financePath(locale, i)} className="after:absolute after:inset-0 after:rounded-2xl">
                 {nameOf(i, locale)}
               </Link>
             </h2>
-            <p className="mt-2 text-4xl font-bold">{withUnit(last.value, i, locale)}</p>
-            <p className="mt-1 text-neutral-700">
+            <p className="mt-1 font-display text-3xl font-semibold tabular-nums">{withUnit(last.value, i, locale)}</p>
+            <p className="mt-1 text-sm text-neutral-700">
               {change(points.at(-2)!.value, last.value, i, locale)} {text.since} {formatPeriod(points.at(-2)!.period, i.frequency, locale)}
             </p>
             <Sparkline points={points} indicator={i} />
@@ -93,8 +93,8 @@ export async function HomeIndicators({ locale }: { locale: Locale }) {
   const items = await getIndicators();
   if (!items[0]) return null;
   return (
-    <section aria-labelledby="chi-so" className="mb-12">
-      <h2 id="chi-so" className="mb-6 text-2xl font-bold">
+    <section aria-labelledby="chi-so" className="mt-10 mb-6">
+      <h2 id="chi-so" className="mb-4 text-xl font-bold">
         <Link href={financePath(locale)} className="hover:underline">
           {t(locale).finance.title}
         </Link>
@@ -162,7 +162,7 @@ export async function IndicatorView({ locale, slug }: { locale: Locale; slug: st
     <article className="mx-auto max-w-3xl">
       {ld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />}
       <Notice mode={mode} locale={locale} />
-      <Link href={financePath(locale)} className="font-semibold text-red-700 hover:underline">
+      <Link href={financePath(locale)} className="font-semibold text-accent hover:underline">
         {text.title}
       </Link>
       <h1 className="mt-2 text-3xl leading-tight font-bold sm:text-4xl">{nameOf(i, locale)}</h1>
@@ -222,7 +222,7 @@ export async function IndicatorView({ locale, slug }: { locale: Locale; slug: st
         <summary className="cursor-pointer py-2 font-semibold">{text.table}</summary>
         <div className="max-h-96 overflow-y-auto">
           <table className="w-full text-left tabular-nums">
-            <thead className="sticky top-0 bg-white">
+            <thead className="sticky top-0 bg-page">
               <tr>
                 <th scope="col" className="py-2">{text.period}</th>
                 <th scope="col" className="py-2 text-right">{text.value}</th>

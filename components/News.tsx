@@ -15,20 +15,26 @@ function Face({ face, locale, big = false }: { face: MatchFace; locale: Locale; 
   const text = NEWS_TEXT[locale];
   const { match, home, away, p } = face;
   const pct = p && percents([p.p_home, p.p_draw, p.p_away]);
-  const side = (t: MatchFace["home"]) => <span className={`flex min-w-0 flex-col items-center gap-2 text-center leading-tight font-semibold ${big ? "text-base" : "text-sm"}`}>{crest(t, "lg")}<span className="line-clamp-2">{t.short_name}</span></span>;
+  const side = (t: MatchFace["home"]) => <span className={`flex min-w-0 flex-col items-center gap-2 text-center leading-tight font-semibold ${big ? "text-base" : "text-[13px]"}`}><span className="halo">{crest(t, "lg")}</span><span className="line-clamp-2 max-w-full break-words">{t.short_name}</span></span>;
   return (
-    <div className={`flex flex-col justify-center bg-neutral-50 ${big ? "gap-5 p-6 sm:p-8" : "gap-3 p-4"}`}>
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+    <div className={`relative isolate flex flex-col justify-center overflow-hidden bg-neutral-50 ${big ? "gap-5 p-6 sm:p-8" : "gap-3 p-4"}`}>
+      {/* Màu nền của thẻ lấy từ chính hai huy hiệu, làm nhoè: mỗi trận một màu, không cần ảnh chụp. */}
+      {[home, away].map((t, i) => t.crest && (
+        // eslint-disable-next-line @next/next/no-img-element -- ảnh nhỏ của nguồn, cùng điều kiện với Crest
+        <img key={t.id} src={t.crest} alt="" aria-hidden="true" loading="lazy" decoding="async" referrerPolicy="no-referrer" className={`absolute top-1/2 -z-10 size-48 max-w-none -translate-y-1/2 object-contain opacity-35 blur-2xl saturate-150 ${i ? "-right-10" : "-left-10"}`} />
+      ))}
+      {match.home_score === null && <p className="text-center text-[13px] font-semibold text-neutral-700 tabular-nums"><LocalTime iso={match.kickoff_at} locale={locale} confirmed={match.kickoff_confirmed} /></p>}
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
         {side(home)}
-        <span className={`text-center font-display font-semibold tabular-nums ${match.home_score !== null ? (big ? "text-4xl" : "text-2xl") : "max-w-24 text-sm"}`}>
-          {match.home_score !== null ? `${match.home_score}–${match.away_score}` : <LocalTime iso={match.kickoff_at} locale={locale} confirmed={match.kickoff_confirmed} />}
+        <span className={`text-center font-display font-semibold tabular-nums ${match.home_score !== null ? (big ? "text-4xl" : "text-2xl") : "text-sm font-normal text-neutral-600"}`}>
+          {match.home_score !== null ? `${match.home_score}–${match.away_score}` : "–"}
         </span>
         {side(away)}
       </div>
       {pct && (
-        <div className="flex items-center justify-center gap-2 text-xs text-neutral-600">
-          <span className="font-bold uppercase text-accent">{text.model}</span>
-          <span role="img" aria-label={text.share(pct)} className="flex h-1.5 w-full max-w-40 overflow-hidden rounded-full bg-neutral-200">
+        <div className="flex items-center justify-center gap-2 text-xs text-neutral-700">
+          <span className="font-bold whitespace-nowrap text-accent">{text.model}</span>
+          <span role="img" aria-label={text.share(pct)} className="flex h-1.5 w-full max-w-40 gap-0.5 overflow-hidden rounded-full">
             <span className="bg-accent" style={{ width: `${pct[0]}%` }} /><span className="bg-neutral-400" style={{ width: `${pct[1]}%` }} /><span className="bg-neutral-900" style={{ width: `${pct[2]}%` }} />
           </span>
           <span aria-hidden="true" className="tabular-nums whitespace-nowrap">{pct.join(" · ")}</span>
@@ -53,7 +59,7 @@ function Words({ item, face, locale, label, level: H = "h3", big = false }: { it
     <div className={`flex min-w-0 flex-1 flex-col ${big ? "justify-center p-5 sm:p-8" : "p-4"}`}>
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold">
         {label && <span className="rounded-full bg-accent px-2.5 py-0.5 text-white">{label}</span>}
-        <span className="uppercase tracking-wide text-accent">{ARTICLE_TEXT[locale].kind[item.kind]}</span>
+        <span className="text-neutral-600">{ARTICLE_TEXT[locale].kind[item.kind]}</span>
         {league && <span className="text-neutral-600">{league}</span>}
       </p>
       <H className={`mt-2 font-display font-semibold leading-snug text-balance ${big ? "text-2xl sm:text-3xl" : "text-lg"}`}>
@@ -69,7 +75,7 @@ function Words({ item, face, locale, label, level: H = "h3", big = false }: { it
   );
 }
 
-const CARD = "group relative overflow-hidden rounded-2xl border border-neutral-200 bg-white hover:border-neutral-900";
+const CARD = "group relative overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-card lift";
 
 /** Bài nổi bật: máy tính đặt hình cạnh chữ, điện thoại đặt hình trên chữ. */
 export function LeadCard({ item, faces, locale, label }: { item: NewsItem; faces: Faces; locale: Locale; label: string }) {
@@ -96,20 +102,5 @@ export function NewsGrid({ items, faces, locale, columns = "sm:grid-cols-2 lg:gr
         );
       })}
     </ul>
-  );
-}
-
-/** Dải một dòng ở đầu trang chủ: bài đáng đọc nhất lúc này, không đẩy lịch đấu xuống sâu. */
-export function NewsTeaser({ item, faces, locale }: { item: NewsItem; faces: Faces; locale: Locale }) {
-  const face = item.match_id === null ? undefined : faces.get(item.match_id);
-  return (
-    <Link href={articlePath(locale, item.slug)} className="mb-4 flex min-h-14 items-center gap-3 rounded-2xl border border-neutral-200 bg-white px-4 py-2.5 hover:border-neutral-900">
-      {face && <span className="flex shrink-0 -space-x-1">{crest(face.home, "md")}{crest(face.away, "md")}</span>}
-      <span className="min-w-0">
-        <span className="block text-xs font-bold uppercase text-accent">{ARTICLE_TEXT[locale].kind[item.kind]}</span>
-        <span className="line-clamp-2 font-semibold leading-snug">{item.title}</span>
-      </span>
-      <span aria-hidden="true" className="ml-auto text-accent">→</span>
-    </Link>
   );
 }

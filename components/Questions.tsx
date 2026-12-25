@@ -55,7 +55,7 @@ const allMovers = (entries: Entry[], limit: number): MoverItem[] =>
 function MoverList({ items, locale, columns = "" }: { items: MoverItem[]; locale: Locale; columns?: string }) {
   const text = QUESTION_TEXT[locale];
   return (
-    <ul className={`grid gap-2 ${columns}`}>
+    <ul className={`grid grid-cols-1 gap-2 ${columns}`}>
       {items.map(({ question, league, mover, days }) => {
         const team = league.teams.find((x) => x.id === mover.team_id);
         return team && (
@@ -81,9 +81,9 @@ export async function HomeMovers({ locale }: { locale: Locale }) {
   const items = allMovers(await load(), 4);
   if (items.length === 0) return null;
   return (
-    <section aria-labelledby="thay-doi" className="mt-6">
-      <h2 id="thay-doi" className="mb-3 font-bold">{QUESTION_TEXT[locale].movers}</h2>
-      <MoverList items={items} locale={locale} columns="sm:grid-cols-2 xl:grid-cols-1" />
+    <section aria-labelledby="thay-doi">
+      <h2 id="thay-doi" className="mb-3 text-lg font-semibold">{QUESTION_TEXT[locale].movers}</h2>
+      <MoverList items={items} locale={locale} />
     </section>
   );
 }

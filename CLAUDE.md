@@ -150,6 +150,17 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 - Trước khi đẩy: `npm run lint && npm run typecheck && npm test && npm run build`; đổi SQL thì chạy thêm `./supabase/tests/run.sh`.
 - Thẻ ảnh chia sẻ: `npm run cards` vẽ ảnh PNG vào `public/the` (không commit) và ghi `lib/cards-manifest.json` trước khi dựng trang; máy chủ không vẽ ảnh. Tệp danh sách trong kho phải để rỗng: chạy thử trên máy xong thì `git checkout lib/cards-manifest.json`. Thẻ chỉ có lớp Mô hình, không huy hiệu, không kèo. Thẻ đội (`teamCard`) chỉ có số từ bảng xếp hạng và ghi nguồn dữ liệu trận; trang đội dùng thẻ đội, chưa có thì lùi về thẻ giải. Thẻ chỉ số tài chính (`financeCard`): số mới nhất, số một năm trước, đường diễn biến đứt ở chỗ thiếu số, tên nguồn; không nhận định, không nói chiều tăng giảm. `lib/indicator-load.ts` là cách đọc chỉ số dùng chung cho trang và việc vẽ thẻ. Đổi cách vẽ thì tăng `CARD_VERSION`.
 
+## Khung trang, menu và màu (phương án "Điểm nghỉ", 25/12/2026)
+
+- Menu có ở mọi trang và chỉ khai ở một nơi: `buildNav()` trong `lib/nav.ts`. `SideNav` (cột trái, máy tính bảng thu còn biểu tượng) và `BottomNav` (thanh đáy và tấm "Thêm" trên điện thoại) vẽ từ đó. Thêm mục thì thêm ở đây; mục chưa có dữ liệu thì không vào menu. Thanh đáy giữ tối đa bốn mục chính cộng nút "Thêm".
+- Menu của riêng một trang (trang giải, đội, trận) dùng `PageJump`, dính dưới thanh trên. Chiều cao thanh trên là biến `--bar`; thứ gì dính ở mép trên thì dùng `top-(--bar)`.
+- Mặc định là chế độ tối, không theo cài đặt của máy; chế độ sáng chỉ khi người đọc bấm chọn. Vùng luôn tối (thanh trên, trận tâm điểm) gắn lớp `on-dark`.
+- Ba lớp nền: `bg-page` (nền trang), `bg-white` (thẻ), `bg-neutral-50/100` (hàng tiêu đề, ô đang trỏ). Bảng nằm thẳng trên trang mà có cột dính thì cột đó dùng `bg-page`.
+- Mỗi màu một nghĩa: `accent` là Radar AI và lựa chọn đang bật, `data` là số liệu, `mystic` là huyền học, đỏ chỉ dành cho thua, xuống hạng và lỗi. Thanh ba phần luôn theo thứ tự accent, xám, `neutral-900`.
+- Phát sáng chỉ ở ba chỗ: thanh Radar AI của trận tâm điểm, thẻ đang trỏ, trận đã tới giờ đá. Chuyển động nằm trong khối `prefers-reduced-motion: no-preference` của `globals.css`.
+- Trận tâm điểm (`pickSpot` trong `lib/home-text.ts`, hàm thuần có test): đội người đọc đã chọn, rồi trận có bài nhận định, rồi trận cân sức nhất trong 24 giờ. Trình duyệt chọn lại theo giờ thật vì trang chỉ dựng lại vài giờ một lần. Trận đã tới giờ mà chưa có kết quả thì chỉ nói "Đã tới giờ đá", không nói tỉ số.
+- Chưa có vị trí quảng cáo nào trên trang. Khi có máy chủ quảng cáo thì theo quy tắc quảng cáo ở mục "Quy tắc"; không có chiến dịch thì vị trí biến mất, không để khung trống.
+
 ## Champions League
 
 Trang `/vi/champions-league` và `/en/champions-league` chỉ có lớp Số liệu: bảng vòng phân hạng 36 đội, nhóm play-off nếu bảng dừng ở đây, lịch và kết quả theo lượt. Giải không nằm trong `LEAGUES` (không có trang trận, không dự đoán, không mô phỏng); đọc qua `getChampionsLeague()`, chỉ có khi `seasons.rules.league_phase` đã khai báo (migration 0031). `slots` của giải này để rỗng có chủ ý.
