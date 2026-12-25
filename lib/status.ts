@@ -22,7 +22,7 @@ export function watch(status: Status): string[] {
   const m = status.model;
   const data = (status.checks ?? []).flatMap((c) => c.found.filter((f) => f.severity === "warn").map((f) => `${c.league}: dữ liệu trận bất thường (${f.check}, ${f.count} chỗ${f.match_ids.length ? `; trận ${f.match_ids.join(", ")}` : ""}): ${f.detail}.`));
   if (!m) return data;
-  const line = (name: string, h: ModelHealth) => `Mô hình trận kém mốc ở ${name} trong ${h.window_days} ngày gần nhất: Brier ${h.brier} so với ${h.baseline} trên ${h.count} trận (lệch ${h.z} lần sai số chuẩn).`;
+  const line = (name: string, h: ModelHealth) => `Radar AI kém mốc ở ${name} trong ${h.window_days} ngày gần nhất: Brier ${h.brier} so với ${h.baseline} trên ${h.count} trận (lệch ${h.z} lần sai số chuẩn).`;
   return [...data, ...(m.all.state === "watch" ? [line("mọi giải", m.all)] : []), ...m.leagues.filter((l) => l.state !== "few" && l.z > 2.33).map((l) => line(l.league, l))];
 }
 

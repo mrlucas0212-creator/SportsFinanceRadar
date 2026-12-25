@@ -26,7 +26,7 @@ test("thẻ trận: chưa khoá thì không có con số; giờ chưa chốt ch�
   assert.equal(matchCard("en", "La Liga", match({ status: "postponed" }), names, null).when, "Postponed");
 });
 
-test("thẻ trận đã đá: có tỉ số; có dự đoán thì nói mô hình đã nói gì, không có thì không hứa sẽ khoá", () => {
+test("thẻ trận đã đá: có tỉ số; có dự đoán thì nói Radar AI đã nói gì, không có thì không hứa sẽ khoá", () => {
   const done = match({ status: "finished", home_score: 2, away_score: 1 });
   const withModel = matchCard("en", "Premier League", done, names, model);
   assert.deepEqual(withModel.score, { home: 2, away: 1 });

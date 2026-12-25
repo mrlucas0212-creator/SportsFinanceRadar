@@ -28,7 +28,7 @@ export const FEATURES: Record<FeatureKey, Spec> = {
   rest_days: { min: 1, better: null, digits: 0, vi: (n) => `Số ngày nghỉ của ${n} trước trận`, en: (n) => `${n} days of rest before the match` },
   load14: { min: 1, better: null, digits: 0, vi: (n) => `Số trận của ${n} trong 14 ngày trước`, en: (n) => `${n} matches in the previous 14 days` },
   schedule5: { min: 8, better: null, digits: 2, vi: (n) => `Điểm mỗi trận trung bình của 5 đối thủ gần nhất của ${n}`, en: (n) => `Average points per match of ${n}'s last 5 opponents` },
-  vs_model: { min: 5, better: "high", digits: 1, vi: (n) => `Điểm của ${n} so với kỳ vọng của mô hình`, en: (n) => `${n} points against the model's expectation` },
+  vs_model: { min: 5, better: "high", digits: 1, vi: (n) => `Điểm của ${n} so với kỳ vọng của Radar AI`, en: (n) => `${n} points against Radar AI's expectation` },
 };
 
 const DAY = 86_400_000;
@@ -85,7 +85,7 @@ export function featuresBefore(matches: readonly FeatureMatch[], teamId: number,
  */
 export const FEATURE_TOPICS: Partial<Record<FeatureKey, readonly string[]>> = {
   home_ppg: ["sân nhà"], away_ppg: ["sân nhà"], rest_days: ["ngày nghỉ"], load14: ["ngày nghỉ", "lịch thi đấu"], schedule5: ["lịch thi đấu"],
-  vs_model: ["may rủi", "mô hình"], clean: ["phòng ngự"], conceded: ["phòng ngự"], scored: ["tấn công"], blank: ["tấn công"], form5: ["phong độ"], ppg: ["phong độ"],
+  vs_model: ["may rủi", "Radar AI"], clean: ["phòng ngự"], conceded: ["phòng ngự"], scored: ["tấn công"], blank: ["tấn công"], form5: ["phong độ"], ppg: ["phong độ"],
 };
 export const topicsOf = (list: readonly Standout[]): string[] => [...new Set(list.flatMap((s) => FEATURE_TOPICS[s.key] ?? []))];
 

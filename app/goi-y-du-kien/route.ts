@@ -41,7 +41,7 @@ export async function GET(request: Request) {
     const facts = matchFacts(locale, side(match.home_team_id), side(match.away_team_id), model && { p_home: model.p_home, p_draw: model.p_draw, p_away: model.p_away, expected_goals: model.reasons.expected_goals });
     const [home, away] = [await notable(locale, league, match.home_team_id, match.kickoff_at), await notable(locale, league, match.away_team_id, match.kickoff_at)];
     // Bài về một trận luôn liên quan tới cách đọc con số của mô hình; các chủ đề còn lại đến từ điều đáng nói của hai đội.
-    return reply({ facts: [...facts, ...home.facts, ...away.facts], topics: [...new Set([...home.topics, ...away.topics, "mô hình", "hoà"])] });
+    return reply({ facts: [...facts, ...home.facts, ...away.facts], topics: [...new Set([...home.topics, ...away.topics, "Radar AI", "hoà"])] });
   }
 
   const league = leagues.find((l) => l.teams.some((t) => t.id === teamId));

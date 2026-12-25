@@ -21,7 +21,7 @@ test("kết quả bất ngờ: xác suất của điều đã xảy ra, thấp n
   assert.deepEqual(u.map((x) => [x.match.id, x.outcome, Math.round(x.p * 100)]), [[1, "away", 10], [2, "draw", 25]]);
 });
 
-test("chấm lại mô hình: Brier, mốc tần suất, tỉ lệ đoán đúng, hiệu chuẩn; quá ít trận thì không chấm", () => {
+test("chấm lại Radar AI: Brier, mốc tần suất, tỉ lệ đoán đúng, hiệu chuẩn; quá ít trận thì không chấm", () => {
   // 40 trận: chủ nhà thắng 30, khách thắng 10; mô hình luôn nói 70/20/10.
   const matches = Array.from({ length: 40 }, (_, k) => (k < 30 ? m(k + 1, 1, 2, 1, 0) : m(k + 1, 1, 2, 0, 1)));
   const s = retroScore(matches, matches.map((x) => e(x.id, 0.7, 0.2)))!;

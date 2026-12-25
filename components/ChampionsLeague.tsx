@@ -27,11 +27,11 @@ const TEXT = {
     versus: "gặp", or: "hoặc", results: (r: string) => `Kết quả lượt ${r}`, fixtures: (r: string) => `Lịch lượt ${r}`, round: (r: string) => `Lượt ${r}`,
     odds: "Cơ hội đi tiếp", oddsCols: { top8: (n: number) => `Tốp ${n}`, top24: (n: number) => `Tốp ${n}`, points: "Điểm dự kiến" },
     oddsNote: (left: number, date: string) => `Mô phỏng nhiều lần ${left} trận còn lại của vòng phân hạng, tính ngày ${date}. Tốp 8 vào thẳng vòng 1/8; tốp 24 gồm cả các đội đá play-off. Xếp theo cơ hội vào tốp 24, rồi tốp 8. Hai tiêu chí cuối của điều lệ (điểm kỷ luật, hệ số câu lạc bộ) chưa có dữ liệu nên khi bằng nhau tới đó, mô phỏng chia đều.`,
-    model: "Mô hình", said: (h: number, d: number, a: number) => `Chủ nhà thắng ${h}% · hoà ${d}% · khách thắng ${a}%`,
+    model: "Radar AI", said: (h: number, d: number, a: number) => `Chủ nhà thắng ${h}% · hoà ${d}% · khách thắng ${a}%`,
     lockedAt: "Khoá lúc",
     modelNote: (b: { matches: number; seasons: string; accuracy: number; baseline_accuracy: number; brier: number; baseline_brier: number }) =>
-      `Mô hình khoá dự đoán trong 48 giờ trước giờ bóng lăn và không sửa sau đó. Sức mạnh đội là Radar Index tính chung một bảng cho năm giải quốc nội và Champions League, nên trận cúp chính là cầu nối giữa các giải. Kiểm lại trên ${b.matches} trận Champions League ${b.seasons}: đoán đúng kết quả ${Math.round(b.accuracy * 100)}% (luôn chọn chủ nhà: ${Math.round(b.baseline_accuracy * 100)}%), điểm Brier ${b.brier.toFixed(3).replace(".", ",")} so với ${b.baseline_brier.toFixed(3).replace(".", ",")} của mốc tần suất; càng thấp càng tốt. Đội ngoài năm giải có ít trận hơn nên Index của họ kém chắc hơn.`,
-    noModel: "Trang này chỉ có lớp Số liệu. Mô hình của Sports Finance Radar chưa dự đoán các trận liên giải vì chưa có thước đo sức mạnh giữa các giải đã qua kiểm lại.",
+      `Radar AI khoá dự đoán trong 48 giờ trước giờ bóng lăn và không sửa sau đó. Sức mạnh đội là Radar Index tính chung một bảng cho năm giải quốc nội và Champions League, nên trận cúp chính là cầu nối giữa các giải. Kiểm lại trên ${b.matches} trận Champions League ${b.seasons}: đoán đúng kết quả ${Math.round(b.accuracy * 100)}% (luôn chọn chủ nhà: ${Math.round(b.baseline_accuracy * 100)}%), điểm Brier ${b.brier.toFixed(3).replace(".", ",")} so với ${b.baseline_brier.toFixed(3).replace(".", ",")} của mốc tần suất; càng thấp càng tốt. Đội ngoài năm giải có ít trận hơn nên Index của họ kém chắc hơn.`,
+    noModel: "Trang này chỉ có lớp Số liệu. Radar AI của Sports Finance Radar chưa dự đoán các trận liên giải vì chưa có thước đo sức mạnh giữa các giải đã qua kiểm lại.",
     source: (date: string) => `Điều lệ: UEFA, Regulations of the UEFA Champions League, mùa 2026/27 (điều 17–19), đọc ngày ${date}.`,
   },
   en: {
@@ -51,8 +51,8 @@ const TEXT = {
     model: "Model", said: (h: number, d: number, a: number) => `Home win ${h}% · draw ${d}% · away win ${a}%`,
     lockedAt: "Locked",
     modelNote: (b: { matches: number; seasons: string; accuracy: number; baseline_accuracy: number; brier: number; baseline_brier: number }) =>
-      `The model locks its forecast within 48 hours of kick-off and never edits it afterwards. Team strength is the Radar Index computed in one table across the five domestic leagues and the Champions League, so the cup matches themselves link the leagues. Backtested on ${b.matches} Champions League matches (${b.seasons}): it picked the right result ${Math.round(b.accuracy * 100)}% of the time (always picking the home side: ${Math.round(b.baseline_accuracy * 100)}%), with a Brier score of ${b.brier.toFixed(3)} against ${b.baseline_brier.toFixed(3)} for the frequency baseline; lower is better. Clubs outside the five leagues have fewer matches, so their Index is less certain.`,
-    noModel: "This page is the Data layer only. The Sports Finance Radar model does not yet predict cross-league matches: it has no tested measure of strength between leagues.",
+      `Radar AI locks its forecast within 48 hours of kick-off and never edits it afterwards. Team strength is the Radar Index computed in one table across the five domestic leagues and the Champions League, so the cup matches themselves link the leagues. Backtested on ${b.matches} Champions League matches (${b.seasons}): it picked the right result ${Math.round(b.accuracy * 100)}% of the time (always picking the home side: ${Math.round(b.baseline_accuracy * 100)}%), with a Brier score of ${b.brier.toFixed(3)} against ${b.baseline_brier.toFixed(3)} for the frequency baseline; lower is better. Clubs outside the five leagues have fewer matches, so their Index is less certain.`,
+    noModel: "This page is the Data layer only. Radar AI does not yet predict cross-league matches: it has no tested measure of strength between leagues.",
     source: (date: string) => `Rules: UEFA, Regulations of the UEFA Champions League, 2026/27 season (articles 17–19), read on ${date}.`,
   },
 } as const;

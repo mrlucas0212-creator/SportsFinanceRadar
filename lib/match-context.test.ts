@@ -29,7 +29,7 @@ test("câu lịch đấu: im lặng khi không có gì đáng nói, nói thành 
 
 test("điểm thật so với kỳ vọng: cần 8 trận, chênh dưới 2 điểm là đúng kỳ vọng", () => {
   assert.equal(luckLine("vi", "Arsenal", { played: 7, points: 20, expected: 12, diff: 8 }), null);
-  assert.equal(luckLine("vi", "Arsenal", { played: 17, points: 40, expected: 36.84, diff: 3.16 }), "Arsenal có 40 điểm sau 17 trận, mô hình kỳ vọng 36,8: hơn 3,2 điểm.");
+  assert.equal(luckLine("vi", "Arsenal", { played: 17, points: 40, expected: 36.84, diff: 3.16 }), "Arsenal có 40 điểm sau 17 trận, Radar AI kỳ vọng 36,8: hơn 3,2 điểm.");
   assert.match(luckLine("en", "Fulham", { played: 17, points: 18, expected: 23.5, diff: -5.5 })!, /5\.5 fewer\.$/);
   assert.match(luckLine("vi", "Fulham", { played: 17, points: 22, expected: 23.5, diff: -1.5 })!, /gần đúng kỳ vọng/);
 });

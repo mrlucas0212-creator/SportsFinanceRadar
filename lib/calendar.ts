@@ -9,9 +9,9 @@ import { teamPath } from "./football-view.ts";
  */
 const TEXT = {
   vi: { file: "lich.ics", name: (team: string, season: string) => `${team}: lịch thi đấu ${season}`, link: "Thêm lịch thi đấu vào ứng dụng lịch (.ics)",
-    round: (r: string) => `Vòng ${r}`, unconfirmed: "Giờ bóng lăn chưa chốt; mới có ngày dự kiến.", postponed: "Trận bị hoãn, chưa có ngày mới.", more: "Số liệu và dự đoán của mô hình" },
+    round: (r: string) => `Vòng ${r}`, unconfirmed: "Giờ bóng lăn chưa chốt; mới có ngày dự kiến.", postponed: "Trận bị hoãn, chưa có ngày mới.", more: "Số liệu và dự đoán của Radar AI" },
   en: { file: "fixtures.ics", name: (team: string, season: string) => `${team}: ${season} fixtures`, link: "Add fixtures to your calendar app (.ics)",
-    round: (r: string) => `Matchday ${r}`, unconfirmed: "Kick-off time not confirmed; provisional date only.", postponed: "Postponed; no new date yet.", more: "Data and model prediction" },
+    round: (r: string) => `Matchday ${r}`, unconfirmed: "Kick-off time not confirmed; provisional date only.", postponed: "Postponed; no new date yet.", more: "Data and Radar AI prediction" },
 } as const;
 
 export const calendarPath = (locale: Locale, slug: string) => `${teamPath(locale, slug)}/${TEXT[locale].file}`;

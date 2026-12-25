@@ -69,7 +69,7 @@ export const signedPoints = (change: number) => {
 
 export const QUESTION_TEXT = {
   vi: {
-    nav: "Dự báo", title: "Dự báo cả mùa", layer: "Mô hình",
+    nav: "Dự báo", title: "Dự báo cả mùa", layer: "Radar AI",
     description: "Đội nào vô địch, vào top 4, xuống hạng ở năm giải hàng đầu châu Âu: xác suất từ mô phỏng phần còn lại của mùa, cập nhật sau mỗi vòng đấu.",
     intro: "Mỗi câu hỏi là một trang: xác suất của từng đội, con số đã đổi ra sao theo thời gian và những trận vừa đá trong khoảng đó. Mọi con số do Sports Finance Radar tính từ mô phỏng, không phải tỷ lệ cược.",
     kinds: { title: "Vô địch", top4: "Top 4", relegation: "Xuống hạng" } as Record<QuestionKind, string>,
@@ -83,11 +83,11 @@ export const QUESTION_TEXT = {
     why: "Trong khoảng đó", whyNote: "Đây là các trận đã đá giữa hai lần tính, không phải lời giải thích nhân quả: kết quả của đối thủ cũng làm con số đổi.",
     none: "chưa đá trận nào", from: (p: string) => `từ ${p}`,
     table: "Mọi đội", cols: { team: "Đội", p: "Xác suất", played: "Trận trong khoảng đó" },
-    record: "Mô hình này đã đúng sai thế nào", method: "Cách tính", league: (name: string) => `Trang ${name}`, others: "Câu hỏi khác của giải",
+    record: "Radar AI này đã đúng sai thế nào", method: "Cách tính", league: (name: string) => `Trang ${name}`, others: "Câu hỏi khác của giải",
     empty: "Chưa có lần mô phỏng nào để hiện.",
   },
   en: {
-    nav: "Forecasts", title: "Season forecasts", layer: "Model",
+    nav: "Forecasts", title: "Season forecasts", layer: "Radar AI",
     description: "Who wins the title, finishes in the top four or goes down in Europe's five biggest leagues: probabilities from simulating the rest of the season, updated after every round.",
     intro: "Each question has its own page: every team's probability, how it has moved over time and the matches played in between. Every number is computed by Sports Finance Radar from simulations. These are not betting odds.",
     kinds: { title: "Title", top4: "Top four", relegation: "Relegation" } as Record<QuestionKind, string>,
@@ -101,7 +101,7 @@ export const QUESTION_TEXT = {
     why: "In that time", whyNote: "These are the matches played between the two runs, not a causal explanation: rivals' results move the numbers too.",
     none: "no match played", from: (p: string) => `from ${p}`,
     table: "Every team", cols: { team: "Team", p: "Probability", played: "Matches in that time" },
-    record: "How this model has scored so far", method: "How it works", league: (name: string) => `${name} page`, others: "Other questions for this league",
+    record: "How Radar AI has scored so far", method: "How it works", league: (name: string) => `${name} page`, others: "Other questions for this league",
     empty: "No simulation to show yet.",
   },
 } as const;
