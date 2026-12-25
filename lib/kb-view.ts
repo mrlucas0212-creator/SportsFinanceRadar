@@ -66,3 +66,16 @@ export function relatedEntries<T extends Pick<KbEntry, "slug" | "tags">>(entry: 
     .slice(0, limit)
     .map((x) => x.e);
 }
+
+/** Từ khoá trong tiêu đề và tóm tắt của bài tài chính, mỗi nhóm dẫn tới một thẻ của kho tri thức. */
+const FINANCE_TOPICS: readonly (readonly [RegExp, string])[] = [
+  [/lãi suất|interest rate|€str|estr|euribor|lợi suất|yield/i, "lãi suất"],
+  [/lạm phát|inflation|giá tiêu dùng|cpi|hicp/i, "lạm phát"],
+  [/tỉ giá|tỷ giá|exchange rate|eur\/usd|usd\/|đồng euro|đô la/i, "tỉ giá"],
+  [/\becb\b|ngân hàng trung ương châu âu|european central bank/i, "ECB"],
+  [/\bfed\b|cục dự trữ liên bang|federal reserve|fomc/i, "Fed"],
+  [/\bsofr\b|\bobfr\b|repo/i, "SOFR"],
+];
+
+/** Chủ đề kho tri thức cho một bài tài chính, suy ra từ chữ người viết đã gõ. Không khớp gì thì trả về mảng rỗng. */
+export const financeTopics = (text: string): string[] => FINANCE_TOPICS.filter(([re]) => re.test(text)).map(([, tag]) => tag);
