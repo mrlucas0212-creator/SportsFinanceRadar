@@ -25,7 +25,7 @@ export function WhatIf({ teams, matches, fixtures, tiebreakers, dates, locale }:
 
   return (
     <section aria-labelledby="gia-su" className="mt-12">
-      <h2 id="gia-su" className="text-xl font-bold">{text.title}</h2>
+      <h2 id="gia-su" className="scroll-mt-16 text-xl font-bold">{text.title}</h2>
       <p className="mt-1 max-w-3xl">{text.lead}</p>
       {list.length === 0 ? (
         <p className="mt-3 text-neutral-600">{text.empty}</p>

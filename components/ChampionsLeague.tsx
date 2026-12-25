@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { crest } from "@/components/Crest";
 import Link from "@/components/Link";
 import { notFound } from "next/navigation";
+import { LiveScore } from "@/components/Live";
 import { LocalTime } from "@/components/LocalTime";
 import { chance, CUP_NAME, CUP_PATH, isLeaguePhase, matchdays, playoffGroups, zoneOf, type Zone } from "@/lib/cup-view";
 import { getChampionsLeague, getLeagues, getMatchModel, getPredictions, getSeasonForecast } from "@/lib/football";
@@ -48,7 +49,7 @@ const TEXT = {
     versus: "v", or: "or", results: (r: string) => `Matchday ${r} results`, fixtures: (r: string) => `Matchday ${r} fixtures`, round: (r: string) => `Matchday ${r}`,
     odds: "Chances of going through", oddsCols: { top8: (n: number) => `Top ${n}`, top24: (n: number) => `Top ${n}`, points: "Expected points" },
     oddsNote: (left: number, date: string) => `The ${left} remaining league-phase matches simulated many times, computed on ${date}. The top 8 go straight to the round of 16; the top 24 includes the play-off places. Sorted by top-24 chance, then top-8. The last two criteria in the regulations (disciplinary points, club coefficient) are not available, so ties that reach them are split evenly.`,
-    model: "Model", said: (h: number, d: number, a: number) => `Home win ${h}% · draw ${d}% · away win ${a}%`,
+    model: "Radar AI", said: (h: number, d: number, a: number) => `Home win ${h}% · draw ${d}% · away win ${a}%`,
     lockedAt: "Locked",
     modelNote: (b: { matches: number; seasons: string; accuracy: number; baseline_accuracy: number; brier: number; baseline_brier: number }) =>
       `Radar AI locks its forecast within 48 hours of kick-off and never edits it afterwards. Team strength is the Radar Index computed in one table across the five domestic leagues and the Champions League, so the cup matches themselves link the leagues. Backtested on ${b.matches} Champions League matches (${b.seasons}): it picked the right result ${Math.round(b.accuracy * 100)}% of the time (always picking the home side: ${Math.round(b.baseline_accuracy * 100)}%), with a Brier score of ${b.brier.toFixed(3)} against ${b.baseline_brier.toFixed(3)} for the frequency baseline; lower is better. Clubs outside the five leagues have fewer matches, so their Index is less certain.`,
@@ -122,7 +123,7 @@ export async function ChampionsLeagueView({ locale }: { locale: Locale }) {
             </p>
             <div className="mt-1 grid grid-cols-[1fr_auto_1fr] items-center gap-x-3">
               <span className="text-right">{name(m.home_team_id, true)}</span>
-              <span className="min-w-14 rounded bg-neutral-100 px-2 py-1 text-center font-bold tabular-nums">{m.home_score !== null ? `${m.home_score}–${m.away_score}` : "–"}</span>
+              <span className="min-w-14 rounded bg-neutral-100 px-2 py-1 text-center font-bold tabular-nums"><LiveScore id={m.id} iso={m.kickoff_at} confirmed={m.kickoff_confirmed} done={m.status === "finished"}>{m.home_score !== null ? `${m.home_score}–${m.away_score}` : "–"}</LiveScore></span>
               <span>{name(m.away_team_id, true)}</span>
             </div>
             {said(m.id)}

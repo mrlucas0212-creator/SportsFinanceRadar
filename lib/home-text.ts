@@ -3,7 +3,8 @@ import type { Locale } from "./i18n.ts";
 /** Chữ của trang chủ. Mỗi ngôn ngữ viết riêng. */
 export const HOME_TEXT = {
   vi: {
-    featured: "Giải đấu nổi bật", all: "Tất cả giải đấu", europe: "Châu Âu", more: "Giải mới sẽ được thêm khi đã có nguồn dữ liệu hợp lệ. Dự báo chỉ có ở giải Radar AI đã được kiểm.",
+    leagues: "Giải đấu", spot: "Trận tâm điểm", spotMine: "Trận của đội bạn", closest: "Cân sức nhất 24 giờ tới", win: "thắng", draw: "Hoà", lockedNote: "Radar AI đã khoá dự đoán trước giờ bóng lăn", preview: "Đọc nhận định", open: "Xem trận đấu",
+    started: "Đã tới giờ đá", waiting: "Chờ kết quả", showMore: (n: number) => `Xem thêm ${n} trận`, mine: "Đội của bạn",
     board: "Lịch và kết quả", today: "Nay", filterAll: "Tất cả", filterNext: "Sắp đá", filterDone: "Kết thúc", days: ["CN", "T2", "T3", "T4", "T5", "T6", "T7"],
     empty: "Không có trận nào của các giải Sports Finance Radar theo dõi trong ngày này.", emptyFilter: "Không có trận nào khớp bộ lọc trong ngày này.",
     full: "KT", tbc: "Chưa chốt giờ", model: "Radar AI", locked: (h: number, d: number, a: number) => `Radar AI đã khoá: chủ nhà ${h}%, hoà ${d}%, khách ${a}%`,
@@ -12,19 +13,20 @@ export const HOME_TEXT = {
     delay: "Tỉ số cập nhật vài giờ một lần, không phải trực tiếp.", count: (n: number) => `${n} trận`,
   },
   en: {
-    featured: "Featured competitions", all: "All competitions", europe: "Europe", more: "More competitions will follow once a legitimate data source is in place. Forecasts appear only where Radar AI has been tested.",
+    leagues: "Competitions", spot: "Match in focus", spotMine: "Your team plays", closest: "Tightest call in the next 24 hours", win: "to win", draw: "Draw", lockedNote: "Radar AI locked this forecast before kick-off", preview: "Read the preview", open: "Open the match",
+    started: "Kick-off time reached", waiting: "Awaiting result", showMore: (n: number) => `Show ${n} more ${n === 1 ? "match" : "matches"}`, mine: "Your team",
     board: "Fixtures and results", today: "Today", filterAll: "All", filterNext: "Upcoming", filterDone: "Finished", days: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
     empty: "No matches on this day in the competitions Sports Finance Radar follows.", emptyFilter: "No matches fit this filter on this day.",
-    full: "FT", tbc: "Time to be confirmed", model: "Model", locked: (h: number, d: number, a: number) => `Locked Radar AI forecast: home ${h}%, draw ${d}%, away ${a}%`,
+    full: "FT", tbc: "Time to be confirmed", model: "Radar AI", locked: (h: number, d: number, a: number) => `Locked Radar AI forecast: home ${h}%, draw ${d}%, away ${a}%`,
     questions: "Questions of the season", layer: "Radar AI", titleQ: (team: string, league: string) => `${team} to win ${league}?`,
     asOf: () => "From simulations of the rest of the season. Not betting odds.", next: (team: string, p: number) => `Next: ${team} ${p}%`,
-    delay: "Scores update every few hours; they are not live.", count: (n: number) => `${n} matches`,
+    delay: "Scores update every few hours; they are not live.", count: (n: number) => `${n} ${n === 1 ? "match" : "matches"}`,
   },
 } as const;
 
 export type HomeText = (typeof HOME_TEXT)[Locale];
 
-export type BoardTeam = { name: string; code: string | null; crest: string | null };
+export type BoardTeam = { name: string; /** Để nhận ra đội người đọc đã chọn; đội không có trang riêng thì null. */ slug: string | null; code: string | null; crest: string | null };
 export type BoardMatch = { id: number; iso: string; confirmed: boolean; done: boolean; home: BoardTeam; away: BoardTeam; score: [number, number] | null; href: string | null; p: [number, number, number] | null };
 export type BoardGroup = { key: string; name: string; href: string; emblem: string; matches: BoardMatch[] };
 
@@ -42,4 +44,52 @@ export function boardFor(groups: BoardGroup[], day: string, timeZone: string, fi
   return groups
     .map((g) => ({ ...g, matches: g.matches.filter((m) => (m.confirmed ? dayIn(m.iso, timeZone) : m.iso.slice(0, 10)) === day && (filter === "all" || (filter === "done") === m.done)) }))
     .filter((g) => g.matches.length > 0);
+}
+
+/** Cắt danh sách trận của một ngày ở `limit` trận, giữ thứ tự giải; trả thêm số trận còn lại. Chỉ dư một hai trận thì hiện hết, khỏi bắt bấm. */
+export function trimBoard(groups: BoardGroup[], limit: number): { shown: BoardGroup[]; rest: number } {
+  const total = groups.reduce((n, g) => n + g.matches.length, 0);
+  if (total <= limit + 2) return { shown: groups, rest: 0 };
+  let left = limit;
+  const shown = groups.flatMap((g) => {
+    const matches = g.matches.slice(0, left);
+    left -= matches.length;
+    return matches.length > 0 ? [{ ...g, matches }] : [];
+  });
+  return { shown, rest: total - limit };
+}
+
+export type SpotMatch = BoardMatch & { league: string; /** Bài nhận định của trận, nếu đã đăng. */ article: string | null };
+export type Spot = { match: SpotMatch; why: "mine" | "closest" | "article" };
+
+const HOUR = 3_600_000;
+/** Từ giờ bóng lăn tới lúc này trận vẫn được coi là đang diễn ra hoặc vừa xong; trang không có tỉ số trực tiếp nên không nói gì thêm. */
+export const PLAYING = 2 * HOUR;
+/** Khoảng cách giữa hai khả năng lớn nhất: càng nhỏ trận càng khó đoán. */
+const gap = (m: BoardMatch) => { const [a, b] = [...m.p!].sort((x, y) => y - x); return a! - b!; };
+
+/**
+ * Trận tâm điểm: trận của đội người đọc đã chọn nếu sắp đá; nếu không thì trong 24 giờ kể từ trận sớm nhất còn chưa xong,
+ * ưu tiên trận có bài nhận định, rồi tới trận cân sức nhất. Chỉ xét trận đã khoá dự đoán. `candidates` phải xếp theo giờ đá.
+ */
+export function pickSpot(candidates: readonly SpotMatch[], now: number, mine: string | null): Spot | null {
+  const open = candidates.filter((m) => m.p && m.confirmed && !m.done && Date.parse(m.iso) + PLAYING > now);
+  const own = mine === null ? undefined : open.find((m) => m.home.slug === mine || m.away.slug === mine);
+  if (own) return { match: own, why: "mine" };
+  if (!open[0]) return null;
+  const until = Math.max(Date.parse(open[0].iso), now) + 24 * HOUR;
+  const near = open.filter((m) => Date.parse(m.iso) <= until);
+  const tightest = (list: SpotMatch[]) => list.reduce((best, m) => (gap(m) < gap(best) ? m : best));
+  const written = near.filter((m) => m.article);
+  const match = tightest(written.length > 0 ? written : near);
+  return { match, why: match === tightest(near) ? "closest" : "article" };
+}
+
+/** "Còn 1 ngày 3 giờ", "Còn 3 giờ 12 phút"; đã tới giờ thì null. */
+export function countdown(ms: number, locale: Locale): string | null {
+  if (ms <= 0) return null;
+  const minutes = Math.ceil(ms / 60_000), h = Math.floor(minutes / 60), d = Math.floor(h / 24);
+  const part = (n: number, vi: string, en: string) => (n === 0 ? "" : locale === "vi" ? `${n} ${vi}` : `${n} ${en}${n === 1 ? "" : "s"}`);
+  const parts = d > 0 ? [part(d, "ngày", "day"), part(h % 24, "giờ", "hour")] : [part(h, "giờ", "hour"), part(minutes % 60, "phút", "minute")];
+  return `${locale === "vi" ? "Còn" : "In"} ${parts.filter(Boolean).join(" ")}`;
 }

@@ -9,7 +9,8 @@ import { History } from "@/components/admin/History";
 import { LiveEdit } from "@/components/admin/LiveEdit";
 import type { previewArticle as Preview } from "@/components/admin/preview-action";
 import { dropAllBackups } from "@/lib/admin/backup";
-import { intentClash, deskTasks, isLive, isScheduled, seedPreview, storyIdeas, type DeskItem, type DeskMatch, type Idea, type Shares, recapIdeas, seedRecap, type DoneMatch, type RecapIdea } from "@/lib/admin/desk";
+import type { AuditFile } from "@/lib/article-audit";
+import { currentAudits, intentClash, deskTasks, isLive, isScheduled, seedPreview, storyIdeas, type DeskItem, type DeskMatch, type Idea, type Shares, recapIdeas, seedRecap, type DoneMatch, type RecapIdea } from "@/lib/admin/desk";
 import { fromVnInput, toVnInput, vnMoment } from "@/lib/admin/time";
 import type { Fact, LockedForecast, Score } from "@/lib/fact-suggest";
 import { SITE_URL } from "@/lib/site";
@@ -36,7 +37,7 @@ type Open = {
   /** Bản đang trên web, khi đang soạn bản sửa cho nó. */ live: Draft | null;
   /** Đổi số này để biểu mẫu nạp lại từ `draft`. */ nonce: number;
 };
-type Extra = { edits: Map<number, { saved_by: string }>; /** Cơ sở dữ liệu đã có migration 0046. */ canEditLive: boolean; matches: DeskMatch[]; kickoffs: Map<number, string>; stakes: Map<number, Stake[]>; shares: Map<number, Shares>; done: DoneMatch[]; forecasts: Map<number, LockedForecast>; people: Map<string, string>; /** Bài lưu từ trước khi có phần chấm điểm: chấm ngay lúc mở trang. */ points: Map<number, Points>; at: number };
+type Extra = { edits: Map<number, { saved_by: string }>; /** Cơ sở dữ liệu đã có migration 0046. */ canEditLive: boolean; matches: DeskMatch[]; kickoffs: Map<number, string>; stakes: Map<number, Stake[]>; shares: Map<number, Shares>; done: DoneMatch[]; forecasts: Map<number, LockedForecast>; people: Map<string, string>; /** Bài lưu từ trước khi có phần chấm điểm: chấm ngay lúc mở trang. */ points: Map<number, Points>; /** null: chưa đọc được lượt kiểm. */ audit: AuditFile | null; at: number };
 type Stage = { at: "loading" } | { at: "signin" } | { at: "enroll"; factorId: string; qr: string; secret: string } | { at: "challenge"; factorId: string } | { at: "nostaff"; userId: string } | { at: "ready"; userId: string; role: Role; strong: boolean };
 
 type MatchRow = { id: number; kickoff_at: string; kickoff_confirmed: boolean; status: string; home_team_id: number; away_team_id: number; season: { competition_id: number } | null };
@@ -96,13 +97,14 @@ export function Admin({ url, anonKey, names, targets, charts, previewArticle }: 
     // Phần dưới chỉ phục vụ bàn làm việc: lỗi ở đây không được chặn việc soạn bài.
     const now = Date.now(), listed = list.data as Item[];
     const linked = [...new Set(listed.flatMap((x) => (x.match_id === null ? [] : [x.match_id])))];
-    const [edits, soon, kicks, staff, past, unscored] = await Promise.all([
+    const [edits, soon, kicks, staff, past, unscored, audit] = await Promise.all([
       db.from("article_edits").select("article_id,saved_by"),
       db.from("matches").select(MATCH_COLUMNS).eq("status", "scheduled").gte("kickoff_at", new Date(now).toISOString()).lte("kickoff_at", new Date(now + 3 * 86_400_000).toISOString()).order("kickoff_at").limit(150),
       linked.length === 0 ? null : db.from("matches").select("id,kickoff_at,home_team_id,away_team_id").in("id", linked),
       db.from("staff").select("user_id,display_name"),
       db.from("matches").select(`${MATCH_COLUMNS},home_score,away_score,ninety:extra->score_90`).eq("status", "finished").gte("kickoff_at", new Date(now - 3 * 86_400_000).toISOString()).order("kickoff_at", { ascending: false }).limit(200),
       db.from("articles").select("*").is("check_report->score", null).order("updated_at", { ascending: false }).limit(60),
+      fetch("/kiem-bai.json", { cache: "no-store" }).then((r) => (r.ok ? (r.json() as Promise<AuditFile>) : null)).catch(() => null),
     ]);
     const name = new Map((clubs.data ?? []).map((t) => [Number(t.id), String(t.name_en)]));
     const toMatch = (m: MatchRow): DeskMatch => ({
@@ -129,7 +131,7 @@ export function Admin({ url, anonKey, names, targets, charts, previewArticle }: 
       if (newest.get(s.match_id) === s.simulation_run_id) byMatch.set(s.match_id, [...(byMatch.get(s.match_id) ?? []), s]);
     }
     setExtra({
-      edits: new Map((edits.data ?? []).map((e) => [Number(e.article_id), { saved_by: String(e.saved_by) }])), canEditLive: !edits.error, matches, done, points, at: now, stakes: byMatch,
+      edits: new Map((edits.data ?? []).map((e) => [Number(e.article_id), { saved_by: String(e.saved_by) }])), canEditLive: !edits.error, matches, done, points, audit, at: now, stakes: byMatch,
       kickoffs: new Map((kicks?.data ?? []).map((m) => [Number(m.id), String(m.kickoff_at)])), people: new Map((staff.data ?? []).map((s) => [String(s.user_id), String(s.display_name)])),
       shares: new Map(inForce((shares?.data ?? []) as unknown as (Shares & Dated & { match_id: number })[]).map((p) => [p.match_id, p])),
       forecasts: new Map(inForce((locked?.data ?? []) as unknown as (LockedForecast & Dated & { match_id: number })[]).map((p) => [p.match_id, { ...p, scoreline: p.scoreline ?? [] }])),
@@ -363,7 +365,9 @@ export function Admin({ url, anonKey, names, targets, charts, previewArticle }: 
   const lead = stage.role === "owner" || stage.role === "editor";
   const clock = extra?.at ?? 0;
   const pointsFor = (x: Item) => x.check_report?.score ?? extra?.points.get(x.id) ?? null;
-  const tasks = extra ? deskTasks({ items, edits: new Set(extra.edits.keys()), kickoffs: extra.kickoffs, now: clock, me: stage.userId, role: stage.role, points: new Map(items.flatMap((x) => { const p = pointsFor(x); return p ? [[x.id, p.total] as const] : []; })) }) : [];
+  const audits = currentAudits(extra?.audit?.articles ?? [], items);
+  const checked = extra?.audit ? { at: extra.audit.built_at, articles: audits.size, matched: [...audits.values()].reduce((n, a) => n + a.matched, 0), manual: [...audits.values()].reduce((n, a) => n + a.manual, 0) } : null;
+  const tasks = extra ? deskTasks({ audits, items, edits: new Set(extra.edits.keys()), kickoffs: extra.kickoffs, now: clock, me: stage.userId, role: stage.role, points: new Map(items.flatMap((x) => { const p = pointsFor(x); return p ? [[x.id, p.total] as const] : []; })) }) : [];
   const ideas = extra ? storyIdeas({ matches: extra.matches, items, stakes: extra.stakes, shares: extra.shares, now: clock }) : [];
   const recaps = extra ? recapIdeas({ matches: extra.done, items, forecasts: extra.forecasts, now: clock }) : [];
   const scheduled = open !== null && isScheduled({ status: open.status, published_at: open.published_at }, clock);
@@ -492,7 +496,7 @@ export function Admin({ url, anonKey, names, targets, charts, previewArticle }: 
             <button className={plain} onClick={() => setKbOpen(true)}>Kho tri thức</button>
           </div>
           {extra && !extra.canEditLive && <p className="mt-4 rounded-lg border border-neutral-300 px-3 py-2 text-sm">Sửa bài đang đăng và hẹn giờ đang tắt vì cơ sở dữ liệu chưa chạy SQL 0046.</p>}
-          {!extra ? null : <Desk tasks={tasks} items={items} ideas={ideas} recaps={recaps} busy={busy} canWrite={stage.role !== "data"} onOpen={(id) => void edit(items.find((x) => x.id === id)!)} onWrite={(idea) => void writePreview(idea)} onRecap={(idea) => void writeRecap(idea)} >{list}</Desk>}
+          {!extra ? null : <Desk audit={checked} tasks={tasks} items={items} ideas={ideas} recaps={recaps} busy={busy} canWrite={stage.role !== "data"} onOpen={(id) => void edit(items.find((x) => x.id === id)!)} onWrite={(idea) => void writePreview(idea)} onRecap={(idea) => void writeRecap(idea)} >{list}</Desk>}
           {!extra && list}
         </div>
       )}

@@ -21,7 +21,7 @@ export type Match = {
 export type Result = "win" | "draw" | "loss";
 export type Standing = TableRow & { rank: number; form: Result[] };
 
-const TEAMS: Record<Locale, string> = { vi: "/vi/doi-bong", en: "/en/teams" };
+export const TEAMS: Record<Locale, string> = { vi: "/vi/doi-bong", en: "/en/teams" };
 export { leaguePath } from "./leagues.ts";
 export const teamPath = (locale: Locale, slug: string) => `${TEAMS[locale]}/${slug}`;
 export const alternatesOf = (locale: Locale, path: (l: Locale) => string) => ({

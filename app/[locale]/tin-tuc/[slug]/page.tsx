@@ -72,7 +72,7 @@ export default async function PostPage(props: Props) {
   return (
     <article className="mx-auto max-w-2xl">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
-      <Link href={`/vi/chuyen-muc/${p.category.slug}`} className="font-semibold text-red-700 hover:underline">
+      <Link href={`/vi/chuyen-muc/${p.category.slug}`} className="font-semibold text-accent hover:underline">
         {p.category.name}
       </Link>
       <h1 className="mt-2 text-3xl leading-tight font-bold sm:text-4xl">{p.title}</h1>

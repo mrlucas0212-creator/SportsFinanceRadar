@@ -102,6 +102,10 @@ const tally = (s: Side, n: number) => {
   return [recent.filter((r) => r === "win").length, recent.filter((r) => r === "draw").length, recent.filter((r) => r === "loss").length];
 };
 
+export type Part = { kind: "standing" | "forecast" | "stake" | "matchup" | "past" | "form" | "score"; text: string };
+/** Thứ tự quan trọng khi phải bỏ bớt câu. */
+const RANK: Record<Part["kind"], number> = { standing: 1, forecast: 2, stake: 3, matchup: 4, past: 5, form: 6, score: 7 };
+
 /** Các câu của đoạn tóm tắt. Trận chưa đá: vị trí, phong độ, mô hình, điều đáng chú ý. Trận đã xong: kết quả, mô hình đã nói gì, hệ quả. */
 export function matchStory(locale: Locale, f: StoryFacts): string[] {
   const w = WORDS[locale];
@@ -126,18 +130,27 @@ export function matchStory(locale: Locale, f: StoryFacts): string[] {
     return out;
   }
 
-  // Mỗi câu mang một mức ưu tiên (số nhỏ quan trọng hơn). Quá năm câu thì bỏ câu kém quan trọng nhất, thứ tự đọc giữ nguyên.
-  const parts: { rank: number; text: string }[] = [];
-  if (f.home.rank !== null && f.away.rank !== null) parts.push({ rank: 1, text: w.standings(w.standing(f.names.home, f.home), w.standing(f.names.away, f.away)) });
+  // Quá năm câu thì bỏ câu kém quan trọng nhất, thứ tự đọc giữ nguyên.
+  const parts = storyParts(locale, f);
+  const keep = new Set([...parts].sort((a, b) => RANK[a.kind] - RANK[b.kind]).slice(0, MAX_BEFORE));
+  return parts.filter((p) => keep.has(p)).map((p) => p.text);
+}
+
+/** Mọi câu nói được về một trận chưa đá, kèm loại câu. Đoạn tóm tắt lấy vài câu; phần nhận định trước trận lấy cả. */
+export function storyParts(locale: Locale, f: StoryFacts): Part[] {
+  const w = WORDS[locale];
+  const shares = f.forecast ? percents([f.forecast.p_home, f.forecast.p_draw, f.forecast.p_away]) : null;
+  const parts: Part[] = [];
+  if (f.home.rank !== null && f.away.rank !== null) parts.push({ kind: "standing", text: w.standings(w.standing(f.names.home, f.home), w.standing(f.names.away, f.away)) });
   const n = Math.min(f.home.form.length, f.away.form.length, 5);
-  if (n >= MIN_FORM) parts.push({ rank: 6, text: w.form(n, f.names.home, tally(f.home, n), f.names.away, tally(f.away, n)) });
+  if (n >= MIN_FORM) parts.push({ kind: "form", text: w.form(n, f.names.home, tally(f.home, n), f.names.away, tally(f.away, n)) });
   if (f.forecast && shares) {
     const { p_home, p_draw, p_away } = f.forecast;
     const best = Math.max(p_home, p_away);
     const second = [p_home, p_draw, p_away].sort((a, b) => b - a)[1]!;
-    if (p_draw >= best || best - second < CLOSE) parts.push({ rank: 2, text: w.balanced(f.names, shares) });
-    else if (p_home > p_away) parts.push({ rank: 2, text: w.favourite(f.names.home, f.names.away, shares[0]!, shares[1]!, shares[2]!) });
-    else parts.push({ rank: 2, text: w.favourite(f.names.away, f.names.home, shares[2]!, shares[1]!, shares[0]!) });
+    if (p_draw >= best || best - second < CLOSE) parts.push({ kind: "forecast", text: w.balanced(f.names, shares) });
+    else if (p_home > p_away) parts.push({ kind: "forecast", text: w.favourite(f.names.home, f.names.away, shares[0]!, shares[1]!, shares[2]!) });
+    else parts.push({ kind: "forecast", text: w.favourite(f.names.away, f.names.home, shares[2]!, shares[1]!, shares[0]!) });
   }
   if (f.matchup) {
     const m = f.matchup;
@@ -147,12 +160,10 @@ export function matchStory(locale: Locale, f: StoryFacts): string[] {
       { strong: f.names.home, weak: f.names.away, attack: m.home.attack, defence: m.away.defence },
       { strong: f.names.away, weak: f.names.home, attack: m.away.attack, defence: m.home.defence },
     ].filter((g) => g.attack <= top && g.defence >= bottom).sort((a, b) => b.defence - b.attack - (a.defence - a.attack));
-    parts.push({ rank: 4, text: gaps[0] ? w.mismatch(gaps[0].strong, gaps[0].weak, gaps[0].attack, gaps[0].defence, m.size) : w.matchup(f.names.home, f.names.away, m) });
+    parts.push({ kind: "matchup", text: gaps[0] ? w.mismatch(gaps[0].strong, gaps[0].weak, gaps[0].attack, gaps[0].defence, m.size) : w.matchup(f.names.home, f.names.away, m) });
   }
-  if (f.past && f.past.meetings >= MIN_PAST) parts.push({ rank: 5, text: w.past(f.names, f.past) });
-  if (f.forecast && f.topScore) parts.push({ rank: 7, text: w.topScore(`${f.topScore.home}–${f.topScore.away}`, Math.round(f.topScore.p * 100)) });
-  if (f.stake) parts.push({ rank: 3, text: w.stakeBefore(f.stake.team, f.stake.line) });
-  const keep = new Set([...parts].sort((a, b) => a.rank - b.rank).slice(0, MAX_BEFORE));
-  out.push(...parts.filter((p) => keep.has(p)).map((p) => p.text));
-  return out;
+  if (f.past && f.past.meetings >= MIN_PAST) parts.push({ kind: "past", text: w.past(f.names, f.past) });
+  if (f.forecast && f.topScore) parts.push({ kind: "score", text: w.topScore(`${f.topScore.home}–${f.topScore.away}`, Math.round(f.topScore.p * 100)) });
+  if (f.stake) parts.push({ kind: "stake", text: w.stakeBefore(f.stake.team, f.stake.line) });
+  return parts;
 }
