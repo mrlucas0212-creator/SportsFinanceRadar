@@ -37,9 +37,14 @@ export type PredictStore = JobStore & {
   matches(seasonId: number): Promise<DbMatch[]>;
   /** Mã đội của nguồn → mã đội Lucas. */
   teamKeys(source: string): Promise<Map<string, number>>;
-  locked(matchIds: number[]): Promise<{ match_id: number; source: string }[]>;
+  locked(matchIds: number[]): Promise<{ match_id: number; source: string; model_version_id?: number | null }[]>;
   /** `backtest.cup` có thì mô hình đã được kiểm trên trận cúp liên giải. */
   primaryModel(engine: "match"): Promise<{ id: number; version: string; params: Json; backtest?: Json } | null>;
+  /**
+   * Các phiên bản đang chạy bóng: khoá dự đoán thật như bản chính nhưng không công khai (RLS giấu, sổ cái và thẻ ảnh bỏ qua).
+   * Dùng để so với bản chính trên cùng trận trước khi quyết định thay. Kho chưa hỗ trợ thì không khai.
+   */
+  shadowModels?(engine: "match"): Promise<{ id: number; version: string; params: Json }[]>;
   /** Cầu thủ đang có tên trong đội hình mùa này và có ngày sinh. */
   squads(seasonId: number): Promise<{ team_id: number; slug: string; name: string; born: string }[]>;
   /** Giờ khoá và mã băm do cơ sở dữ liệu đóng dấu; trận đã tới giờ đá thì bị từ chối. */
@@ -152,15 +157,21 @@ export async function predictMatches(deps: PredictDeps): Promise<{ failures: str
     // Trận chưa chốt giờ mang giờ tạm của nguồn: khoá theo giờ đó là khoá sai thời điểm.
     const due = all.filter((m) => m.status === "scheduled" && m.kickoff_confirmed !== false && Date.parse(m.kickoff_at) > at && Date.parse(m.kickoff_at) <= at + window_hours * HOUR);
     if (due.length === 0) continue;
-    const done = new Set((await store.locked(due.map((m) => m.id))).map((r) => `${r.match_id}:${r.source}`));
+    const lockedRows = await store.locked(due.map((m) => m.id));
+    const done = new Set(lockedRows.map((r) => `${r.match_id}:${r.source}`));
     const model = await store.primaryModel("match");
     // Cúp liên giải: chỉ mô hình, và chỉ khi mô hình đã được kiểm trên trận cúp. Chưa kiểm thì im lặng bỏ qua.
     const cup = Boolean(c.shared_with);
     if (cup && !(model && cupBacktest(model.backtest))) continue;
-    const forModel = model ? due.filter((m) => !done.has(`${m.id}:model`)) : [];
+    // Bản chính: kho không trả mã phiên bản (kho cũ, bài thử) thì coi mọi dòng "model" là của bản chính.
+    const byVersion = new Set(lockedRows.filter((r) => r.source === "model" && r.model_version_id != null).map((r) => `${r.match_id}:${r.model_version_id}`));
+    const has = (matchId: number, modelId: number, primary: boolean) => byVersion.has(`${matchId}:${modelId}`) || (primary && byVersion.size === 0 && done.has(`${matchId}:model`));
+    const forModel = model ? due.filter((m) => !has(m.id, model.id, true)) : [];
+    // Bản bóng chỉ chạy ở giải quốc nội và chỉ khi đã có bản chính để so.
+    const shadows = model && !cup ? ((await store.shadowModels?.("match")) ?? []).map((s) => ({ model: s, todo: due.filter((m) => !has(m.id, s.id, false)) })).filter((s) => s.todo.length > 0) : [];
     const forMystic = cup ? [] : due.filter((m) => !done.has(`${m.id}:mystic`));
     if (!model) warnings.push(`predict:${c.code}: chưa có mô hình trận bản chính, chỉ khoá bài đọc ngày`);
-    if (forModel.length + forMystic.length === 0) continue;
+    if (forModel.length + forMystic.length + shadows.length === 0) continue;
 
     const job = await store.startJob(`predict:${c.code}`);
     let records = 0;
@@ -171,11 +182,11 @@ export async function predictMatches(deps: PredictDeps): Promise<{ failures: str
       const played = shared ? [...shared.domestic, ...shared.cup] : seasons.flatMap((s) => s.matches);
       const rows: PredictionRow[] = [];
 
-      if (model && forModel.length > 0) {
-        const params = parseMatchModelParams(model.params);
+      for (const { model: version, todo } of [...(model && forModel.length > 0 ? [{ model, todo: forModel }] : []), ...shadows]) {
+        const params = parseMatchModelParams(version.params);
         const strength = shared ? rateTogether(shared.domestic, shared.cup, params, { team_ids: [...new Set(all.flatMap((m) => [m.home_team_id, m.away_team_id]))], as_of: new Date(at).toISOString() }) : rateSeasons(seasons, params);
         const history = await hashInputs(played.map((m) => [m.kickoff_at, m.home_team_id, m.away_team_id, m.home_score, m.away_score]));
-        for (const m of forModel) {
+        for (const m of todo) {
           const f = forecastMatch(strength, m.home_team_id, m.away_team_id, params);
           const side = (s: { rating: number; sd: number }) => ({ rating: Math.round(s.rating), sd: Math.round(s.sd) });
           const reasons: ModelReasons = {
@@ -183,9 +194,9 @@ export async function predictMatches(deps: PredictDeps): Promise<{ failures: str
             expected_goals: { home: Math.round(f.expected_goals.home * 100) / 100, away: Math.round(f.expected_goals.away * 100) / 100 },
             history: { seasons: shared ? c.history.length + 1 : seasons.length, matches: played.length },
             ...(shared ? { shared: { leagues: shared.leagues, cup_matches: shared.cup.length } } : {}),
-            inputs_hash: await hashInputs({ history, model: model.version, home: m.home_team_id, away: m.away_team_id }),
+            inputs_hash: await hashInputs({ history, model: version.version, home: m.home_team_id, away: m.away_team_id }),
           };
-          rows.push({ match_id: m.id, source: "model", model_version_id: model.id, ...shares(f), scoreline: f.scorelines.map((s) => ({ ...s, p: round6(s.p) })), reasons });
+          rows.push({ match_id: m.id, source: "model", model_version_id: version.id, ...shares(f), scoreline: f.scorelines.map((s) => ({ ...s, p: round6(s.p) })), reasons });
         }
       }
 
@@ -202,7 +213,7 @@ export async function predictMatches(deps: PredictDeps): Promise<{ failures: str
 
       await store.lock(rows);
       records = rows.length;
-      log(`Dự đoán ${c.code}: khoá ${forModel.length} của mô hình, ${forMystic.length} bài đọc ngày`);
+      log(`Dự đoán ${c.code}: khoá ${forModel.length} của mô hình, ${forMystic.length} bài đọc ngày${shadows.length ? `, ${shadows.map((s) => `${s.todo.length} của bản bóng ${s.model.version}`).join(", ")}` : ""}`);
     } catch (error) {
       failure = error instanceof Error ? error.message : String(error);
       const soonest = Math.min(...due.map((m) => Date.parse(m.kickoff_at)));

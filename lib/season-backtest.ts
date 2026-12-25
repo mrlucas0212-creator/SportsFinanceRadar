@@ -34,7 +34,7 @@ export const BACKTEST_TEXT = {
     limits: "Giới hạn",
     caveats: [
       "Đây là kiểm lại trên quá khứ, không phải thành tích đã công bố. Câu hỏi của mùa này sẽ được đóng và chấm công khai khi mùa kết thúc.",
-      "Tham số mô hình được ước lượng trên Ngoại hạng Anh và có thể gồm chính các mùa này, nên số của giải đó có phần lạc quan.",
+      "Tham số mô hình được chọn trên các mùa 2017/18 đến 2021/22 của Ngoại hạng Anh và La Liga, không trùng hai mùa đem ra kiểm. Ba giải còn lại chưa từng được dùng để chọn tham số.",
       "Ở khoảng 60–85%, mô hình hơi tự tin quá: thực tế thấp hơn con số nó nói từ 2 đến 4 điểm phần trăm.",
       "Mười mùa-giải là ít, và phép kiểm không tính trận play-off trụ hạng.",
     ],
@@ -51,7 +51,7 @@ export const BACKTEST_TEXT = {
     limits: "Limits",
     caveats: [
       "This is a test on the past, not a published track record. This season's questions will be resolved and scored in public when the season ends.",
-      "The model's parameters were fitted on the Premier League, possibly including these very seasons, so that league's numbers flatter it somewhat.",
+      "The model's parameters were chosen on the 2017/18 to 2021/22 seasons of the Premier League and La Liga, which do not overlap the two seasons tested. The other three leagues were never used to choose them.",
       "Between about 60% and 85% the model is slightly overconfident: reality came in 2 to 4 percentage points below what it said.",
       "Ten league-seasons is a small sample, and the test ignores relegation play-offs.",
     ],
