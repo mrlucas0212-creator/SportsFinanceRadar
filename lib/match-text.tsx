@@ -45,6 +45,8 @@ type MatchText = {
   notAdvice: string;
   locked: (when: ReactNode, hash: string) => ReactNode;
   modelPending: string;
+  /** Trận dời ngày: bản khoá cho ngày cũ không còn được dùng. */
+  replaced: (when: ReactNode) => ReactNode;
   /** Giải chỉ số liệu: nói thẳng là không có dự đoán, không hứa giờ khoá. */
   dataOnly: string;
   modelMissed: string;
@@ -132,6 +134,7 @@ const TEXT: Record<Locale, MatchText> = {
     ),
     dataOnly: "Giải này hiện chỉ có lớp Số liệu. Radar AI chưa được kiểm trên giải này, nên trang không khoá dự đoán và không có bài đọc ngày cho trận này.",
     modelPending: "Radar AI khoá dự đoán khi còn khoảng 48 giờ tới giờ bóng lăn, để tính được những kết quả mới nhất.",
+    replaced: (when) => <>Trận đã dời ngày. Bản dự đoán khoá lúc {when} cho ngày cũ không còn hiệu lực: nó vẫn nằm trong sổ cái công khai nhưng không được chấm.</>,
     modelMissed: "Trận này không có dự đoán nào của Radar AI được khoá trước giờ bóng lăn.",
     mysticLabel: "Cho vui. Phần này không phải số liệu. Chưa có bằng chứng nào cho thấy huyền học đoán được kết quả; Sports Finance Radar chấm công khai để mọi người tự thấy.",
     mysticPending: "Bài đọc ngày được khoá cùng lúc với Radar AI, khoảng 48 giờ trước giờ bóng lăn.",
@@ -157,7 +160,7 @@ const TEXT: Record<Locale, MatchText> = {
     description: (n, date) => `${n.home} v ${n.away} on ${date}: pre-match numbers, Radar AI probabilities with the reasons behind them, and a just-for-fun day reading.`,
     status: { finished: "Full time", live: "In play", postponed: "Postponed", cancelled: "Cancelled", awaiting: "Awaiting result" },
     draw: "Draw",
-    layers: { data: "Data", model: "Model", mystic: "Mystic layer", scoring: "Scored after the match" },
+    layers: { data: "Data", model: "Radar AI", mystic: "Mystic layer", scoring: "Scored after the match" },
     jump: { label: "Sections of this page", summary: "Summary", compare: "Comparison", past: "Head to head", scoring: "Scoring" },
     dataNote: "From this season's matches that finished before kick-off.",
     rows: { rank: "Rank", points: "Points", form: "Last 5", scored: "Goals for", conceded: "Goals against", attack: "Attack", defence: "Conceding", homeRecord: "At home", awayRecord: "Away", rest: "Days since last league match" },
@@ -213,6 +216,7 @@ const TEXT: Record<Locale, MatchText> = {
     ),
     dataOnly: "This competition has the Data layer only for now. Radar AI has not been tested on it, so the site locks no forecast and no day reading for this match.",
     modelPending: "Radar AI locks its forecast about 48 hours before kick-off, so it can use the latest results.",
+    replaced: (when) => <>This match has been moved to another day. The forecast locked at {when} for the old date no longer applies: it stays in the public ledger but is not scored.</>,
     modelMissed: "No Radar AI forecast was locked before kick-off for this match.",
     mysticLabel: "Just for fun. This is not data. There is no evidence that these traditions predict results; Sports Finance Radar scores them in public so you can see for yourself.",
     mysticPending: "The day reading is locked together with Radar AI, about 48 hours before kick-off.",
@@ -226,7 +230,7 @@ const TEXT: Record<Locale, MatchText> = {
       `How it becomes a number: start from how often each result has happened (home win ${b[0]}%, draw ${b[1]}%, away win ${b[2]}%), then push towards the side with more players in harmony with the day. ` +
       "Sports Finance Radar fixed the formula in advance and does not tune it to results. Players under 18 are left out.",
     scoringNote: "Brier scores run from 0 to 2 and lower is better. One match proves nothing; it takes many matches to see which source deserves trust.",
-    sources: { model: "Model", mystic: "Mystic layer", baseline: "Base rate (knowing nothing about the teams)" },
+    sources: { model: "Radar AI", mystic: "Mystic layer", baseline: "Base rate (knowing nothing about the teams)" },
     scoringColumns: { source: "Source", gave: (r) => `Gave "${r}"`, brier: "Brier score" },
     result: (o, n) => (o === "draw" ? "draw" : `${o === "home" ? n.home : n.away} win`),
     upcomingTitle: "Upcoming matches",

@@ -1,5 +1,6 @@
 "use client";
 
+import { inForce } from "@/lib/lock-in-force";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { topicIn, type KbAction, type KbHit } from "@/lib/kb-view";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -23,6 +24,9 @@ import Link from "@/components/Link";
 import { articlePath } from "@/lib/article-view";
 import { FAIR, pointsOf, scoreFor, type Points } from "@/lib/admin/score";
 import { canPublishNow, checkDraft, emptyDraft, fromRow, fullText, matchWindow, nextSteps, PATH, pathIndex, STATUSES, toPayload, twinDraft, type Draft, type EditKind, type MatchOption, type Report, type Role, type Row, type Status, errorText, visibility } from "@/lib/admin/article";
+
+/** Giờ lúc khoá và giờ đá hiện tại: bỏ bản khoá cho ngày cũ của trận đã dời. */
+type Dated = { kickoff_at: string; match: { kickoff_at: string } };
 
 type Item = DeskItem & { slug: string; review_note: string; check_report: Report | null };
 type Open = {
@@ -113,10 +117,10 @@ export function Admin({ url, anonKey, names, targets, charts, previewArticle }: 
     }));
     const ids = matches.map((m) => m.id);
     const [shares, stakes, locked] = await Promise.all([
-      ids.length === 0 ? null : db.from("predictions").select("match_id,p_home,p_draw,p_away").eq("source", "model").in("match_id", ids),
+      ids.length === 0 ? null : db.from("predictions").select("match_id,p_home,p_draw,p_away,kickoff_at,match:matches!inner(kickoff_at)").eq("source", "model").in("match_id", ids).order("locked_at"),
       ids.length === 0 ? null : db.from("match_stakes").select("simulation_run_id,match_id,team_id,kind,p_if_home,p_if_draw,p_if_away,n_home,n_draw,n_away").in("match_id", ids).order("simulation_run_id", { ascending: false }).limit(1000),
       // Khoá sau cùng đứng cuối, nên ghi đè vào bảng tra: cùng cách chọn với trang trận.
-      done.length === 0 ? null : db.from("predictions").select("match_id,p_home,p_draw,p_away,scoreline").eq("source", "model").in("match_id", done.map((m) => m.id)).order("locked_at"),
+      done.length === 0 ? null : db.from("predictions").select("match_id,p_home,p_draw,p_away,scoreline,kickoff_at,match:matches!inner(kickoff_at)").eq("source", "model").in("match_id", done.map((m) => m.id)).order("locked_at"),
     ]);
     // Mỗi trận chỉ lấy lần mô phỏng mới nhất.
     const newest = new Map<number, number>(), byMatch = new Map<number, Stake[]>();
@@ -127,8 +131,8 @@ export function Admin({ url, anonKey, names, targets, charts, previewArticle }: 
     setExtra({
       edits: new Map((edits.data ?? []).map((e) => [Number(e.article_id), { saved_by: String(e.saved_by) }])), canEditLive: !edits.error, matches, done, points, at: now, stakes: byMatch,
       kickoffs: new Map((kicks?.data ?? []).map((m) => [Number(m.id), String(m.kickoff_at)])), people: new Map((staff.data ?? []).map((s) => [String(s.user_id), String(s.display_name)])),
-      shares: new Map(((shares?.data ?? []) as (Shares & { match_id: number })[]).map((p) => [p.match_id, p])),
-      forecasts: new Map(((locked?.data ?? []) as (LockedForecast & { match_id: number })[]).map((p) => [p.match_id, { ...p, scoreline: p.scoreline ?? [] }])),
+      shares: new Map(inForce((shares?.data ?? []) as unknown as (Shares & Dated & { match_id: number })[]).map((p) => [p.match_id, p])),
+      forecasts: new Map(inForce((locked?.data ?? []) as unknown as (LockedForecast & Dated & { match_id: number })[]).map((p) => [p.match_id, { ...p, scoreline: p.scoreline ?? [] }])),
     });
   }, [db, names]);
 

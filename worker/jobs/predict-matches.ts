@@ -3,6 +3,7 @@ import type { RatedMatch } from "../../packages/engine/index/lucas-index.ts";
 import { forecastMatch, outcomeFrequencies, parseMatchModelParams, rateSeasons, rateTogether, type ModelReasons, type SeasonHistory } from "../../packages/engine/match/predict.ts";
 import { parseDate } from "../../packages/mystic/sports/athletes.ts";
 import { localDate, matchReading, type MysticReasons, type SquadMember } from "../../packages/mystic/sports/match-reading.ts";
+import { lockInForce } from "../../lib/lock-in-force.ts";
 import { ProviderBlocked } from "../ingest/api-football/client.ts";
 import type { createFootballDataOrg } from "../ingest/football-data-org/client.ts";
 import { COMPETITIONS, MODELLED, type Competition } from "./ingest-football.ts";
@@ -37,7 +38,8 @@ export type PredictStore = JobStore & {
   matches(seasonId: number): Promise<DbMatch[]>;
   /** Mã đội của nguồn → mã đội Lucas. */
   teamKeys(source: string): Promise<Map<string, number>>;
-  locked(matchIds: number[]): Promise<{ match_id: number; source: string; model_version_id?: number | null }[]>;
+  /** `kickoff_at`: giờ bóng lăn lúc khoá. Trận dời từ 24 giờ thì bản đó hết hiệu lực và trận được khoá lại. */
+  locked(matchIds: number[]): Promise<{ match_id: number; source: string; model_version_id?: number | null; kickoff_at?: string }[]>;
   /** `backtest.cup` có thì mô hình đã được kiểm trên trận cúp liên giải. */
   primaryModel(engine: "match"): Promise<{ id: number; version: string; params: Json; backtest?: Json } | null>;
   /**
@@ -140,7 +142,7 @@ export async function loadShared(store: Pick<PredictStore, "teamKeys" | "seasonI
   return { domestic, cup, leagues: leagues.length, current };
 }
 
-/** Khoá dự đoán của mô hình và bài đọc ngày cho các trận sắp đá. Mỗi trận, mỗi nguồn chỉ khoá một lần. */
+/** Khoá dự đoán của mô hình và bài đọc ngày cho các trận sắp đá. Mỗi trận, mỗi nguồn chỉ khoá một lần; trận dời ngày thì khoá lại cho ngày mới. */
 export async function predictMatches(deps: PredictDeps): Promise<{ failures: string[]; warnings: string[] }> {
   const { store, provider, competitions = MODELLED, window_hours = 48, now = Date.now, log = console.log } = deps;
   const failures: string[] = [];
@@ -157,7 +159,8 @@ export async function predictMatches(deps: PredictDeps): Promise<{ failures: str
     // Trận chưa chốt giờ mang giờ tạm của nguồn: khoá theo giờ đó là khoá sai thời điểm.
     const due = all.filter((m) => m.status === "scheduled" && m.kickoff_confirmed !== false && Date.parse(m.kickoff_at) > at && Date.parse(m.kickoff_at) <= at + window_hours * HOUR);
     if (due.length === 0) continue;
-    const lockedRows = await store.locked(due.map((m) => m.id));
+    const kickoffs = new Map(due.map((m) => [m.id, m.kickoff_at]));
+    const lockedRows = (await store.locked(due.map((m) => m.id))).filter((r) => r.kickoff_at === undefined || lockInForce(r.kickoff_at, kickoffs.get(r.match_id)!));
     const done = new Set(lockedRows.map((r) => `${r.match_id}:${r.source}`));
     const model = await store.primaryModel("match");
     // Cúp liên giải: chỉ mô hình, và chỉ khi mô hình đã được kiểm trên trận cúp. Chưa kiểm thì im lặng bỏ qua.

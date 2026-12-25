@@ -122,9 +122,9 @@ export function createPredictStore(url: string, serviceKey: string): PredictStor
       return new Map(data!.map((r) => [String(r.provider_key), Number(r.entity_id)]));
     },
     async locked(matchIds) {
-      const { data, error } = await db.from("predictions").select("match_id,source,model_version_id").in("match_id", matchIds);
+      const { data, error } = await db.from("predictions").select("match_id,source,model_version_id,kickoff_at").in("match_id", matchIds);
       check("đọc dự đoán", error);
-      return (data ?? []).map((r) => ({ match_id: Number(r.match_id), source: String(r.source), model_version_id: r.model_version_id === null ? null : Number(r.model_version_id) }));
+      return (data ?? []).map((r) => ({ match_id: Number(r.match_id), source: String(r.source), model_version_id: r.model_version_id === null ? null : Number(r.model_version_id), kickoff_at: String(r.kickoff_at) }));
     },
     async scoredAt(seasonId: number): Promise<ScoredAt[]> {
       const rows: ScoredAt[] = [];
