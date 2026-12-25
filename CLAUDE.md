@@ -141,3 +141,7 @@ Trang `/vi/champions-league` và `/en/champions-league` chỉ có lớp Số li�
 ## Giữ kín cách tính (quy định của chủ dự án, 25/12/2026)
 
 Chữ hiển thị cho người đọc (trang, thuật ngữ, thẻ ảnh, llms.txt, mục kho tri thức công khai, bài viết) chỉ nói con số **có nghĩa gì, dựa trên loại dữ liệu nào, còn yếu ở đâu và được chấm điểm ra sao**. Không nêu: tham số và hằng số (số lần mô phỏng, mức điểm gốc, mức cộng trừ), các bước tính, tên thuật toán, cách hiệu chỉnh giữa các giải, cách tính bài đọc huyền học, hay kết quả thử nghiệm nội bộ của engine. Điểm Brier và việc khoá trước trận là cam kết với người đọc nên vẫn giải thích đầy đủ.
+
+## Engine riêng tư (25/12/2026)
+
+Nguồn gốc của engine nằm ở thư mục `engine/` của kho riêng tư; tệp `engine.lock` ghi kho và commit đang dùng. Mọi workflow chạy `scripts/lay-engine.sh` ngay sau bước checkout: có secret `ENGINE_TOKEN` (token chỉ đọc kho engine) thì lấy engine về `packages/engine`. Sửa engine: sửa ở kho riêng tư, đẩy lên, rồi đổi `commit=` trong `engine.lock` bằng một PR ở đây. Không đưa lại mã engine vào kho này. Ba tệp `rules/league.ts`, `core/result.ts`, `core/slug.ts` ở lại vì trình duyệt cần (điều lệ xếp bảng là thông tin công khai).

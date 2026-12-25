@@ -21,6 +21,11 @@ jobs:
           [ "$HAS_KEYS" = true ] || echo "::notice::Chưa có SUPABASE_URL và SUPABASE_SERVICE_ROLE_KEY trong secrets của repo, bỏ qua."
       - if: steps.ready.outputs.ok == 'true'
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - name: Lấy engine từ kho riêng tư
+        if: steps.ready.outputs.ok == 'true'
+        run: bash scripts/lay-engine.sh
+        env:
+          ENGINE_TOKEN: ${{ secrets.ENGINE_TOKEN }}
       - if: steps.ready.outputs.ok == 'true'
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
