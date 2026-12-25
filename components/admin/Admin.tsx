@@ -1,7 +1,7 @@
 "use client";
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { KbHit } from "@/lib/kb-view";
+import type { KbAction, KbHit } from "@/lib/kb-view";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Editor, type Option } from "@/components/admin/Editor";
 import Link from "next/link";
@@ -107,7 +107,7 @@ export function Admin({ url, anonKey, names }: { url: string; anonKey: string; n
     if (e) throw new Error(e.message);
     return (data ?? []) as KbHit[];
   }, [db]);
-  async function reviewKb(id: number, action: "review" | "deprecate"): Promise<void> {
+  async function reviewKb(id: number, action: KbAction): Promise<void> {
     const { error: e } = await db.rpc("kb_review", { p_id: id, p_action: action });
     if (e) throw new Error(e.message);
   }

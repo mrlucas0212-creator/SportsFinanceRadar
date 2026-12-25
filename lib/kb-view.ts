@@ -5,6 +5,8 @@ export type KbHit = {
   source_title: string | null; source_authors: string | null; source_year: number | null; locator: string | null;
 };
 
+export type KbAction = "review" | "publish" | "unpublish" | "deprecate";
+
 export const KB_KIND: Record<KbHit["kind"], string> = { rule: "Điều lệ", glossary: "Thuật ngữ", method: "Phương pháp", insight: "Nhận định", history: "Lịch sử" };
 export const KB_CONFIDENCE: Record<KbHit["confidence"], string> = { high: "Độ tin cao", medium: "Độ tin trung bình", low: "Độ tin thấp" };
 
@@ -18,3 +20,49 @@ export function citation(h: Pick<KbHit, "source_title" | "source_authors" | "sou
 /** Lời nhắc khi mục chưa qua duyệt: người viết vẫn tra được nhưng phải biết nó chưa được ai kiểm. */
 export const kbCaution = (h: Pick<KbHit, "status" | "confidence">): string | null =>
   h.status === "draft" ? "Mục nháp, chưa ai duyệt: đối chiếu nguồn trước khi dùng." : h.confidence === "low" ? "Độ tin thấp: chỉ dùng khi có nguồn thứ hai." : null;
+
+/** Một mục đã đăng trên trang Kiến thức công khai. */
+export type KbEntry = Pick<KbHit, "slug" | "kind" | "title" | "body" | "tags" | "confidence" | "locator"> & {
+  lang: "vi" | "en"; updated_at: string; valid_from: string | null; valid_to: string | null;
+  source: { title: string; authors: string | null; year: number | null; url: string | null; kind: "book" | "report" | "paper" | "official" | "own" } | null;
+};
+
+const KB_ROOT = { vi: "/vi/kien-thuc", en: "/en/knowledge" } as const;
+export const kbPath = (locale: "vi" | "en", slug?: string) => (slug ? `${KB_ROOT[locale]}/${slug}` : KB_ROOT[locale]);
+export const kbAlternates = (locale: "vi" | "en") => ({ canonical: kbPath(locale), languages: { vi: kbPath("vi"), en: kbPath("en"), "x-default": kbPath("vi") } });
+
+/** Thứ tự nhóm trên trang: điều rút ra từ số liệu trước, rồi cách làm, điều lệ, lịch sử, thuật ngữ. */
+export const KB_KINDS: KbHit["kind"][] = ["insight", "method", "rule", "history", "glossary"];
+
+export const KB_TEXT = {
+  vi: {
+    title: "Kiến thức", description: "Những điều Sports Finance Radar rút ra từ số liệu và từ tài liệu đã đọc, mỗi mục có nguồn dẫn và mức độ tin.",
+    lead: "Mỗi mục là một điều đã được kiểm: tự đo trên số liệu của trang, hoặc ghi lại từ một tài liệu có tên. Mục nào cũng nói rõ nguồn và mức độ tin, và được sửa khi có bằng chứng mới.",
+    empty: "Các mục đầu tiên đang được duyệt và sẽ có ở đây sớm.",
+    kind: { insight: "Rút ra từ số liệu", method: "Phương pháp", rule: "Điều lệ", history: "Lịch sử", glossary: "Thuật ngữ" },
+    confidence: { high: "Độ tin cao", medium: "Độ tin trung bình", low: "Độ tin thấp" },
+    confidenceNote: { high: "Cỡ mẫu lớn hoặc nguồn chính thức; kết luận khó đổi.", medium: "Có bằng chứng nhưng cỡ mẫu còn vừa phải; có thể đổi khi có thêm số liệu.", low: "Mới là dấu hiệu ban đầu; cần thêm nguồn trước khi tin." },
+    source: "Nguồn", own: "Số liệu và phép đo của Sports Finance Radar", updated: "Cập nhật", valid: "Áp dụng", from: "từ", to: "tới", topics: "Chủ đề", related: "Cùng chủ đề",
+  },
+  en: {
+    title: "Knowledge", description: "What Sports Finance Radar has learned from data and from named sources, each entry with its source and a confidence level.",
+    lead: "Each entry is something that has been checked: measured on this site's own data, or noted from a named source. Every entry states its source and how confident we are, and is revised when new evidence arrives.",
+    empty: "The first entries are under review and will appear here soon.",
+    kind: { insight: "From the data", method: "Method", rule: "Rules", history: "History", glossary: "Glossary" },
+    confidence: { high: "High confidence", medium: "Medium confidence", low: "Low confidence" },
+    confidenceNote: { high: "Large sample or official source; unlikely to change.", medium: "Supported by evidence but on a moderate sample; may change with more data.", low: "An early signal only; needs another source before relying on it." },
+    source: "Source", own: "Sports Finance Radar's own data and measurements", updated: "Updated", valid: "Applies", from: "from", to: "to", topics: "Topics", related: "Same topic",
+  },
+} as const;
+
+/** Mục khác có chung chủ đề, nhiều thẻ trùng hơn lên trước. */
+export function relatedEntries<T extends Pick<KbEntry, "slug" | "tags">>(entry: T, all: readonly T[], limit = 4): T[] {
+  const mine = new Set(entry.tags.map((t) => t.toLowerCase()));
+  return all
+    .filter((e) => e.slug !== entry.slug)
+    .map((e) => ({ e, n: e.tags.filter((t) => mine.has(t.toLowerCase())).length }))
+    .filter((x) => x.n > 0)
+    .sort((a, b) => b.n - a.n)
+    .slice(0, limit)
+    .map((x) => x.e);
+}
