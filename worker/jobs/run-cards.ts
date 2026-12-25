@@ -83,7 +83,7 @@ async function footballCards(url: string, key: string, now: number) {
     const rows = odds.map((o) => ({ name: teams.get(Number(o.outcome.team_id)) ?? "", title: Number(o.probability) })).filter((o) => o.name);
     const entry: Partial<Record<Locale, string>> = {};
     for (const locale of LOCALES) {
-      const card = leagueCard(locale, league.name[locale], String(season.label), rows, Number(run.iterations));
+      const card = leagueCard(locale, league.name[locale], String(season.label), rows);
       if (card) entry[locale] = await draw(locale, `giai-${league.key}`, card);
     }
     if (Object.keys(entry).length > 0) manifest.leagues[league.key] = entry;

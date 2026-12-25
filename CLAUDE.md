@@ -137,3 +137,7 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 ## Champions League
 
 Trang `/vi/champions-league` và `/en/champions-league` chỉ có lớp Số liệu: bảng vòng phân hạng 36 đội, nhóm play-off nếu bảng dừng ở đây, lịch và kết quả theo lượt. Giải không nằm trong `LEAGUES` (không có trang trận, không dự đoán, không mô phỏng); đọc qua `getChampionsLeague()`, chỉ có khi `seasons.rules.league_phase` đã khai báo (migration 0031). `slots` của giải này để rỗng có chủ ý.
+
+## Giữ kín cách tính (quy định của chủ dự án, 25/12/2026)
+
+Chữ hiển thị cho người đọc (trang, thuật ngữ, thẻ ảnh, llms.txt, mục kho tri thức công khai, bài viết) chỉ nói con số **có nghĩa gì, dựa trên loại dữ liệu nào, còn yếu ở đâu và được chấm điểm ra sao**. Không nêu: tham số và hằng số (số lần mô phỏng, mức điểm gốc, mức cộng trừ), các bước tính, tên thuật toán, cách hiệu chỉnh giữa các giải, cách tính bài đọc huyền học, hay kết quả thử nghiệm nội bộ của engine. Điểm Brier và việc khoá trước trận là cam kết với người đọc nên vẫn giải thích đầy đủ.

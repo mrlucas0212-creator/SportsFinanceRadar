@@ -26,7 +26,7 @@ const TEXT = {
     pairs: "Play-off nếu bảng dừng ở đây", pairsNote: "Theo điều lệ, mỗi nhóm bốc thăm để chia cặp; đội xếp trên được đá lượt về trên sân nhà. Đây là hình dung từ bảng hiện tại, không phải dự đoán.",
     versus: "gặp", or: "hoặc", results: (r: string) => `Kết quả lượt ${r}`, fixtures: (r: string) => `Lịch lượt ${r}`, round: (r: string) => `Lượt ${r}`,
     odds: "Cơ hội đi tiếp", oddsCols: { top8: (n: number) => `Tốp ${n}`, top24: (n: number) => `Tốp ${n}`, points: "Điểm dự kiến" },
-    oddsNote: (iterations: string, left: number, date: string) => `Mô phỏng ${iterations} lần ${left} trận còn lại của vòng phân hạng bằng mô hình trận, tính ngày ${date}. Tốp 8 vào thẳng vòng 1/8; tốp 24 gồm cả các đội đá play-off. Xếp theo cơ hội vào tốp 24, rồi tốp 8. Hai tiêu chí cuối của điều lệ (điểm kỷ luật, hệ số câu lạc bộ) chưa có dữ liệu nên khi bằng nhau tới đó, mô phỏng chia đều.`,
+    oddsNote: (left: number, date: string) => `Mô phỏng nhiều lần ${left} trận còn lại của vòng phân hạng, tính ngày ${date}. Tốp 8 vào thẳng vòng 1/8; tốp 24 gồm cả các đội đá play-off. Xếp theo cơ hội vào tốp 24, rồi tốp 8. Hai tiêu chí cuối của điều lệ (điểm kỷ luật, hệ số câu lạc bộ) chưa có dữ liệu nên khi bằng nhau tới đó, mô phỏng chia đều.`,
     model: "Mô hình", said: (h: number, d: number, a: number) => `Chủ nhà thắng ${h}% · hoà ${d}% · khách thắng ${a}%`,
     lockedAt: "Khoá lúc",
     modelNote: (b: { matches: number; seasons: string; accuracy: number; baseline_accuracy: number; brier: number; baseline_brier: number }) =>
@@ -47,7 +47,7 @@ const TEXT = {
     pairs: "Play-offs as it stands", pairsNote: "Under the regulations each group is paired by a draw, and the higher-placed club plays the second leg at home. This is read off the current table; it is not a prediction.",
     versus: "v", or: "or", results: (r: string) => `Matchday ${r} results`, fixtures: (r: string) => `Matchday ${r} fixtures`, round: (r: string) => `Matchday ${r}`,
     odds: "Chances of going through", oddsCols: { top8: (n: number) => `Top ${n}`, top24: (n: number) => `Top ${n}`, points: "Expected points" },
-    oddsNote: (iterations: string, left: number, date: string) => `The ${left} remaining league-phase matches simulated ${iterations} times with the match model, computed on ${date}. The top 8 go straight to the round of 16; the top 24 includes the play-off places. Sorted by top-24 chance, then top-8. The last two criteria in the regulations (disciplinary points, club coefficient) are not available, so ties that reach them are split evenly.`,
+    oddsNote: (left: number, date: string) => `The ${left} remaining league-phase matches simulated many times, computed on ${date}. The top 8 go straight to the round of 16; the top 24 includes the play-off places. Sorted by top-24 chance, then top-8. The last two criteria in the regulations (disciplinary points, club coefficient) are not available, so ties that reach them are split evenly.`,
     model: "Model", said: (h: number, d: number, a: number) => `Home win ${h}% · draw ${d}% · away win ${a}%`,
     lockedAt: "Locked",
     modelNote: (b: { matches: number; seasons: string; accuracy: number; baseline_accuracy: number; brier: number; baseline_brier: number }) =>
@@ -227,7 +227,7 @@ export async function ChampionsLeagueView({ locale }: { locale: Locale }) {
               ))}
             </tbody>
           </table>
-          <p className="mt-3 text-sm text-neutral-600">{text.oddsNote(forecast.iterations.toLocaleString(locale === "vi" ? "vi-VN" : "en-GB"), left, formatDay(forecast.as_of))}</p>
+          <p className="mt-3 text-sm text-neutral-600">{text.oddsNote(left, formatDay(forecast.as_of))}</p>
         </section>
       )}
 

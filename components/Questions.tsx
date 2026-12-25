@@ -210,7 +210,7 @@ export async function QuestionsIndex({ locale }: { locale: Locale }) {
       ))}
       <SeasonTrust locale={locale} />
       <p className="mt-10 max-w-3xl text-sm text-neutral-600">
-        {text.basis(entries[0]!.board.iterations)} <LocalTime iso={entries.map((e) => e.board.as_of).sort().at(-1)!} locale={locale} />.{" "}
+        {text.basis()} <LocalTime iso={entries.map((e) => e.board.as_of).sort().at(-1)!} locale={locale} />.{" "}
         <Link href={methodPath(locale)} className="underline">{text.method}</Link> · <Link href={scoreboardPath(locale)} className="underline">{text.record}</Link>
       </p>
       <p lang="en" className="mt-2 text-xs text-neutral-600">{[...new Set(entries.map((e) => e.league.attribution))].join(" ")}</p>
@@ -238,7 +238,7 @@ export async function questionMetadata(locale: Locale, slug: string): Promise<Me
   const found = await find(locale, slug);
   if (!found) notFound();
   const { question, league } = found.entry;
-  const page = { title: question.title[locale], description: `${leadOf(locale, found.entry)} ${QUESTION_TEXT[locale].basis(found.entry.board.iterations).split(",")[0]}.`, path: questionPath(locale, question) };
+  const page = { title: question.title[locale], description: `${leadOf(locale, found.entry)} ${QUESTION_TEXT[locale].basis().split(",")[0]}.`, path: questionPath(locale, question) };
   return { title: page.title, description: page.description, alternates: alternates(locale, question), ...social(locale, page, question.kind === "title" ? { league: league.key } : {}) };
 }
 
@@ -271,7 +271,7 @@ export async function QuestionPage({ locale, slug }: { locale: Locale; slug: str
       <h1 className="mt-2 max-w-3xl text-3xl font-bold sm:text-4xl">{question.title[locale]}</h1>
       <p className="mt-4 max-w-3xl text-lg">{leadOf(locale, entry)}</p>
       <p className="mt-2 max-w-3xl text-sm text-neutral-600">
-        {text.basis(board.iterations)} <LocalTime iso={board.as_of} locale={locale} />.{question.kind !== "title" && ` ${text.many}`}
+        {text.basis()} <LocalTime iso={board.as_of} locale={locale} />.{question.kind !== "title" && ` ${text.many}`}
       </p>
 
       {race && (
