@@ -4,16 +4,17 @@ import { useState } from "react";
 import { checkDraft, KINDS, LAYERS, matchLabel, slugify, type Draft, type Kind, type MatchOption, type Report } from "@/lib/admin/article";
 import type { Layer } from "@/lib/article-check";
 import { mergeFacts, type Fact } from "@/lib/fact-suggest";
+import { citation, KB_CONFIDENCE, KB_KIND, kbCaution, type KbHit } from "@/lib/kb-view";
 
 const field = "w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-base";
 const label = "block text-sm font-semibold";
 const small = "rounded-lg border border-neutral-300 px-3 py-2 text-sm font-semibold hover:bg-neutral-50";
 
 export type Option = { id: number; name: string };
-type Props = { initial: Draft; leagues: Option[]; teams: Option[]; initialMatches: MatchOption[]; loadMatches: (teamId: number) => Promise<MatchOption[]>; authors: Option[]; names: string[]; published: string[]; locked: boolean; busy: boolean; onSave: (draft: Draft, report: Report) => void; onClose: () => void };
+type Props = { initial: Draft; leagues: Option[]; teams: Option[]; initialMatches: MatchOption[]; loadMatches: (teamId: number) => Promise<MatchOption[]>; authors: Option[]; /** Tra kho tri thức; không khai thì ẩn mục tra. */ searchKb?: (query: string, lang: string) => Promise<KbHit[]>; names: string[]; published: string[]; locked: boolean; busy: boolean; onSave: (draft: Draft, report: Report) => void; onClose: () => void };
 
 /** Biểu mẫu soạn bài có cấu trúc. Bộ kiểm chạy lại sau mỗi lần gõ; còn lỗi chặn thì vẫn lưu nháp được nhưng không gửi duyệt được. */
-export function Editor({ initial, leagues, teams, initialMatches, loadMatches, authors, names, published, locked, busy, onSave, onClose }: Props) {
+export function Editor({ initial, leagues, teams, initialMatches, loadMatches, authors, searchKb, names, published, locked, busy, onSave, onClose }: Props) {
   const [d, setD] = useState<Draft>(initial);
   const [matches, setMatches] = useState<MatchOption[]>(initialMatches);
   const num = (v: string) => (v ? Number(v) : null);
@@ -21,6 +22,17 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
   async function pickTeam(id: number | null) {
     setD((old) => ({ ...old, team_id: id, match_id: null }));
     setMatches(id === null ? [] : await loadMatches(id));
+  }
+  const [kbQuery, setKbQuery] = useState("");
+  const [kb, setKb] = useState<{ state: "idle" | "busy" | "done" | "failed"; hits: KbHit[] }>({ state: "idle", hits: [] });
+  async function lookUp() {
+    if (!searchKb || kbQuery.trim() === "") return;
+    setKb({ state: "busy", hits: [] });
+    try {
+      setKb({ state: "done", hits: await searchKb(kbQuery, d.lang) });
+    } catch {
+      setKb({ state: "failed", hits: [] });
+    }
   }
   const [hint, setHint] = useState("");
   const [suggesting, setSuggesting] = useState(false);
@@ -119,6 +131,38 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
           </div>
           {hint && <p role="status" className="mt-2 text-sm text-neutral-600">{hint}</p>}
         </section>
+
+        {searchKb && (
+          <section>
+            <h3 className="font-semibold">Tra kho tri thức</h3>
+            <p className="text-sm text-neutral-600">Nhận định, phương pháp và điều lệ đã có nguồn dẫn. Gõ không dấu cũng được. Dùng ý thì viết lại bằng lời của mình và ghi nguồn ở mục Nguồn.</p>
+            <div className="mt-2 flex gap-2">
+              <input className={field} type="search" aria-label="Từ khoá tra kho tri thức" placeholder="Ví dụ: sân nhà, lên hạng, hoà" value={kbQuery}
+                onChange={(e) => setKbQuery(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void lookUp(); } }} />
+              <button type="button" className={`${small} shrink-0`} disabled={kb.state === "busy" || kbQuery.trim() === ""} onClick={() => void lookUp()}>{kb.state === "busy" ? "Đang tra…" : "Tra"}</button>
+            </div>
+            <div role="status" className="mt-2 text-sm text-neutral-600">
+              {kb.state === "failed" && "Không tra được lúc này. Thử lại sau."}
+              {kb.state === "done" && (kb.hits.length === 0 ? "Chưa có mục nào khớp. Thử từ khoá ngắn hơn." : `${kb.hits.length} mục khớp.`)}
+            </div>
+            {kb.hits.length > 0 && (
+              <ul className="mt-2 space-y-2">
+                {kb.hits.map((h) => {
+                  const cite = citation(h), caution = kbCaution(h);
+                  return (
+                    <li key={h.id} className="rounded-lg border border-neutral-200 p-3">
+                      <p className="text-xs font-semibold text-neutral-600">{KB_KIND[h.kind]} · {KB_CONFIDENCE[h.confidence]}</p>
+                      <p className="mt-1 font-semibold">{h.title}</p>
+                      <p className="mt-1 text-sm">{h.body}</p>
+                      {cite && <p className="mt-2 text-sm text-neutral-600">Nguồn: {cite}</p>}
+                      {caution && <p className="mt-1 text-sm font-semibold text-amber-800">{caution}</p>}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        )}
 
         <section>
           <h3 className="font-semibold">Thân bài</h3>
