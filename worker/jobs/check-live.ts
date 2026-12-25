@@ -1,8 +1,9 @@
 // Kiểm trang thật từ bên ngoài: tình trạng dữ liệu còn tươi và các trang chính mở được. Có vấn đề thì thoát mã 1 để GitHub báo đỏ và gửi thư.
+import { kbParity } from "../../lib/kb-parity.ts";
 import { judge, watch, type Status } from "../../lib/status.ts";
 
 const site = (process.env.SITE_URL ?? "https://lucas-sport.radarss.workers.dev").replace(/\/$/, "");
-const PAGES = ["/vi", "/en", "/vi/tai-chinh", "/vi/bang-diem", "/vi/radar-index", "/vi/tim-kiem", "/vi/tin-tuc", "/vi/du-bao", "/sitemap.xml", "/robots.txt"];
+const PAGES = ["/vi", "/en", "/vi/tai-chinh", "/vi/bang-diem", "/vi/radar-index", "/vi/tim-kiem", "/vi/tin-tuc", "/vi/du-bao", "/vi/kien-thuc", "/en/knowledge", "/sitemap.xml", "/robots.txt"];
 
 const problems: string[] = [];
 const get = async (path: string) => {
@@ -26,7 +27,8 @@ for (const path of PAGES) {
   try {
     const res = await get(path);
     if (res.status !== 200) problems.push(`${path} trả mã ${res.status}.`);
-    else if (path.startsWith("/vi") || path === "/en") {
+    else if (path === "/sitemap.xml") for (const w of kbParity(res.text)) console.log(`::warning::${w}`); // kho lệch ngôn ngữ là việc của người biên tập, không phải trang hỏng
+    else if (path.startsWith("/vi") || path.startsWith("/en")) {
       if (!/<h1[\s>]/.test(res.text)) problems.push(`${path} không có tiêu đề chính.`);
       if (/Application error|Internal Server Error/i.test(res.text)) problems.push(`${path} hiện trang lỗi.`);
     }
