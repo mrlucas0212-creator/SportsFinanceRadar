@@ -3,15 +3,35 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { topicIn, type KbAction, type KbHit } from "@/lib/kb-view";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Desk } from "@/components/admin/Desk";
+import { History } from "@/components/admin/History";
+import { LiveEdit } from "@/components/admin/LiveEdit";
+import type { previewArticle as Preview } from "@/components/admin/preview-action";
+import { dropAllBackups } from "@/lib/admin/backup";
+import { deskTasks, isLive, isScheduled, seedPreview, storyIdeas, type DeskItem, type DeskMatch, type Idea, type Shares } from "@/lib/admin/desk";
+import { fromVnInput, toVnInput, vnMoment } from "@/lib/admin/time";
+import type { Fact } from "@/lib/fact-suggest";
+import { SITE_URL } from "@/lib/site";
+import type { Stake } from "@/lib/stakes-view";
 import { KbQueue } from "@/components/admin/KbQueue";
 import { Editor, type Option } from "@/components/admin/Editor";
 import Link from "next/link";
 import { articlePath } from "@/lib/article-view";
-import { canPublishNow, emptyDraft, fromRow, fullText, matchWindow, nextSteps, PATH, pathIndex, STATUSES, toPayload, twinDraft, type Draft, type MatchOption, type Report, type Role, type Status, errorText, visibility } from "@/lib/admin/article";
+import { canPublishNow, emptyDraft, fromRow, fullText, matchWindow, nextSteps, PATH, pathIndex, STATUSES, toPayload, twinDraft, type Draft, type EditKind, type MatchOption, type Report, type Role, type Row, type Status, errorText, visibility } from "@/lib/admin/article";
 
-type Item = { id: number; translation_group: string; lang: "vi" | "en"; slug: string; title: string; status: Status; updated_at: string; created_by: string; review_note: string; check_report: Report | null };
+type Item = DeskItem & { slug: string; review_note: string; check_report: Report | null };
+type Open = {
+  draft: Draft; matches: MatchOption[]; status: Status; mine: boolean; published: string[]; published_at: string | null;
+  /** Bản đã lưu còn lỗi chặn: chưa cho đi tiếp trong quy trình. */ blocked: boolean;
+  /** Lần lưu cuối đã thấy; gửi kèm khi lưu để không đè lên bản người khác vừa lưu. null: bài chưa có lần lưu nào. */ revision: number | null;
+  /** Bản đang trên web, khi đang soạn bản sửa cho nó. */ live: Draft | null;
+  /** Đổi số này để biểu mẫu nạp lại từ `draft`. */ nonce: number;
+};
+type Extra = { edits: Map<number, { saved_by: string }>; /** Cơ sở dữ liệu đã có migration 0046. */ canEditLive: boolean; matches: DeskMatch[]; kickoffs: Map<number, string>; stakes: Map<number, Stake[]>; shares: Map<number, Shares>; people: Map<string, string>; at: number };
 type Stage = { at: "loading" } | { at: "signin" } | { at: "enroll"; factorId: string; qr: string; secret: string } | { at: "challenge"; factorId: string } | { at: "nostaff"; userId: string } | { at: "ready"; userId: string; role: Role; strong: boolean };
 
+let opened = 0;
+const nextNonce = () => (opened += 1);
 /** Các bước đưa bài tới gần người đọc: bị khoá khi bản đã lưu còn lỗi chặn. Trả lại, gỡ, đưa về nháp thì không. */
 const FORWARD = new Set<Status>(["submitted", "approved", "published"]);
 const field = "w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-base";
@@ -19,7 +39,7 @@ const primary = "min-h-11 rounded-lg bg-neutral-900 px-4 font-semibold text-whit
 const plain = "min-h-11 rounded-lg border border-neutral-300 px-4 font-semibold hover:bg-neutral-50";
 
 /** Trang quản trị bài viết. Trình duyệt nói chuyện thẳng với Supabase bằng khoá công khai và phiên đăng nhập; quyền do cơ sở dữ liệu ép, giao diện chỉ ẩn nút cho gọn. */
-export function Admin({ url, anonKey, names }: { url: string; anonKey: string; names: string[] }) {
+export function Admin({ url, anonKey, names, previewArticle }: { url: string; anonKey: string; names: string[]; previewArticle: typeof Preview }) {
   const db: SupabaseClient = useMemo(() => createClient(url, anonKey, { auth: { storageKey: "lucas-admin" } }), [url, anonKey]);
   const [stage, setStage] = useState<Stage>({ at: "loading" });
   const [error, setError] = useState("");
@@ -30,13 +50,18 @@ export function Admin({ url, anonKey, names }: { url: string; anonKey: string; n
   const [teams, setTeams] = useState<Option[]>([]);
   const [only, setOnly] = useState<Status | null>(null);
   const [kbOpen, setKbOpen] = useState(false);
-  const [open, setOpen] = useState<{ draft: Draft; matches: MatchOption[]; status: Status; mine: boolean; published: string[]; /** Bản đã lưu còn lỗi chặn: chưa cho đi tiếp trong quy trình. */ blocked: boolean } | null>(null);
+  const [open, setOpen] = useState<Open | null>(null);
+  const [extra, setExtra] = useState<Extra | null>(null);
+  const [dirty, setDirty] = useState(false);
+  const [at, setAt] = useState("");
+  const [find, setFind] = useState("");
+  const [restored, setRestored] = useState<{ nonce: number; draft: Draft } | null>(null);
 
   const say = (e: { message: string } | null) => { setError(e ? errorText(e.message) : ""); return !e; };
 
   const load = useCallback(async () => {
     const [list, who, comps, clubs] = await Promise.all([
-      db.from("articles").select("id,translation_group,lang,slug,title,status,updated_at,created_by,review_note,check_report").order("updated_at", { ascending: false }).limit(200),
+      db.from("articles").select("id,translation_group,lang,kind,slug,title,status,updated_at,published_at,created_by,match_id,review_note,check_report").order("updated_at", { ascending: false }).limit(500),
       db.from("authors").select("id,name").order("id"),
       db.from("competitions").select("id,name_vi").order("id"),
       db.from("teams").select("id,name_en").order("name_en").limit(1000),
@@ -46,6 +71,35 @@ export function Admin({ url, anonKey, names }: { url: string; anonKey: string; n
     setAuthors(who.data ?? []);
     setLeagues((comps.data ?? []).map((c) => ({ id: Number(c.id), name: String(c.name_vi) })));
     setTeams((clubs.data ?? []).map((t) => ({ id: Number(t.id), name: String(t.name_en) })));
+    // Phần dưới chỉ phục vụ bàn làm việc: lỗi ở đây không được chặn việc soạn bài.
+    const now = Date.now(), listed = list.data as Item[];
+    const linked = [...new Set(listed.flatMap((x) => (x.match_id === null ? [] : [x.match_id])))];
+    const [edits, soon, kicks, staff] = await Promise.all([
+      db.from("article_edits").select("article_id,saved_by"),
+      db.from("matches").select("id,kickoff_at,kickoff_confirmed,status,home_team_id,away_team_id,season:seasons(competition_id)").eq("status", "scheduled").gte("kickoff_at", new Date(now).toISOString()).lte("kickoff_at", new Date(now + 3 * 86_400_000).toISOString()).order("kickoff_at").limit(150),
+      linked.length === 0 ? null : db.from("matches").select("id,kickoff_at").in("id", linked),
+      db.from("staff").select("user_id,display_name"),
+    ]);
+    const name = new Map((clubs.data ?? []).map((t) => [Number(t.id), String(t.name_en)]));
+    const matches = ((soon.data ?? []) as unknown as { id: number; kickoff_at: string; kickoff_confirmed: boolean; status: string; home_team_id: number; away_team_id: number; season: { competition_id: number } | null }[]).map((m): DeskMatch => ({
+      id: m.id, kickoff_at: m.kickoff_at, confirmed: m.kickoff_confirmed, status: m.status, home_team_id: m.home_team_id, away_team_id: m.away_team_id, home: name.get(m.home_team_id) ?? "?", away: name.get(m.away_team_id) ?? "?", competition_id: m.season?.competition_id ?? null,
+    }));
+    const ids = matches.map((m) => m.id);
+    const [shares, stakes] = ids.length === 0 ? [null, null] : await Promise.all([
+      db.from("predictions").select("match_id,p_home,p_draw,p_away").eq("source", "model").in("match_id", ids),
+      db.from("match_stakes").select("simulation_run_id,match_id,team_id,kind,p_if_home,p_if_draw,p_if_away,n_home,n_draw,n_away").in("match_id", ids).order("simulation_run_id", { ascending: false }).limit(1000),
+    ]);
+    // Mỗi trận chỉ lấy lần mô phỏng mới nhất.
+    const newest = new Map<number, number>(), byMatch = new Map<number, Stake[]>();
+    for (const s of (stakes?.data ?? []) as (Stake & { simulation_run_id: number })[]) {
+      if (!newest.has(s.match_id)) newest.set(s.match_id, s.simulation_run_id);
+      if (newest.get(s.match_id) === s.simulation_run_id) byMatch.set(s.match_id, [...(byMatch.get(s.match_id) ?? []), s]);
+    }
+    setExtra({
+      edits: new Map((edits.data ?? []).map((e) => [Number(e.article_id), { saved_by: String(e.saved_by) }])), canEditLive: !edits.error, matches, at: now, stakes: byMatch,
+      kickoffs: new Map((kicks?.data ?? []).map((m) => [Number(m.id), String(m.kickoff_at)])), people: new Map((staff.data ?? []).map((s) => [String(s.user_id), String(s.display_name)])),
+      shares: new Map(((shares?.data ?? []) as (Shares & { match_id: number })[]).map((p) => [p.match_id, p])),
+    });
   }, [db]);
 
   const resolve = useCallback(async () => {
@@ -90,7 +144,9 @@ export function Admin({ url, anonKey, names }: { url: string; anonKey: string; n
     if (say(e)) await resolve();
   }
   async function signOut() {
+    if (dirty && !window.confirm("Còn phần chưa lưu và sẽ mất khi đăng xuất. Vẫn đăng xuất?")) return;
     await db.auth.signOut();
+    dropAllBackups();
     setItems([]);
     setOpen(null);
     setStage({ at: "signin" });
@@ -126,13 +182,17 @@ export function Admin({ url, anonKey, names }: { url: string; anonKey: string; n
   async function edit(item: Item | null, seed?: Draft) {
     if (stage.at !== "ready") return;
     setError("");
+    setAt("");
+    setDirty(false);
     const lang = item?.lang ?? seed?.lang ?? "vi";
     const others = await db.from("articles").select("id,title,body").eq("status", "published").eq("lang", lang).limit(200);
     const published = (others.data ?? []).filter((o) => o.id !== item?.id).map((o) => fullText(o.title, o.body));
     if (!item) {
       const draft = seed ?? emptyDraft();
-      return setOpen({ draft, matches: draft.team_id === null ? [] : await loadMatches(draft.team_id), status: "draft", mine: true, published, blocked: true });
+      return setOpen({ draft, matches: draft.team_id === null ? [] : await loadMatches(draft.team_id), status: "draft", mine: true, published, published_at: null, blocked: true, revision: null, live: null, nonce: nextNonce() });
     }
+    // Hỏi mã lần lưu trước nội dung: nếu có ai lưu xen giữa thì lần lưu sau bị từ chối, chứ không đè im lặng.
+    const revision = await lastRevision(item.id);
     const { data, error: e } = await db.from("articles").select("*").eq("id", item.id).single();
     if (!say(e) || !data) return;
     const draft = fromRow(data);
@@ -143,26 +203,78 @@ export function Admin({ url, anonKey, names }: { url: string; anonKey: string; n
       const name = (id: number) => teams.find((t) => t.id === id)?.name ?? "?";
       if (one.data) matches = [{ id: Number(one.data.id), kickoff_at: String(one.data.kickoff_at), home: name(Number(one.data.home_team_id)), away: name(Number(one.data.away_team_id)) }, ...matches];
     }
-    setOpen({ draft, matches, status: data.status, mine: data.created_by === stage.userId, published, blocked: ((data.check_report as Report | null)?.errors.length ?? 1) > 0 });
+    setOpen({ draft, matches, status: data.status, mine: data.created_by === stage.userId, published, published_at: data.published_at, blocked: ((data.check_report as Report | null)?.errors.length ?? 1) > 0, revision, live: null, nonce: nextNonce() });
   }
-  async function save(draft: Draft, report: Report) {
+  async function lastRevision(id: number, by?: string): Promise<number | null> {
+    let query = db.from("article_revisions").select("id").eq("article_id", id).order("id", { ascending: false }).limit(1);
+    if (by) query = query.eq("saved_by", by);
+    const { data } = await query;
+    return data?.[0] ? Number(data[0].id) : null;
+  }
+  /** Soạn bản sửa cho bài đang đăng: mở bản sửa đang chờ nếu có, không thì bắt đầu từ bản trên web. */
+  async function editLive() {
+    if (!open || open.draft.id === null) return;
+    const id = open.draft.id;
     setBusy(true);
-    const { data, error: e } = await db.rpc("article_save", { p_id: draft.id, p: toPayload(draft, report) });
+    const revision = await lastRevision(id);
+    const { data, error: e } = await db.from("article_edits").select("payload").eq("article_id", id).maybeSingle();
     setBusy(false);
     if (!say(e)) return;
-    setOpen((o) => (o ? { ...o, draft: { ...draft, id: data as number }, blocked: report.errors.length > 0 } : o));
+    const payload = data?.payload as (Row & { check_report?: Report }) | undefined;
+    setOpen((o) => (o ? { ...o, live: o.draft, draft: payload ? { ...fromRow(payload), id, translation_group: o.draft.translation_group, lang: o.draft.lang } : o.draft, blocked: (payload?.check_report?.errors.length ?? 0) > 0, revision, nonce: nextNonce() } : o));
+  }
+  async function applyEdit(kind: EditKind, note: string) {
+    const id = open?.draft.id;
+    if (!id) return;
+    setBusy(true);
+    const { error: e } = await db.rpc("article_edit_apply", { p_id: id, p_kind: kind, p_note: note });
+    setBusy(false);
+    if (say(e)) await reopen(id);
+  }
+  async function discardEdit() {
+    const id = open?.draft.id;
+    if (!id) return;
+    const { error: e } = await db.rpc("article_edit_discard", { p_id: id });
+    if (say(e)) await reopen(id);
+  }
+  async function preview(draft: Draft) {
+    const { data: { session } } = await db.auth.getSession();
+    return previewArticle(session?.access_token ?? "", draft);
+  }
+  async function reopen(id: number) {
     await load();
+    const item = items.find((x) => x.id === id);
+    if (item) await edit(item);
+  }
+  /** Bài nhận định dựng sẵn khung từ một trận trong danh sách "Trận đáng viết". */
+  async function write(idea: Idea) {
+    setBusy(true);
+    const res = await fetch(`/goi-y-du-kien?match=${idea.match.id}&lang=vi`).then((r) => r.json() as Promise<{ facts?: Fact[] }>).catch(() => ({ facts: [] as Fact[] }));
+    setBusy(false);
+    await edit(null, seedPreview(idea.match, res.facts ?? [], authors[0]?.id ?? null, SITE_URL));
+    if (!res.facts?.length) setError("Chưa lấy được bảng dữ kiện của trận. Bấm Gợi ý dữ kiện từ số liệu để thử lại.");
+  }
+  async function save(draft: Draft, report: Report): Promise<boolean> {
+    if (stage.at !== "ready" || !open) return false;
+    setBusy(true);
+    const { data, error: e } = await db.rpc(open.live ? "article_edit_save" : "article_save", { p_id: draft.id, p: toPayload(draft, report, draft.id === null ? undefined : open.revision) });
+    const revision = e ? null : await lastRevision(data as number, stage.userId);
+    setBusy(false);
+    if (!say(e)) return false;
+    setOpen((o) => (o ? { ...o, draft: { ...draft, id: data as number }, blocked: report.errors.length > 0, revision } : o));
+    await load();
+    return true;
   }
   /** Chuyển một hay nhiều bước liền nhau. Giữ bài mở và hiện trạng thái mới: đóng về danh sách ngay thì dễ tưởng "Duyệt" là đã đăng. */
-  async function move(id: number, steps: Status[]) {
+  async function move(id: number, steps: Status[], publishAt: string | null = null) {
     const last = steps.at(-1)!;
     const note = last === "changes_requested" || last === "withdrawn" ? window.prompt("Ghi chú cho người viết:") : "";
     if (note === null) return; // bấm Huỷ ở ô ghi chú
     setBusy(true);
     for (const to of steps) {
-      const { error: e } = await db.rpc("article_transition", { p_id: id, p_to: to, p_note: note });
+      const { error: e } = await db.rpc("article_transition", { p_id: id, p_to: to, p_note: note, ...(to === "published" && publishAt && { p_at: publishAt }) });
       if (!say(e)) break;
-      setOpen((o) => (o ? { ...o, status: to } : o));
+      setOpen((o) => (o ? { ...o, status: to, published_at: to === "published" ? (o.published_at ?? publishAt ?? new Date().toISOString()) : to === "approved" && o.status === "published" ? null : o.published_at } : o));
     }
     setBusy(false);
     await load();
@@ -213,6 +325,14 @@ export function Admin({ url, anonKey, names }: { url: string; anonKey: string; n
   );
 
   const lead = stage.role === "owner" || stage.role === "editor";
+  const clock = extra?.at ?? 0;
+  const tasks = extra ? deskTasks({ items, edits: new Set(extra.edits.keys()), kickoffs: extra.kickoffs, now: clock, me: stage.userId, role: stage.role }) : [];
+  const ideas = extra ? storyIdeas({ matches: extra.matches, items, stakes: extra.stakes, shares: extra.shares, now: clock }) : [];
+  const scheduled = open !== null && isScheduled({ status: open.status, published_at: open.published_at }, clock);
+  const kickedOff = open?.draft.match_id != null && open.matches.some((m) => m.id === (open.live ?? open.draft).match_id && Date.parse(m.kickoff_at) <= clock);
+  const canPublish = open !== null && open.draft.id !== null && open.live === null && (open.status === "approved" ? lead : canPublishNow(open.status, stage.role, open.mine));
+  const locked = open !== null && ((open.live === null && open.status !== "draft" && open.status !== "changes_requested") || (stage.role === "writer" && !open.mine) || stage.role === "data");
+  const wanted = find.trim().toLowerCase();
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -228,14 +348,14 @@ export function Admin({ url, anonKey, names }: { url: string; anonKey: string; n
       {open ? (
         <div className="mt-6">
           {(() => {
-            const at = pathIndex(open.status), seen = visibility(open.status);
+            const here = pathIndex(open.status), seen = visibility(open.status, scheduled ? vnMoment(open.published_at!) : null);
             return (
               <div className="mb-4 rounded-xl border border-neutral-200 p-4">
                 <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
                   {PATH.map((step, i) => (
-                    <li key={step.status} aria-current={i === at ? "step" : undefined} className={`flex items-center gap-2 ${i === at ? "font-bold" : i < at ? "text-neutral-700" : "text-neutral-600"}`}>
+                    <li key={step.status} aria-current={i === here ? "step" : undefined} className={`flex items-center gap-2 ${i === here ? "font-bold" : i < here ? "text-neutral-700" : "text-neutral-600"}`}>
                       {i > 0 && <span aria-hidden="true" className="text-neutral-600">→</span>}
-                      <span className={`rounded-full border px-3 py-1 ${i === at ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-300"}`}>{i < at ? "✓ " : ""}{i === 0 && open.status !== "draft" && at === 0 ? STATUSES[open.status] : step.label}</span>
+                      <span className={`rounded-full border px-3 py-1 ${i === here ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-300"}`}>{i < here ? "✓ " : ""}{i === 0 && open.status !== "draft" && here === 0 ? STATUSES[open.status] : step.label}</span>
                     </li>
                   ))}
                 </ol>
@@ -244,12 +364,19 @@ export function Admin({ url, anonKey, names }: { url: string; anonKey: string; n
               </div>
             );
           })()}
+          {open.live ? (
+            <LiveEdit live={open.live} saved={open.draft} hasSaved={extra?.edits.has(open.draft.id!) ?? false} kickedOff={kickedOff} dirty={dirty} busy={busy} onApply={applyEdit} onDiscard={discardEdit}
+              stop={!lead ? "Bản sửa đã lưu sẽ hiện ở bàn làm việc của người duyệt." : !stage.strong ? "Cần xác thực hai bước để đưa bản sửa lên web." : open.blocked ? "Bản sửa còn lỗi chặn; xem khung kiểm ở cuối trang." : stage.role === "editor" && extra?.edits.get(open.draft.id!)?.saved_by === stage.userId ? "Biên tập viên không tự duyệt bản sửa của mình; nhờ người khác." : null} />
+          ) : (
           <div className="mb-4 flex flex-wrap items-center gap-2">
-            {open.draft.id !== null && canPublishNow(open.status, stage.role, open.mine) && (
-              <button className={primary} disabled={busy || !stage.strong || open.blocked} onClick={() => move(open.draft.id!, ["approved", "published"])}>Duyệt và đăng luôn</button>
+            {open.draft.id !== null && extra?.canEditLive && isLive({ status: open.status, published_at: open.published_at }, clock) && stage.role !== "data" && (lead || open.mine) && (
+              <button className={primary} disabled={busy} onClick={editLive}>{extra.edits.has(open.draft.id) ? "Mở bản sửa đang chờ" : "Sửa bài đang đăng"}</button>
             )}
-            {open.draft.id !== null && nextSteps(open.status, stage.role, open.mine).map((s) => (
-              <button key={s.to} className={s.to === "published" ? primary : plain} disabled={busy || (s.strong && !stage.strong) || (open.blocked && FORWARD.has(s.to))} onClick={() => move(open.draft.id!, [s.to])}>{s.label}</button>
+            {open.draft.id !== null && canPublishNow(open.status, stage.role, open.mine) && (
+              <button className={primary} disabled={busy || dirty || !stage.strong || open.blocked} onClick={() => move(open.draft.id!, ["approved", "published"])}>Duyệt và đăng luôn</button>
+            )}
+            {open.draft.id !== null && nextSteps(open.status, stage.role, open.mine, scheduled).map((s) => (
+              <button key={s.to} className={s.to === "published" ? primary : plain} disabled={busy || (s.strong && !stage.strong) || ((open.blocked || dirty) && FORWARD.has(s.to) && !scheduled)} onClick={() => move(open.draft.id!, [s.to])}>{s.label}</button>
             ))}
             {(() => {
               // Bản ngôn ngữ kia: đã có thì mở, chưa có thì tạo nháp cùng nhóm dịch. Trang bài đã đăng tự nối hai bản bằng hreflang.
@@ -261,11 +388,28 @@ export function Admin({ url, anonKey, names }: { url: string; anonKey: string; n
               return stage.role === "data" ? null : <button className={plain} disabled={busy} onClick={() => edit(null, twinDraft({ ...open.draft, translation_group: me.translation_group }))}>Viết bản {name}</button>;
             })()}
           </div>
+          )}
+          {/* Bài từng đăng giữ ngày đăng gốc nên chỉ đăng lại ngay. */}
+          {canPublish && extra?.canEditLive && open.published_at === null && (
+            <div className="mb-4 flex flex-wrap items-end gap-2">
+              <label className="text-sm font-semibold">Hoặc hẹn giờ đăng (giờ Việt Nam)
+                <input type="datetime-local" className={field} min={toVnInput(clock)} value={at} onChange={(e) => setAt(e.target.value)} />
+              </label>
+              <button className={plain} disabled={busy || dirty || !stage.strong || open.blocked || (fromVnInput(at) ?? "") <= new Date(clock).toISOString()} onClick={() => move(open.draft.id!, open.status === "approved" ? ["published"] : ["approved", "published"], fromVnInput(at))}>{open.status === "approved" ? "Hẹn giờ" : "Duyệt và hẹn giờ"}</button>
+            </div>
+          )}
+          {dirty && !open.live && open.draft.id !== null && nextSteps(open.status, stage.role, open.mine).some((s) => FORWARD.has(s.to)) && <p className="mb-4 text-sm text-red-700">Còn phần chưa lưu; lưu nháp trước khi gửi duyệt.</p>}
           {/* Nói bằng chữ vì sao nút bị khoá: chú thích khi rê chuột không có trên điện thoại. */}
-          {open.draft.id !== null && !stage.strong && nextSteps(open.status, stage.role, open.mine).some((s) => s.strong) && <p className="mb-4 text-sm text-red-700">Nút duyệt và đăng đang khoá vì phiên này chưa xác thực hai bước.</p>}
-          {open.draft.id !== null && open.blocked && nextSteps(open.status, stage.role, open.mine).some((s) => FORWARD.has(s.to)) && <p className="mb-4 text-sm text-red-700">Bản đã lưu còn lỗi chặn; sửa theo khung kiểm ở cuối trang rồi lưu lại.</p>}
-          <Editor key={`${open.draft.id ?? "new"}-${open.draft.lang}`} initial={open.draft} leagues={leagues} teams={teams} initialMatches={open.matches} loadMatches={loadMatches} authors={authors} searchKb={searchKb} suggestKb={suggestKb} reviewKb={stage.role === "owner" || stage.role === "editor" ? reviewKb : undefined} names={names} published={open.published} busy={busy}
-            locked={!(open.status === "draft" || open.status === "changes_requested") || (stage.role === "writer" && !open.mine) || stage.role === "data"} onSave={save} onClose={() => setOpen(null)} />
+          {open.draft.id !== null && !open.live && !stage.strong && nextSteps(open.status, stage.role, open.mine).some((s) => s.strong) && <p className="mb-4 text-sm text-red-700">Nút duyệt và đăng đang khoá vì phiên này chưa xác thực hai bước.</p>}
+          {open.draft.id !== null && !open.live && open.blocked && nextSteps(open.status, stage.role, open.mine).some((s) => FORWARD.has(s.to)) && <p className="mb-4 text-sm text-red-700">Bản đã lưu còn lỗi chặn; sửa theo khung kiểm ở cuối trang rồi lưu lại.</p>}
+          {open.draft.id !== null && (
+            <details className="mb-4 rounded-xl border border-neutral-200 px-4" key={`ls-${open.draft.id}-${open.revision ?? 0}`}>
+              <summary className="flex min-h-11 cursor-pointer items-center font-semibold">Lịch sử lưu và khôi phục</summary>
+              <div className="pb-3"><History db={db} articleId={open.draft.id} current={open.draft} people={extra?.people ?? new Map()} canRestore={!locked} onRestore={(draft) => { if (!dirty || window.confirm("Phần chưa lưu trong biểu mẫu sẽ bị thay. Nạp lại bản cũ?")) setRestored({ nonce: open.nonce, draft }); }} /></div>
+            </details>
+          )}
+          <Editor key={`${open.draft.id ?? "new"}-${open.draft.lang}-${open.nonce}`} initial={open.draft} leagues={leagues} teams={teams} initialMatches={open.matches} loadMatches={loadMatches} authors={authors} searchKb={searchKb} suggestKb={suggestKb} reviewKb={stage.role === "owner" || stage.role === "editor" ? reviewKb : undefined} names={names} published={open.published} others={items} busy={busy} saveLabel={open.live ? "Lưu bản sửa" : "Lưu nháp"} onDirty={setDirty} preview={preview} restored={restored?.nonce === open.nonce ? restored.draft : null}
+            locked={locked} onSave={save} onClose={() => setOpen(null)} />
         </div>
       ) : kbOpen ? (
         <div className="mt-6">
@@ -278,6 +422,10 @@ export function Admin({ url, anonKey, names }: { url: string; anonKey: string; n
             {stage.role !== "data" && <button className={primary} onClick={() => edit(null)}>Viết bài mới</button>}
             <button className={plain} onClick={() => setKbOpen(true)}>Kho tri thức</button>
           </div>
+          {!extra ? null : <Desk tasks={tasks} items={items} ideas={ideas} busy={busy} canWrite={stage.role !== "data"} onOpen={(id) => void edit(items.find((x) => x.id === id)!)} onWrite={(idea) => void write(idea)} />}
+          {extra && !extra.canEditLive && <p className="mt-4 rounded-lg border border-neutral-300 px-3 py-2 text-sm">Sửa bài đang đăng và hẹn giờ đang tắt vì cơ sở dữ liệu chưa chạy SQL 0046.</p>}
+          <h2 className="mt-8 font-display text-xl font-semibold">Mọi bài</h2>
+          {items.length > 8 && <input type="search" aria-label="Tìm bài theo tiêu đề" placeholder="Tìm theo tiêu đề" className={`${field} mt-3 max-w-md`} value={find} onChange={(e) => setFind(e.target.value)} />}
           {items.length > 0 && (
             <ul className="mt-4 flex flex-wrap gap-2" aria-label="Lọc theo trạng thái">
               {([null, "submitted", "approved", "changes_requested", "draft", "published", "withdrawn"] as const).map((s) => {
@@ -286,13 +434,12 @@ export function Admin({ url, anonKey, names }: { url: string; anonKey: string; n
               })}
             </ul>
           )}
-          {items.some((x) => x.status === "submitted" || x.status === "approved") && lead && <p className="mt-3 text-sm font-semibold">{items.filter((x) => x.status === "submitted" || x.status === "approved").length} bài chưa lên web, đang chờ duyệt hoặc chờ đăng.</p>}
           {items.length === 0 ? <p className="mt-4 text-neutral-600">Chưa có bài nào.</p> : (
             <ul className="mt-4 divide-y divide-neutral-200 rounded-xl border border-neutral-200">
-              {items.filter((x) => only === null || x.status === only).map((item) => (
+              {items.filter((x) => (only === null || x.status === only) && (wanted === "" || x.title.toLowerCase().includes(wanted))).map((item) => (
                 <li key={item.id}>
                   <button className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 px-3 py-3 text-left hover:bg-neutral-50" onClick={() => edit(item)}>
-                    <span className="rounded-full border border-neutral-300 px-2 py-0.5 text-xs font-semibold">{STATUSES[item.status]}</span>
+                    <span className="rounded-full border border-neutral-300 px-2 py-0.5 text-xs font-semibold">{isScheduled(item, clock) ? "Hẹn giờ" : STATUSES[item.status]}</span>
                     <span className="text-xs font-semibold uppercase text-neutral-600">{item.lang}</span>
                     <span className="order-last basis-full font-semibold sm:order-none sm:min-w-0 sm:flex-1 sm:basis-0 sm:truncate">{item.title}</span>
                     {item.check_report && item.check_report.errors.length > 0 && <span className="text-xs text-red-700">{item.check_report.errors.length} lỗi chặn</span>}

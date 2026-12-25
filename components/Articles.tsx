@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { ARTICLE_TEXT, articleAlternates, articleLd, articlePath, authorAlternates, authorPath, formatDay, listAlternates, type Article, type NewsItem } from "@/lib/article-view";
-import { getArticle, getArticles, getAuthor, getArticlesAbout } from "@/lib/articles";
+import { getArticle, getArticles, getAuthor, getArticlesAbout, getMovedSlug } from "@/lib/articles";
 import { getMatchFaces } from "@/lib/match-faces";
 import { arrangeNews, byFilter, newsFilters, nextReads, NEWS_TEXT } from "@/lib/news-view";
 import { LeadCard, NewsGrid } from "@/components/News";
@@ -104,7 +104,8 @@ export function articleMetadata(a: Article): Metadata {
 const TERMS_TITLE = { vi: "Thuật ngữ trong bài", en: "Terms used here" } as const;
 const LAYER_STYLE = { data: "border-neutral-300 text-neutral-700", model: "border-accent text-accent", mystic: "border-mystic text-mystic" } as const;
 
-export function ArticleView({ article: a }: { article: Article }) {
+/** `preview`: bản xem trước trong trang quản trị; cùng khung vẽ với trang thật, chỉ bỏ dữ liệu có cấu trúc. */
+export function ArticleView({ article: a, preview = false }: { article: Article; preview?: boolean }) {
   const locale = a.lang;
   const text = ARTICLE_TEXT[locale];
   const league = a.links.competition && LEAGUES.find((l) => l.key === a.links.competition!.slug_en);
@@ -116,7 +117,7 @@ export function ArticleView({ article: a }: { article: Article }) {
   const terms = termsIn(locale, [a.title, a.summary, a.body.answer_box, ...a.body.sections.flatMap((s) => [s.heading, ...s.paragraphs])]);
   return (
     <article className="mx-auto max-w-2xl">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(articleLd(a, { name: SITE_NAME, url: SITE_URL }, a.links.match ? cardImage(manifest as CardManifest, a.lang, { match: a.links.match.id }) : null)) }} />
+      {!preview && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(articleLd(a, { name: SITE_NAME, url: SITE_URL }, a.links.match ? cardImage(manifest as CardManifest, a.lang, { match: a.links.match.id }) : null)) }} />}
       {crumbs(locale, a.title)}
       <p className="mt-4 text-sm font-semibold uppercase tracking-wide text-accent">{text.kind[a.kind]}</p>
       <h1 className="mt-1 font-display text-3xl font-semibold leading-tight sm:text-4xl">{a.title}</h1>
@@ -126,6 +127,12 @@ export function ArticleView({ article: a }: { article: Article }) {
         {a.updated_at.slice(0, 10) !== a.published_at.slice(0, 10) && <>{" · "}{text.updated} <time dateTime={a.updated_at}>{formatDay(a.updated_at, locale)}</time></>}
       </p>
       <p className="mt-5 text-lg font-semibold leading-relaxed">{a.summary}</p>
+      {a.corrections.length > 0 && (
+        <aside aria-label={text.corrections} className="mt-5 rounded-xl border border-neutral-300 px-4 py-3 text-sm">
+          <h2 className="font-semibold">{text.corrections}</h2>
+          <ul className="mt-1 space-y-1">{a.corrections.map((c, i) => <li key={i}><time dateTime={c.made_at} className="text-neutral-600">{formatDay(c.made_at, locale)}</time>: {c.note}</li>)}</ul>
+        </aside>
+      )}
       {a.links.match && <ArticleCover matchId={a.links.match.id} locale={locale} alt={a.title} />}
       {a.body.answer_box && (
         <aside aria-label={text.answer} className="mt-6 rounded-xl border border-neutral-200 bg-neutral-50 p-4">
@@ -195,11 +202,20 @@ export function ArticleView({ article: a }: { article: Article }) {
   );
 }
 
+/** Không thấy bài ở đường dẫn này: bài đã đổi đường dẫn thì chuyển hướng vĩnh viễn sang chỗ mới. */
+export async function redirectIfMoved(locale: Locale, slug: string): Promise<void> {
+  const moved = await getMovedSlug(locale, slug);
+  if (moved) permanentRedirect(articlePath(locale, moved));
+}
+
 /** Trang một bài theo ngôn ngữ của đường dẫn; không có thì 404. */
 export async function findArticle(locale: Locale, slug: string): Promise<Article> {
   // Danh sách cho mục "Đọc tiếp" đi cùng lúc với bài, thay vì chờ tới lúc vẽ cuối trang. Lỗi của nó để nơi dùng báo.
   void getArticles(locale, 12).catch(() => {});
-  return (await getArticle(locale, slug)) ?? notFound();
+  const article = await getArticle(locale, slug);
+  if (article) return article;
+  await redirectIfMoved(locale, slug);
+  notFound();
 }
 
 export async function authorMetadata(locale: Locale, slug: string): Promise<Metadata> {

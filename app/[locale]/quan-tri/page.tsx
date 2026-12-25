@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Admin } from "@/components/admin/Admin";
+import { previewArticle } from "@/components/admin/preview-action";
 import { CUP_NAME } from "@/lib/cup-view";
 import { getLeagues } from "@/lib/football";
 import { TERMS } from "@/lib/glossary";
@@ -24,5 +25,6 @@ export default async function Page({ params }: Props) {
   const leagues = await getLeagues();
   // Tên riêng được phép trong bài: giải, đội (tên đầy đủ, tên ngắn), thuật ngữ.
   const names = [...new Set([CUP_NAME, ...leagues.flatMap((l) => [leagueInfo(l.key).name.vi, leagueInfo(l.key).name.en, ...l.teams.flatMap((t) => [t.name, t.short_name])]), ...TERMS.flatMap((t) => [t.vi.term, t.en.term])])];
-  return <Admin url={url} anonKey={anonKey} names={names} />;
+  // Hàm xem trước phải đi từ trang này xuống: có vậy các thành phần phía trình duyệt của trang bài mới nằm trong gói của trang quản trị.
+  return <Admin url={url} anonKey={anonKey} names={names} previewArticle={previewArticle} />;
 }
