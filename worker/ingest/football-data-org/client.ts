@@ -18,6 +18,8 @@ export type FootballDataOrgOptions = {
   fetch?: typeof fetch;
   /** Chờ chừng ấy mili giây; kiểm thử thay bằng hàm không chờ. */
   sleep?: (ms: number) => Promise<void>;
+  /** Số lần chờ rồi gọi lại khi quá hạn mức phút. Việc chạy mỗi phút đặt 0: lượt sau tự hỏi lại. */
+  rate_waits?: number;
 };
 
 /** Quá hạn mức (429): chờ rồi gọi lại, nhiều nhất chừng này lần trong một lượt chạy. Hạn mức tính theo phút nên chờ một phút là đủ. */
@@ -45,7 +47,7 @@ export function rememberSeasons<P extends { matchesBySeason(competition: string,
   } as P;
 }
 
-export function createFootballDataOrg({ api_key, acquire, fetch: doFetch = fetch, sleep = (ms) => new Promise((done) => setTimeout(done, ms)) }: FootballDataOrgOptions) {
+export function createFootballDataOrg({ api_key, acquire, fetch: doFetch = fetch, sleep = (ms) => new Promise((done) => setTimeout(done, ms)), rate_waits = MAX_RATE_WAITS }: FootballDataOrgOptions) {
   if (!api_key) throw new Error("Thiếu khoá football-data.org");
   let blocked: ProviderBlocked | null = null;
   let rateWaits = 0;
@@ -57,7 +59,7 @@ export function createFootballDataOrg({ api_key, acquire, fetch: doFetch = fetch
     const ask = () => doFetch(`${BASE}/${endpoint}?${new URLSearchParams(params)}`, { headers: { "X-Auth-Token": api_key }, signal: AbortSignal.timeout(30_000) });
     let res = await ask();
     // Khoá còn dùng ở nơi khác (một lượt chạy tay, một lượt nạp trùng giờ) thì hạn mức phút có thể hết dù ta đã tự giãn.
-    if (res.status === 429 && rateWaits < MAX_RATE_WAITS) {
+    if (res.status === 429 && rateWaits < rate_waits) {
       rateWaits += 1;
       const hinted = Number(res.headers.get("retry-after"));
       await sleep(Number.isFinite(hinted) && hinted > 0 ? Math.min(hinted * 1000 + 1000, RATE_WAIT_MS) : RATE_WAIT_MS);
@@ -79,6 +81,12 @@ export function createFootballDataOrg({ api_key, acquire, fetch: doFetch = fetch
       const endpoint = `competitions/${encodeURIComponent(competition)}/matches`;
       const { raw, items } = await call<"matches", FdoMatch>(endpoint, { season }, "matches");
       return { endpoint, params: { season }, raw, data: items.filter(teamsKnown).map(mapMatch) };
+    },
+    /** Trận của nhiều giải trong khoảng ngày UTC, tính cả hai đầu, bằng một lời gọi. */
+    async matchesBetween(competitions: readonly string[], from: string, to: string): Promise<Fetched<NormalizedMatch[]>> {
+      const params = { competitions: competitions.join(","), dateFrom: from, dateTo: to };
+      const { raw, items } = await call<"matches", FdoMatch>("matches", params, "matches");
+      return { endpoint: "matches", params, raw, data: items.filter(teamsKnown).map(mapMatch) };
     },
     /** Danh sách ghi bàn của giải, nhiều nhất `limit` người. */
     async scorers(competition: string, season: string, limit = 100): Promise<Fetched<NormalizedScorer[]>> {
