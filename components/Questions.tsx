@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BACKTEST_TEXT, SEASON_BACKTEST } from "@/lib/season-backtest";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { crest } from "@/components/Crest";
@@ -132,6 +133,49 @@ function Card({ entry, locale }: { entry: Entry; locale: Locale }) {
   );
 }
 
+/** Kết quả kiểm lại trên các mùa đã kết thúc: bảng "nói bao nhiêu, xảy ra bao nhiêu" và so với cách đoán chỉ nhìn bảng xếp hạng. */
+function SeasonTrust({ locale }: { locale: Locale }) {
+  const text = BACKTEST_TEXT[locale];
+  const b = SEASON_BACKTEST;
+  const bar = (x: number, tone: string) => (
+    <span aria-hidden="true" className="mt-1 block h-1.5 w-full rounded-full bg-neutral-200"><span className={`block h-1.5 rounded-full ${tone}`} style={{ width: `${Math.round(x * 100)}%` }} /></span>
+  );
+  return (
+    <section id="tin-duoc" aria-labelledby="tin-duoc-h" className="mt-14 scroll-mt-24 border-t border-neutral-300 pt-8">
+      <h2 id="tin-duoc-h" className="text-xl font-bold">{text.title}</h2>
+      <p className="mt-3 max-w-3xl">{text.lead(b.probabilities, b.league_seasons)}</p>
+      <div className="mt-6 grid gap-8 lg:grid-cols-2">
+        <table className="w-full max-w-xl self-start text-sm">
+          <caption className="mb-3 text-left font-semibold">{text.caption}</caption>
+          <thead>
+            <tr className="text-left text-neutral-600">
+              <th scope="col" className="w-2/5 pb-2 pr-4 font-normal">{text.cols.said}</th>
+              <th scope="col" className="w-2/5 pb-2 pr-4 font-normal">{text.cols.happened}</th>
+              <th scope="col" className="pb-2 text-right font-normal">{text.cols.n}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {b.bins.map((row) => (
+              <tr key={row.said} className="border-t border-neutral-200">
+                <td className="py-2 pr-4 tabular-nums">{text.number(row.said)}{bar(row.said, "bg-neutral-500")}</td>
+                <td className="py-2 pr-4 font-semibold tabular-nums">{text.number(row.happened)}{bar(row.happened, "bg-accent")}</td>
+                <td className="py-2 text-right tabular-nums text-neutral-600">{text.count(row.n)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div className="max-w-xl">
+          <p>{text.versus(b.better_than_table, b.league_seasons)}</p>
+          <h3 className="mt-5 font-bold">{text.limits}</h3>
+          <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-neutral-600">
+            {text.caveats.map((c) => <li key={c}>{c}</li>)}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export async function QuestionsIndex({ locale }: { locale: Locale }) {
   const text = QUESTION_TEXT[locale];
   const entries = await load();
@@ -164,6 +208,7 @@ export async function QuestionsIndex({ locale }: { locale: Locale }) {
           </ul>
         </section>
       ))}
+      <SeasonTrust locale={locale} />
       <p className="mt-10 max-w-3xl text-sm text-neutral-600">
         {text.basis(entries[0]!.board.iterations)} <LocalTime iso={entries.map((e) => e.board.as_of).sort().at(-1)!} locale={locale} />.{" "}
         <Link href={methodPath(locale)} className="underline">{text.method}</Link> · <Link href={scoreboardPath(locale)} className="underline">{text.record}</Link>
@@ -301,7 +346,7 @@ export async function QuestionPage({ locale, slug }: { locale: Locale; slug: str
         <Link href={leaguePath(locale, league.key)} className="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-4 font-semibold hover:border-neutral-900">{text.league(leagueName)}</Link>
       </nav>
       <p className="mt-6 max-w-3xl text-sm text-neutral-600">
-        <Link href={methodPath(locale)} className="underline">{text.method}</Link> · <Link href={scoreboardPath(locale)} className="underline">{text.record}</Link> · <Link href={questionPath(locale)} className="underline">{text.all}</Link>
+        <Link href={methodPath(locale)} className="underline">{text.method}</Link> · <Link href={scoreboardPath(locale)} className="underline">{text.record}</Link> · <Link href={`${questionPath(locale)}#tin-duoc`} className="underline">{BACKTEST_TEXT[locale].title}</Link> · <Link href={questionPath(locale)} className="underline">{text.all}</Link>
       </p>
       <p lang="en" className="mt-2 text-xs text-neutral-600">{league.attribution}</p>
     </>
