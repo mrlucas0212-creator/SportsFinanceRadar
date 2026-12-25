@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { crest } from "@/components/Crest";
 import { SearchBox } from "@/components/SearchBox";
 import { athletePath, athleteText } from "@/lib/athlete-text";

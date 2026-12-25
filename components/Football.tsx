@@ -6,7 +6,7 @@ import { jsonLd } from "@/lib/text";
 import { SEARCH_TEXT } from "@/lib/search";
 import { calendarLinkText, calendarPath, teamCalendar } from "@/lib/calendar";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { getKnowledge } from "@/lib/kb";
 import { kbPath, rulesEntry } from "@/lib/kb-view";
 import { notFound } from "next/navigation";
@@ -18,7 +18,7 @@ import { ByKickoff, LocalTime, ZoneNote } from "@/components/LocalTime";
 import { SeasonOutlook, TeamIndex, TeamProfile, teamProfile } from "@/components/Outlook";
 import { athletePath } from "@/lib/athlete-text";
 import { leagueInfo, type LeagueKey } from "@/lib/leagues";
-import { getExpectations, getLeague, getLeagues, getMatchStakes, getPredictions, getSeasonForecast, getSeasonTrend, getPastScorers, getScorers, getSquad, type SeasonForecast, type League, type SquadPlayer } from "@/lib/football";
+import { getExpectations, getLeague, getLeagueOfTeam, getLeagues, getMatchStakes, getPredictions, getSeasonForecast, getSeasonTrend, getPastScorers, getScorers, getSquad, type SeasonForecast, type League, type SquadPlayer } from "@/lib/football";
 import { FavouriteButton, MyTeam } from "@/components/Favourite";
 import { WhatIf } from "@/components/WhatIf";
 import { nextRound } from "@/lib/what-if";
@@ -265,11 +265,9 @@ function Matches({ title, matches, league, locale, teamId }: { title: string; ma
 }
 
 const findTeam = async (slug: string) => {
-  for (const league of await getLeagues()) {
-    const team = league.teams.find((t) => t.slug === slug);
-    if (team) return { league, team };
-  }
-  return notFound();
+  const league = await getLeagueOfTeam(slug);
+  const team = league?.teams.find((t) => t.slug === slug);
+  return league && team ? { league, team } : notFound();
 };
 
 export async function teamSlugs(locale: Locale) {

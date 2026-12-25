@@ -8,7 +8,7 @@ export type Shares = { p_home: number; p_draw: number; p_away: number };
 const MATCHES: Record<Locale, string> = { vi: "/vi/tran-dau", en: "/en/matches" };
 export const matchPath = (locale: Locale, m: Pick<Match, "slug_vi" | "slug_en">) => `${MATCHES[locale]}/${locale === "vi" ? m.slug_vi : m.slug_en}`;
 
-export function outcomeOf(m: Match): Outcome | null {
+export function outcomeOf(m: Pick<Match, "status" | "home_score" | "away_score">): Outcome | null {
   if (m.status !== "finished" || m.home_score === null || m.away_score === null) return null;
   return m.home_score > m.away_score ? "home" : m.home_score < m.away_score ? "away" : "draw";
 }

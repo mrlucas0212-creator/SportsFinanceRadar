@@ -5,7 +5,7 @@ import { CARD, drawFanCard } from "@/components/FanCard";
 import { fanText } from "@/lib/fan-text";
 import type { Locale } from "@/lib/i18n";
 import { assertSolarDate } from "@/packages/mystic/fallback/numerology";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { athletePath } from "@/lib/athlete-text";
 import { ATHLETES, athleteSlug } from "@/packages/mystic/sports/athletes";
 import { chartYear, fanChart, type FanChart, type FanMatch } from "@/packages/mystic/sports/fan-chart";

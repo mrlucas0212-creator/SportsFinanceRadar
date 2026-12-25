@@ -1,6 +1,6 @@
 import { pageMeta } from "@/lib/social";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { LocalTime } from "@/components/LocalTime";
 import { getExpectations, getLeagues, getScoreTotals } from "@/lib/football";
 import { leagueInfo } from "@/lib/leagues";

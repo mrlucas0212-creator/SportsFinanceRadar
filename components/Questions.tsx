@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { BACKTEST_TEXT, SEASON_BACKTEST } from "@/lib/season-backtest";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { crest } from "@/components/Crest";
 import { LocalTime } from "@/components/LocalTime";

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { crest } from "@/components/Crest";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { LocalTime } from "@/components/LocalTime";
 import { chance, CUP_NAME, CUP_PATH, isLeaguePhase, matchdays, playoffGroups, zoneOf, type Zone } from "@/lib/cup-view";

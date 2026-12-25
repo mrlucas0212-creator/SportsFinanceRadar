@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useParams } from "next/navigation";
 import { DEFAULT_LOCALE, isLocale, t } from "@/lib/i18n";
 

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ARTICLE_TEXT, articleAlternates, articleLd, articlePath, authorAlternates, authorPath, formatDay, listAlternates, type Article, type NewsItem } from "@/lib/article-view";
 import { getArticle, getArticles, getAuthor, getArticlesAbout, getMovedSlug } from "@/lib/articles";

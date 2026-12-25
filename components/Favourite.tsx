@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useSyncExternalStore } from "react";
 import { LocalTime } from "@/components/LocalTime";
 import { FAVOURITE_EVENT, FAVOURITE_KEY, favouriteText, parseFavourite, type TeamCard } from "@/lib/favourite";

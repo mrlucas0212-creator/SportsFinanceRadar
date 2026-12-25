@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { crest } from "@/components/Crest";
 import { HomeBoard } from "@/components/HomeBoard";
 import { hasEuropeIndex } from "@/components/EuropeIndex";

@@ -9,6 +9,7 @@ import { parseLeaguePhase, type LeaguePhase } from "./cup-view";
 import { TIEBREAKERS, type Tiebreaker } from "../packages/engine/rules/league";
 import type { SharedIndex } from "./index-view";
 import { DEFAULT_LEAGUE, LEAGUES, type LeagueKey } from "./leagues";
+import { remember } from "./remember";
 import type { Expectation, Total } from "./scoreboard-view";
 import { favourites, type Favourite } from "./scoreboard-view";
 import type { Stake } from "./stakes-view";
@@ -119,6 +120,42 @@ export const getNavFacts = cache(async (): Promise<{ leagues: Set<string>; index
 });
 
 export const getLeagues = cache(async (): Promise<League[]> => (await Promise.all(LEAGUES.map((l) => getLeague(l.key)))).filter((l) => l !== null));
+
+/** Mùa kèm giải, nhúng trong một dòng của `matches`. */
+type InSeason = { season: { competitions: { slug_en: string } } };
+const SEASON = "season:seasons!inner(competitions!inner(slug_en))";
+/** Giải đang hiện trên trang trong số các giải tìm được, theo thứ tự của `LEAGUES`. */
+const shownKeys = (rows: InSeason[]) => LEAGUES.map((l) => l.key).filter((k) => rows.some((r) => r.season.competitions.slug_en === k));
+
+/**
+ * Giải của một trận, tìm theo đường dẫn. Trang trận phần lớn dựng theo lượt xem, nên hỏi trận thuộc giải nào rồi chỉ tải giải đó:
+ * tải cả chín giải tốn 36 lượt hỏi, mà gói miễn phí của Workers chỉ cho 50 lượt mỗi yêu cầu. null = không có trận này trong mùa đang hiện.
+ */
+export const getLeagueOfMatch = cache(async (locale: "vi" | "en", slug: string): Promise<League | null> => {
+  if (!db) return null;
+  const column = locale === "vi" ? "slug_vi" : "slug_en";
+  const { data, error } = await db.from("matches").select(SEASON).eq(column, slug).limit(1).overrideTypes<InSeason[], { merge: false }>();
+  if (error) fail("trận đấu", error.message);
+  const key = shownKeys(data)[0];
+  const league = key ? await getLeague(key) : null;
+  return league?.matches.some((m) => m[column] === slug) ? league : null;
+});
+
+/** Giải của một đội trong mùa đang hiện, cùng cách với `getLeagueOfMatch`. Đội vừa đổi hạng có trận ở hai giải: lấy giải có đội này ở mùa đang hiện. */
+export const getLeagueOfTeam = cache(async (slug: string): Promise<League | null> => {
+  if (!db) return null;
+  const team = await db.from("teams").select("id").eq("slug_en", slug).limit(1);
+  if (team.error) fail("đội bóng", team.error.message);
+  const id = team.data[0]?.id;
+  if (id === undefined) return null;
+  const { data, error } = await db.from("matches").select(SEASON).eq("home_team_id", id).order("kickoff_at", { ascending: false }).limit(200).overrideTypes<InSeason[], { merge: false }>();
+  if (error) fail("giải của đội", error.message);
+  for (const key of shownKeys(data)) {
+    const league = await getLeague(key);
+    if (league?.teams.some((t) => t.slug === slug)) return league;
+  }
+  return null;
+});
 
 type PlayerCols = { id: number; slug: string; full_name: string; birth_date_source: string | null; position: Position | null };
 type Birth = { born: string | null; minor_age: number | null };
@@ -454,15 +491,27 @@ export const getScoreTotals = cache(async (): Promise<Total[]> => {
  * Mọi trận đã đá của mùa này ở các giải có mô hình, rút gọn thành (mức nghiêng, có đúng không), để trang trận nói được
  * "mô hình đúng bao nhiêu khi nghiêng cỡ này". Hàng nghìn trang trận dùng chung nên đọc một lần rồi giữ 10 phút.
  */
-let track: { at: number; rows: Promise<Favourite[]> } | null = null;
-export function getFavourites(): Promise<Favourite[]> {
-  if (track && Date.now() - track.at < 600_000) return track.rows;
-  const rows = (async () => {
-    const leagues = await getLeagues();
-    const per = await Promise.all(leagues.map((l) => getExpectations(l.season_id)));
-    return leagues.flatMap((l, k) => favourites(l.matches, per[k]!));
-  })();
-  track = { at: Date.now(), rows };
-  rows.catch(() => { track = null; });
-  return rows;
-}
+export const getFavourites = remember(600_000, async (): Promise<Favourite[]> => {
+  const client = db;
+  if (!client) return [];
+  const models: readonly string[] = LEAGUES.map((l) => l.key);
+  // Mùa đang hiện của mỗi giải: mùa đã bắt đầu gần nhất, như `loadCompetition`.
+  const seasons = await client.from("seasons").select("id,competitions!inner(slug_en)").in("competitions.slug_en", models).lte("start_date", new Date().toISOString().slice(0, 10))
+    .order("start_date", { ascending: false }).limit(1000).overrideTypes<{ id: number; competitions: { slug_en: string } }[], { merge: false }>();
+  if (seasons.error) fail("mùa giải", seasons.error.message);
+  const current = models.flatMap((key) => seasons.data.find((s) => s.competitions.slug_en === key)?.id ?? []);
+  type Row = Expectation & { match: Pick<Match, "status" | "home_score" | "away_score"> };
+  const PAGE = 1000; // PostgREST trả tối đa 1.000 dòng mỗi lượt.
+  const rows: Row[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await client.from("match_expectations").select("match_id,p_home,p_draw,p_away,match:matches!inner(season_id,status,home_score,away_score)")
+      .in("match.season_id", current).order("match_id").range(from, from + PAGE - 1).overrideTypes<Row[], { merge: false }>();
+    if (error) {
+      if (missing(error.code)) return [];
+      fail("xác suất tính lại", error.message);
+    }
+    rows.push(...data);
+    if (data.length < PAGE) break;
+  }
+  return favourites(rows.map((r) => ({ ...r.match, id: Number(r.match_id) })), rows.map((r) => ({ match_id: Number(r.match_id), p_home: Number(r.p_home), p_draw: Number(r.p_draw), p_away: Number(r.p_away) })));
+});

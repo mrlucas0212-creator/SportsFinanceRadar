@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useState, useSyncExternalStore } from "react";
 import { crest } from "@/components/Crest";
 import type { Locale } from "@/lib/i18n";

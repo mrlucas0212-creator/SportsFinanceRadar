@@ -11,9 +11,9 @@ export const scoreboardAlternates = (locale: Locale) => ({
 });
 
 export type Expectation = Shares & { match_id: number };
-type Played = { match: Match; p: Shares; outcome: Outcome };
 
-const pair = (matches: Match[], expectations: Expectation[]): Played[] => {
+type Scored = Pick<Match, "id" | "status" | "home_score" | "away_score">;
+const pair = <M extends Scored>(matches: M[], expectations: Expectation[]) => {
   const byId = new Map(expectations.map((e) => [e.match_id, e]));
   return matches.flatMap((match) => {
     const p = byId.get(match.id);
@@ -74,7 +74,7 @@ export function modelHealth(matches: Match[], expectations: Expectation[], now: 
 
 /** Một trận đã đá, rút gọn: xác suất của kết quả mô hình cho là dễ xảy ra nhất, và kết quả đó có xảy ra không. */
 export type Favourite = { top: number; hit: 0 | 1 };
-export function favourites(matches: Match[], expectations: Expectation[]): Favourite[] {
+export function favourites(matches: Scored[], expectations: Expectation[]): Favourite[] {
   return pair(matches, expectations).map(({ p, outcome }) => {
     const top = Math.max(p.p_home, p.p_draw, p.p_away);
     return { top, hit: shareOf(p, outcome) >= top ? 1 : 0 };

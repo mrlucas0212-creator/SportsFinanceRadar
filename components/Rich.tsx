@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { chartRows, imageUrl, inlineText, isNumberCell, parseInline, RIGHTS, runText, TONES, type ChartFigure, type ImageFigure, type PageFigure, type QuoteFigure, type Run, type TableFigure, type Tone } from "@/lib/rich";
 import type { Locale } from "@/lib/i18n";
 

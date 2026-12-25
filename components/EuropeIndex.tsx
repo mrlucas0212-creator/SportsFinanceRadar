@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { crest } from "@/components/Crest";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { getChampionsLeague, getLeagues, getMatchModel, getSharedIndex } from "@/lib/football";
 import { alternatesOf, leaguePath, teamPath, type Team } from "@/lib/football-view";

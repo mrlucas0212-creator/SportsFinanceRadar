@@ -19,7 +19,7 @@ import type { LinkTarget } from "@/lib/admin/weave";
 import type { Locale } from "@/lib/i18n";
 import { KbQueue } from "@/components/admin/KbQueue";
 import { Editor, type Option } from "@/components/admin/Editor";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { articlePath } from "@/lib/article-view";
 import { FAIR, pointsOf, scoreFor, type Points } from "@/lib/admin/score";
 import { canPublishNow, checkDraft, emptyDraft, fromRow, fullText, matchWindow, nextSteps, PATH, pathIndex, STATUSES, toPayload, twinDraft, type Draft, type EditKind, type MatchOption, type Report, type Role, type Row, type Status, errorText, visibility } from "@/lib/admin/article";
