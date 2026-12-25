@@ -79,6 +79,16 @@ export function featuresBefore(matches: readonly FeatureMatch[], teamId: number,
   return { team_id: teamId, played: n, values };
 }
 
+/**
+ * Chủ đề của kho tri thức gắn với từng dữ kiện: khi một dữ kiện là điều đáng nói của trận, CMS gợi ý các mục kho có thẻ này.
+ * Thẻ viết đúng như trong `kb_entries.tags` (so không dấu, không phân biệt hoa thường).
+ */
+export const FEATURE_TOPICS: Partial<Record<FeatureKey, readonly string[]>> = {
+  home_ppg: ["sân nhà"], away_ppg: ["sân nhà"], rest_days: ["ngày nghỉ"], load14: ["ngày nghỉ", "lịch thi đấu"], schedule5: ["lịch thi đấu"],
+  vs_model: ["may rủi", "mô hình"], clean: ["phòng ngự"], conceded: ["phòng ngự"], scored: ["tấn công"], blank: ["tấn công"], form5: ["phong độ"], ppg: ["phong độ"],
+};
+export const topicsOf = (list: readonly Standout[]): string[] => [...new Set(list.flatMap((s) => FEATURE_TOPICS[s.key] ?? []))];
+
 /** Một dữ kiện kèm thứ hạng của nó trong giải (1 là tốt nhất theo `better`; dữ kiện không có chiều tốt xấu thì 1 là cao nhất). */
 export type Standout = { key: FeatureKey; value: number; rank: number; of: number };
 

@@ -101,6 +101,17 @@ export function Admin({ url, anonKey, names }: { url: string; anonKey: string; n
     return (data ?? []) as KbHit[];
   }
 
+  // Giữ nguyên một hàm giữa các lần vẽ: biểu mẫu gọi nó trong một hiệu ứng.
+  const suggestKb = useCallback(async (topics: string[], lang: string): Promise<KbHit[]> => {
+    const { data, error: e } = await db.rpc("suggest_kb", { p_tags: topics, p_lang: lang, p_limit: 5 });
+    if (e) throw new Error(e.message);
+    return (data ?? []) as KbHit[];
+  }, [db]);
+  async function reviewKb(id: number, action: "review" | "deprecate"): Promise<void> {
+    const { error: e } = await db.rpc("kb_review", { p_id: id, p_action: action });
+    if (e) throw new Error(e.message);
+  }
+
   async function loadMatches(teamId: number): Promise<MatchOption[]> {
     const window = matchWindow();
     const { data, error: e } = await db.from("matches").select("id,kickoff_at,home_team_id,away_team_id").or(`home_team_id.eq.${teamId},away_team_id.eq.${teamId}`)
@@ -251,7 +262,7 @@ export function Admin({ url, anonKey, names }: { url: string; anonKey: string; n
           {/* Nói bằng chữ vì sao nút bị khoá: chú thích khi rê chuột không có trên điện thoại. */}
           {open.draft.id !== null && !stage.strong && nextSteps(open.status, stage.role, open.mine).some((s) => s.strong) && <p className="mb-4 text-sm text-red-700">Nút duyệt và đăng đang khoá vì phiên này chưa xác thực hai bước.</p>}
           {open.draft.id !== null && open.blocked && nextSteps(open.status, stage.role, open.mine).some((s) => FORWARD.has(s.to)) && <p className="mb-4 text-sm text-red-700">Bản đã lưu còn lỗi chặn; sửa theo khung kiểm ở cuối trang rồi lưu lại.</p>}
-          <Editor key={`${open.draft.id ?? "new"}-${open.draft.lang}`} initial={open.draft} leagues={leagues} teams={teams} initialMatches={open.matches} loadMatches={loadMatches} authors={authors} searchKb={searchKb} names={names} published={open.published} busy={busy}
+          <Editor key={`${open.draft.id ?? "new"}-${open.draft.lang}`} initial={open.draft} leagues={leagues} teams={teams} initialMatches={open.matches} loadMatches={loadMatches} authors={authors} searchKb={searchKb} suggestKb={suggestKb} reviewKb={stage.role === "owner" || stage.role === "editor" ? reviewKb : undefined} names={names} published={open.published} busy={busy}
             locked={!(open.status === "draft" || open.status === "changes_requested") || (stage.role === "writer" && !open.mine) || stage.role === "data"} onSave={save} onClose={() => setOpen(null)} />
         </div>
       ) : (
