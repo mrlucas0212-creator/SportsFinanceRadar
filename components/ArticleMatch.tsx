@@ -13,8 +13,8 @@ import { matchText } from "@/lib/match-text";
 import { scenarioRows, scenarios, SCENARIO_TITLE, scoreGrid } from "@/lib/score-grid";
 
 const TEXT = {
-  vi: { title: "Số liệu trận từ mô hình", note: "Lấy trực tiếp từ bản dự đoán đã khoá trước giờ bóng lăn; không phải lời khuyên đặt cược.", scores: "Tỉ số dễ xảy ra nhất", full: "Mở trang trận đầy đủ", after: "Mô hình đúng hay sai", brier: (v: string) => `Điểm Brier của con số đã khoá: ${v} (càng thấp càng tốt).` },
-  en: { title: "Match numbers from the model", note: "Taken directly from the forecast locked before kick-off; not betting advice.", scores: "Most likely scores", full: "Open the full match page", after: "Did the model get it right?", brier: (v: string) => `Brier score of the locked forecast: ${v} (lower is better).` },
+  vi: { title: "Số liệu trận từ Radar AI", note: "Lấy trực tiếp từ bản dự đoán đã khoá trước giờ bóng lăn; không phải lời khuyên đặt cược.", scores: "Tỉ số dễ xảy ra nhất", full: "Mở trang trận đầy đủ", after: "Radar AI đúng hay sai", brier: (v: string) => `Điểm Brier của con số đã khoá: ${v} (càng thấp càng tốt).` },
+  en: { title: "Match numbers from Radar AI", note: "Taken directly from the forecast locked before kick-off; not betting advice.", scores: "Most likely scores", full: "Open the full match page", after: "Did Radar AI get it right?", brier: (v: string) => `Brier score of the locked forecast: ${v} (lower is better).` },
 } as const;
 
 /** Ảnh bìa của bài gắn trận: đúng thẻ chia sẻ của trận, vẽ từ số liệu của trang nên không vướng bản quyền ảnh. Chưa có thẻ riêng của trận thì không hiện. */

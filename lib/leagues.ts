@@ -15,7 +15,7 @@ export const LEAGUES = [
   { key: "eredivisie", model: false, emblem: "https://crests.football-data.org/ED.png", slug: { vi: "eredivisie", en: "eredivisie" }, name: { vi: "Eredivisie", en: "Eredivisie" }, country: { vi: "Hà Lan", en: "Netherlands" } },
   { key: "primeira-liga", model: false, emblem: "https://crests.football-data.org/PPL.png", slug: { vi: "primeira-liga", en: "primeira-liga" }, name: { vi: "Primeira Liga", en: "Primeira Liga" }, country: { vi: "Bồ Đào Nha", en: "Portugal" } },
   { key: "brasileirao", model: false, emblem: "https://crests.football-data.org/bsa.png", slug: { vi: "brasileirao", en: "brasileirao" }, name: { vi: "Brasileirão", en: "Brasileirão" }, country: { vi: "Brazil", en: "Brazil" } },
-] as const satisfies readonly { key: string; /** false: giải chỉ số liệu, mô hình chưa chạy cho giải này. */ model?: boolean; /** Biểu trưng giải do football-data.org cấp (đã xin phép); chỉ trỏ tới ảnh của nguồn. */ emblem: string; slug: Record<Locale, string>; name: Record<Locale, string>; country: Record<Locale, string> }[];
+] as const satisfies readonly { key: string; /** false: giải chỉ số liệu, Radar AI chưa chạy cho giải này. */ model?: boolean; /** Biểu trưng giải do football-data.org cấp (đã xin phép); chỉ trỏ tới ảnh của nguồn. */ emblem: string; slug: Record<Locale, string>; name: Record<Locale, string>; country: Record<Locale, string> }[];
 
 export type LeagueKey = (typeof LEAGUES)[number]["key"];
 export const DEFAULT_LEAGUE: LeagueKey = "premier-league";

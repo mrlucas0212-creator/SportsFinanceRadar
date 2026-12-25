@@ -64,7 +64,7 @@ export const TERMS: Term[] = [
       body: [
         "Một nguồn dự đoán được hiệu chuẩn tốt khi xác suất nó nói khớp với tần suất thật. Gom tất cả những lần nó nói \"khoảng 30%\" lại: nếu việc đó xảy ra ở khoảng 30% số lần, nguồn này đáng tin ở mức 30%.",
         "Hiệu chuẩn khác với đoán trúng. Người lúc nào cũng nói 33% cho cả ba kết quả được hiệu chuẩn hoàn hảo nhưng không cho ta biết gì. Dự đoán tốt cần cả hai: hiệu chuẩn tốt và dám nói những con số xa mức trung bình.",
-        "Trang Bảng điểm đăng bảng hiệu chuẩn của mô hình, kể cả những khoảng mà mô hình đang quá tự tin.",
+        "Trang Bảng điểm đăng bảng hiệu chuẩn của Radar AI, kể cả những khoảng mà Radar AI đang quá tự tin.",
       ],
     },
     en: {
@@ -73,7 +73,7 @@ export const TERMS: Term[] = [
       body: [
         "A forecaster is well calibrated when its stated probabilities match real frequencies. Gather every time it said \"about 30%\": if those things happened about 30% of the time, it can be trusted at 30%.",
         "Calibration is not the same as being right. Someone who always says 33% for all three outcomes is perfectly calibrated and tells you nothing. A good forecaster needs both: good calibration and the nerve to give numbers far from the average.",
-        "The Scoreboard page publishes the model's calibration table, including the ranges where the model is currently overconfident.",
+        "The Scoreboard page publishes Radar AI's calibration table, including the ranges where Radar AI is currently overconfident.",
       ],
     },
   },
@@ -104,7 +104,7 @@ export const TERMS: Term[] = [
       slug: "mo-phong-mua-giai", term: "Mô phỏng mùa giải",
       short: "Cho máy \"đá\" phần còn lại của mùa rất nhiều lần để đếm xem mỗi kết cục xảy ra bao nhiêu lần.",
       body: [
-        "Không có công thức gọn nào cho xác suất vô địch: nó phụ thuộc vào hàng trăm trận còn lại và vào luật xếp hạng. Cách làm thực tế là mô phỏng: cho máy đá thử các trận còn lại theo xác suất của mô hình, xếp bảng theo đúng luật giải, rồi ghi lại ai về nhất, ai xuống hạng.",
+        "Không có công thức gọn nào cho xác suất vô địch: nó phụ thuộc vào hàng trăm trận còn lại và vào luật xếp hạng. Cách làm thực tế là mô phỏng: cho máy đá thử các trận còn lại theo xác suất của Radar AI, xếp bảng theo đúng luật giải, rồi ghi lại ai về nhất, ai xuống hạng.",
         "Sports Finance Radar lặp việc đó rất nhiều lần mỗi khi có kết quả mới. Xác suất vô địch của một đội là tỉ lệ số lần đội đó về nhất.",
         "Mô phỏng có tính cả việc ta chưa biết chắc mỗi đội mạnh tới đâu, để các con số không tự tin quá mức.",
       ],
@@ -113,7 +113,7 @@ export const TERMS: Term[] = [
       slug: "season-simulation", term: "Season simulation",
       short: "Letting a computer \"play\" the rest of the season many times and counting how often each ending occurs.",
       body: [
-        "There is no tidy formula for the chance of winning the title: it depends on hundreds of remaining matches and on the ranking rules. The practical approach is simulation: the computer plays out the remaining matches according to the model's probabilities, builds the table under the league's actual rules, and records who finished first and who went down.",
+        "There is no tidy formula for the chance of winning the title: it depends on hundreds of remaining matches and on the ranking rules. The practical approach is simulation: the computer plays out the remaining matches according to Radar AI's probabilities, builds the table under the league's actual rules, and records who finished first and who went down.",
         "Sports Finance Radar repeats this many times whenever a new result comes in. A team's title chance is the share of runs in which it finished first.",
         "The simulation allows for the fact that we do not know exactly how strong each team is, so the numbers do not come out overconfident.",
       ],
@@ -127,7 +127,7 @@ export const TERMS: Term[] = [
       body: [
         "Mỗi đội có một điểm Index. Sau mỗi trận, đội đá tốt hơn mức chờ đợi được cộng điểm, đội đá kém hơn bị trừ; đối thủ càng mạnh thì kết quả càng có giá trị.",
         "Kèm mỗi điểm Index là một độ bất định. Đội mới lên hạng hoặc mới đá vài trận có độ bất định lớn; càng nhiều trận, con số càng chắc.",
-        "Chênh lệch Index giữa hai đội, cùng với việc ai đá sân nhà, là cơ sở để mô hình tính xác suất thắng, hoà, thua.",
+        "Chênh lệch Index giữa hai đội, cùng với việc ai đá sân nhà, là cơ sở để Radar AI tính xác suất thắng, hoà, thua.",
       ],
     },
     en: {
@@ -136,7 +136,7 @@ export const TERMS: Term[] = [
       body: [
         "Every team has an Index score. After each match the side that did better than expected gains points and the side that did worse loses them; the stronger the opponent, the more a result is worth.",
         "Each Index score comes with an uncertainty. A newly promoted team, or one with only a few matches played, has a wide uncertainty; the more matches, the firmer the number.",
-        "The gap between two teams' Index scores, together with who is at home, is the basis for the model's probability of a home win, a draw and an away win.",
+        "The gap between two teams' Index scores, together with who is at home, is the basis for Radar AI's probability of a home win, a draw and an away win.",
       ],
     },
   },
@@ -184,16 +184,16 @@ export const TERMS: Term[] = [
       slug: "diem-ky-vong", term: "Điểm kỳ vọng",
       short: "Số điểm một đội \"đáng\" có theo xác suất trước từng trận.",
       body: [
-        "Trước mỗi trận, mô hình cho xác suất thắng và hoà. Điểm kỳ vọng của trận đó là 3 × xác suất thắng + 1 × xác suất hoà. Cộng qua mọi trận đã đá, ta có số điểm mô hình chờ đợi ở đội đó.",
-        "So với điểm thật, chênh lệch dương nghĩa là đội đang có nhiều điểm hơn mức chờ đợi. Đó có thể là may mắn, cũng có thể là mô hình đánh giá thấp đội. Con số này không phân biệt được hai điều đó, nên Sports Finance Radar không gọi nó là \"chỉ số may mắn\".",
+        "Trước mỗi trận, Radar AI cho xác suất thắng và hoà. Điểm kỳ vọng của trận đó là 3 × xác suất thắng + 1 × xác suất hoà. Cộng qua mọi trận đã đá, ta có số điểm Radar AI chờ đợi ở đội đó.",
+        "So với điểm thật, chênh lệch dương nghĩa là đội đang có nhiều điểm hơn mức chờ đợi. Đó có thể là may mắn, cũng có thể là Radar AI đánh giá thấp đội. Con số này không phân biệt được hai điều đó, nên Sports Finance Radar không gọi nó là \"chỉ số may mắn\".",
       ],
     },
     en: {
       slug: "expected-points", term: "Expected points",
       short: "The points a team \"should\" have, going by the probabilities before each match.",
       body: [
-        "Before each match the model gives a probability of winning and of drawing. The expected points for that match are 3 × the win probability + 1 × the draw probability. Summed over every match played, that is how many points the model expected from the team.",
-        "Compared with actual points, a positive gap means the team has more than expected. That may be luck, or the model may be underrating the team. The number cannot tell the two apart, which is why Sports Finance Radar does not call it a \"luck index\".",
+        "Before each match Radar AI gives a probability of winning and of drawing. The expected points for that match are 3 × the win probability + 1 × the draw probability. Summed over every match played, that is how many points Radar AI expected from the team.",
+        "Compared with actual points, a positive gap means the team has more than expected. That may be luck, or Radar AI may be underrating the team. The number cannot tell the two apart, which is why Sports Finance Radar does not call it a \"luck index\".",
       ],
     },
   },

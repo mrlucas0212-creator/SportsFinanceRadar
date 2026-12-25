@@ -73,10 +73,10 @@ const pct = (x: number, locale: Locale) => `${fixed(x * 100, locale)}%`;
 const TEXT: Record<Locale, MatchText> = {
   vi: {
     title: (n) => `${n.home} – ${n.away}`,
-    description: (n, date) => `${n.home} gặp ${n.away} ngày ${date}: số liệu trước trận, xác suất của mô hình kèm lý do, và bài đọc ngày cho vui.`,
+    description: (n, date) => `${n.home} gặp ${n.away} ngày ${date}: số liệu trước trận, xác suất của Radar AI kèm lý do, và bài đọc ngày cho vui.`,
     status: { finished: "Kết thúc", live: "Đang đá", postponed: "Hoãn", cancelled: "Huỷ", awaiting: "Chờ kết quả" },
     draw: "Hoà",
-    layers: { data: "Số liệu", model: "Mô hình", mystic: "Huyền học", scoring: "Chấm điểm sau trận" },
+    layers: { data: "Số liệu", model: "Radar AI", mystic: "Huyền học", scoring: "Chấm điểm sau trận" },
     jump: { label: "Các phần của trang", summary: "Tóm tắt", compare: "So sánh", past: "Đối đầu", scoring: "Chấm điểm" },
     dataNote: "Tính từ các trận của mùa này đã xong trước giờ bóng lăn.",
     rows: { rank: "Hạng", points: "Điểm", form: "5 trận gần nhất", scored: "Bàn thắng", conceded: "Bàn thua", attack: "Sức công", defence: "Thủng lưới", homeRecord: "Trên sân nhà", awayRecord: "Trên sân khách", rest: "Số ngày từ trận gần nhất ở giải" },
@@ -112,17 +112,17 @@ const TEXT: Record<Locale, MatchText> = {
     reasonGoals: (n, h, a) => `Số bàn kỳ vọng: ${n.home} ${h}, ${n.away} ${a}.`,
     reasonScores: (list) => `Ba tỉ số dễ xảy ra nhất: ${list}.`,
     grid: {
-      title: "Mọi tỉ số, theo mô hình",
+      title: "Mọi tỉ số, theo Radar AI",
       caption: (h, a) => `Hàng là số bàn của ${h}, cột là số bàn của ${a}. Ô càng đậm, tỉ số càng dễ xảy ra.`,
       cell: (home, h, away, a, pct) => `${home} ${h}–${a} ${away}: ${pct}`,
       note: (b) => `Số trong ô là phần trăm, làm tròn. Ô viền đậm là tỉ số dễ xảy ra nhất. Các tỉ số có đội ghi từ 6 bàn chiếm ${b} còn lại. Bảng tính từ đúng bản dự đoán đã khoá ở trên, không tính lại sau giờ bóng lăn.`,
     },
     reasonHistory: (s, m) => `Tính từ ${whole(m, "vi")} trận của ${s} mùa gần nhất, gồm cả mùa này.`,
     trustTitle: "Tin được đến đâu",
-    track: (from, to, hit, count) => `Riêng với những trận mô hình nghiêng cỡ này (kết quả được đánh giá cao nhất ở mức ${from}–${to}%), kết quả đó đã xảy ra ${hit}% trong ${whole(count, "vi")} trận kiểm lại của mùa này.`,
+    track: (from, to, hit, count) => `Riêng với những trận Radar AI nghiêng cỡ này (kết quả được đánh giá cao nhất ở mức ${from}–${to}%), kết quả đó đã xảy ra ${hit}% trong ${whole(count, "vi")} trận kiểm lại của mùa này.`,
     trust: (b) =>
-      `Trên ${whole(b.matches, "vi")} trận ${b.competition} của các mùa ${b.seasons}, mô hình chọn đúng kết quả ${pct(b.accuracy, "vi")} số trận, ` +
-      `so với ${pct(b.baseline_accuracy, "vi")} nếu lúc nào cũng chọn chủ nhà. Mô hình vẫn kém mức dự báo của thị trường.`,
+      `Trên ${whole(b.matches, "vi")} trận ${b.competition} của các mùa ${b.seasons}, Radar AI chọn đúng kết quả ${pct(b.accuracy, "vi")} số trận, ` +
+      `so với ${pct(b.baseline_accuracy, "vi")} nếu lúc nào cũng chọn chủ nhà. Radar AI vẫn kém mức dự báo của thị trường.`,
     notAdvice: "Đây là xác suất để hiểu trận đấu, không phải lời khuyên đặt cược.",
     locked: (when, hash) => (
       <>
@@ -130,11 +130,11 @@ const TEXT: Record<Locale, MatchText> = {
         <a className="underline" href={LEDGER_URL} rel="noopener">Tự kiểm trong sổ cái công khai</a>
       </>
     ),
-    dataOnly: "Giải này hiện chỉ có lớp Số liệu. Mô hình chưa được kiểm trên giải này, nên trang không khoá dự đoán và không có bài đọc ngày cho trận này.",
-    modelPending: "Mô hình khoá dự đoán khi còn khoảng 48 giờ tới giờ bóng lăn, để tính được những kết quả mới nhất.",
-    modelMissed: "Trận này không có dự đoán nào của mô hình được khoá trước giờ bóng lăn.",
+    dataOnly: "Giải này hiện chỉ có lớp Số liệu. Radar AI chưa được kiểm trên giải này, nên trang không khoá dự đoán và không có bài đọc ngày cho trận này.",
+    modelPending: "Radar AI khoá dự đoán khi còn khoảng 48 giờ tới giờ bóng lăn, để tính được những kết quả mới nhất.",
+    modelMissed: "Trận này không có dự đoán nào của Radar AI được khoá trước giờ bóng lăn.",
     mysticLabel: "Cho vui. Phần này không phải số liệu. Chưa có bằng chứng nào cho thấy huyền học đoán được kết quả; Sports Finance Radar chấm công khai để mọi người tự thấy.",
-    mysticPending: "Bài đọc ngày được khoá cùng lúc với mô hình, khoảng 48 giờ trước giờ bóng lăn.",
+    mysticPending: "Bài đọc ngày được khoá cùng lúc với Radar AI, khoảng 48 giờ trước giờ bóng lăn.",
     mysticMissed: "Trận này không có bài đọc ngày nào được khoá trước giờ bóng lăn.",
     matchDay: (day, zone) => `Ngày đá: ${day}, tính theo ngày tại nơi thi đấu (múi giờ ${zone}).`,
     teamReading: (h, c, n) => `${h} hợp ngày, ${c} xung ngày, trong ${n} cầu thủ có ngày sinh`,
@@ -145,16 +145,16 @@ const TEXT: Record<Locale, MatchText> = {
       `Cách đổi ra con số: lấy mốc tần suất các trận đã đá (chủ nhà thắng ${b[0]}%, hoà ${b[1]}%, khách thắng ${b[2]}%) rồi đẩy về phía đội có nhiều cầu thủ hợp ngày hơn. ` +
       "Công thức do Sports Finance Radar đặt trước, không chỉnh theo kết quả. Cầu thủ chưa đủ 18 tuổi không được tính.",
     scoringNote: "Điểm Brier từ 0 tới 2, thấp hơn là tốt hơn. Một trận không nói lên điều gì; phải nhìn nhiều trận mới biết nguồn nào đáng tin.",
-    sources: { model: "Mô hình", mystic: "Huyền học", baseline: "Mốc tần suất (không biết gì về hai đội)" },
+    sources: { model: "Radar AI", mystic: "Huyền học", baseline: "Mốc tần suất (không biết gì về hai đội)" },
     scoringColumns: { source: "Nguồn", gave: (r) => `Đã cho "${r}"`, brier: "Điểm Brier" },
     result: (o, n) => (o === "draw" ? "hoà" : `${o === "home" ? n.home : n.away} thắng`),
     upcomingTitle: "Trận sắp tới",
     allMatches: "Xem cả giải",
-    modelTag: "Mô hình",
+    modelTag: "Radar AI",
   },
   en: {
     title: (n) => `${n.home} v ${n.away}`,
-    description: (n, date) => `${n.home} v ${n.away} on ${date}: pre-match numbers, model probabilities with the reasons behind them, and a just-for-fun day reading.`,
+    description: (n, date) => `${n.home} v ${n.away} on ${date}: pre-match numbers, Radar AI probabilities with the reasons behind them, and a just-for-fun day reading.`,
     status: { finished: "Full time", live: "In play", postponed: "Postponed", cancelled: "Cancelled", awaiting: "Awaiting result" },
     draw: "Draw",
     layers: { data: "Data", model: "Model", mystic: "Mystic layer", scoring: "Scored after the match" },
@@ -193,16 +193,16 @@ const TEXT: Record<Locale, MatchText> = {
     reasonGoals: (n, h, a) => `Expected goals: ${n.home} ${h}, ${n.away} ${a}.`,
     reasonScores: (list) => `The three most likely scores: ${list}.`,
     grid: {
-      title: "Every scoreline, according to the model",
+      title: "Every scoreline, according to Radar AI",
       caption: (h, a) => `Rows are goals for ${h}, columns are goals for ${a}. The darker the cell, the more likely the score.`,
       cell: (home, h, away, a, pct) => `${home} ${h}–${a} ${away}: ${pct}`,
       note: (b) => `Figures are rounded percentages. The outlined cell is the most likely score. Scores where a side gets six or more make up the remaining ${b}. The grid comes from the same locked prediction shown above and is not recalculated after kick-off.`,
     },
     reasonHistory: (s, m) => `Built from ${whole(m, "en")} matches across the last ${s} seasons, this one included.`,
     trustTitle: "How far to trust it",
-    track: (from, to, hit, count) => `For matches where the model leans about this much (top outcome rated ${from}–${to}%), that outcome happened ${hit}% of the time across ${whole(count, "en")} back-checked matches this season.`,
+    track: (from, to, hit, count) => `For matches where Radar AI leans about this much (top outcome rated ${from}–${to}%), that outcome happened ${hit}% of the time across ${whole(count, "en")} back-checked matches this season.`,
     trust: (b) =>
-      `Over ${whole(b.matches, "en")} ${b.competition} matches in ${b.seasons}, the model picked the right result ${pct(b.accuracy, "en")} of the time, ` +
+      `Over ${whole(b.matches, "en")} ${b.competition} matches in ${b.seasons}, Radar AI picked the right result ${pct(b.accuracy, "en")} of the time, ` +
       `against ${pct(b.baseline_accuracy, "en")} for always picking the home team. It is still less accurate than market forecasts.`,
     notAdvice: "These probabilities are for understanding the match. They are not betting advice.",
     locked: (when, hash) => (
@@ -211,11 +211,11 @@ const TEXT: Record<Locale, MatchText> = {
         <a className="underline" href={LEDGER_URL} rel="noopener">Check it in the public ledger</a>
       </>
     ),
-    dataOnly: "This competition has the Data layer only for now. The model has not been tested on it, so the site locks no forecast and no day reading for this match.",
-    modelPending: "The model locks its forecast about 48 hours before kick-off, so it can use the latest results.",
-    modelMissed: "No model forecast was locked before kick-off for this match.",
+    dataOnly: "This competition has the Data layer only for now. Radar AI has not been tested on it, so the site locks no forecast and no day reading for this match.",
+    modelPending: "Radar AI locks its forecast about 48 hours before kick-off, so it can use the latest results.",
+    modelMissed: "No Radar AI forecast was locked before kick-off for this match.",
     mysticLabel: "Just for fun. This is not data. There is no evidence that these traditions predict results; Sports Finance Radar scores them in public so you can see for yourself.",
-    mysticPending: "The day reading is locked together with the model, about 48 hours before kick-off.",
+    mysticPending: "The day reading is locked together with Radar AI, about 48 hours before kick-off.",
     mysticMissed: "No day reading was locked before kick-off for this match.",
     matchDay: (day, zone) => `Match day: ${day}, going by the date at the venue (${zone} time).`,
     teamReading: (h, c, n) => `${h} in harmony, ${c} clashing, out of ${n} players with a birth date`,
@@ -231,7 +231,7 @@ const TEXT: Record<Locale, MatchText> = {
     result: (o, n) => (o === "draw" ? "draw" : `${o === "home" ? n.home : n.away} win`),
     upcomingTitle: "Upcoming matches",
     allMatches: "See the whole league",
-    modelTag: "Model",
+    modelTag: "Radar AI",
   },
 };
 

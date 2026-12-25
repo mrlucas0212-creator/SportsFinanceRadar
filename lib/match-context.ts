@@ -47,20 +47,20 @@ export function luckLine(locale: Lang, name: string, row: Luck | undefined): str
   const one = (v: number) => Math.abs(v).toLocaleString(tag, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const expected = row.expected.toLocaleString(tag, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   if (locale === "vi") {
-    const head = `${name} có ${row.points} điểm sau ${row.played} trận, mô hình kỳ vọng ${expected}`;
+    const head = `${name} có ${row.points} điểm sau ${row.played} trận, Radar AI kỳ vọng ${expected}`;
     return Math.abs(row.diff) < 2 ? `${head}: gần đúng kỳ vọng.` : `${head}: ${row.diff > 0 ? "hơn" : "kém"} ${one(row.diff)} điểm.`;
   }
-  const head = `${name} have ${row.points} points from ${row.played} matches against ${expected} expected by the model`;
+  const head = `${name} have ${row.points} points from ${row.played} matches against ${expected} expected by Radar AI`;
   return Math.abs(row.diff) < 2 ? `${head}: about as expected.` : `${head}: ${one(row.diff)} ${row.diff > 0 ? "more" : "fewer"}.`;
 }
 
 export const CONTEXT_TEXT: Record<Lang, { schedule: string; scheduleNote: string; luck: string; luckNote: string }> = {
   vi: {
     schedule: "Lịch đấu", scheduleNote: "Chỉ tính các trận ở giải này; trận cúp và trận đội tuyển không có trong số liệu.",
-    luck: "Điểm thật so với kỳ vọng", luckNote: "Điểm kỳ vọng = 3 × xác suất thắng + xác suất hoà, cộng qua các trận đã đá, theo xác suất mô hình tính lại sau. Nhiều điểm hơn kỳ vọng có thể là may, cũng có thể là mô hình đang đánh giá thấp đội; con số không phân biệt được hai điều đó.",
+    luck: "Điểm thật so với kỳ vọng", luckNote: "Điểm kỳ vọng = 3 × xác suất thắng + xác suất hoà, cộng qua các trận đã đá, theo xác suất Radar AI tính lại sau. Nhiều điểm hơn kỳ vọng có thể là may, cũng có thể là Radar AI đang đánh giá thấp đội; con số không phân biệt được hai điều đó.",
   },
   en: {
     schedule: "Schedule", scheduleNote: "Counts matches in this league only; cup and international matches are not in the data.",
-    luck: "Points against expectation", luckNote: "Expected points = 3 × win probability + draw probability, summed over matches played, using the model's after-the-fact probabilities. More points than expected may be luck, or the model may be underrating the team; the number cannot tell the two apart.",
+    luck: "Points against expectation", luckNote: "Expected points = 3 × win probability + draw probability, summed over matches played, using Radar AI's after-the-fact probabilities. More points than expected may be luck, or Radar AI may be underrating the team; the number cannot tell the two apart.",
   },
 };
