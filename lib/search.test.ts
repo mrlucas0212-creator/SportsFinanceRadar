@@ -34,3 +34,20 @@ test("giới hạn số kết quả và mỗi ngôn ngữ một đường dẫn"
   assert.equal(searchItems(items, "fc", 2).length, 2);
   assert.notEqual(searchPath("vi"), searchPath("en"));
 });
+
+test("tìm trong nội dung và theo nhiều từ rời nhau; khớp tên luôn xếp trước khớp nội dung", () => {
+  const list: SearchItem[] = [
+    { kind: "term", name: "Chỉ số Index", text: "Chênh lệch Index cộng lợi thế sân nhà cho ra bàn kỳ vọng.", href: "/t" },
+    { kind: "article", name: "Aston Villa – Leeds United 26/12: dự đoán tỉ số", text: "Leeds thủng lưới ít thứ hai giải.", href: "/b" },
+    { kind: "term", name: "Lợi thế sân nhà", href: "/s" },
+    { kind: "team", name: "Leeds United", href: "/l" },
+  ];
+  assert.deepEqual(searchItems(list, "san nha").map((i) => i.href), ["/s", "/t"]);
+  assert.deepEqual(searchItems(list, "villa leeds").map((i) => i.href), ["/b"]);
+  assert.deepEqual(searchItems(list, "leeds").map((i) => i.href), ["/l", "/b"]);
+  assert.deepEqual(searchItems(list, "thung luoi").map((i) => i.href), ["/b"]);
+  assert.deepEqual(searchItems(list, "khong co"), []);
+  const loose: SearchItem[] = [{ kind: "term", name: "Độ biến động", text: "Sản lượng giảm khi nhà đầu tư rút vốn. Thị trường thuê nhà sàn.", href: "/x" }];
+  assert.deepEqual(searchItems(loose, "san nha"), [], "từ rời nhau trong nội dung không tính là khớp");
+  assert.deepEqual(searchItems(loose, "nha dau").map((i) => i.href), ["/x"]);
+});
