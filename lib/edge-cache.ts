@@ -60,6 +60,9 @@ export type Deps = {
 const skip = (request: Request) =>
   request.method !== "GET" || request.headers.has("authorization") || request.headers.has("range") || /(^|;\s*)__(prerender_bypass|next_preview_data)=/.test(request.headers.get("cookie") ?? "");
 
+/** Bỏ nội dung không dùng. Không chờ: luồng đã tách đôi chỉ huỷ xong khi cả hai nhánh cùng huỷ. */
+const drop = (res: Response) => { res.body?.cancel().catch(() => {}); };
+
 const storable = (res: Response) => res.status === 200 && !res.headers.has("set-cookie");
 
 function forStore(res: Response, ttl: number, at: number): Response {
@@ -107,7 +110,7 @@ export async function serve(request: Request, { store, render, version, waitUnti
           const res = await render(clean);
           if (storable(res)) await save(res);
           else {
-            await res.body?.cancel();
+            drop(res);
             if (res.status < 500) await store.delete(key); // Bài vừa gỡ hay chuyển đường dẫn.
           }
         } catch { /* Giữ bản đang có; hết hạn thì lượt sau dựng lại. */ } finally { refreshing.delete(key.url); }
@@ -124,10 +127,10 @@ export async function serve(request: Request, { store, render, version, waitUnti
     throw error;
   }
   if (res.status >= 500 && kept) {
-    await res.body?.cancel();
+    drop(res);
     return fromStore(kept, "STALE");
   }
-  if (kept) await kept.body?.cancel();
+  if (kept) drop(kept);
   if (storable(res)) {
     waitUntil(save(res.clone()));
     const out = new Response(res.body, res);
