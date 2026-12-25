@@ -3,12 +3,57 @@
 import Link from "@/components/Link";
 import { useState, useSyncExternalStore } from "react";
 import { crest } from "@/components/Crest";
+import { LiveDot, useLive } from "@/components/Live";
 import type { Locale } from "@/lib/i18n";
+import { LIVE_TEXT } from "@/lib/live";
 import { boardFor, dayIn, dayStrip, HOME_TEXT, type BoardGroup, type BoardMatch } from "@/lib/home-text";
 
 const HOME_ZONE = "Asia/Ho_Chi_Minh";
 const never = () => () => {};
 type Filter = "all" | "next" | "done";
+
+/** Một trận trên lịch: huy hiệu, tỉ số (tự cập nhật khi đang đá), xác suất đã khoá. */
+function Row({ m, locale, time }: { m: BoardMatch; locale: Locale; time: string }) {
+  const text = HOME_TEXT[locale];
+  const live = useLive({ id: m.id, iso: m.iso, confirmed: m.confirmed, done: m.done });
+  const score = live?.score ?? m.score;
+  const side = (t: BoardMatch["home"], end: boolean) => (
+    <span className={`flex min-w-0 flex-col items-center gap-1 text-center sm:gap-2 ${end ? "sm:flex-row-reverse sm:text-right" : "sm:flex-row sm:text-left"}`}>
+      {crest(t, "md")}
+      {/* Điện thoại: huy hiệu trên, tên dưới, để tên dài một từ (Wolverhampton) không bị cắt hay ngắt giữa chữ. */}
+      <span className="line-clamp-2 text-[13px] leading-tight font-semibold tracking-tight break-words sm:text-base sm:tracking-normal">{t.name}</span>
+    </span>
+  );
+  const pct = m.p?.map((x) => Math.round(x * 100)) as [number, number, number] | undefined;
+  return (
+    <>
+      <span className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-3">
+        {side(m.home, true)}
+        <span className={`min-w-14 rounded-md border px-2 py-1 text-center font-display text-base font-semibold tabular-nums ${score ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-300"}`}>
+          {score ? `${score[0]}–${score[1]}` : m.confirmed ? time : "—"}
+        </span>
+        {side(m.away, false)}
+      </span>
+      {(pct || score || live || !m.confirmed) && (
+        <span className="mt-1.5 flex items-center justify-center gap-2 text-xs text-neutral-600">
+          {live ? <span className="font-semibold text-neutral-900">{live.kind !== "done" && <LiveDot />}{live.kind === "done" ? text.full : LIVE_TEXT[locale][live.kind]}</span> : m.done && <span className="font-semibold">{text.full}</span>}
+          {!m.confirmed && !score && <span>{text.tbc}</span>}
+          {pct && (
+            <>
+              <span className="font-bold uppercase text-accent">{text.model}</span>
+              <span role="img" aria-label={text.locked(...pct)} className="flex h-1.5 w-28 overflow-hidden rounded-full bg-neutral-200">
+                <span className="bg-accent" style={{ width: `${pct[0]}%` }} />
+                <span className="bg-neutral-400" style={{ width: `${pct[1]}%` }} />
+                <span className="bg-neutral-900" style={{ width: `${pct[2]}%` }} />
+              </span>
+              <span aria-hidden="true" className="tabular-nums">{pct.join(" · ")}</span>
+            </>
+          )}
+        </span>
+      )}
+    </>
+  );
+}
 
 /** Tâm trang chủ: dải ngày, bộ lọc và trận của mọi giải theo từng ngày. Máy chủ vẽ theo giờ Việt Nam, rồi trình duyệt đổi sang giờ người xem. */
 export function HomeBoard({ groups, today, locale }: { groups: BoardGroup[]; today: string; locale: Locale }) {
@@ -23,44 +68,6 @@ export function HomeBoard({ groups, today, locale }: { groups: BoardGroup[]; tod
   const day = picked ?? [now, ...strip.filter((d) => d > now), ...strip.filter((d) => d < now).reverse()].find((d) => busy.has(d)) ?? now;
   const shown = boardFor(groups, day, zone, filter);
   const clock = (m: BoardMatch) => new Intl.DateTimeFormat("en-GB", { timeZone: zone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(m.iso));
-  const side = (t: BoardMatch["home"], end: boolean) => (
-    <span className={`flex min-w-0 flex-col items-center gap-1 text-center sm:gap-2 ${end ? "sm:flex-row-reverse sm:text-right" : "sm:flex-row sm:text-left"}`}>
-      {crest(t, "md")}
-      {/* Điện thoại: huy hiệu trên, tên dưới, để tên dài một từ (Wolverhampton) không bị cắt hay ngắt giữa chữ. */}
-      <span className="line-clamp-2 text-[13px] leading-tight font-semibold tracking-tight break-words sm:text-base sm:tracking-normal">{t.name}</span>
-    </span>
-  );
-  const row = (m: BoardMatch) => {
-    const pct = m.p?.map((x) => Math.round(x * 100)) as [number, number, number] | undefined;
-    return (
-      <>
-        <span className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-3">
-          {side(m.home, true)}
-          <span className={`min-w-14 rounded-md border px-2 py-1 text-center font-display text-base font-semibold tabular-nums ${m.score ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-300"}`}>
-            {m.score ? `${m.score[0]}–${m.score[1]}` : m.confirmed ? clock(m) : "—"}
-          </span>
-          {side(m.away, false)}
-        </span>
-        {(pct || m.score || !m.confirmed) && (
-          <span className="mt-1.5 flex items-center justify-center gap-2 text-xs text-neutral-600">
-            {m.score && <span className="font-semibold">{text.full}</span>}
-            {!m.confirmed && !m.score && <span>{text.tbc}</span>}
-            {pct && (
-              <>
-                <span className="font-bold uppercase text-accent">{text.model}</span>
-                <span role="img" aria-label={text.locked(...pct)} className="flex h-1.5 w-28 overflow-hidden rounded-full bg-neutral-200">
-                  <span className="bg-accent" style={{ width: `${pct[0]}%` }} />
-                  <span className="bg-neutral-400" style={{ width: `${pct[1]}%` }} />
-                  <span className="bg-neutral-900" style={{ width: `${pct[2]}%` }} />
-                </span>
-                <span aria-hidden="true" className="tabular-nums">{pct.join(" · ")}</span>
-              </>
-            )}
-          </span>
-        )}
-      </>
-    );
-  };
   const chip = (value: Filter, label: string) => (
     <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}
       className="min-h-11 rounded-full border border-neutral-300 px-4 text-sm font-semibold aria-pressed:border-neutral-900 aria-pressed:bg-neutral-900 aria-pressed:text-white">
@@ -95,7 +102,7 @@ export function HomeBoard({ groups, today, locale }: { groups: BoardGroup[]; tod
           <ul>
             {g.matches.map((m) => (
               <li key={m.id} className="border-b border-neutral-200 last:border-b-0">
-                {m.href ? <Link href={m.href} className="block px-4 py-3 hover:bg-neutral-50">{row(m)}</Link> : <div className="px-4 py-3">{row(m)}</div>}
+                {m.href ? <Link href={m.href} className="block px-4 py-3 hover:bg-neutral-50">{<Row m={m} locale={locale} time={clock(m)} />}</Link> : <div className="px-4 py-3">{<Row m={m} locale={locale} time={clock(m)} />}</div>}
               </li>
             ))}
           </ul>

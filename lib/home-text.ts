@@ -15,10 +15,10 @@ export const HOME_TEXT = {
     featured: "Featured competitions", all: "All competitions", europe: "Europe", more: "More competitions will follow once a legitimate data source is in place. Forecasts appear only where Radar AI has been tested.",
     board: "Fixtures and results", today: "Today", filterAll: "All", filterNext: "Upcoming", filterDone: "Finished", days: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
     empty: "No matches on this day in the competitions Sports Finance Radar follows.", emptyFilter: "No matches fit this filter on this day.",
-    full: "FT", tbc: "Time to be confirmed", model: "Model", locked: (h: number, d: number, a: number) => `Locked Radar AI forecast: home ${h}%, draw ${d}%, away ${a}%`,
+    full: "FT", tbc: "Time to be confirmed", model: "Radar AI", locked: (h: number, d: number, a: number) => `Locked Radar AI forecast: home ${h}%, draw ${d}%, away ${a}%`,
     questions: "Questions of the season", layer: "Radar AI", titleQ: (team: string, league: string) => `${team} to win ${league}?`,
     asOf: () => "From simulations of the rest of the season. Not betting odds.", next: (team: string, p: number) => `Next: ${team} ${p}%`,
-    delay: "Scores update every few hours; they are not live.", count: (n: number) => `${n} matches`,
+    delay: "Scores update every few hours; they are not live.", count: (n: number) => `${n} ${n === 1 ? "match" : "matches"}`,
   },
 } as const;
 

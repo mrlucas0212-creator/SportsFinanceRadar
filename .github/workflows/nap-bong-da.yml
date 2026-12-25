@@ -1,8 +1,10 @@
 name: Nạp bóng đá
 on:
   schedule:
-    # Mỗi 3 giờ: gói miễn phí của football-data.org có tỉ số trễ, gọi dày hơn không thêm gì.
-    - cron: "23 */3 * * *"
+    # Mỗi giờ trong khung giờ đá của châu Âu, ngoài khung đó mỗi 3 giờ: trận xong thì bảng xếp hạng, điểm chấm và dự báo mùa lên trang
+    # trong khoảng một giờ. GitHub hay chạy lịch trễ, nên đừng trông vào phút chính xác.
+    - cron: "23 11-23 * * *"
+    - cron: "23 0-8/3 * * *"
   workflow_dispatch:
     inputs:
       backfill:

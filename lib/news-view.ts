@@ -48,7 +48,7 @@ export const NEWS_TEXT = {
   },
   en: {
     filter: "Filter news", every: "All", lead: "Next up", newest: "Latest", upcoming: "Coming up", checked: "Played: did Radar AI get it right?", more: "Analysis and explainers",
-    model: "Model", hit: "Model got it right", miss: "Model got it wrong", home: "Latest news", next: "Read next",
+    model: "Radar AI", hit: "Radar AI got it right", miss: "Radar AI got it wrong", home: "Latest news", next: "Read next",
     empty: "No articles yet. In the meantime:", links: { home: "Fixtures and results", score: "Radar AI's scoreboard" }, share: (p: number[]) => `Radar AI: home win ${p[0]}%, draw ${p[1]}%, away win ${p[2]}%`,
   },
 } as const;

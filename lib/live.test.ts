@@ -1,0 +1,27 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { inPlayWindow, liveView, parseLive } from "./live.ts";
+
+test("cửa sổ trận: từ hai phút trước giờ bóng lăn tới bốn tiếng sau; chỉ có ngày dự kiến thì không", () => {
+  const k = "2026-12-26T12:30:00Z", t = Date.parse(k), m = 60_000;
+  assert.deepEqual([-3, -2, 0, 105, 240, 241].map((x) => inPlayWindow(k, t + x * m)), [false, true, true, true, true, false]);
+  assert.equal(inPlayWindow(k, t, false), true, "chưa chốt nhưng đã có giờ cụ thể");
+  assert.equal(inPlayWindow("2026-12-26T00:00:00+00:00", Date.parse("2026-12-26T01:00:00Z"), false), false);
+});
+
+test("câu trả lời sai dạng thì bỏ, trận sai dạng thì bỏ riêng trận đó", () => {
+  assert.equal(parseLive(null), null);
+  assert.equal(parseLive("<html>"), null);
+  assert.equal(parseLive({ matches: [] }), null);
+  const ok = { id: 1, status: "live", score: [1, 0] };
+  assert.deepEqual(parseLive({ at: "x", matches: [ok, { id: 2, status: "lạ", score: null }, { id: 3, status: "live", score: [1] }, { id: 4, status: "live", score: [1, -1] }, { id: 5, status: "live", score: null }] })!.matches.map((m) => m.id), [1, 5]);
+});
+
+test("chỉ thay bản dựng sẵn khi trận đang đá hoặc đã có kết quả", () => {
+  assert.equal(liveView(undefined), null);
+  assert.equal(liveView({ id: 1, status: "scheduled", score: null }), null);
+  assert.equal(liveView({ id: 1, status: "finished", score: null }), null, "kết thúc mà chưa có tỉ số thì chưa nói gì");
+  assert.deepEqual(liveView({ id: 1, status: "live", score: [0, 0] }), { kind: "playing", score: [0, 0] });
+  assert.deepEqual(liveView({ id: 1, status: "halftime", score: [2, 1] }), { kind: "break", score: [2, 1] });
+  assert.deepEqual(liveView({ id: 1, status: "finished", score: [2, 1] }), { kind: "done", score: [2, 1] });
+});
