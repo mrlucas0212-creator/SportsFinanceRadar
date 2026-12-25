@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { citation, kbCaution } from "./kb-view.ts";
+import { citation, kbCaution, kbPath, relatedEntries } from "./kb-view.ts";
 
 test("dòng dẫn nguồn: đủ phần nào ghi phần đó", () => {
   assert.equal(citation({ source_title: "The Numbers Game", source_authors: "Anderson & Sally", source_year: 2013, locator: "tr. 45" }), "The Numbers Game (Anderson & Sally, 2013), tr. 45");
@@ -13,4 +13,12 @@ test("nhắc khi mục còn nháp hoặc độ tin thấp", () => {
   assert.match(kbCaution({ status: "draft", confidence: "high" })!, /nháp/);
   assert.match(kbCaution({ status: "published", confidence: "low" })!, /nguồn thứ hai/);
   assert.equal(kbCaution({ status: "reviewed", confidence: "medium" }), null);
+});
+
+test("đường dẫn trang Kiến thức và mục cùng chủ đề", () => {
+  assert.equal(kbPath("vi"), "/vi/kien-thuc");
+  assert.equal(kbPath("en", "home-edge"), "/en/knowledge/home-edge");
+  const all = [{ slug: "a", tags: ["sân nhà", "may rủi"] }, { slug: "b", tags: ["Sân nhà"] }, { slug: "c", tags: ["hoà"] }, { slug: "d", tags: ["may rủi", "sân nhà"] }];
+  assert.deepEqual(relatedEntries(all[0]!, all).map((e) => e.slug), ["d", "b"]);
+  assert.deepEqual(relatedEntries(all[2]!, all), []);
 });

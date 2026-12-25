@@ -8,6 +8,8 @@ import { athletePath, athleteText } from "@/lib/athlete-text";
 import { fanPath, fanText } from "@/lib/fan-text";
 import { INFO_PAGES, MEASURING, infoPath, infoText } from "@/lib/info-text";
 import { glossaryPath, glossaryText } from "@/lib/glossary";
+import { getKnowledge } from "@/lib/kb";
+import { KB_TEXT, kbPath } from "@/lib/kb-view";
 import { methodPath, methodText } from "@/lib/method-text";
 import { scoreboardPath, scoreboardText } from "@/lib/scoreboard-view";
 import { CUP_NAME, CUP_PATH } from "@/lib/cup-view";
@@ -90,6 +92,7 @@ export default async function RootLayout({ children, params }: Props) {
   const text = t(locale);
   // Bài viết và chuyên mục hiện chỉ có tiếng Việt.
   const { allCategories, posts, facts, articles } = await frameData(locale);
+  const hasKnowledge = (await getKnowledge(locale)).length > 0; // Nhớ một phút; trang còn trống thì chưa dẫn tới.
   const leagues = LEAGUES.filter((l) => facts.leagues.has(l.key));
   const cup = facts.leagues.has("champions-league");
   const europe = facts.index;
@@ -206,6 +209,14 @@ export default async function RootLayout({ children, params }: Props) {
           <Link href={glossaryPath(locale)} className="hover:underline">
             {glossaryText(locale).title}
           </Link>
+          {hasKnowledge && (
+            <>
+              {" · "}
+              <Link href={kbPath(locale)} className="hover:underline">
+                {KB_TEXT[locale].title}
+              </Link>
+            </>
+          )}
           {INFO_PAGES.map((page) => (
             <span key={page}>
               {" · "}

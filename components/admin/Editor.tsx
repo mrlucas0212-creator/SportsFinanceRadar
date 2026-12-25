@@ -4,14 +4,14 @@ import { useEffect, useState } from "react";
 import { checkDraft, KINDS, LAYERS, matchLabel, slugify, type Draft, type Kind, type MatchOption, type Report } from "@/lib/admin/article";
 import type { Layer } from "@/lib/article-check";
 import { mergeFacts, type Fact } from "@/lib/fact-suggest";
-import { citation, KB_CONFIDENCE, KB_KIND, kbCaution, type KbHit } from "@/lib/kb-view";
+import { citation, KB_CONFIDENCE, KB_KIND, kbCaution, type KbAction, type KbHit } from "@/lib/kb-view";
 
 const field = "w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-base";
 const label = "block text-sm font-semibold";
 const small = "rounded-lg border border-neutral-300 px-3 py-2 text-sm font-semibold hover:bg-neutral-50";
 
 export type Option = { id: number; name: string };
-type Props = { initial: Draft; leagues: Option[]; teams: Option[]; initialMatches: MatchOption[]; loadMatches: (teamId: number) => Promise<MatchOption[]>; authors: Option[]; /** Tra kho tri thức; không khai thì ẩn mục tra. */ searchKb?: (query: string, lang: string) => Promise<KbHit[]>; /** Gợi ý mục kho theo chủ đề của bài; gọi tự động sau khi gợi ý dữ kiện. */ suggestKb?: (topics: string[], lang: string) => Promise<KbHit[]>; /** Chỉ khai cho người được duyệt mục kho. */ reviewKb?: (id: number, action: "review" | "deprecate") => Promise<void>; names: string[]; published: string[]; locked: boolean; busy: boolean; onSave: (draft: Draft, report: Report) => void; onClose: () => void };
+type Props = { initial: Draft; leagues: Option[]; teams: Option[]; initialMatches: MatchOption[]; loadMatches: (teamId: number) => Promise<MatchOption[]>; authors: Option[]; /** Tra kho tri thức; không khai thì ẩn mục tra. */ searchKb?: (query: string, lang: string) => Promise<KbHit[]>; /** Gợi ý mục kho theo chủ đề của bài; gọi tự động sau khi gợi ý dữ kiện. */ suggestKb?: (topics: string[], lang: string) => Promise<KbHit[]>; /** Chỉ khai cho người được duyệt mục kho. */ reviewKb?: (id: number, action: KbAction) => Promise<void>; names: string[]; published: string[]; locked: boolean; busy: boolean; onSave: (draft: Draft, report: Report) => void; onClose: () => void };
 
 /** Biểu mẫu soạn bài có cấu trúc. Bộ kiểm chạy lại sau mỗi lần gõ; còn lỗi chặn thì vẫn lưu nháp được nhưng không gửi duyệt được. */
 export function Editor({ initial, leagues, teams, initialMatches, loadMatches, authors, searchKb, suggestKb, reviewKb, names, published, locked, busy, onSave, onClose }: Props) {
@@ -47,11 +47,12 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
       .then((hits) => { if (current) setRelated(hits); }, () => { if (current) setRelated([]); });
     return () => { current = false; };
   }, [target, d.lang, suggestKb]);
-  async function review(h: KbHit, action: "review" | "deprecate") {
+  async function review(h: KbHit, action: KbAction) {
     if (!reviewKb) return;
     try {
       await reviewKb(h.id, action);
-      const apply = (list: KbHit[]) => (action === "deprecate" ? list.filter((x) => x.id !== h.id) : list.map((x) => (x.id === h.id ? { ...x, status: "reviewed" as const } : x)));
+      const next = action === "publish" ? ("published" as const) : ("reviewed" as const);
+      const apply = (list: KbHit[]) => (action === "deprecate" ? list.filter((x) => x.id !== h.id) : list.map((x) => (x.id === h.id ? { ...x, status: next } : x)));
       setKb((k) => ({ ...k, hits: apply(k.hits) }));
       setRelated(apply);
     } catch {
@@ -62,7 +63,7 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
     const cite = citation(h), caution = kbCaution(h);
     return (
       <li key={h.id} className="rounded-lg border border-neutral-200 p-3">
-        <p className="text-xs font-semibold text-neutral-600">{KB_KIND[h.kind]} · {KB_CONFIDENCE[h.confidence]}{h.status === "draft" ? "" : " · Đã duyệt"}</p>
+        <p className="text-xs font-semibold text-neutral-600">{KB_KIND[h.kind]} · {KB_CONFIDENCE[h.confidence]}{h.status === "draft" ? "" : h.status === "published" ? " · Đang công khai" : " · Đã duyệt"}</p>
         <p className="mt-1 font-semibold">{h.title}</p>
         <p className="mt-1 text-sm">{h.body}</p>
         {cite && <p className="mt-2 text-sm text-neutral-600">Nguồn: {cite}</p>}
@@ -70,6 +71,8 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
         {reviewKb && (
           <div className="mt-2 flex flex-wrap gap-2">
             {h.status === "draft" && <button type="button" className={small} onClick={() => void review(h, "review")}>Duyệt mục này</button>}
+            {h.status === "reviewed" && <button type="button" className={small} onClick={() => { if (window.confirm("Đăng mục này lên trang Kiến thức cho mọi người đọc?")) void review(h, "publish"); }}>Đăng công khai</button>}
+            {h.status === "published" && <button type="button" className={small} onClick={() => void review(h, "unpublish")}>Gỡ khỏi trang công khai</button>}
             <button type="button" className={small} onClick={() => { if (window.confirm("Đánh dấu mục này là lỗi thời? Mục sẽ không còn được gợi ý.")) void review(h, "deprecate"); }}>Đánh dấu lỗi thời</button>
           </div>
         )}

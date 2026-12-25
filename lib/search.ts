@@ -1,7 +1,7 @@
 import { DEFAULT_LOCALE, LOCALES, type Locale } from "./i18n.ts";
 
 /** Tìm kiếm chạy trong trình duyệt trên một danh sách nhỏ dựng sẵn; không gửi từ khoá về máy chủ. Hàm thuần. */
-export type SearchKind = "league" | "team" | "term" | "series" | "article";
+export type SearchKind = "league" | "team" | "term" | "series" | "article" | "knowledge";
 export type SearchItem = { kind: SearchKind; name: string; /** Tên gọi khác: mã ba chữ, tên ngắn. */ alias?: string; /** Dòng phụ: giải của đội, nhóm thuật ngữ. */ sub?: string; /** Nội dung để tìm trong: tóm tắt bài, lời giải thích thuật ngữ. Khớp ở đây xếp sau mọi kiểu khớp tên. */ text?: string; href: string; crest?: string | null; code?: string | null };
 
 const PATHS: Record<Locale, string> = { vi: "/vi/tim-kiem", en: "/en/search" };
@@ -41,7 +41,7 @@ function score(item: SearchItem, q: string): number | null {
   return ` ${fold(item.text).split(SPLIT).join(" ")}`.includes(` ${q.split(SPLIT).filter(Boolean).join(" ")}`) ? 6 : null;
 }
 
-const ORDER: Record<SearchKind, number> = { league: 0, team: 1, series: 2, term: 3, article: 4 };
+const ORDER: Record<SearchKind, number> = { league: 0, team: 1, series: 2, term: 3, knowledge: 4, article: 5 };
 
 export function searchItems(items: readonly SearchItem[], query: string, limit = 20): SearchItem[] {
   const q = fold(query);
@@ -63,7 +63,7 @@ export const SEARCH_TEXT = {
     hint: "Gõ ít nhất hai chữ. Không cần gõ dấu. Việc tìm chạy ngay trên máy của bạn.",
     none: "Không tìm thấy mục nào khớp.",
     count: (n: number) => `${n} kết quả`,
-    kind: { league: "Giải đấu", team: "Đội bóng", term: "Thuật ngữ", series: "Tài chính", article: "Bài viết" },
+    kind: { league: "Giải đấu", team: "Đội bóng", term: "Thuật ngữ", series: "Tài chính", article: "Bài viết", knowledge: "Kiến thức" },
     leagues: "Tất cả giải đấu",
     more: "Xem thêm",
     nav: { home: "Trang chủ", news: "Tin tức", search: "Tìm", index: "Index", finance: "Tài chính", score: "Bảng điểm", label: "Điều hướng chính" },
@@ -76,7 +76,7 @@ export const SEARCH_TEXT = {
     hint: "Type at least two letters. The search runs on your own device.",
     none: "Nothing matches.",
     count: (n: number) => `${n} result${n === 1 ? "" : "s"}`,
-    kind: { league: "Competition", team: "Team", term: "Glossary", series: "Finance", article: "Article" },
+    kind: { league: "Competition", team: "Team", term: "Glossary", series: "Finance", article: "Article", knowledge: "Knowledge" },
     leagues: "All competitions",
     more: "More",
     nav: { home: "Home", news: "News", search: "Search", index: "Index", finance: "Finance", score: "Scoreboard", label: "Main navigation" },
