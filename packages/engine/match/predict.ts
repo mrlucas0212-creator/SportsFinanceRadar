@@ -11,6 +11,12 @@ const rho = (v: number): number => {
   return v;
 };
 
+/** Mức cộng cho đội mới lên hạng: quá 300 điểm Index là đã lớn hơn khoảng cách đầu bảng với cuối bảng, chắc chắn là khai nhầm. */
+const offset = (v: number): number => {
+  if (Math.abs(v) > 300) throw new Error("Tham số mô hình trận: promoted_offset ngoài khoảng hợp lý");
+  return v;
+};
+
 export function parseMatchModelParams(json: Json): MatchModelParams {
   const obj = (v: Json | undefined): { [key: string]: Json } => {
     if (typeof v !== "object" || v === null || Array.isArray(v)) throw new Error("Tham số mô hình trận không hợp lệ");
@@ -27,6 +33,7 @@ export function parseMatchModelParams(json: Json): MatchModelParams {
     index: {
       mean: num(index, "mean"), initial_sd: num(index, "initial_sd"), min_sd: num(index, "min_sd"),
       drift_per_day: num(index, "drift_per_day"), home_advantage: num(index, "home_advantage"),
+      ...(index.promoted_offset === undefined ? {} : { promoted_offset: offset(num(index, "promoted_offset")) }),
     },
     per_point: num(root, "per_point"),
     rho: rho(num(root, "rho")),

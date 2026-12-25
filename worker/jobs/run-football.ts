@@ -44,6 +44,14 @@ try {
 } catch (error) {
   warnings.push(`score: ${error instanceof Error ? error.message : String(error)}`);
 }
+// Bản bóng so với bản chính trên cùng trận: in ra để người xem trong nhật ký lượt chạy. Không công khai, không ảnh hưởng trang.
+try {
+  for (const r of (await store.shadowReport()) ?? []) {
+    console.log(`Bản bóng ${r.shadow_version}: ${r.matches} trận, Brier ${r.brier_shadow} so với bản chính ${r.brier_primary}; hơn ${r.shadow_better_by}${r.standard_error === null ? "" : ` ± ${r.standard_error}`}`);
+  }
+} catch (error) {
+  warnings.push(`shadow: ${error instanceof Error ? error.message : String(error)}`);
+}
 // Radar Index chung giữa các giải, mỗi ngày một lần chụp. Lỗi chỉ là cảnh báo.
 warnings.push(...(await recordSharedIndex({ store, provider, cups })).warnings);
 // Danh sách ghi bàn, mỗi giải mỗi ngày một lần. Lỗi chỉ là cảnh báo.

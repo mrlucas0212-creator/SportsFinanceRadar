@@ -7,6 +7,8 @@ export type IndexParams = {
   drift_per_day: number;
   /** Lợi thế sân nhà, tính bằng điểm Index. */
   home_advantage: number;
+  /** Cộng vào điểm khởi đầu của đội mới lên hạng (so với trung bình các đội vừa rời giải). Không khai thì là 0. */
+  promoted_offset?: number;
 };
 
 export type TeamRating = { team_id: number; rating: number; sd: number; as_of: string };
@@ -110,13 +112,13 @@ export function updateRatings(
 }
 
 /**
- * Điểm khởi đầu cho đội mới lên hạng: trung bình của các đội vừa xuống hạng, với độ bất định tối đa.
+ * Điểm khởi đầu cho đội mới lên hạng: trung bình của các đội vừa xuống hạng cộng `promoted_offset`, với độ bất định tối đa.
  * Đội mới thường yếu hơn trung bình giải, nên không cho bắt đầu ở `mean`.
  */
 export function promotedRatings(promoted: number[], relegated: TeamRating[], as_of: string, params: IndexParams): TeamRating[] {
   assertParams(params);
   if (relegated.length === 0) throw new Error("Cần điểm của các đội vừa xuống hạng");
-  const rating = relegated.reduce((sum, r) => sum + r.rating, 0) / relegated.length;
+  const rating = relegated.reduce((sum, r) => sum + r.rating, 0) / relegated.length + (params.promoted_offset ?? 0);
   return promoted.map((team_id) => ({ team_id, rating, sd: params.initial_sd, as_of }));
 }
 

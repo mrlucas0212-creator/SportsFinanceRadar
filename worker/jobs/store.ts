@@ -97,7 +97,7 @@ export function createFootballStore(url: string, serviceKey: string): FootballSt
   };
 }
 
-export function createPredictStore(url: string, serviceKey: string): PredictStore & ForecastStore & ResolveStore & ExpectStore & SharedStore & VenueStore & ScorerStore & PastStore & { scorePredictions(): Promise<number>; maintainStorage(): Promise<StorageReport | null> } {
+export function createPredictStore(url: string, serviceKey: string): PredictStore & ForecastStore & ResolveStore & ExpectStore & SharedStore & VenueStore & ScorerStore & PastStore & { scorePredictions(): Promise<number>; maintainStorage(): Promise<StorageReport | null>; shadowReport(): Promise<{ shadow_version: string; matches: number; brier_primary: number; brier_shadow: number; shadow_better_by: number; standard_error: number | null }[] | null> } {
   const db = connect(url, serviceKey);
   return {
     ...jobStore(db),
@@ -121,9 +121,21 @@ export function createPredictStore(url: string, serviceKey: string): PredictStor
       return new Map(data!.map((r) => [String(r.provider_key), Number(r.entity_id)]));
     },
     async locked(matchIds) {
-      const { data, error } = await db.from("predictions").select("match_id,source").in("match_id", matchIds);
+      const { data, error } = await db.from("predictions").select("match_id,source,model_version_id").in("match_id", matchIds);
       check("đọc dự đoán", error);
-      return data as { match_id: number; source: string }[];
+      return (data ?? []).map((r) => ({ match_id: Number(r.match_id), source: String(r.source), model_version_id: r.model_version_id === null ? null : Number(r.model_version_id) }));
+    },
+    /** Bảng so bản bóng với bản chính; `null` khi cơ sở dữ liệu chưa có migration 0040. */
+    async shadowReport(): Promise<{ shadow_version: string; matches: number; brier_primary: number; brier_shadow: number; shadow_better_by: number; standard_error: number | null }[] | null> {
+      const { data, error } = await db.from("shadow_comparison").select("*");
+      if (error && (error.code === "PGRST205" || error.code === "42P01")) return null;
+      check("đọc bảng so bản bóng", error);
+      return (data ?? []).map((r) => ({ shadow_version: String(r.shadow_version), matches: Number(r.matches), brier_primary: Number(r.brier_primary), brier_shadow: Number(r.brier_shadow), shadow_better_by: Number(r.shadow_better_by), standard_error: r.standard_error === null ? null : Number(r.standard_error) }));
+    },
+    async shadowModels(engine) {
+      const { data, error } = await db.from("model_versions").select("id,version,params").eq("engine", engine).eq("status", "shadow").order("id");
+      check("đọc phiên bản chạy bóng", error);
+      return (data ?? []).map((r) => ({ id: Number(r.id), version: String(r.version), params: r.params as Json }));
     },
     async primaryModel(engine) {
       const { data, error } = await db.from("model_versions").select("id,version,params,backtest").eq("engine", engine).eq("status", "primary").maybeSingle();

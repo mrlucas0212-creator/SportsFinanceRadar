@@ -6,7 +6,7 @@ import { feedPath } from "@/lib/feed";
 import type { ReactNode } from "react";
 import { athletePath, athleteText } from "@/lib/athlete-text";
 import { fanPath, fanText } from "@/lib/fan-text";
-import { INFO_PAGES, infoPath, infoText } from "@/lib/info-text";
+import { INFO_PAGES, MEASURING, infoPath, infoText } from "@/lib/info-text";
 import { glossaryPath, glossaryText } from "@/lib/glossary";
 import { methodPath, methodText } from "@/lib/method-text";
 import { scoreboardPath, scoreboardText } from "@/lib/scoreboard-view";
@@ -43,7 +43,7 @@ const grotesk = Space_Grotesk({ subsets: ["vietnamese", "latin"], weight: ["600"
 const THEME_SCRIPT = `try{var t=localStorage.getItem(${JSON.stringify(THEME_KEY)});if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}`;
 
 /** Mã công khai của Cloudflare Web Analytics (nằm trong HTML của mọi trang, không phải bí mật). Chỉ nhận đúng dạng 32 ký tự hex. */
-const BEACON = /^[0-9a-f]{32}$/.test(process.env.NEXT_PUBLIC_CF_BEACON_TOKEN ?? "") ? process.env.NEXT_PUBLIC_CF_BEACON_TOKEN : null;
+const BEACON = MEASURING ? process.env.NEXT_PUBLIC_CF_BEACON_TOKEN : null;
 
 export const revalidate = 300;
 
