@@ -2,6 +2,9 @@ import { DEFAULT_LOCALE, LOCALES, type Locale } from "./i18n.ts";
 import type { Section } from "./method-text.ts";
 
 /** Ba trang thông tin tĩnh. Mỗi ngôn ngữ viết riêng, không dịch từng chữ. */
+/** Trang có đang đếm lượt xem không (đã khai mã Cloudflare Web Analytics lúc dựng). Trang quyền riêng tư nói đúng theo trạng thái này. */
+export const MEASURING = /^[0-9a-f]{32}$/.test(process.env.NEXT_PUBLIC_CF_BEACON_TOKEN ?? "");
+
 export const INFO_PAGES = ["about", "privacy", "disclaimer"] as const;
 export type InfoPage = (typeof INFO_PAGES)[number];
 
@@ -124,8 +127,8 @@ const TEXT: Record<InfoPage, Record<Locale, InfoText>> = {
     vi: {
       title: "Quyền riêng tư",
       link: "Quyền riêng tư",
-      description: "Sports Finance Radar không có tài khoản, không đặt cookie, chỉ đếm lượt xem ở dạng số gộp và không lưu ngày sinh bạn nhập vào Lá số fan.",
-      lead: "Sports Finance Radar không yêu cầu đăng ký, không đặt cookie và không theo dõi bạn qua các trang khác. Trang chỉ đếm lượt xem ở dạng số gộp. Trang này nói rõ dữ liệu nào đi đâu.",
+      description: MEASURING ? "Sports Finance Radar không có tài khoản, không đặt cookie, chỉ đếm lượt xem ở dạng số gộp và không lưu ngày sinh bạn nhập vào Lá số fan." : "Sports Finance Radar không có tài khoản, không đặt cookie theo dõi và không lưu ngày sinh bạn nhập vào Lá số fan.",
+      lead: MEASURING ? "Sports Finance Radar không yêu cầu đăng ký, không đặt cookie và không theo dõi bạn qua các trang khác. Trang chỉ đếm lượt xem ở dạng số gộp. Trang này nói rõ dữ liệu nào đi đâu." : "Hiện tại Sports Finance Radar không yêu cầu đăng ký, không đặt cookie và không gắn công cụ theo dõi nào. Trang này nói rõ dữ liệu nào đi đâu.",
       updated: "Cập nhật ngày 25/12/2026",
       sections: [
         {
@@ -134,7 +137,7 @@ const TEXT: Record<InfoPage, Record<Locale, InfoText>> = {
           body: [],
           points: [
             "Không có tài khoản, nên không có tên, email hay mật khẩu của bạn.",
-            "Không cookie, không mã theo dõi của bên quảng cáo, không hồ sơ về từng người đọc.",
+            MEASURING ? "Không cookie, không mã theo dõi của bên quảng cáo, không hồ sơ về từng người đọc." : "Không cookie, không mã theo dõi của bên quảng cáo hay bên phân tích.",
             "Ngày sinh bạn nhập ở Lá số fan được tính ngay trên máy của bạn. Nó không được gửi về máy chủ và mất khi bạn đóng trang.",
             "Thẻ ảnh Lá số fan được vẽ trên máy bạn. Nó chỉ rời máy khi chính bạn bấm chia sẻ hoặc tải về.",
           ],
@@ -151,6 +154,7 @@ const TEXT: Record<InfoPage, Record<Locale, InfoText>> = {
             "Lựa chọn này không được gửi về máy chủ và chúng tôi không biết bạn chọn đội nào. Bấm \"Bỏ chọn\" hoặc xoá dữ liệu trang trong trình duyệt là nó mất.",
           ],
         },
+        ...(MEASURING ? [
         {
           id: "do-luot-xem",
           title: "Đo lượt xem",
@@ -160,6 +164,7 @@ const TEXT: Record<InfoPage, Record<Locale, InfoText>> = {
             "Chúng tôi chỉ thấy số gộp, ví dụ một trang có bao nhiêu lượt xem trong ngày. Chúng tôi không biết bạn là ai. Trình chặn quảng cáo hoặc chặn theo dõi thường chặn luôn công cụ này, và trang vẫn chạy bình thường.",
           ],
         },
+        ] : []),
         {
           id: "nhat-ky",
           title: "Nhật ký máy chủ",
@@ -178,7 +183,7 @@ const TEXT: Record<InfoPage, Record<Locale, InfoText>> = {
           id: "thay-doi",
           title: "Khi có thay đổi",
           body: [
-            "Nếu sau này trang có quảng cáo, tài khoản hay một công cụ đo khác, chúng tôi sẽ cập nhật trang này trước khi bật, và hỏi ý bạn ở những chỗ pháp luật yêu cầu.",
+            MEASURING ? "Nếu sau này trang có quảng cáo, tài khoản hay một công cụ đo khác, chúng tôi sẽ cập nhật trang này trước khi bật, và hỏi ý bạn ở những chỗ pháp luật yêu cầu." : "Nếu sau này trang có quảng cáo, tài khoản hay công cụ đo lượt xem, chúng tôi sẽ cập nhật trang này trước khi bật, và hỏi ý bạn ở những chỗ pháp luật yêu cầu.",
           ],
         },
       ],
@@ -187,8 +192,8 @@ const TEXT: Record<InfoPage, Record<Locale, InfoText>> = {
     en: {
       title: "Privacy",
       link: "Privacy",
-      description: "Sports Finance Radar has no accounts, sets no cookies, counts page views only in aggregate, and does not store the birth date you enter in the Fan chart.",
-      lead: "Sports Finance Radar needs no sign-up, sets no cookies and does not follow you across other sites. It only counts page views in aggregate. This page says which data goes where.",
+      description: MEASURING ? "Sports Finance Radar has no accounts, sets no cookies, counts page views only in aggregate, and does not store the birth date you enter in the Fan chart." : "Sports Finance Radar has no accounts, sets no tracking cookies, and does not store the birth date you enter in the Fan chart.",
+      lead: MEASURING ? "Sports Finance Radar needs no sign-up, sets no cookies and does not follow you across other sites. It only counts page views in aggregate. This page says which data goes where." : "Sports Finance Radar currently needs no sign-up, sets no cookies and runs no tracking tools. This page says which data goes where.",
       updated: "Updated 25 December 2026",
       sections: [
         {
@@ -197,7 +202,7 @@ const TEXT: Record<InfoPage, Record<Locale, InfoText>> = {
           body: [],
           points: [
             "There are no accounts, so we hold no name, email or password of yours.",
-            "No cookies, no advertising trackers, and no profile of any individual reader.",
+            MEASURING ? "No cookies, no advertising trackers, and no profile of any individual reader." : "No cookies, and no advertising or analytics trackers.",
             "The birth date you enter in the Fan chart is processed on your own device. It is not sent to our servers and is gone when you close the page.",
             "The Fan chart card is drawn on your device. It only leaves it when you choose to share or download it.",
           ],
@@ -214,6 +219,7 @@ const TEXT: Record<InfoPage, Record<Locale, InfoText>> = {
             "The choice is never sent to our servers and we do not know which team you picked. Press \"Remove\", or clear the site's data in your browser, and it is gone.",
           ],
         },
+        ...(MEASURING ? [
         {
           id: "page-views",
           title: "Counting page views",
@@ -223,6 +229,7 @@ const TEXT: Record<InfoPage, Record<Locale, InfoText>> = {
             "We only see totals, such as how many views a page had in a day. We do not know who you are. Ad blockers and tracking blockers usually block this tool too, and the site works the same without it.",
           ],
         },
+        ] : []),
         {
           id: "logs",
           title: "Server logs",
@@ -241,7 +248,7 @@ const TEXT: Record<InfoPage, Record<Locale, InfoText>> = {
           id: "changes",
           title: "If this changes",
           body: [
-            "If the site later adds advertising, accounts or another measurement tool, we will update this page before switching it on, and ask for your consent where the law requires it.",
+            MEASURING ? "If the site later adds advertising, accounts or another measurement tool, we will update this page before switching it on, and ask for your consent where the law requires it." : "If the site later adds advertising, accounts or audience measurement, we will update this page before switching it on, and ask for your consent where the law requires it.",
           ],
         },
       ],
