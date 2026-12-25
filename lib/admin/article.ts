@@ -25,6 +25,8 @@ export type Draft = {
   sources: string;
   seo_title: string;
   seo_description: string;
+  /** Câu tìm kiếm chính. Bài gắn trận để trống thì lấy tên hai đội. */
+  focus: string;
   noindex: boolean;
   author_id: number | null;
   /** Bài gắn với giải, đội, trận nào: để hiện bài ở trang của chúng. Để trống thì bài chỉ nằm ở danh sách bài. */
@@ -45,7 +47,7 @@ export const EDIT_KINDS: Record<EditKind, { label: string; hint: string }> = {
 
 export const emptyDraft = (): Draft => ({
   id: null, translation_group: null, lang: "vi", kind: "analysis", slug: "", title: "", summary: "", answer_box: "",
-  sections: [{ layer: "data", heading: "", text: "" }], facts: [], faq: [], sources: "", seo_title: "", seo_description: "", noindex: false, author_id: null, competition_id: null, team_id: null, match_id: null,
+  sections: [{ layer: "data", heading: "", text: "" }], facts: [], faq: [], sources: "", seo_title: "", seo_description: "", focus: "", noindex: false, author_id: null, competition_id: null, team_id: null, match_id: null,
 });
 
 export const slugify = (s: string) =>
@@ -60,6 +62,7 @@ export function bodyOf(d: Draft): ArticleBody {
     sections: d.sections.filter((s) => s.heading.trim() || s.text.trim()).map((s) => ({ layer: s.layer, heading: s.heading.trim(), paragraphs: paragraphs(s.text) })),
     key_numbers: filled(d.facts).map((f, i) => ({ label: f.label.trim(), value: f.value.trim(), fact_path: `facts.${i}` })),
     faq: filled(d.faq).map((f) => ({ q: f.q.trim(), a: f.a.trim() })),
+    ...(d.focus.trim() && { focus: d.focus.trim() }),
   };
 }
 
@@ -90,7 +93,7 @@ export function fromRow(r: Row): Draft {
     id: r.id, translation_group: r.translation_group, lang: r.lang, kind: r.kind, slug: r.slug, title: r.title, summary: r.summary, answer_box: r.body.answer_box ?? "",
     sections: (r.body.sections ?? []).map((s) => ({ layer: s.layer, heading: s.heading, text: s.paragraphs.join("\n\n") })),
     facts: (r.body.key_numbers ?? []).map((k) => ({ label: k.label, value: k.value })), faq: r.body.faq ?? [],
-    sources: (r.sources ?? []).map((s) => `${s.name} | ${s.url}`).join("\n"), seo_title: r.seo_title, seo_description: r.seo_description, noindex: r.noindex, author_id: r.author_id, competition_id: r.competition_id ?? null, team_id: r.team_id ?? null, match_id: r.match_id ?? null,
+    sources: (r.sources ?? []).map((s) => `${s.name} | ${s.url}`).join("\n"), seo_title: r.seo_title, seo_description: r.seo_description, focus: r.body.focus ?? "", noindex: r.noindex, author_id: r.author_id, competition_id: r.competition_id ?? null, team_id: r.team_id ?? null, match_id: r.match_id ?? null,
   };
 }
 
@@ -99,7 +102,7 @@ export const fullText = (title: string, body: ArticleBody) =>
   [title, body.answer_box, ...body.sections.flatMap((s) => [s.heading, ...s.paragraphs]), ...body.key_numbers.map((k) => k.label), ...body.faq.flatMap((f) => [f.q, f.a])].join("\n");
 
 export type Finding = { where: string; message: string };
-export type Report = { errors: Finding[]; warnings: Finding[]; checked_at?: string };
+export type Report = { errors: Finding[]; warnings: Finding[]; checked_at?: string; /** Điểm chuẩn SEO, AEO/GEO lúc lưu (`lib/admin/score.ts`). */ score?: { total: number; seo: number; aeo: number; trust: number } };
 
 const MIN_WORDS: Record<Kind, number> = { preview: 250, recap: 250, analysis: 400, explainer: 400, finance: 300 };
 const WHERE: [RegExp, string][] = [[/^title/, "Tiêu đề"], [/^answer_box/, "Hộp trả lời"], [/^sections\[(\d+)\]/, "Phần $"], [/^key_numbers\[(\d+)\]/, "Dữ kiện $"], [/^key_numbers$/, "Bảng dữ kiện"], [/^faq\[(\d+)\]/, "Hỏi đáp $"], [/^published/, "Bài đã đăng"], [/^body/, "Toàn bài"]];
@@ -179,6 +182,8 @@ export function checkDraft(d: Draft, names: string[], published: string[]): Repo
   // Người viết hay gọi tắt ("Brighton" cho "Brighton & Hove Albion"): nhận từng từ trong tên. Luật này chỉ để bắt lỗi chính tả.
   const glossary = [...new Set(names.flatMap((n) => [n, ...n.split(/[\s&]+/).filter((w) => w.length >= 3)]))];
   for (const r of checkArticle({ title: d.title, body, facts, lang: d.lang, glossary, published, min_words: MIN_WORDS[d.kind], max_overlap: 0.3 })) {
+    // Biểu mẫu không biết đường dẫn gốc của từng con số, nên nhận dữ kiện riêng của trang qua nhãn.
+    if (r.rule === "no_lucas_fact" && body.key_numbers.some((k) => /radar (ai|index)/i.test(k.label))) continue;
     (SOFT.has(r.rule) ? warnings : errors).push({ where: place(r.where), message: TELL[r.rule](r.detail) });
   }
   return { errors, warnings: [...warnings, ...styleNotes(d, body)] };

@@ -9,6 +9,8 @@ export type ArticleBody = {
   sections: { layer: Layer; heading: string; paragraphs: string[] }[];
   key_numbers: { label: string; value: string; fact_path: string }[];
   faq: { q: string; a: string }[];
+  /** Câu tìm kiếm chính bài nhắm tới. Không hiện cho người đọc; chỉ dùng để chấm bài. */
+  focus?: string;
 };
 
 export type Rejection = {

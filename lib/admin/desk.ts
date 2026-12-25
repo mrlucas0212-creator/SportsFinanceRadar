@@ -1,6 +1,9 @@
 import { emptyDraft, slugify, type Draft, type Kind, type Role, type Status } from "./article.ts";
+import { FAIR } from "./score.ts";
 import { vnDay, vnMoment } from "./time.ts";
-import type { Fact } from "../fact-suggest.ts";
+import { resultOf, scoreText, type Fact, type LockedForecast, type Score } from "../fact-suggest.ts";
+import { verdict } from "../index-trend.ts";
+import { shareOf } from "../match-view.ts";
 import { stakeLines, type Stake, type StakeKind } from "../stakes-view.ts";
 
 /** Bàn làm việc của ban biên tập: việc cần làm, trận đáng viết, bài tranh ý. Hàm thuần; giờ hiện tại do nơi gọi đưa vào. */
@@ -43,8 +46,8 @@ export function intentClash<T extends Subject & { status: Status }>(me: Subject,
 
 // --- Việc cần làm ---
 
-export function deskTasks(input: { items: readonly DeskItem[]; edits: ReadonlySet<number>; kickoffs: ReadonlyMap<number, string>; now: number; me: string; role: Role }): Task[] {
-  const { items, edits, kickoffs, now, me, role } = input;
+export function deskTasks(input: { items: readonly DeskItem[]; edits: ReadonlySet<number>; kickoffs: ReadonlyMap<number, string>; now: number; me: string; role: Role; /** Điểm chuẩn SEO và AEO/GEO của từng bài. */ points?: ReadonlyMap<number, number> }): Task[] {
+  const { items, edits, kickoffs, now, me, role, points } = input;
   const lead = role === "owner" || role === "editor";
   const kick = (x: DeskItem) => { const k = x.match_id === null ? undefined : kickoffs.get(x.match_id); return k === undefined ? null : Date.parse(k); };
   const open = (x: DeskItem) => x.status === "draft" || x.status === "submitted" || x.status === "changes_requested" || x.status === "approved";
@@ -68,6 +71,8 @@ export function deskTasks(input: { items: readonly DeskItem[]; edits: ReadonlySe
     { key: "clash", title: "Hai bài đang đăng tranh một ý", why: "Gộp phần hay vào một bài rồi gỡ bài kia, hoặc đổi góc của một bài.", urgent: false, list: clash },
     // Nhận định của trận đã đá thì viết bản kia không còn ích gì.
     { key: "twin", title: "Chưa có bản ngôn ngữ kia", why: "Viết riêng từ cùng dữ kiện, không dịch máy.", urgent: false, list: live.filter((x) => !twins.has(`${x.translation_group}|${x.lang === "vi" ? "en" : "vi"}`) && (x.kind === "preview" ? (kick(x) ?? 0) > now : x.kind !== "recap")) },
+    // Bài nhận định của trận đã đá không sửa để tăng điểm: sau giờ bóng lăn mọi thay đổi phải là đính chính.
+    { key: "weak", title: "Bài đang đăng dưới 60 điểm chuẩn SEO và AEO/GEO", why: "Mở bài, xem mục Nên sửa trước: ba việc tăng nhiều điểm nhất nằm ở đầu.", urgent: false, list: live.filter((x) => (points?.get(x.id) ?? 100) < FAIR && (x.kind !== "preview" || (kick(x) ?? 0) > now)) },
     { key: "old", title: "Bài giải thích, tài chính đã quá sáu tháng", why: "Đọc lại: số và điều lệ có thể đã đổi.", urgent: false, list: live.filter((x) => (x.kind === "explainer" || x.kind === "finance") && now - Date.parse(x.updated_at) > 182 * DAY) },
     { key: "scheduled", title: "Đang hẹn giờ", why: "Tự lên web đúng giờ, không cần làm gì.", urgent: false, list: pick((x) => isScheduled(x, now) && !wrong.includes(x)) },
   ];
@@ -112,5 +117,51 @@ export function seedPreview(m: DeskMatch, facts: readonly Fact[], authorId: numb
     sections: [{ layer: "data", heading: "", text: "" }, { layer: "model", heading: "Radar AI đọc trận này thế nào", text: "" }],
     faq: [{ q: `${pair} đá lúc mấy giờ?`, a: `${time} ngày ${day} theo giờ Việt Nam.` }],
     sources: `football-data.org | https://www.football-data.org/\nCách tính của Sports Finance Radar | ${siteUrl}/vi/cach-tinh`,
+  };
+}
+
+// --- Trận vừa xong ---
+
+/** `ninety`: tỉ số sau 90 phút khi trận có hiệp phụ. Dự đoán được chấm theo tỉ số đó. */
+export type DoneMatch = DeskMatch & { score: Score; ninety: Score | null };
+export type RecapIdea = { match: DoneMatch; reason: string; promised: boolean; preview: string | null; got: number; verdict: string };
+/** Kết quả mà Radar AI cho từ mức này trở xuống thì đáng viết dù chưa có bài nhận định. */
+const UPSET = 0.2;
+
+/**
+ * Trận đã xong trong ba ngày, có dự đoán khoá, chưa có bài sau trận tiếng Việt. Trận đã đăng nhận định đứng đầu: đã nói trước thì phải nói lại, trúng hay trượt.
+ * Trận không có nhận định chỉ hiện khi kết quả là bất ngờ.
+ */
+export function recapIdeas(input: { matches: readonly DoneMatch[]; items: readonly (DeskItem & { slug: string })[]; forecasts: ReadonlyMap<number, LockedForecast>; now: number }, limit = 6): RecapIdea[] {
+  const { matches, items, forecasts, now } = input;
+  const vi = items.filter((x) => x.lang === "vi" && x.match_id !== null);
+  const done = new Set(vi.filter((x) => x.kind === "recap" && x.status !== "withdrawn").map((x) => x.match_id));
+  return matches
+    .filter((m) => m.status === "finished" && now - Date.parse(m.kickoff_at) <= 3 * DAY && !done.has(m.id))
+    .flatMap((match) => {
+      const p = forecasts.get(match.id);
+      if (!p) return [];
+      const outcome = resultOf(match.ninety ?? match.score), got = shareOf(p, outcome);
+      const preview = vi.find((x) => x.kind === "preview" && x.match_id === match.id && isLive(x, now))?.slug ?? null;
+      if (preview === null && got > UPSET) return [];
+      const line = verdict("vi", p, outcome);
+      return [{ match, preview, got, promised: preview !== null, verdict: line, reason: `${scoreText(match.score)}. ${line}` }];
+    })
+    .sort((a, b) => Number(b.promised) - Number(a.promised) || a.got - b.got || a.match.id - b.match.id)
+    .slice(0, limit);
+}
+
+/** Khung bài sau trận: kết quả và phần chấm dự đoán do máy điền từ số đã khoá; diễn biến và nhận xét do người viết. */
+export function seedRecap(idea: RecapIdea, facts: readonly Fact[], authorId: number | null, siteUrl: string): Draft {
+  const { match: m, preview } = idea;
+  const base = seedPreview(m, [], authorId, siteUrl), pair = `${m.home} – ${m.away}`, day = vnDay(m.kickoff_at), score = scoreText(m.score);
+  const seo = [`Kết quả ${pair} ${day}: ${score}, Radar AI đúng hay sai`, `Kết quả ${pair} ${day}: ${score}`].find((x) => x.length <= 65) ?? `Kết quả ${pair}: ${score}`;
+  return {
+    ...base, kind: "recap", title: `${m.home} ${score} ${m.away}:`, slug: base.slug.replace(/^nhan-dinh-/, "ket-qua-"), seo_title: seo,
+    // Trận cúp không có bảng xếp hạng trên trang: vẫn giữ hai con số chắc chắn có.
+    facts: facts.length > 0 ? [...facts] : [{ label: `Tỉ số ${pair}`, value: score }, { label: "Xác suất Radar AI dành cho kết quả đã xảy ra", value: `${Math.round(idea.got * 100)}%` }],
+    sections: [{ layer: "data", heading: "", text: "" }, { layer: "model", heading: "Radar AI đã nói gì trước trận", text: idea.verdict }],
+    faq: [{ q: `Tỉ số ${pair} là bao nhiêu?`, a: `${m.home} ${score} ${m.away}.` }, { q: `Trước trận Radar AI đánh giá kết quả này thế nào?`, a: idea.verdict }],
+    sources: preview === null ? base.sources : `${base.sources}\nBài nhận định trước trận | ${siteUrl}/vi/tin-tuc/${preview}`,
   };
 }

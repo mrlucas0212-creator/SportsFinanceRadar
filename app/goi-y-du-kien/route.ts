@@ -1,4 +1,4 @@
-import { matchFacts, sideFacts, type SideFacts } from "@/lib/fact-suggest";
+import { matchFacts, recapFacts, sideFacts, type SideFacts } from "@/lib/fact-suggest";
 import { getExpectations, getLeagues, getPredictions, getRatings, type League } from "@/lib/football";
 import { LEAGUES } from "@/lib/leagues";
 import { leagueFeaturesBefore, standoutFacts, standouts, topicsOf } from "@/lib/team-features";
@@ -36,12 +36,23 @@ export async function GET(request: Request) {
     if (!league || !match) return reply({ facts: [], note: "Trận này không thuộc giải nào có bảng xếp hạng trên trang (ví dụ trận cúp), nên chưa có gợi ý." });
     // Chỉ dùng các trận trước trận này, đúng như trang trận.
     const prior = before(league.matches, match);
-    const table = standings(league.teams, prior, league.tiebreakers);
-    const side = (teamId: number): SideFacts => {
-      const row = table.find((r) => r.team_id === teamId)!;
-      return { name: league.teams.find((t) => t.id === teamId)!.short_name, rank: row.played === 0 ? null : row.rank, played: row.played, points: row.points, goals_for: row.gf, goals_against: row.ga, runs: currentRuns(prior, teamId) };
+    const sideIn = (matches: typeof prior) => {
+      const table = standings(league.teams, matches, league.tiebreakers);
+      return (teamId: number): SideFacts => {
+        const row = table.find((r) => r.team_id === teamId)!;
+        return { name: league.teams.find((t) => t.id === teamId)!.short_name, rank: row.played === 0 ? null : row.rank, played: row.played, points: row.points, goals_for: row.gf, goals_against: row.ga, runs: currentRuns(matches, teamId) };
+      };
     };
+    const side = sideIn(prior);
     const model = (await getPredictions([matchId])).get(matchId)?.model ?? null;
+    if (query.get("after") === "1") {
+      if (match.status !== "finished" || match.home_score === null || match.away_score === null) return reply({ facts: [], note: "Trận chưa có kết quả trên trang nên chưa có số sau trận." });
+      // Tính tới đúng giờ đá của trận này: mở lại bài sau nhiều vòng vẫn ra cùng số.
+      const then = sideIn(league.matches.filter((m) => m.status === "finished" && m.kickoff_at <= match.kickoff_at));
+      const pair = (teamId: number) => ({ before: side(teamId), after: then(teamId) });
+      const forecast = model && { p_home: model.p_home, p_draw: model.p_draw, p_away: model.p_away, scoreline: model.scoreline, expected_goals: model.reasons.expected_goals };
+      return reply({ facts: recapFacts(locale, { home: match.home_score, away: match.away_score }, pair(match.home_team_id), pair(match.away_team_id), forecast), topics: ["Radar AI", "Brier"], rules: LEAGUES.find((l) => l.key === league.key)!.name[locale] });
+    }
     const facts = matchFacts(locale, side(match.home_team_id), side(match.away_team_id), model && { p_home: model.p_home, p_draw: model.p_draw, p_away: model.p_away, expected_goals: model.reasons.expected_goals });
     const [home, away] = [await notable(locale, league, match.home_team_id, match.kickoff_at), await notable(locale, league, match.away_team_id, match.kickoff_at)];
     // `rules`: tên giải, là thẻ riêng của mục điều lệ xếp hạng của giải đó trong kho (thẻ kho dùng tên tiếng Việt); CMS luôn đưa mục này lên đầu.

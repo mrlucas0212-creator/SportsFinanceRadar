@@ -1,4 +1,5 @@
 import type { Locale } from "./i18n.ts";
+import { brier, shareOf, type Outcome } from "./match-view.ts";
 import type { Run, RunKind } from "./streaks.ts";
 
 /**
@@ -16,6 +17,8 @@ const WORDS = {
     run: { wins: "Chuỗi thắng liên tiếp", unbeaten: "Chuỗi bất bại", losses: "Chuỗi thua liên tiếp", winless: "Chuỗi chưa thắng", clean: "Chuỗi sạch lưới", blank: "Chuỗi không ghi bàn" } satisfies Record<RunKind, string>,
     of: (what: string, n: string) => `${what} của ${n}`,
     win: (n: string) => `Xác suất ${n} thắng (Radar AI)`, draw: "Xác suất hoà (Radar AI)", goals: (n: string) => `Bàn kỳ vọng của ${n} (Radar AI)`,
+    score: (h: string, a: string) => `Tỉ số ${h} – ${a}`, got: "Xác suất Radar AI dành cho kết quả đã xảy ra", exact: (s: string) => `Xác suất tỉ số ${s} (Radar AI)`, top: "Tỉ số Radar AI cho là dễ xảy ra nhất", brier: "Điểm Brier của dự đoán đã khoá",
+    was: (label: string) => `${label} trước trận`, now: (label: string) => `${label} sau trận`,
   },
   en: {
     rank: (n: string) => `${n} league position`, points: (n: string) => `${n} points`, played: (n: string) => `${n} matches played`,
@@ -23,6 +26,8 @@ const WORDS = {
     run: { wins: "winning run", unbeaten: "unbeaten run", losses: "losing run", winless: "winless run", clean: "clean-sheet run", blank: "run without scoring" } satisfies Record<RunKind, string>,
     of: (what: string, n: string) => `${n} ${what}`,
     win: (n: string) => `Probability of a ${n} win (Radar AI)`, draw: "Probability of a draw (Radar AI)", goals: (n: string) => `${n} expected goals (Radar AI)`,
+    score: (h: string, a: string) => `Score, ${h} v ${a}`, got: "Probability Radar AI gave the actual result", exact: (s: string) => `Probability of a ${s} score (Radar AI)`, top: "Score Radar AI rated most likely", brier: "Brier score of the locked forecast",
+    was: (label: string) => `${label} before the match`, now: (label: string) => `${label} after the match`,
   },
 } as const;
 
@@ -50,6 +55,37 @@ export function matchFacts(locale: Locale, home: SideFacts, away: SideFacts, for
       { label: w.win(home.name), value: pct(forecast.p_home) }, { label: w.draw, value: pct(forecast.p_draw) }, { label: w.win(away.name), value: pct(forecast.p_away) },
       ...(forecast.expected_goals ? [{ label: w.goals(home.name), value: one(forecast.expected_goals.home) }, { label: w.goals(away.name), value: one(forecast.expected_goals.away) }] : []),
     ] : []),
+  ];
+}
+
+export type Score = { home: number; away: number };
+export type LockedForecast = Shares & { scoreline: (Score & { p: number })[]; expected_goals?: Score };
+export const scoreText = (s: Score) => `${s.home}–${s.away}`;
+export const resultOf = (s: Score): Outcome => (s.home > s.away ? "home" : s.home < s.away ? "away" : "draw");
+
+/**
+ * Dữ kiện cho bài sau trận: kết quả, dự đoán đã khoá được chấm ra sao, và hai đội đổi thế nào.
+ * Số "sau trận" chỉ tính các trận tới đúng giờ đá của trận này, nên tuần sau mở lại vẫn ra số cũ và đối chiếu được.
+ */
+export function recapFacts(locale: Locale, score: Score, home: { before: SideFacts; after: SideFacts }, away: { before: SideFacts; after: SideFacts }, forecast: LockedForecast | null): Fact[] {
+  const w = WORDS[locale];
+  const pct = (p: number) => `${Math.round(p * 100)}%`;
+  const side = (s: { before: SideFacts; after: SideFacts }): Fact[] => [
+    ...(s.before.rank !== null ? [{ label: w.was(w.rank(s.before.name)), value: String(s.before.rank) }] : []),
+    ...sideFacts(locale, s.after).map((f) => ({ label: w.now(f.label), value: f.value })),
+  ];
+  const outcome = resultOf(score), exact = forecast?.scoreline.find((x) => x.home === score.home && x.away === score.away);
+  const top = forecast?.scoreline.reduce<(Score & { p: number }) | null>((best, x) => (best === null || x.p > best.p ? x : best), null);
+  return [
+    { label: w.score(home.after.name, away.after.name), value: scoreText(score) },
+    ...(forecast ? [
+      { label: w.got, value: pct(shareOf(forecast, outcome)) },
+      ...matchFacts(locale, { ...home.before, played: 0 }, { ...away.before, played: 0 }, forecast), // `played: 0`: chỉ lấy phần dự đoán
+      ...(top ? [{ label: w.top, value: `${scoreText(top)} (${pct(top.p)})` }] : []),
+      ...(exact && exact !== top ? [{ label: w.exact(scoreText(score)), value: pct(exact.p) }] : []),
+      { label: w.brier, value: brier(forecast, outcome).toLocaleString(locale === "vi" ? "vi-VN" : "en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) },
+    ] : []),
+    ...side(home), ...side(away),
   ];
 }
 

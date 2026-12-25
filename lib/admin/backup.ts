@@ -1,4 +1,4 @@
-import type { Draft } from "./article.ts";
+import { emptyDraft, type Draft } from "./article.ts";
 
 /** Bản đang gõ, giữ trên máy của người viết cho tới khi lưu được. Chỉ trang quản trị dùng; đăng xuất thì xoá hết. */
 const PREFIX = "sfr-admin:nhap:";
@@ -10,6 +10,7 @@ export function readBackup(key: string, current: Draft): Backup | null {
   try {
     const b = JSON.parse(localStorage.getItem(key) ?? "null") as Backup | null;
     if (!b || typeof b.at !== "string" || !Array.isArray(b.draft?.sections)) return null;
+    b.draft = { ...emptyDraft(), ...b.draft }; // bản sao lưu từ trước khi biểu mẫu có thêm ô mới
     return JSON.stringify({ ...b.draft, id: null, translation_group: null }) === JSON.stringify({ ...current, id: null, translation_group: null }) ? null : b;
   } catch {
     return null;

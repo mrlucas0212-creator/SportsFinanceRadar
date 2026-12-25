@@ -4,6 +4,9 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode 
 import { backupKey, dropBackup, readBackup, writeBackup } from "@/lib/admin/backup";
 import { intentClash, type DeskItem } from "@/lib/admin/desk";
 import { vnMoment } from "@/lib/admin/time";
+import { fieldOfPlace, goTo } from "@/lib/admin/go-to";
+import { ScoreCard } from "@/components/admin/ScoreCard";
+import { pointsOf, scoreFor } from "@/lib/admin/score";
 import { checkDraft, groupFindings, STATUSES, KINDS, LAYERS, matchLabel, slugify, type Draft, type Kind, type MatchOption, type Report } from "@/lib/admin/article";
 import type { Layer } from "@/lib/article-check";
 import { factStates, mergeFacts, type Fact } from "@/lib/fact-suggest";
@@ -11,6 +14,10 @@ import { citation, financeTopics, KB_CONFIDENCE, KB_KIND, kbCaution, type KbActi
 
 const field = "w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-base";
 const label = "block text-sm font-semibold";
+/** Ô chữ tự cao theo nội dung; trình duyệt chưa hỗ trợ thì vẫn kéo được như thường. */
+const area = `${field} [field-sizing:content]`;
+const box = "rounded-xl border border-neutral-200 px-3";
+const fold = "flex min-h-11 cursor-pointer flex-wrap items-center gap-x-2 py-2 font-semibold";
 const small = "rounded-lg border border-neutral-300 px-3 py-2 text-sm font-semibold hover:bg-neutral-50";
 
 export type Option = { id: number; name: string };
@@ -67,7 +74,8 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
   const [related, setRelated] = useState<KbHit[]>([]);
   // Mở bài gắn với một trận hoặc một đội là có ngay các mục kho liên quan, kể cả khi bài đang khoá chờ duyệt: người duyệt cũng cần chúng.
   // Đây là phần thêm: lỗi mạng hay kho chưa có hàm thì bỏ qua, không báo lỗi.
-  const target = d.match_id !== null ? `match=${d.match_id}` : d.team_id !== null ? `team=${d.team_id}` : null;
+  // Bài sau trận hỏi số sau trận; các loại khác hỏi số trước giờ bóng lăn.
+  const target = d.match_id !== null ? `match=${d.match_id}${d.kind === "recap" ? "&after=1" : ""}` : d.team_id !== null ? `team=${d.team_id}` : null;
   useEffect(() => {
     let current = true;
     if (!suggestKb || target === null) return;
@@ -128,7 +136,6 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
   const [suggesting, setSuggesting] = useState(false);
   // Lấy các con số đang hiện trên trang của trận (hoặc đội) đã gắn rồi gộp vào bảng dữ kiện.
   async function suggest() {
-    const target = d.match_id !== null ? `match=${d.match_id}` : `team=${d.team_id}`;
     setSuggesting(true);
     setHint("");
     try {
@@ -141,24 +148,35 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
     setSuggesting(false);
   }
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setD((old) => ({ ...old, [key]: value }));
-  // Tường thuật nói về số sau trận, còn trang trả số trước trận: hai thứ khác nhau là đúng, nên không đối chiếu.
-  const states = site !== null && site.target === `${target}|${d.lang}` && d.kind !== "recap" ? factStates(d.facts, site.facts) : null;
+  const states = site !== null && site.target === `${target}|${d.lang}` ? factStates(d.facts, site.facts) : null;
   const manual = states?.filter((s, i) => s.state === "manual" && d.facts[i]!.value.trim()).length ?? 0;
   const fullReport = (draft: Draft): Report => {
     const base = checkDraft(draft, names, published), clash = intentClash(draft, others);
     const drift = states?.flatMap((s, i) => (s.state === "drift" ? [{ where: `Dữ kiện ${i + 1}`, message: `Bài ghi ${draft.facts[i]?.value}, trang đang là ${s.now}. Cập nhật số hoặc đổi nhãn cho đúng thời điểm.` }] : [])) ?? [];
     return { ...base, warnings: [...drift, ...(clash ? [{ where: "Trùng ý", message: `${clash.why === "match" ? "Đã có bài cùng loại về trận này" : "Tiêu đề nhắm cùng một ý với bài"}: "${clash.other.title}" (${STATUSES[clash.other.status].toLowerCase()}). Nên gộp hoặc đổi góc.` }] : []), ...base.warnings] };
   };
+  const scoreIt = (draft: Draft, checked: Report) => {
+    const m = matches.find((x) => x.id === draft.match_id);
+    return scoreFor(draft, checked, { pair: m ? [m.home, m.away] : null, author: authors.find((a) => a.id === draft.author_id)?.name ?? null, clash: intentClash(draft, others)?.other.title ?? null });
+  };
   // Kiểm sau khi gõ xong một nhịp: so trùng với cả kho bài không được làm chậm ô nhập.
   const settled = useDeferredValue(d);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `fullReport` chỉ đọc các giá trị đã liệt kê.
   const report = useMemo(() => fullReport(settled), [settled, names, published, others, site]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `scoreIt` chỉ đọc các giá trị đã liệt kê.
+  const score = useMemo(() => scoreIt(settled, report), [settled, report, matches, authors, others]);
   const count = (text: string) => <span className="ml-2 font-normal text-neutral-600">{text.trim().length} ký tự</span>;
   const rows = <T,>(key: "sections" | "facts" | "faq", list: T[], i: number, patch: Partial<T>) => set(key, list.map((row, j) => (j === i ? { ...row, ...patch } : row)) as never);
   const drop = <T,>(key: "sections" | "facts" | "faq", list: T[], i: number) => set(key, list.filter((_, j) => j !== i) as never);
 
+  const picked = matches.find((m) => m.id === d.match_id);
+  const about = [d.lang === "vi" ? "Tiếng Việt" : "Tiếng Anh", KINDS[d.kind], picked ? `${picked.home} – ${picked.away}` : teams.find((t) => t.id === d.team_id)?.name ?? leagues.find((l) => l.id === d.competition_id)?.name, authors.find((a) => a.id === d.author_id)?.name ?? "chưa chọn tác giả"].filter(Boolean).join(" · ");
+  // Bài mới mở sẵn mọi mục; bài đã lưu thì gập phần thiết lập và bảng dữ kiện, trừ khi có số lệch với trang.
+  const [fresh] = useState(initial.id === null);
+  const drifted = states?.filter((s) => s.state === "drift").length ?? 0;
+
   return (
-    <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); void onSave(d, { ...fullReport(d), checked_at: new Date().toISOString() }).then((ok) => { if (ok) { dropBackup(store); setBackup(null); } }); }}>
+    <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); const checked = fullReport(d); void onSave(d, { ...checked, score: pointsOf(scoreIt(d, checked)), checked_at: new Date().toISOString() }).then((ok) => { if (ok) { dropBackup(store); setBackup(null); } }); }}>
       {backup && (
         <div role="status" className="flex flex-wrap items-center gap-2 rounded-lg border border-neutral-900 p-3 text-sm">
           <p className="min-w-0 flex-1 font-semibold">Máy này còn một bản chưa lưu, gõ lúc {vnMoment(backup.at)}.</p>
@@ -182,7 +200,12 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
             : <div onClickCapture={(e) => { if ((e.target as HTMLElement).closest("a")) { e.preventDefault(); e.stopPropagation(); } }}>{shown.node}</div>}
         </div>
       </dialog>
-      <fieldset disabled={locked || busy} className="space-y-5">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="min-w-0 space-y-5">
+      <fieldset disabled={locked || busy} className="min-w-0 space-y-5">
+        <details open={fresh} className={box}>
+          <summary className={fold}>Thiết lập bài<span className="min-w-0 text-sm font-normal text-neutral-600 [overflow-wrap:anywhere]">{about}</span></summary>
+          <div className="space-y-4 pb-3">
         <div className="grid gap-4 sm:grid-cols-3">
           <label className={label}>Ngôn ngữ
             <select className={field} value={d.lang} disabled={d.id !== null} onChange={(e) => set("lang", e.target.value as Draft["lang"])}>
@@ -196,7 +219,7 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
             </select>
           </label>
           <label className={label}>Tác giả
-            <select className={field} value={d.author_id ?? ""} onChange={(e) => set("author_id", e.target.value ? Number(e.target.value) : null)}>
+            <select data-o="author" className={field} value={d.author_id ?? ""} onChange={(e) => set("author_id", e.target.value ? Number(e.target.value) : null)}>
               <option value="">Chọn tác giả</option>
               {authors.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
             </select>
@@ -207,7 +230,7 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
           <p className="text-sm text-neutral-600">Không bắt buộc. Bài gắn với đội hay trận nào thì hiện thêm ở trang của đội, trận đó.</p>
           <div className="mt-2 grid gap-4 sm:grid-cols-3">
             <label className={label}>Giải
-              <select className={field} value={d.competition_id ?? ""} onChange={(e) => set("competition_id", num(e.target.value))}>
+              <select data-o="competition" className={field} value={d.competition_id ?? ""} onChange={(e) => set("competition_id", num(e.target.value))}>
                 <option value="">Không gắn</option>
                 {leagues.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
               </select>
@@ -226,47 +249,118 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
             </label>
           </div>
         </section>
-        <label className={label}>Tiêu đề
-          <input className={field} value={d.title} onChange={(e) => setD((old) => ({ ...old, title: e.target.value, slug: old.id === null && old.slug === slugify(old.title) ? slugify(e.target.value) : old.slug }))} />
-        </label>
-        <label className={label}>Đường dẫn
-          <input className={field} value={d.slug} onChange={(e) => set("slug", e.target.value)} />
+          </div>
+        </details>
+        <label className={label}>Tiêu đề{count(d.title)}
+          <input data-o="title" aria-label="Tiêu đề" className={`${field} text-lg font-semibold`} value={d.title} onChange={(e) => setD((old) => ({ ...old, title: e.target.value, slug: old.id === null && old.slug === slugify(old.title) ? slugify(e.target.value) : old.slug }))} />
         </label>
         <label className={label}>Tóm tắt (hiện ở danh sách bài){count(d.summary)}
-          <textarea className={field} rows={2} value={d.summary} onChange={(e) => set("summary", e.target.value)} />
+          <textarea data-o="summary" className={area} rows={2} value={d.summary} onChange={(e) => set("summary", e.target.value)} />
         </label>
         <label className={label}>Hộp trả lời (câu trả lời ngắn cho câu hỏi chính của bài){count(d.answer_box)}
-          <textarea className={field} rows={3} value={d.answer_box} onChange={(e) => set("answer_box", e.target.value)} />
+          <textarea data-o="answer_box" className={area} rows={3} value={d.answer_box} onChange={(e) => set("answer_box", e.target.value)} />
         </label>
 
-        <section>
-          <h3 className="font-semibold">Bảng dữ kiện</h3>
+        <details data-o="facts" open={fresh || drifted > 0} className={`${box} scroll-mt-4`}>
+          <summary className={fold}>Bảng dữ kiện<span className={`text-sm ${drifted > 0 ? "text-red-700" : "font-normal text-neutral-600"}`}>{d.facts.length} dòng{states && d.facts.length > 0 ? drifted > 0 ? ` · ${drifted} số lệch với trang` : manual > 0 ? ` · ${manual} dòng tự nhập` : " · khớp số trên trang" : ""}</span></summary>
+          <div className="pb-3">
           <p className="text-sm text-neutral-600">Mọi con số trong bài phải có ở đây. Người duyệt đối chiếu bảng này với số trên trang.</p>
           {states && d.facts.length > 0 && <p className="mt-2 text-sm font-semibold">{manual === 0 ? "Mọi dữ kiện đều có trên trang của trận hoặc đội." : `${manual} dữ kiện tự nhập: trang không có nhãn này, người duyệt phải tự đối chiếu.`}</p>}
+          {/* Bài gắn trận có hơn 20 dòng: cuộn trong khung để thân bài không bị đẩy xuống xa. */}
+          <div className={d.facts.length > 8 ? "mt-2 max-h-96 overflow-y-auto overscroll-contain pr-2 pb-1" : ""}>
           {d.facts.map((f, i) => (
-            <div key={i} className="mt-2 grid grid-cols-[1fr_8rem_auto] gap-2">
+            <div key={i} className="mt-2 grid grid-cols-[1fr_7rem_auto] items-center gap-2 sm:grid-cols-[1fr_11rem_7.5rem_auto]">
               <input className={field} aria-label={`Nhãn dữ kiện ${i + 1}`} placeholder="Ví dụ: Điểm của Arsenal" value={f.label} onChange={(e) => rows("facts", d.facts, i, { label: e.target.value })} />
               <input className={field} aria-label={`Giá trị dữ kiện ${i + 1}`} placeholder="42" value={f.value} onChange={(e) => rows("facts", d.facts, i, { value: e.target.value })} />
-              <button type="button" className={small} onClick={() => drop("facts", d.facts, i)}>Bỏ</button>
               {states && f.value.trim() && (() => {
                 const s = states[i]!;
-                return <p className={`col-span-3 -mt-1 text-xs ${s.state === "drift" ? "font-semibold text-red-700" : s.state === "match" ? "text-green-700" : "text-neutral-600"}`}>{s.state === "match" ? "✓ Khớp số trên trang" : s.state === "drift" ? `Lệch: trang đang là ${s.now}` : "Tự nhập, cần đối chiếu"}</p>;
+                return <p className={`text-xs max-sm:order-last max-sm:col-span-3 max-sm:-mt-1 ${s.state === "drift" ? "font-semibold text-red-700" : s.state === "match" ? "text-green-700" : "text-neutral-600"}`}>{s.state === "match" ? "✓ Khớp số trên trang" : s.state === "drift" ? `Lệch: trang đang là ${s.now}` : "Tự nhập, cần đối chiếu"}</p>;
               })()}
+              <button type="button" aria-label={`Bỏ dữ kiện ${i + 1}`} className={`${small} sm:col-start-4`} onClick={() => drop("facts", d.facts, i)}>Bỏ</button>
             </div>
           ))}
+          </div>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <button type="button" className={small} onClick={() => set("facts", [...d.facts, { label: "", value: "" }])}>Thêm dữ kiện</button>
             <button type="button" className={small} disabled={suggesting || (d.match_id === null && d.team_id === null)} title={d.match_id === null && d.team_id === null ? "Gắn bài với một đội hoặc một trận trước" : undefined} onClick={() => void suggest()}>{suggesting ? "Đang lấy số…" : "Gợi ý dữ kiện từ số liệu"}</button>
           </div>
           {hint && <p role="status" className="mt-2 text-sm text-neutral-600">{hint}</p>}
-        </section>
+          </div>
+        </details>
 
       </fieldset>
 
+      <fieldset disabled={locked || busy} className="min-w-0 space-y-5">
+        <section data-o="sections" className="scroll-mt-4">
+          <h3 className="font-semibold">Thân bài</h3>
+          <p className="text-sm text-neutral-600">Mỗi phần thuộc một lớp. Các đoạn cách nhau một dòng trống.</p>
+          {d.sections.map((s, i) => (
+            <div key={i} className="mt-3 space-y-2 rounded-xl border border-neutral-200 p-3">
+              <div className="grid grid-cols-[1fr_auto] gap-2 sm:grid-cols-[8.5rem_1fr_auto]">
+                <select className={field} aria-label={`Lớp của phần ${i + 1}`} value={s.layer} onChange={(e) => rows("sections", d.sections, i, { layer: e.target.value as Layer })}>
+                  {Object.entries(LAYERS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                </select>
+                <input className={`${field} font-semibold max-sm:order-last max-sm:col-span-2`} aria-label={`Tiêu đề phần ${i + 1}`} placeholder="Tiêu đề phần" value={s.heading} onChange={(e) => rows("sections", d.sections, i, { heading: e.target.value })} />
+                <button type="button" className={small} onClick={() => drop("sections", d.sections, i)}>Bỏ</button>
+              </div>
+              <textarea className={`${area} min-h-32 leading-relaxed`} aria-label={`Nội dung phần ${i + 1}`} rows={8} value={s.text} onChange={(e) => rows("sections", d.sections, i, { text: e.target.value })} />
+            </div>
+          ))}
+          <button type="button" className={`${small} mt-2`} onClick={() => set("sections", [...d.sections, { layer: "data", heading: "", text: "" }])}>Thêm phần</button>
+        </section>
+
+        <section data-o="faq" className="scroll-mt-4">
+          <h3 className="font-semibold">Hỏi đáp</h3>
+          {d.faq.map((f, i) => (
+            <div key={i} className="mt-2 grid grid-cols-[1fr_auto] items-start gap-2 max-sm:border-b max-sm:border-neutral-200 max-sm:pb-2 sm:grid-cols-[2fr_3fr_auto]">
+              <textarea rows={1} className={area} aria-label={`Câu hỏi ${i + 1}`} placeholder="Câu hỏi" value={f.q} onChange={(e) => rows("faq", d.faq, i, { q: e.target.value })} />
+              <textarea rows={1} className={`${area} max-sm:order-last max-sm:col-span-2`} aria-label={`Trả lời ${i + 1}`} placeholder="Trả lời" value={f.a} onChange={(e) => rows("faq", d.faq, i, { a: e.target.value })} />
+              <button type="button" className={small} onClick={() => drop("faq", d.faq, i)}>Bỏ</button>
+            </div>
+          ))}
+          <button type="button" className={`${small} mt-2`} onClick={() => set("faq", [...d.faq, { q: "", a: "" }])}>Thêm hỏi đáp</button>
+        </section>
+
+        <label className={label}>Nguồn dẫn (mỗi dòng: Tên nguồn | https://…)
+          <textarea data-o="sources" className={`${area} [overflow-wrap:anywhere]`} rows={3} value={d.sources} onChange={(e) => set("sources", e.target.value)} />
+        </label>
+        <section className="space-y-4">
+          <h3 className="font-semibold">Trên công cụ tìm kiếm</h3>
+        <label className={label}>Câu tìm kiếm chính (không hiện cho người đọc)
+          <input data-o="focus" className={field} value={d.focus} placeholder={d.match_id !== null ? "Để trống: lấy tên hai đội của trận" : "Ví dụ: Radar Index là gì"} onChange={(e) => set("focus", e.target.value)} />
+        </label>
+        <label className={label}>Tiêu đề SEO{count(d.seo_title)}
+          <input data-o="seo_title" className={field} value={d.seo_title} onChange={(e) => set("seo_title", e.target.value)} />
+        </label>
+        <label className={label}>Mô tả SEO{count(d.seo_description)}
+          <textarea data-o="seo_description" className={area} rows={2} value={d.seo_description} onChange={(e) => set("seo_description", e.target.value)} />
+        </label>
+        <label className={label}>Đường dẫn
+          <input data-o="slug" className={field} value={d.slug} onChange={(e) => set("slug", e.target.value)} />
+        </label>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={d.noindex} onChange={(e) => set("noindex", e.target.checked)} />
+          Không cho công cụ tìm kiếm lập chỉ mục bài này
+        </label>
+        </section>
+      </fieldset>
+
+      </div>
+      <aside aria-label="Điểm, bộ kiểm và kho tri thức" className="min-w-0 space-y-4 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-6.5rem)] lg:overflow-y-auto lg:overscroll-contain">
+      <ScoreCard score={score} />
+
+      <section aria-live="polite" id="bo-kiem" className="scroll-mt-4 rounded-xl border border-neutral-200 p-3">
+        <h3 className="font-semibold">Bộ kiểm trước khi đăng</h3>
+        {report.errors.length === 0 ? <p className="mt-1 text-sm text-green-700">Không còn lỗi chặn. Bài gửi duyệt được.</p> : (
+          <ul className="mt-1 space-y-1 text-sm text-red-700">{report.errors.map((e, i) => <Note key={i} where={e.where} message={e.message} />)}</ul>
+        )}
+        {report.warnings.length > 0 && <ul className="mt-2 space-y-1 text-sm text-neutral-600">{groupFindings(report.warnings).map((w) => <Note key={w.message} where={w.where} label={`Nhắc – ${w.where}`} message={w.message} />)}</ul>}
+      </section>
       {/* Nằm ngoài phần bị khoá: người duyệt mở bài đang chờ duyệt vẫn tra và duyệt mục kho được. */}
       {searchKb && (
-        <section>
-          <h3 className="font-semibold">Tra kho tri thức</h3>
+        <details className={box}>
+          <summary className={fold}>Tra kho tri thức{related.length > 0 && <span className="text-sm font-normal text-neutral-600">{related.length} mục liên quan</span>}</summary>
+          <div className="pb-3">
           <p className="text-sm text-neutral-600">Nhận định, phương pháp và điều lệ đã có nguồn dẫn. Gõ không dấu cũng được. Dùng ý thì viết lại bằng lời của mình và ghi nguồn ở mục Nguồn.</p>
           <div className="mt-2 flex gap-2">
             <input className={field} type="search" aria-label="Từ khoá tra kho tri thức" placeholder="Ví dụ: sân nhà, lên hạng, hoà" value={kbQuery}
@@ -289,69 +383,27 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
               <ul className="mt-2 space-y-2">{related.filter((h) => !kb.hits.some((x) => x.id === h.id)).map(entry)}</ul>
             </>
           )}
-        </section>
+          </div>
+        </details>
       )}
+      </aside>
+      </div>
 
-      <fieldset disabled={locked || busy} className="space-y-5">
-        <section>
-          <h3 className="font-semibold">Thân bài</h3>
-          <p className="text-sm text-neutral-600">Mỗi phần thuộc một lớp. Các đoạn cách nhau một dòng trống.</p>
-          {d.sections.map((s, i) => (
-            <div key={i} className="mt-3 space-y-2 rounded-xl border border-neutral-200 p-3">
-              <div className="grid grid-cols-[9rem_1fr_auto] gap-2">
-                <select className={field} aria-label={`Lớp của phần ${i + 1}`} value={s.layer} onChange={(e) => rows("sections", d.sections, i, { layer: e.target.value as Layer })}>
-                  {Object.entries(LAYERS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-                </select>
-                <input className={field} aria-label={`Tiêu đề phần ${i + 1}`} placeholder="Tiêu đề phần" value={s.heading} onChange={(e) => rows("sections", d.sections, i, { heading: e.target.value })} />
-                <button type="button" className={small} onClick={() => drop("sections", d.sections, i)}>Bỏ</button>
-              </div>
-              <textarea className={field} aria-label={`Nội dung phần ${i + 1}`} rows={8} value={s.text} onChange={(e) => rows("sections", d.sections, i, { text: e.target.value })} />
-            </div>
-          ))}
-          <button type="button" className={`${small} mt-2`} onClick={() => set("sections", [...d.sections, { layer: "data", heading: "", text: "" }])}>Thêm phần</button>
-        </section>
-
-        <section>
-          <h3 className="font-semibold">Hỏi đáp</h3>
-          {d.faq.map((f, i) => (
-            <div key={i} className="mt-2 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
-              <input className={field} aria-label={`Câu hỏi ${i + 1}`} placeholder="Câu hỏi" value={f.q} onChange={(e) => rows("faq", d.faq, i, { q: e.target.value })} />
-              <input className={field} aria-label={`Trả lời ${i + 1}`} placeholder="Trả lời" value={f.a} onChange={(e) => rows("faq", d.faq, i, { a: e.target.value })} />
-              <button type="button" className={small} onClick={() => drop("faq", d.faq, i)}>Bỏ</button>
-            </div>
-          ))}
-          <button type="button" className={`${small} mt-2`} onClick={() => set("faq", [...d.faq, { q: "", a: "" }])}>Thêm hỏi đáp</button>
-        </section>
-
-        <label className={label}>Nguồn dẫn (mỗi dòng: Tên nguồn | https://…)
-          <textarea className={field} rows={3} value={d.sources} onChange={(e) => set("sources", e.target.value)} />
-        </label>
-        <label className={label}>Tiêu đề SEO{count(d.seo_title)}
-          <input className={field} value={d.seo_title} onChange={(e) => set("seo_title", e.target.value)} />
-        </label>
-        <label className={label}>Mô tả SEO{count(d.seo_description)}
-          <textarea className={field} rows={2} value={d.seo_description} onChange={(e) => set("seo_description", e.target.value)} />
-        </label>
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={d.noindex} onChange={(e) => set("noindex", e.target.checked)} />
-          Không cho công cụ tìm kiếm lập chỉ mục bài này
-        </label>
-      </fieldset>
-
-      <section aria-live="polite" className="rounded-xl border border-neutral-200 p-3">
-        <h3 className="font-semibold">Bộ kiểm trước khi đăng</h3>
-        {report.errors.length === 0 ? <p className="mt-1 text-sm text-green-700">Không còn lỗi chặn. Bài gửi duyệt được.</p> : (
-          <ul className="mt-1 space-y-1 text-sm text-red-700">{report.errors.map((e, i) => <li key={i}><strong>{e.where}:</strong> {e.message}</li>)}</ul>
-        )}
-        {report.warnings.length > 0 && <ul className="mt-2 space-y-1 text-sm text-neutral-600">{groupFindings(report.warnings).map((w) => <li key={w.message}><strong>Nhắc – {w.where}:</strong> {w.message}</li>)}</ul>}
-      </section>
-
-      <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center gap-2 border-t border-neutral-200 bg-white px-1 py-3 max-md:bottom-16">
+      <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center gap-2 border-t border-neutral-200 bg-white px-1 py-3">
         {!locked && <button type="submit" disabled={busy} className="min-h-11 rounded-lg bg-neutral-900 px-3 font-semibold max-sm:text-sm sm:px-4 text-white disabled:opacity-50">{busy ? "Đang lưu…" : saveLabel}</button>}
         <button type="button" className="min-h-11 rounded-lg border border-neutral-300 px-3 font-semibold max-sm:text-sm sm:px-4 hover:bg-neutral-50" onClick={() => void openPreview()}>Xem trước</button>
         <button type="button" className="min-h-11 rounded-lg border border-neutral-300 px-3 font-semibold max-sm:text-sm sm:px-4" onClick={() => { if (!dirty || window.confirm("Còn phần chưa lưu. Rời đi? Bản đang gõ vẫn được giữ trên máy này.")) onClose(); }}>Về danh sách</button>
+        <a href="#diem-bai" className="flex min-h-11 items-center text-sm tabular-nums underline-offset-4 hover:underline max-sm:order-last max-sm:min-h-8">Điểm&nbsp;<strong>{score.total}</strong>&nbsp;· SEO {score.seo} · AEO/GEO {score.aeo}</a>
+        {report.errors.length > 0 && <a href="#bo-kiem" className="flex min-h-11 items-center text-sm font-semibold text-red-700 underline-offset-4 hover:underline max-sm:order-last max-sm:min-h-8">{report.errors.length} lỗi chặn</a>}
         {dirty && <span role="status" className="text-sm font-semibold">Có phần chưa lưu</span>}
       </div>
     </form>
   );
+}
+
+/** Một lời nhắc của bộ kiểm; biết ô nào thì bấm vào là tới đó. */
+function Note({ where, label, message }: { where: string; label?: string; message: string }) {
+  const field = fieldOfPlace(where);
+  const text = <><strong>{label ?? where}:</strong> {message}</>;
+  return <li className="[overflow-wrap:anywhere]">{field ? <button type="button" className="w-full py-1 text-left underline-offset-4 hover:underline" onClick={() => goTo(field)}>{text}</button> : text}</li>;
 }

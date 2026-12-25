@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checkDraft, emptyDraft, toPayload, visibility, type Draft } from "./article.ts";
 import { diffDraft, editKinds, trimCommon } from "./compare.ts";
-import { deskTasks, intentClash, sameIntent, seedPreview, storyIdeas, type DeskItem, type DeskMatch } from "./desk.ts";
+import { deskTasks, intentClash, sameIntent, recapIdeas, seedPreview, seedRecap, storyIdeas, type DeskItem, type DeskMatch, type DoneMatch } from "./desk.ts";
 import { fromVnInput, toVnInput, vnMoment } from "./time.ts";
-import { factStates } from "../fact-suggest.ts";
+import { factStates, type LockedForecast } from "../fact-suggest.ts";
 
 const now = Date.parse("2026-12-26T03:00:00Z");
 const item = (id: number, over: Partial<DeskItem> = {}): DeskItem => ({ id, translation_group: `g${id}`, lang: "vi", kind: "analysis", title: `Bài số ${id} nói về một chuyện riêng`, status: "draft", updated_at: "2026-12-25T00:00:00Z", published_at: null, created_by: "me", match_id: null, ...over });
@@ -108,4 +108,37 @@ test("mã lần lưu chỉ gửi khi sửa bài có sẵn; bài chưa có lần 
 test("bài hẹn giờ không bị báo là đang hiện trên web", () => {
   assert.equal(visibility("published", "20:00, 26/12").live, false);
   assert.equal(visibility("published").live, true);
+});
+
+const won = (id: number, over: Partial<DoneMatch> = {}): DoneMatch => ({ ...match(id), kickoff_at: "2026-12-25T15:00:00Z", status: "finished", score: { home: 2, away: 1 }, ninety: null, ...over });
+const said = (p_home: number): LockedForecast => ({ p_home, p_draw: 0.25, p_away: 0.75 - p_home, scoreline: [{ home: 1, away: 1, p: 0.12 }, { home: 2, away: 1, p: 0.09 }] });
+const told = (id: number, match_id: number, over: Partial<DeskItem> = {}) => ({ ...item(id, { ...live, kind: "preview", match_id, ...over }), slug: `nhan-dinh-${match_id}` });
+
+test("trận vừa xong: đã đăng nhận định đứng đầu, rồi kết quả bất ngờ; bỏ trận đã có bài, quá ba ngày, chưa khoá dự đoán, hay không có gì đáng nói", () => {
+  const list = recapIdeas({
+    now, matches: [won(20), won(21), won(22), won(23), won(24, { kickoff_at: "2026-12-22T15:00:00Z" }), won(25), won(26)],
+    items: [told(1, 20), told(2, 23), told(3, 23, { kind: "recap", status: "draft" }), told(4, 24), told(5, 25), told(6, 26, { status: "draft", published_at: null })],
+    forecasts: new Map([[20, said(0.5)], [21, said(0.15)], [22, said(0.45)], [23, said(0.5)], [24, said(0.5)], [26, said(0.4)]]),
+  });
+  assert.deepEqual(list.map((x) => [x.match.id, x.promised]), [[20, true], [21, false]]);
+  assert.equal(list[0]!.reason, "2–1. Kết quả trùng với khả năng Radar AI đánh giá cao nhất (50%).");
+});
+
+test("trận có hiệp phụ: chấm theo tỉ số 90 phút, vẫn ghi tỉ số cuối", () => {
+  const [x] = recapIdeas({ now, matches: [won(20, { ninety: { home: 1, away: 1 } })], items: [told(1, 20)], forecasts: new Map([[20, said(0.5)]]) });
+  assert.equal(x!.got, 0.25);
+  assert.ok(x!.reason.startsWith("2–1. "));
+});
+
+test("khung bài sau trận: dẫn về bài nhận định, số điền sẵn không tự mắc lỗi, bộ kiểm còn chặn tới khi người viết xong", () => {
+  const [idea] = recapIdeas({ now, matches: [won(20)], items: [told(1, 20)], forecasts: new Map([[20, said(0.5)]]) });
+  for (const facts of [[], [{ label: "Tỉ số Everton – Sunderland", value: "2–1" }, { label: "Xác suất Everton thắng (Radar AI)", value: "50%" }]]) {
+    const d = seedRecap(idea!, facts, 1, "https://x.example");
+    assert.equal(d.kind, "recap");
+    assert.equal(d.slug, "ket-qua-everton-sunderland-25-12-2026");
+    assert.ok(d.seo_title.length <= 65 && d.sources.endsWith("/vi/tin-tuc/nhan-dinh-20"));
+    const errors = checkDraft(d, ["Everton", "Sunderland"], []).errors;
+    assert.ok(errors.some((e) => e.message.includes("dở dang")));
+    assert.deepEqual(errors.filter((e) => e.message.startsWith("Con số")), []);
+  }
 });
