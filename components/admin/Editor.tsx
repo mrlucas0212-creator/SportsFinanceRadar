@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { checkDraft, KINDS, LAYERS, matchLabel, slugify, type Draft, type Kind, type MatchOption, type Report } from "@/lib/admin/article";
 import type { Layer } from "@/lib/article-check";
 import { mergeFacts, type Fact } from "@/lib/fact-suggest";
-import { citation, KB_CONFIDENCE, KB_KIND, kbCaution, type KbAction, type KbHit } from "@/lib/kb-view";
+import { citation, financeTopics, KB_CONFIDENCE, KB_KIND, kbCaution, type KbAction, type KbHit } from "@/lib/kb-view";
 
 const field = "w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-base";
 const label = "block text-sm font-semibold";
@@ -47,6 +47,16 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
       .then((hits) => { if (current) setRelated(hits); }, () => { if (current) setRelated([]); });
     return () => { current = false; };
   }, [target, d.lang, suggestKb]);
+  // Bài tài chính không gắn trận hay đội: lấy chủ đề từ tiêu đề và tóm tắt, chờ người viết ngừng gõ rồi mới hỏi kho.
+  const money = target === null && d.kind === "finance" ? financeTopics(`${d.title} ${d.summary}`).join("|") : "";
+  useEffect(() => {
+    let current = true;
+    if (!suggestKb || target !== null) return;
+    const timer = setTimeout(() => {
+      (money ? suggestKb(money.split("|"), d.lang) : Promise.resolve<KbHit[]>([])).then((hits) => { if (current) setRelated(hits); }, () => { if (current) setRelated([]); });
+    }, money ? 600 : 0);
+    return () => { current = false; clearTimeout(timer); };
+  }, [money, target, d.lang, suggestKb]);
   async function review(h: KbHit, action: KbAction) {
     if (!reviewKb) return;
     try {
@@ -201,7 +211,7 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
           {related.length > 0 && (
             <>
               <h4 className="mt-4 text-sm font-semibold">Liên quan tới bài này</h4>
-              <p className="text-sm text-neutral-600">Chọn tự động theo các dữ kiện đáng nói của trận hoặc đội bài đang gắn.</p>
+              <p className="text-sm text-neutral-600">{target === null ? "Chọn tự động theo chủ đề trong tiêu đề và tóm tắt của bài." : "Chọn tự động theo các dữ kiện đáng nói của trận hoặc đội bài đang gắn."}</p>
               <ul className="mt-2 space-y-2">{related.filter((h) => !kb.hits.some((x) => x.id === h.id)).map(entry)}</ul>
             </>
           )}

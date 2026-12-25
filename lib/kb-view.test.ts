@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { citation, kbCaution, kbPath, relatedEntries } from "./kb-view.ts";
+import { citation, financeTopics, kbCaution, kbPath, relatedEntries } from "./kb-view.ts";
 
 test("dòng dẫn nguồn: đủ phần nào ghi phần đó", () => {
   assert.equal(citation({ source_title: "The Numbers Game", source_authors: "Anderson & Sally", source_year: 2013, locator: "tr. 45" }), "The Numbers Game (Anderson & Sally, 2013), tr. 45");
@@ -21,4 +21,11 @@ test("đường dẫn trang Kiến thức và mục cùng chủ đề", () => {
   const all = [{ slug: "a", tags: ["sân nhà", "may rủi"] }, { slug: "b", tags: ["Sân nhà"] }, { slug: "c", tags: ["hoà"] }, { slug: "d", tags: ["may rủi", "sân nhà"] }];
   assert.deepEqual(relatedEntries(all[0]!, all).map((e) => e.slug), ["d", "b"]);
   assert.deepEqual(relatedEntries(all[2]!, all), []);
+});
+
+test("financeTopics: suy chủ đề từ chữ của bài tài chính, cả hai ngôn ngữ", () => {
+  assert.deepEqual(financeTopics("ECB giữ nguyên lãi suất, lạm phát tháng 11 hạ nhiệt"), ["lãi suất", "lạm phát", "ECB"]);
+  assert.deepEqual(financeTopics("The Fed and the EUR/USD exchange rate"), ["tỉ giá", "Fed"]);
+  assert.deepEqual(financeTopics("Lịch công bố tuần này"), []);
+  assert.deepEqual(financeTopics("Federer thắng trận"), []);
 });
