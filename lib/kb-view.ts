@@ -42,7 +42,7 @@ export const KB_TEXT = {
     kind: { insight: "Rút ra từ số liệu", method: "Phương pháp", rule: "Điều lệ", history: "Lịch sử", glossary: "Thuật ngữ" },
     confidence: { high: "Độ tin cao", medium: "Độ tin trung bình", low: "Độ tin thấp" },
     confidenceNote: { high: "Cỡ mẫu lớn hoặc nguồn chính thức; kết luận khó đổi.", medium: "Có bằng chứng nhưng cỡ mẫu còn vừa phải; có thể đổi khi có thêm số liệu.", low: "Mới là dấu hiệu ban đầu; cần thêm nguồn trước khi tin." },
-    source: "Nguồn", own: "Số liệu và phép đo của Sports Finance Radar", updated: "Cập nhật", valid: "Áp dụng", from: "từ", to: "tới", topics: "Chủ đề", related: "Cùng chủ đề",
+    source: "Nguồn", own: "Số liệu và phép đo của Sports Finance Radar", updated: "Cập nhật", valid: "Áp dụng", from: "từ", to: "tới", topics: "Chủ đề", related: "Cùng chủ đề", reading: "Đọc thêm để hiểu con số",
   },
   en: {
     title: "Knowledge", description: "What Sports Finance Radar has learned from data and from named sources, each entry with its source and a confidence level.",
@@ -51,7 +51,7 @@ export const KB_TEXT = {
     kind: { insight: "From the data", method: "Method", rule: "Rules", history: "History", glossary: "Glossary" },
     confidence: { high: "High confidence", medium: "Medium confidence", low: "Low confidence" },
     confidenceNote: { high: "Large sample or official source; unlikely to change.", medium: "Supported by evidence but on a moderate sample; may change with more data.", low: "An early signal only; needs another source before relying on it." },
-    source: "Source", own: "Sports Finance Radar's own data and measurements", updated: "Updated", valid: "Applies", from: "from", to: "to", topics: "Topics", related: "Same topic",
+    source: "Source", own: "Sports Finance Radar's own data and measurements", updated: "Updated", valid: "Applies", from: "from", to: "to", topics: "Topics", related: "Same topic", reading: "Background to these numbers",
   },
 } as const;
 
@@ -97,6 +97,25 @@ export const internalOnly = (licenceNote: string | null): boolean => /phi thươ
 
 /** Nhãn trạng thái của một mục kho trong CMS. */
 export const KB_STATUS = { draft: "Nháp", reviewed: "Đã duyệt", published: "Đang công khai", deprecated: "Lỗi thời" } as const;
+
+/**
+ * Các mục đáng đọc thêm cho một trang. Mỗi chủ đề (thẻ tiếng Việt) góp nhiều nhất một mục, để ba mục nói ba chuyện khác nhau:
+ * `specific` là điều riêng của trang, giữ đúng thứ tự; `general` là nền chung, được xoay theo `seed` (ví dụ số của trận).
+ * Trong một chủ đề, mục được chọn cũng xoay theo `seed`, nên các trang khác nhau dẫn tới các mục khác nhau. Mục điều lệ không tính.
+ */
+export function readingFor<T extends Pick<KbEntry, "slug" | "kind" | "tags">>(entries: readonly T[], specific: readonly string[], general: readonly string[], locale: "vi" | "en", seed: number, limit = 3): T[] {
+  const spin = (text: string) => ([...text].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, seed >>> 0) * 2654435761) >>> 0;
+  const topics = [...new Set([...specific, ...general.toSorted((a, b) => spin(a) - spin(b))])];
+  const pool = entries.filter((e) => e.kind !== "rule").toSorted((a, b) => spin(a.slug) - spin(b.slug));
+  const out: T[] = [];
+  for (const topic of topics) {
+    const tag = foldTag(topicIn(topic, locale));
+    const pick = pool.find((e) => !out.includes(e) && e.tags.some((t) => foldTag(t) === tag));
+    if (pick) out.push(pick);
+    if (out.length === limit) break;
+  }
+  return out;
+}
 
 /** Thẻ kho tri thức tiếng Việt và thẻ tiếng Anh tương ứng. Mục tiếng Anh mang thẻ tiếng Anh vì thẻ hiện ra cho người đọc. */
 export const TOPIC_EN: Record<string, string> = {

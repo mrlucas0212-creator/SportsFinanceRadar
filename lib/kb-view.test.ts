@@ -1,12 +1,28 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { citation, financeTopics, internalOnly, kbCaution, kbGaps, kbPath, relatedEntries, rulesEntry } from "./kb-view.ts";
+import { readingFor, citation, financeTopics, internalOnly, kbCaution, kbGaps, kbPath, relatedEntries, rulesEntry } from "./kb-view.ts";
 
 test("dòng dẫn nguồn: đủ phần nào ghi phần đó", () => {
   assert.equal(citation({ source_title: "The Numbers Game", source_authors: "Anderson & Sally", source_year: 2013, locator: "tr. 45" }), "The Numbers Game (Anderson & Sally, 2013), tr. 45");
   assert.equal(citation({ source_title: "Báo cáo", source_authors: null, source_year: 2026, locator: null }), "Báo cáo (2026)");
   assert.equal(citation({ source_title: "Ghi chú", source_authors: null, source_year: null, locator: "mục 2" }), "Ghi chú, mục 2");
   assert.equal(citation({ source_title: null, source_authors: "x", source_year: 1, locator: "y" }), "");
+});
+
+test("mục đọc thêm: mỗi chủ đề một mục, điều riêng của trang đứng trước, bỏ điều lệ, xoay theo trang", () => {
+  const list = [
+    { slug: "nghi", kind: "method" as const, tags: ["ngày nghỉ", "Radar AI"] }, { slug: "nha", kind: "insight" as const, tags: ["sân nhà"] },
+    { slug: "a", kind: "method" as const, tags: ["hiệu chuẩn"] }, { slug: "b", kind: "method" as const, tags: ["hiệu chuẩn"] }, { slug: "c", kind: "method" as const, tags: ["hiệu chuẩn"] },
+    { slug: "luat", kind: "rule" as const, tags: ["ngày nghỉ", "điều lệ"] }, { slug: "khac", kind: "method" as const, tags: ["lãi suất"] },
+  ];
+  const got = readingFor(list, ["ngày nghỉ"], ["hiệu chuẩn", "sân nhà"], "vi", 7).map((e) => e.slug);
+  assert.equal(got[0], "nghi");
+  assert.equal(got.length, 3);
+  assert.ok(got.includes("nha") && got.filter((x) => ["a", "b", "c"].includes(x)).length === 1);
+  const picks = new Set(Array.from({ length: 40 }, (_, seed) => readingFor(list, [], ["hiệu chuẩn"], "vi", seed)[0]!.slug));
+  assert.ok(picks.size > 1);
+  assert.deepEqual(readingFor([{ slug: "e", kind: "method" as const, tags: ["home advantage"] }], ["sân nhà"], [], "en", 1).map((e) => e.slug), ["e"]);
+  assert.deepEqual(readingFor(list, [], [], "vi", 1), []);
 });
 
 test("nhắc khi mục còn nháp hoặc độ tin thấp", () => {
