@@ -1,8 +1,8 @@
 // Bài do máy soạn: xếp hàng trận cần bài, kiểm tệp bài, nhập vào hàng chờ duyệt.
 //   npm run articles -- queue [thư-mục-bài-chờ]   trận sắp đá chưa có bài nhận định (chỉ đọc, khoá công khai)
 //   npm run articles -- check <tệp.json>…         chạy đúng cổng mà lượt nhập sẽ chạy (chỉ đọc, khoá công khai)
-//   npm run articles -- import <thư-mục-bài-chờ>  nộp các bài qua cổng vào hàng chờ duyệt (cần SUPABASE_SERVICE_ROLE_KEY)
-// Bài qua cổng vẫn chỉ ở trạng thái chờ duyệt; người có quyền mới đăng được ở trang quản trị.
+//   npm run articles -- import <thư-mục-bài-chờ>  đăng các bài qua cổng (cần SUPABASE_SERVICE_ROLE_KEY)
+// Bài qua cổng lên web ngay (0051). Chưa chạy 0051 thì bài nằm ở hàng chờ duyệt như 0050.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
@@ -20,7 +20,7 @@ const site = (process.env.SITE_URL ?? "https://lucas-sport.radarss.workers.dev")
 if (!url || !key) throw new Error("Thiếu SUPABASE_URL hoặc khoá Supabase");
 const db: SupabaseClient = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 const LANGS = ["vi", "en"] as const;
-/** Xếp hàng viết trước chừng này ngày. Con số Radar AI chỉ có sau khi dự đoán khoá (khoảng 48 giờ trước trận). */
+/** Xếp hàng viết trước chừng này ngày. Con số Radar AI chỉ có sau khi dự đoán khoá (khoảng 96 giờ trước trận). */
 const AHEAD_DAYS = 7;
 /** Thư mục chờ là dữ liệu từ ngoài: giới hạn số tệp và cỡ tệp mỗi lượt. */
 const MAX_FILES = 60, MAX_BYTES = 100_000;
@@ -59,7 +59,7 @@ async function judge(file: string, names: string[], published: Record<string, st
   const s = await siteViews(a.match_id, a.lang);
   if (s.views.length === 0) return { file, ok: false as const, problems: [s.note ?? "trang chưa có số cho trận này"] };
   const draft = toDraft(a, 1, null);
-  const verdict = gate(draft, { views: s.views, locked: s.locked, kickoff_at: match.kickoff_at, status: match.status, names, published: published[a.lang] ?? [], now: Date.now() });
+  const verdict = gate(draft, { views: s.views, locked: s.locked, kickoff_at: match.kickoff_at, status: match.status, pair: [match.home.short_name ?? match.home.name_en, match.away.short_name ?? match.away.name_en], names, published: published[a.lang] ?? [], now: Date.now() });
   return { file, ok: verdict.ok, problems: verdict.problems, warnings: verdict.report.warnings, draft, report: verdict.report, article: a };
 }
 
@@ -106,7 +106,7 @@ if (command === "queue") {
       // Cơ sở dữ liệu chưa có 0050: nói rõ một lần rồi thôi, không báo đỏ.
       if (error?.code === "PGRST202") { console.log("::warning::Chưa chạy migration 0050 nên chưa nhập được bài máy soạn."); break; }
       if (error) { bad++; console.log(`::warning::${file}: cơ sở dữ liệu từ chối: ${error.message}`); continue; }
-      console.log(data === null ? `${file}: trận đã có bài nhận định ${r.article!.lang}, bỏ qua` : `${file}: đã vào hàng chờ duyệt, bài số ${data}`);
+      console.log(data === null ? `${file}: trận đã có bài nhận định ${r.article!.lang}, bỏ qua` : `${file}: đã đăng, bài số ${data}`);
     } catch (e) {
       bad++;
       console.log(`${command === "import" ? "::warning::" : ""}${file}: ${e instanceof Error ? e.message : String(e)}`);

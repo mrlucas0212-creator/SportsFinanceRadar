@@ -13,16 +13,16 @@ const facts = (over: Partial<StoryFacts> = {}): StoryFacts => ({
 });
 const none = { schedule: [], runs: [], luck: [], pending: true };
 
-test("chỉ có khi còn dưới 72 giờ, đã chốt giờ, và trận không hoãn hay huỷ", () => {
+test("chỉ có khi còn dưới 96 giờ, đã chốt giờ, và trận không hoãn hay huỷ", () => {
   const m = { kickoff_at: "2026-12-26T12:30:00Z", kickoff_confirmed: true, status: "scheduled" }, t = Date.parse(m.kickoff_at), h = 3_600_000;
-  assert.deepEqual([73, 72, 1, -1].map((x) => previewTime(m, t - x * h)), [false, true, true, true]);
+  assert.deepEqual([97, 96, 1, -1].map((x) => previewTime(m, t - x * h)), [false, true, true, true]);
   assert.equal(previewTime({ ...m, kickoff_confirmed: false }, t - h), false);
   for (const status of ["postponed", "cancelled", "finished"]) assert.equal(previewTime({ ...m, status }, t - h), false, status);
 });
 
 test("trước giờ khoá thì nói rõ khi nào có số; khoá rồi thì tự có số và nêu điều chưa tính", () => {
   const early = matchPreview("vi", facts({ forecast: null }), none).find((b) => b.title === "Radar AI nói gì")!;
-  assert.ok(early.lines.length === 1 && early.lines[0]!.includes("48 giờ"));
+  assert.ok(early.lines.length === 1 && early.lines[0]!.includes("96 giờ"));
   assert.ok(!matchPreview("vi", facts({ forecast: null }), { ...none, pending: false }).some((b) => b.title === "Radar AI nói gì"), "giải chỉ có số liệu thì không hứa con số");
   const late = matchPreview("vi", facts(), none).find((b) => b.title === "Radar AI nói gì")!;
   assert.ok(late.lines[0]!.includes("52%") && late.lines.at(-1)!.includes("chấn thương"));

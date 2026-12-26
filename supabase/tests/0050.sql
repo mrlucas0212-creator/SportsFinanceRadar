@@ -1,4 +1,4 @@
--- 0050: bài do máy soạn vào hàng chờ duyệt. Trận, đội và bài là giả. Chạy trong một giao dịch rồi hoàn tác.
+-- 0050 và 0051: bài do máy soạn, qua cổng thì lên web ngay. Trận, đội và bài là giả. Chạy trong một giao dịch rồi hoàn tác.
 begin;
 create function pg_temp.fails(p_sql text, p_like text) returns void language plpgsql as $$
 begin
@@ -29,7 +29,7 @@ begin
   assert has_function_privilege('service_role', 'public.article_machine_submit(jsonb)', 'execute'), 'khoá máy chủ gọi được';
 
   vi := public.article_machine_submit(p || jsonb_build_object('match_id', far));
-  assert (select status = 'submitted' and published_at is null and created_by = public.machine_writer() and body ->> 'origin' = 'machine' and competition_id is not null from public.articles where id = vi), 'bài vào hàng chờ duyệt, có dấu máy soạn';
+  assert (select status = 'published' and published_at <= now() and created_by = public.machine_writer() and body ->> 'origin' = 'machine' and competition_id is not null from public.articles where id = vi), 'bài lên web ngay, có dấu máy soạn';
   assert (select count(*) = 1 from public.article_revisions where article_id = vi), 'có bản lưu đầu tiên';
   assert (select count(*) = 1 from public.audit_log where action = 'article_machine_submit' and entity_id = vi::text), 'có dòng nhật ký';
   assert public.article_machine_submit(p || jsonb_build_object('match_id', far, 'slug', 'may-thu-a-b-2')) is null, 'trận đã có bài cùng ngôn ngữ thì không tạo thêm';

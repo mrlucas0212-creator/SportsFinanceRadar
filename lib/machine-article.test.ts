@@ -13,7 +13,7 @@ const article: Incoming = {
 };
 const NOW = Date.parse("2026-12-26T00:00:00Z");
 // Mọi dòng trong bảng dữ kiện giả đều có trên trang với đúng giá trị.
-const input = (over: Partial<GateInput> = {}): GateInput => ({ views: [{ facts: article.facts }], locked: true, kickoff_at: "2026-12-28T15:00:00Z", status: "scheduled", names: [], published: [], now: NOW, ...over });
+const input = (over: Partial<GateInput> = {}): GateInput => ({ views: [{ facts: article.facts }], locked: true, kickoff_at: "2026-12-28T15:00:00Z", status: "scheduled", pair: ["Đội chủ nhà", "Đội khách"], names: [], published: [], now: NOW, ...over });
 
 test("tệp bài sai hình dạng bị từ chối kèm lý do", () => {
   assert.ok("article" in parseIncoming(article));
@@ -26,9 +26,12 @@ test("tệp bài sai hình dạng bị từ chối kèm lý do", () => {
   assert.ok(!("status" in parsed.article) && !("author_id" in parsed.article));
 });
 
-test("bài qua cổng khi mọi dữ kiện khớp trang; báo cáo có giờ kiểm", () => {
+test("dữ kiện khớp trang vẫn chưa đủ: bài lên web không qua người duyệt nên phải đạt điểm chuẩn", () => {
   const v = gate(toDraft(article, 1, null), input());
-  assert.deepEqual(v.problems, []);
+  // Bài giả này đúng số nhưng viết sơ sài: cổng chỉ còn chặn vì điểm chuẩn, và nói việc nên sửa.
+  assert.equal(v.problems.length, 1);
+  assert.match(v.problems[0]!, /^điểm chuẩn bài \d+\/100, cần từ 80\. Việc nên sửa trước: /);
+  assert.ok(v.report.score && v.report.score.total < 80);
   assert.equal(v.report.checked_at, "2026-12-26T00:00:00.000Z");
   assert.equal(toDraft(article, 1, null).origin, "machine");
 });

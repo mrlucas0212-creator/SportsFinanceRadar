@@ -51,7 +51,7 @@ const TEXT: Record<Locale, Text> = {
         title: "Xác suất một trận đấu",
         body: [
           "Từ sức mạnh hai đội và việc ai đá sân nhà, Radar AI đưa ra ba con số: chủ nhà thắng, hoà, khách thắng.",
-          "Dự đoán được khoá khi còn khoảng 48 giờ tới giờ bóng lăn. Sau khi khoá, không ai sửa được, kể cả chúng tôi: mỗi dự đoán mang một mã băm và giờ khoá do cơ sở dữ liệu tự ghi. Nếu ban tổ chức dời trận từ 24 giờ trở lên, trận được khoá lại cho ngày mới; bản cũ vẫn nằm trong sổ cái và không được chấm.",
+          "Dự đoán được khoá khi còn khoảng 96 giờ tới giờ bóng lăn. Sau khi khoá, không ai sửa được, kể cả chúng tôi: mỗi dự đoán mang một mã băm và giờ khoá do cơ sở dữ liệu tự ghi. Nếu ban tổ chức dời trận từ 24 giờ trở lên, trận được khoá lại cho ngày mới; bản cũ vẫn nằm trong sổ cái và không được chấm.",
           "Radar AI chưa biết chấn thương, đội hình ra sân hay thẻ phạt. Đây là điểm yếu lớn nhất hiện nay.",
         ],
       },
@@ -141,7 +141,7 @@ const TEXT: Record<Locale, Text> = {
         title: "Match probabilities",
         body: [
           "From the two teams' strength and who is at home, Radar AI gives three numbers: home win, draw, away win.",
-          "A forecast is locked about 48 hours before kick-off. Once locked, nobody can edit it, including us: each one carries a hash and a lock time written by the database itself. If a match is moved by 24 hours or more, it is locked again for the new date; the old forecast stays in the ledger and is not scored.",
+          "A forecast is locked about 96 hours before kick-off. Once locked, nobody can edit it, including us: each one carries a hash and a lock time written by the database itself. If a match is moved by 24 hours or more, it is locked again for the new date; the old forecast stays in the ledger and is not scored.",
           "Radar AI does not yet know about injuries, line-ups or suspensions. That is its biggest weakness today.",
         ],
       },
