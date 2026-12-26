@@ -85,7 +85,7 @@ test("Serie A: bằng điểm ở ranh giới suất thì chờ trận quyết �
 
 test("Serie A: trận quyết định không cộng vào bảng xếp hạng", async () => {
   const rows = season().map((m) => (m.home_team_id === 2 && m.away_team_id === 1 ? { ...m, home_score: 1, away_score: 0 } : m));
-  const decider = { ...rows[0]!, id: 99, round: null, home_team_id: 1, away_team_id: 2, home_score: 0, away_score: 1 } as DbMatch;
+  const decider = { ...rows[0]!, id: 99, round: "decider", home_team_id: 1, away_team_id: 2, home_score: 0, away_score: 1 } as DbMatch;
   const s = setup([...rows, decider]);
   s.store.rules = async () => ({ ...RULES, playoff: { tie_decider: true } });
   assert.deepEqual(await run(s), { warnings: [] });

@@ -62,3 +62,11 @@ test("tuổi đội hình: trung bình, trẻ nhất, lớn tuổi nhất; quá 
   assert.deepEqual([a.count, a.mean, a.youngest.name, a.oldest.name], [4, 23.5, "B", "A"]);
   assert.equal(squadAges([{ name: "A", age: 30 }]), null);
 });
+
+test("bảng xếp hạng: trừ điểm đội bị phạt và bỏ qua trận play-off", () => {
+  const ms = [game(1, 2, 1, [3, 0]), game(2, 3, 2, [1, 0]), game(3, 1, 3, [0, 0])];
+  const fined = teams.map((t) => (t.id === 1 ? { ...t, deducted: 2 } : t));
+  assert.deepEqual(standings(teams, ms).map((r) => [r.team_id, r.points]), [[1, 4], [2, 3], [3, 1]]);
+  assert.deepEqual(standings(fined, ms).map((r) => [r.team_id, r.points]), [[2, 3], [1, 2], [3, 1]]);
+  assert.deepEqual(standings(teams, [...ms, { ...game(3, 1, 9, [5, 0]), round: "playoffs" }]).map((r) => [r.team_id, r.played, r.points]), [[1, 2, 4], [2, 2, 3], [3, 2, 1]]);
+});

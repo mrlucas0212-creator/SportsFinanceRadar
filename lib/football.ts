@@ -62,6 +62,9 @@ const loadCompetition = cache(async (key: string): Promise<(Omit<League, "key"> 
   const slots = (season.data.rules as { slots?: unknown } | null)?.slots;
   const zones = (Array.isArray(slots) ? slots : []).flatMap((s: { label_key?: unknown; from_rank?: unknown; to_rank?: unknown }) =>
     typeof s?.label_key === "string" && Number.isInteger(s.from_rank) && Number.isInteger(s.to_rank) ? [{ key: s.label_key, from: Number(s.from_rank), to: Number(s.to_rank) }] : []);
+  const deductions = (season.data.rules as { deductions?: unknown } | null)?.deductions;
+  const deducted = new Map<number, number>();
+  for (const d of (Array.isArray(deductions) ? deductions : []) as { team_id?: unknown; points?: unknown }[]) deducted.set(Number(d.team_id), (deducted.get(Number(d.team_id)) ?? 0) + Number(d.points));
   return {
     rules: season.data.rules,
     tiebreakers: Array.isArray(order) ? order.filter((v): v is Tiebreaker => TIEBREAKERS.some((known) => known === v)) : null,
@@ -70,7 +73,7 @@ const loadCompetition = cache(async (key: string): Promise<(Omit<League, "key"> 
     conference_by_league_cup: conferenceByLeagueCup(season.data.rules),
     season_id: Number(season.data.id),
     season: String(season.data.label),
-    teams: teams.data.map((t) => ({ id: Number(t.id), slug: String(t.slug_en), name: String(t.name_en), short_name: String(t.short_name ?? t.name_en), code: t.code ?? null, crest: t.crest_url ?? null, founded: t.founded_on ? Number(String(t.founded_on).slice(0, 4)) : null, venue: t.venue ? { name: String(t.venue.name), capacity: t.venue.capacity } : null })),
+    teams: teams.data.map((t) => ({ id: Number(t.id), slug: String(t.slug_en), name: String(t.name_en), short_name: String(t.short_name ?? t.name_en), code: t.code ?? null, crest: t.crest_url ?? null, founded: t.founded_on ? Number(String(t.founded_on).slice(0, 4)) : null, venue: t.venue ? { name: String(t.venue.name), capacity: t.venue.capacity } : null, ...(deducted.get(Number(t.id)) && { deducted: deducted.get(Number(t.id)) }) })),
     matches,
     attribution: String(source.data.attribution),
   };

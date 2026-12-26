@@ -1,6 +1,6 @@
 import { attackDefence, type Strength } from "../packages/engine/index/attack-defence.ts";
-import { rankTeams, type LeagueRules, type TableRow, type Tiebreaker } from "../packages/engine/rules/league.ts";
-import { DEFAULT_ORDER, resultFor, type Match, type Result, type Team } from "./football-view.ts";
+import { rankTeams, type TableRow, type Tiebreaker } from "../packages/engine/rules/league.ts";
+import { inTable, resultFor, tableRules, type Match, type Result, type Team } from "./football-view.ts";
 
 type Played = Match & { home_score: number; away_score: number };
 const isPlayed = (m: Match): m is Played => m.status === "finished" && m.home_score !== null && m.away_score !== null;
@@ -14,7 +14,7 @@ export type VenueRow = TableRow & { rank: number };
  */
 export function venueStandings(teams: Team[], matches: Match[], side: "home" | "away"): VenueRow[] {
   const rows = new Map<number, TableRow>(teams.map((t) => [t.id, { team_id: t.id, played: 0, won: 0, drawn: 0, lost: 0, gf: 0, ga: 0, points: 0 }]));
-  for (const m of matches.filter(isPlayed)) {
+  for (const m of matches.filter(isPlayed).filter(inTable)) {
     const row = rows.get(side === "home" ? m.home_team_id : m.away_team_id);
     if (!row) continue;
     const [gf, ga] = side === "home" ? [m.home_score, m.away_score] : [m.away_score, m.home_score];
@@ -40,8 +40,8 @@ export type RankStep = { n: number; rank: number; points: number; date: string; 
  * nên đội đá bù muộn có thể bị các đội đá nhiều trận hơn vượt qua: đúng như bảng thật vào ngày hôm ấy.
  */
 export function rankHistory(teams: Team[], matches: Match[], tiebreakers: Tiebreaker[] | null, teamId: number): RankStep[] {
-  const rules: LeagueRules = { points: { win: 3, draw: 1, loss: 0 }, tiebreakers: tiebreakers ?? DEFAULT_ORDER, deductions: [], slots: [] };
-  const played = matches.filter(isPlayed).sort(byTime);
+  const rules = tableRules(teams, tiebreakers);
+  const played = matches.filter(isPlayed).filter(inTable).sort(byTime);
   const ids = teams.map((t) => t.id);
   const steps: RankStep[] = [];
   played.forEach((m, i) => {

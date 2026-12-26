@@ -15,7 +15,7 @@ type FootballText = {
   teamTitle: (name: string, season: string) => string;
   empty: string;
   table: string;
-  tableNote: (order: string) => string;
+  tableNote: (order: string, deducted: { name: string; points: number }[]) => string;
   columns: { rank: string; team: string; played: string; won: string; drawn: string; lost: string; goals: string; diff: string; points: string; form: string };
   upcoming: string;
   results: string;
@@ -75,7 +75,7 @@ const TEXT: Record<Locale, FootballText> = {
     teamTitle: (name, s) => `${name} ${s}: lịch thi đấu, kết quả, thứ hạng`,
     empty: "Chưa có dữ liệu giải đấu.",
     table: "Bảng xếp hạng",
-    tableNote: (order) => `Sports Finance Radar tính từ kết quả các trận đã xong: điểm, rồi ${order}. Chưa gồm điểm trừ do kỷ luật, nếu có.`,
+    tableNote: (order, deducted) => `Sports Finance Radar tính từ kết quả các trận đã xong: điểm, rồi ${order}. ${deducted.length > 0 ? `Đã trừ điểm kỷ luật: ${deducted.map((d) => `${d.name} ${d.points} điểm`).join(", ")}.` : "Chưa ghi nhận điểm trừ kỷ luật nào ở mùa này."}`,
     columns: { rank: "Hạng", team: "Đội", played: "Trận", won: "Thắng", drawn: "Hoà", lost: "Thua", goals: "Bàn", diff: "Hiệu số", points: "Điểm", form: "5 trận gần nhất" },
     upcoming: "Sắp tới",
     results: "Kết quả",
@@ -138,7 +138,7 @@ const TEXT: Record<Locale, FootballText> = {
     teamTitle: (name, s) => `${name} ${s}: fixtures, results and standing`,
     empty: "No competition data yet.",
     table: "Table",
-    tableNote: (order) => `Calculated by Sports Finance Radar from finished matches: points, then ${order}. Any disciplinary points deductions are not included.`,
+    tableNote: (order, deducted) => `Calculated by Sports Finance Radar from finished matches: points, then ${order}. ${deducted.length > 0 ? `Disciplinary deductions applied: ${deducted.map((d) => `${d.name} ${d.points} pts`).join(", ")}.` : "No disciplinary points deduction is on record here this season."}`,
     columns: { rank: "Rank", team: "Team", played: "Played", won: "Won", drawn: "Drawn", lost: "Lost", goals: "Goals", diff: "GD", points: "Points", form: "Last 5" },
     upcoming: "Upcoming",
     results: "Results",
