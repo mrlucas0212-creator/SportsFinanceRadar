@@ -12,6 +12,7 @@ import type { VenueStore } from "./ingest-venues.ts";
 import type { ScorerStore } from "./ingest-scorers.ts";
 import type { PastStore } from "./ingest-past.ts";
 import type { SharedStore } from "./shared-index.ts";
+import type { ThresholdStore } from "./threshold-questions.ts";
 import type { StorageReport } from "./storage.ts";
 
 function check(what: string, error: { message: string } | null): void {
@@ -60,6 +61,48 @@ export function createFinanceStore(url: string, serviceKey: string): FinanceStor
       const { data, error } = await db.rpc("ingest_observations", { p_source: source, p_key: key, p_rows: rows });
       check("ghi số liệu", error);
       return Number(data);
+    },
+  };
+}
+
+/** Câu hỏi ngưỡng tài chính. Mọi lần ghi đi qua hàm của migration 0051. */
+export function createThresholdStore(url: string, serviceKey: string): ThresholdStore {
+  const db = connect(url, serviceKey);
+  return {
+    async primaryModel(engine) {
+      const { data, error } = await db.from("model_versions").select("id,params").eq("engine", engine).eq("status", "primary").maybeSingle();
+      check("đọc phiên bản mô hình", error);
+      return data ? { id: Number(data.id), params: data.params as Json } : null;
+    },
+    async indicatorId(source, key) {
+      const { data, error } = await db.from("indicators").select("id").eq("source_key", source).eq("provider_key", key).maybeSingle();
+      check("đọc chỉ số", error);
+      return data ? Number(data.id) : null;
+    },
+    async observed(id) {
+      const { data, error } = await db.from("current_observations").select("period,value").eq("indicator_id", id).order("period", { ascending: false }).limit(1000);
+      check("đọc số liệu", error);
+      return (data ?? []).map((r) => ({ period: String(r.period), value: Number(r.value) })).reverse();
+    },
+    async openThresholds(id) {
+      const { data, error } = await db.from("questions").select("id,closes_at,question_outcomes(threshold)").eq("indicator_id", id).eq("kind", "threshold").eq("status", "open").order("closes_at");
+      check("đọc câu hỏi ngưỡng", error);
+      return (data ?? []).map((r) => ({ id: Number(r.id), closes_on: new Date(String(r.closes_at)).toISOString().slice(0, 10), thresholds: r.question_outcomes.map((o) => Number(o.threshold)).sort((a, b) => a - b) }));
+    },
+    async resolveThreshold(id) {
+      const { data, error } = await db.rpc("resolve_threshold_question", { p_question_id: id });
+      check("đóng câu hỏi ngưỡng", error);
+      return data === true;
+    },
+    async recordThreshold(id, version, period, rows) {
+      const { data, error } = await db.rpc("record_threshold_probabilities", { p_question_id: id, p_model_version_id: version, p_period: period, p_rows: rows });
+      check("ghi xác suất ngưỡng", error);
+      return Number(data);
+    },
+    async openThreshold(question) {
+      const { data, error } = await db.rpc("open_threshold_question", { p: question });
+      check("mở câu hỏi ngưỡng", error);
+      return data === null ? null : Number(data);
     },
   };
 }

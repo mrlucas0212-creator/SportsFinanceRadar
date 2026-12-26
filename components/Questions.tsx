@@ -4,6 +4,7 @@ import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { crest } from "@/components/Crest";
 import { LocalTime } from "@/components/LocalTime";
+import { hasOpenThreshold, ThresholdCard, THRESHOLD_INDICATORS } from "@/components/Threshold";
 import { RaceChart } from "@/components/RaceChart";
 import { getLeague, getSeasonTrend, type League } from "@/lib/football";
 import { buildRace, teamPath } from "@/lib/football-view";
@@ -16,6 +17,7 @@ import { breadcrumbLd } from "@/lib/schema";
 import { scoreboardPath } from "@/lib/scoreboard-view";
 import { SEARCH_TEXT } from "@/lib/search";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { THRESHOLD_TEXT } from "@/lib/threshold-view";
 import { social } from "@/lib/social";
 import { jsonLd } from "@/lib/text";
 
@@ -181,6 +183,7 @@ export async function QuestionsIndex({ locale }: { locale: Locale }) {
   const entries = await load();
   if (entries.length === 0) notFound();
   const moved = allMovers(entries, 6);
+  const finance = await hasOpenThreshold();
   const groups = KINDS.map((kind) => ({ kind, items: entries.filter((e) => e.question.kind === kind) })).filter((g) => g.items.length > 0);
   const crumbs = [{ name: SEARCH_TEXT[locale].nav.home, path: `/${locale}` }, { name: text.title, path: questionPath(locale) }];
   return (
@@ -195,6 +198,11 @@ export async function QuestionsIndex({ locale }: { locale: Locale }) {
             {text.kinds[g.kind]} <span className="text-sm font-normal text-neutral-600">{g.items.length}</span>
           </a>
         ))}
+        {finance && (
+          <a href="#finance" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-neutral-300 px-4 font-semibold hover:border-neutral-900">
+            {THRESHOLD_TEXT[locale].group} <span className="text-sm font-normal text-neutral-600">{THRESHOLD_INDICATORS.length}</span>
+          </a>
+        )}
       </nav>
       <section aria-labelledby="thay-doi" className="mt-10">
         <h2 id="thay-doi" className="mb-3 text-xl font-bold">{text.movers}</h2>
@@ -208,6 +216,14 @@ export async function QuestionsIndex({ locale }: { locale: Locale }) {
           </ul>
         </section>
       ))}
+      {finance && (
+        <section id="finance" aria-labelledby="finance-h" className="mt-12 scroll-mt-24">
+          <h2 id="finance-h" className="mb-4 text-xl font-bold">{THRESHOLD_TEXT[locale].group}</h2>
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {THRESHOLD_INDICATORS.map((i) => <li key={i.slug_en}><ThresholdCard indicator={i} locale={locale} /></li>)}
+          </ul>
+        </section>
+      )}
       <SeasonTrust locale={locale} />
       <p className="mt-10 max-w-3xl text-sm text-neutral-600">
         {text.basis()} <LocalTime iso={entries.map((e) => e.board.as_of).sort().at(-1)!} locale={locale} />.{" "}
