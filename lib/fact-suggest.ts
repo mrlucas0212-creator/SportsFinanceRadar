@@ -101,9 +101,10 @@ export function mergeFacts(current: readonly Fact[], suggested: readonly Fact[])
 
 /**
  * `match`: khớp số trên trang; `part`: số khớp nhưng dòng còn phần máy không kiểm được; `drift`: trang đang có số khác;
+ * `off`: câu kể (đối đầu, phong độ) có điều không khớp, máy chỉ ra chỗ sai chứ không tự sửa được;
  * `manual`: trang không có số này, người duyệt phải tự đối chiếu.
  */
-export type FactState = { state: "match" | "part" | "manual" } | { state: "drift"; now: string };
+export type FactState = { state: "match" | "part" | "manual" } | { state: "drift"; now: string } | { state: "off"; why: string };
 /** Số của trang tại một thời điểm: các dòng gợi ý (so theo nhãn) và bộ số thô (đọc hiểu nhãn tự đặt). */
 export type SiteView = { facts: readonly Fact[]; numbers?: SiteNumbers | null };
 /**

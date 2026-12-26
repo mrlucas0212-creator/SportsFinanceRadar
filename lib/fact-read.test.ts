@@ -100,3 +100,53 @@ test("bài sau trận nhận số trước và sau trận; bài giải thích lu
   assert.equal(teamMoments(all, { ...preview, kind: "analysis" }, "2026-12-28T00:00:00Z").length, 3);
   assert.equal(doneBy(all, "2026-12-26T16:00:00Z").length, 4, "trận đang đá chưa có kết quả");
 });
+
+test("câu kể phong độ: mỗi tỉ số phải có trong các trận gần nhất, mỗi số đếm phải đúng", () => {
+  ok("Ipswich trong 2 trận gần nhất", "hoà 1–1, thua 0–2");
+  ok("Ipswich trong hai trận gần nhất", "không thắng, tổng tỉ số 1–3");
+  ok("Brentford trong 2 trận gần nhất", "thắng 3–1 rồi hoà 0–0, bất bại");
+  ok("Trận gần nhất của Ipswich: hoà trên sân Everton", "1–1 (8/12)");
+  ok("Ipswich in their last 2 matches", "drew 1–1, lost 0–2", "en");
+  const off = (label: string, value: string, why: RegExp) => { const s = read(label, value); assert.equal(s?.state, "off", `${label} = ${value}`); assert.match((s as { why: string }).why, why); };
+  off("Ipswich trong 2 trận gần nhất", "hoà 1–1, thua 0–3", /không thấy trận thua 0–3/);
+  off("Ipswich trong 2 trận gần nhất", "thua cả 2", /thua 2, trang là 1/);
+  off("Ipswich trong hai trận gần nhất", "không thắng, tổng tỉ số 2–3", /trang là 1–3/);
+  off("Brentford trong 2 trận gần nhất", "không thắng", /có 1 trận thắng/);
+  off("Trận gần nhất của Ipswich: hoà trên sân Everton", "1–1 (9/12)", /ngày 9\/12/);
+  // Trận gần nhất là trận hoà, nên "trận gần nhất thua 0–2" sai dù tỉ số 0–2 có trong hai trận.
+  off("Ipswich trong 2 trận gần nhất", "một trận gần nhất thua 0–2", /không thấy trận thua 0–2/);
+  // Bài nói tới nhiều trận hơn trang có: không kết luận.
+  assert.equal(read("Ipswich trong 5 trận gần nhất", "thua cả 5"), null);
+});
+
+test("câu kể đối đầu: mùa này và các mùa trước, đúng đội thắng, đúng sân, đúng ngày", () => {
+  const past = [
+    { season_year: 2025, played_on: "2026-05-10", home_team_id: 1, away_team_id: 2, home_score: 0, away_score: 1 },
+    { season_year: 2025, played_on: "2025-10-26", home_team_id: 2, away_team_id: 1, home_score: 4, away_score: 3 },
+    { season_year: 2024, played_on: "2025-03-02", home_team_id: 1, away_team_id: 2, home_score: 2, away_score: 2 },
+  ];
+  const n = matchNumbers(table, played, big, forecast, true, past);
+  const at = (label: string, value: string) => readFact({ label, value }, n, "vi");
+  assert.deepEqual(at("Hai lần gặp nhau gần đây", "Brentford thắng 1–0 (tháng 5/2026) và 4–3"), { state: "match" });
+  assert.deepEqual(at("Ba lần gặp nhau gần nhất", "Brentford thắng 2 (1–0, 4–3), hoà 1 (2–2)"), { state: "match" });
+  assert.deepEqual(at("Hai lần gần nhất Ipswich tiếp Brentford", "thua 0–1 (10/5), hoà 2–2"), { state: "match" });
+  assert.deepEqual(at("Ba lần gặp nhau gần đây: số trận Brentford thắng", "2"), { state: "match" });
+  assert.deepEqual(at("Ba lần gặp nhau gần đây: số trận Brentford thắng", "3"), { state: "drift", now: "2" });
+  assert.equal(at("Hai lần gặp nhau gần đây", "Ipswich thắng 1–0 và 4–3")?.state, "off", "sai đội thắng");
+  assert.equal(at("Hai lần gặp nhau gần đây", "Brentford thắng 1–0 (tháng 4/2026) và 4–3")?.state, "off", "sai tháng");
+  assert.equal(at("Ba lần gặp nhau gần nhất", "Brentford thắng 3")?.state, "off", "sai số trận thắng");
+  assert.equal(at("Đối đầu mùa trước", "Ipswich 1–0 Brentford (10/5)")?.state, "off", "viết ngược tỉ số");
+  assert.deepEqual(at("Đối đầu mùa trước", "Ipswich 0–1 Brentford (10/5); lượt đi thua 3–4"), { state: "match" });
+  // Trang chỉ có ba lần gặp: bài kể bốn lần thì máy không kết luận.
+  assert.equal(at("Bốn lần gặp nhau gần nhất", "Brentford thắng 3"), null);
+  // Không có lịch sử nào: để người đối chiếu.
+  assert.equal(read("Hai lần gặp nhau gần đây", "Brentford thắng 1–0"), null);
+});
+
+test("khả năng cả hai cùng ghi bàn đọc từ bảng tỉ số của bản đã khoá", () => {
+  const n = { ...numbers, forecast: { ...forecast, scenarios: { both_score: 0.5649, goalless: 0.0462 } } };
+  assert.deepEqual(readFact({ label: "Cả hai cùng ghi bàn; không có bàn thắng", value: "56%; 5%" }, n, "vi"), { state: "match" });
+  assert.deepEqual(readFact({ label: "Cả hai cùng ghi bàn; không có bàn thắng", value: "59%; 5%" }, n, "vi"), { state: "drift", now: "56%; 5%" });
+  assert.deepEqual(readFact({ label: "Both teams to score", value: "56%" }, n, "en"), { state: "match" });
+  assert.equal(read("Cả hai cùng ghi bàn", "56%"), null, "bản khoá không dựng lại được bảng tỉ số thì không kết luận");
+});

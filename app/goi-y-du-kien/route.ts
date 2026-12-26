@@ -1,6 +1,6 @@
 import { matchNumbers } from "@/lib/article-audit";
 import { getForecast, siteAfter, siteBefore, siteTeam } from "@/lib/fact-source";
-import { getLeagues } from "@/lib/football";
+import { getLeagues, getPastMeetings } from "@/lib/football";
 import { LEAGUES } from "@/lib/leagues";
 import { before } from "@/lib/match-view";
 
@@ -26,9 +26,9 @@ export async function GET(request: Request) {
     const forecast = await getForecast(matchId), prior = before(league.matches, match); // chỉ dùng các trận trước trận này, đúng như trang trận
     // `numbers`: số thô ở các thời điểm bài này được phép nói tới, để biểu mẫu đọc hiểu cả nhãn người viết tự đặt.
     if (query.get("after") === "1") {
-      const site = siteAfter(locale, league, match, forecast);
+      const site = await siteAfter(locale, league, match, forecast);
       if (!site) return reply({ facts: [], note: "Trận chưa có kết quả trên trang nên chưa có số sau trận." });
-      return reply({ facts: site.facts, numbers: [site.numbers, matchNumbers(league, prior, match, forecast)], topics: ["Radar AI", "Brier"], rules: rulesOf(league.key) });
+      return reply({ facts: site.facts, numbers: [site.numbers, matchNumbers(league, prior, match, forecast, true, await getPastMeetings(match.home_team_id, match.away_team_id))], topics: ["Radar AI", "Brier"], rules: rulesOf(league.key) });
     }
     const site = await siteBefore(locale, league, match, prior, forecast);
     // Bài về một trận luôn liên quan tới cách đọc con số của mô hình; các chủ đề còn lại đến từ điều đáng nói của hai đội.

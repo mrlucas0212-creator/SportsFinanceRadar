@@ -34,7 +34,7 @@ async function viewsOf(a: Live, leagues: readonly League[], now: Date): Promise<
     const forecast = await getForecast(id);
     // Trận cúp: chỉ so giờ đá và dự đoán đã khoá.
     if (!league) return { views: [{ facts: [], numbers: matchNumbers(cup!, [], match, forecast, false) }], issues };
-    const after = a.kind === "preview" ? null : siteAfter(a.lang, league, match, forecast);
+    const after = a.kind === "preview" ? null : await siteAfter(a.lang, league, match, forecast);
     const views = await Promise.all(matchMoments(league.matches, match, a, now.getTime()).map((m) => siteBefore(a.lang, league, match, m.prior, forecast, m.at)));
     return { views: after ? [after, ...views] : views, issues };
   }
@@ -54,7 +54,7 @@ async function audit(a: Live, leagues: readonly League[], names: string[], now: 
     matched: states.filter((s) => s.state === "match" || s.state === "part").length, manual: states.filter((s) => s.state === "manual").length,
     issues: [
       ...issues,
-      ...states.flatMap((s, i): AuditIssue[] => (s.state === "drift" ? [{ kind: "number", where: draft.facts[i]!.label, text: `bài ghi “${draft.facts[i]!.value}”, trang là “${s.now}”.` }] : [])),
+      ...states.flatMap((s, i): AuditIssue[] => (s.state === "drift" ? [{ kind: "number", where: draft.facts[i]!.label, text: `bài ghi “${draft.facts[i]!.value}”, trang là “${s.now}”.` }] : s.state === "off" ? [{ kind: "number", where: draft.facts[i]!.label, text: `bài ghi “${draft.facts[i]!.value}”: ${s.why}.` }] : [])),
       // Máy chủ tự chạy lại bộ kiểm: báo cáo lưu trong bài do trình duyệt tính nên không phải bằng chứng.
       ...checkDraft(draft, names, []).errors.map((e): AuditIssue => ({ kind: "text", where: e.where, text: e.message })),
     ],

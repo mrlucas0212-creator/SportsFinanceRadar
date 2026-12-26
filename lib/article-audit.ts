@@ -1,7 +1,7 @@
-import { namesOf, type Forecast, type SideNumbers, type SiteNumbers } from "./fact-read.ts";
+import { namesOf, type Forecast, type Meeting, type SideNumbers, type SiteNumbers } from "./fact-read.ts";
 import type { SideFacts } from "./fact-suggest.ts";
 import { standings, type Match, type Team } from "./football-view.ts";
-import { restDays, sideSummary } from "./match-view.ts";
+import { restDays, sideSummary, type PastResult } from "./match-view.ts";
 import { currentRuns } from "./streaks.ts";
 import type { Tiebreaker } from "../packages/engine/rules/league.ts";
 
@@ -29,12 +29,19 @@ export function sideNumbersOf(table: Table, prior: Match[], teamId: number, kick
   return {
     names: namesOf(team), rank: home.rank, played: home.played, points: home.points, goals_for: home.goals_for, goals_against: home.goals_against, home: home.venue, away: away.venue,
     results: mine.map((m): [number, number] => (m.home_team_id === teamId ? [m.home_score!, m.away_score!] : [m.away_score!, m.home_score!])),
+    games: mine.map((m) => (m.home_team_id === teamId ? { f: m.home_score!, a: m.away_score!, at: m.kickoff_at, home: true } : { f: m.away_score!, a: m.home_score!, at: m.kickoff_at, home: false })),
     rest: kickoffAt === null ? null : restDays(prior, teamId, kickoffAt),
   };
 }
 
-export function matchNumbers(table: Table, prior: Match[], match: Match, forecast: Forecast | null, league = true): SiteNumbers {
-  return { kickoff_at: match.kickoff_at, table: league, forecast, sides: [match.home_team_id, match.away_team_id].map((id) => sideNumbersOf(table, prior, id, match.kickoff_at)) };
+/** `past`: kết quả các mùa trước giữa hai đội. Cộng với các lần gặp trong `prior` thành lịch sử đối đầu mà trang có. */
+export function matchNumbers(table: Table, prior: Match[], match: Match, forecast: Forecast | null, league = true, past: readonly PastResult[] = []): SiteNumbers {
+  const pair = (h: number, a: number) => (h === match.home_team_id && a === match.away_team_id) || (h === match.away_team_id && a === match.home_team_id);
+  const meetings: Meeting[] = [
+    ...prior.filter((m) => pair(m.home_team_id, m.away_team_id)).map((m): Meeting => ({ at: m.kickoff_at, home: m.home_team_id === match.home_team_id ? 0 : 1, score: [m.home_score!, m.away_score!] })),
+    ...past.filter((p) => pair(p.home_team_id, p.away_team_id) && p.played_on < match.kickoff_at).map((p): Meeting => ({ at: p.played_on, home: p.home_team_id === match.home_team_id ? 0 : 1, score: [p.home_score, p.away_score] })),
+  ].sort((a, b) => b.at.localeCompare(a.at));
+  return { kickoff_at: match.kickoff_at, table: league, forecast, meetings, sides: [match.home_team_id, match.away_team_id].map((id) => sideNumbersOf(table, prior, id, match.kickoff_at)) };
 }
 
 /** Các trận đã biết kết quả tại mốc `at`. */
