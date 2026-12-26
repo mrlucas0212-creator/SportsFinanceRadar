@@ -10,7 +10,7 @@ const ONE = COMPETITIONS.slice(0, 1);
 
 // Đội, tỉ số, tham số đều là giả.
 const TEAMS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-const PARAMS = { index: { mean: 1500, initial_sd: 100, min_sd: 30, drift_per_day: 1, home_advantage: 50 }, per_point: 0.002, rho: -0.03 };
+const PARAMS = { index: { mean: 1000, initial_sd: 200, min_sd: 60, drift_per_day: 7, home_advantage: 111 }, per_point: 0.001, rho: -0.011 };
 const past = [{ team_ids: TEAMS, start: "2025-08-01T00:00:00Z", matches: TEAMS.flatMap((h, i) => TEAMS.filter((a) => a !== h).map((a, j) => ({
   match_id: -(i * 20 + j + 1), kickoff_at: `2025-09-${String(1 + i).padStart(2, "0")}T${10 + j}:00:00Z`, home_team_id: h, away_team_id: a, home_score: h < a ? 2 : 0, away_score: h < a ? 0 : 2, neutral: false }))) }];
 const match = (id: number, home: number, away: number, at: string, score: [number, number] | null): DbMatch => ({ id, home_team_id: home, away_team_id: away, kickoff_at: at, status: score ? "finished" : "scheduled", home_score: score?.[0] ?? null, away_score: score?.[1] ?? null });

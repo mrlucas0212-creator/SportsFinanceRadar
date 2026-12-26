@@ -47,7 +47,7 @@ export const THRESHOLD_TEXT = {
     advice: "Không phải khuyến nghị đầu tư.", rule: "Câu hỏi được chốt thế nào", past: "Các câu đã chấm",
     none: (on: string) => `Câu đầu tiên sẽ được chấm khi có tỉ giá ngày ${day(on, "vi")}.`,
     result: (v: string, on: string) => `Kết quả: ${v} (${day(on, "vi")})`, score: (own: string, base: string) => `Điểm ${own}, mốc so ${base}`,
-    scoreNote: "Điểm Brier trung bình qua các mốc, từ 0 tới 1, càng thấp càng tốt. Mốc so là người chỉ nói lại tần suất đã thấy trong quá khứ.", open: "Xem mọi mốc",
+    scoreNote: "Điểm Brier trung bình qua các mốc, từ 0 tới 1, càng thấp càng tốt. Mốc so là người chỉ nói lại tần suất đã thấy trong quá khứ.", open: "Xem mọi mốc", ledger: "Tự kiểm trong sổ cái công khai",
   },
   en: {
     group: "Finance", above: (x: number) => `Above ${level(x, "en")}`, now: (v: string, on: string) => `Latest rate: ${v} (${day(on, "en")})`,
@@ -60,6 +60,6 @@ export const THRESHOLD_TEXT = {
     advice: "Not investment advice.", rule: "How this question is settled", past: "Questions already scored",
     none: (on: string) => `The first question will be scored once the rate for ${day(on, "en")} is published.`,
     result: (v: string, on: string) => `Result: ${v} (${day(on, "en")})`, score: (own: string, base: string) => `Score ${own}, baseline ${base}`,
-    scoreNote: "Average Brier score across the levels, from 0 to 1; lower is better. The baseline simply repeats how often such moves happened in the past.", open: "See every level",
+    scoreNote: "Average Brier score across the levels, from 0 to 1; lower is better. The baseline simply repeats how often such moves happened in the past.", open: "See every level", ledger: "Check it in the public ledger",
   },
 } as const;
