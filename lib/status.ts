@@ -8,6 +8,8 @@ export type Status = {
   /** Kết quả kiểm chất lượng dữ liệu trận, theo giải; giải không có gì thì không có trong danh sách. Trang dựng trước khi có mục này thì không có. */
   checks?: { league: string; found: CheckSummary[] }[];
   finance: { slug: string; frequency: "daily" | "monthly" | "yearly"; latest_period: string | null; fetched_at: string; mode: string }[];
+  /** Câu hỏi tài chính đang mở của từng chỉ số; `closes_on` rỗng nghĩa là không có câu nào mở. Trang dựng trước khi có mục này thì không có. */
+  questions?: { slug: string; closes_on: string | null; period: string | null }[];
 };
 
 import type { CheckSummary } from "./data-checks.ts";
@@ -62,6 +64,13 @@ export function judge(status: Status, now: Date, maxBuildAgeHours = 9): string[]
     if (!s.latest_period) { problems.push(`${s.slug}: không có kỳ nào.`); continue; }
     const days = (now.getTime() - periodDate(s.latest_period).getTime()) / (24 * HOUR);
     if (days > MAX_AGE_DAYS[s.frequency]) problems.push(`${s.slug}: kỳ mới nhất ${s.latest_period} đã cũ ${Math.round(days)} ngày (hạn ${MAX_AGE_DAYS[s.frequency]} ngày).`);
+  }
+  const late = (day: string) => Math.floor((now.getTime() - Date.parse(day)) / (24 * HOUR));
+  for (const q of status.questions ?? []) {
+    if (!q.closes_on || !q.period) problems.push(`Câu hỏi ${q.slug}: không có câu nào đang mở, việc nạp số tài chính chưa mở câu mới.`);
+    // Nguồn công bố cùng ngày chốt; kỳ nghỉ dài nhất của ECB là bốn ngày.
+    else if (late(q.closes_on) > 5) problems.push(`Câu hỏi ${q.slug}: đã quá ngày chốt ${q.closes_on} ${late(q.closes_on)} ngày mà chưa chấm.`);
+    else if (late(q.period) > MAX_AGE_DAYS.daily) problems.push(`Câu hỏi ${q.slug}: xác suất vẫn theo số ngày ${q.period}, đã ${late(q.period)} ngày.`);
   }
   return problems;
 }

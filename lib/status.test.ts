@@ -49,3 +49,14 @@ test("Radar AI lệch thực tế là cảnh báo riêng, không phải vấn đ
   assert.match(lines[1]!, /la-liga/);
   assert.deepEqual(judge({ ...ok, model: { all: h("watch", 3), leagues: [] } }, now), []);
 });
+
+test("câu hỏi tài chính: báo khi quên mở, quên chấm hoặc quên cập nhật", () => {
+  const at = new Date("2027-02-03T18:00:00Z");
+  const base = { ...ok, built_at: at.toISOString(), finance: ok.finance.map((f) => ({ ...f, latest_period: "2027-02-02" })) };
+  const found = (closes_on: string | null, period: string | null) => judge({ ...base, questions: [{ slug: "eur-usd", closes_on, period }] }, at).filter((p) => p.startsWith("Câu hỏi"));
+  assert.deepEqual(found("2027-02-26", "2027-02-02"), []);
+  assert.deepEqual(found("2027-01-29", "2027-01-28"), [], "vừa qua ngày chốt thì còn chờ nguồn");
+  assert.match(found(null, null)[0]!, /không có câu nào/);
+  assert.match(found("2027-01-27", "2027-01-26")[0]!, /chưa chấm/);
+  assert.match(found("2027-02-26", "2027-01-20")[0]!, /đã 14 ngày/);
+});

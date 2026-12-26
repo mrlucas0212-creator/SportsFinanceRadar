@@ -2,6 +2,8 @@ import { getChampionsLeague, getExpectations, getLeagues } from "@/lib/football"
 import { modelHealth } from "@/lib/scoreboard-view";
 import { getIndicators } from "@/lib/indicators";
 import { footballStatus, type Status } from "@/lib/status";
+import { getThresholdQuestions } from "@/lib/threshold-questions";
+import { THRESHOLD_INDICATORS } from "@/lib/threshold-view";
 import { checkSeason, summarise } from "@/lib/data-checks";
 
 // Dựng một lần cùng trang: thời điểm ghi ở đây chính là lúc dữ liệu trên trang được chụp.
@@ -17,6 +19,7 @@ export async function GET() {
     model: { all: modelHealth(leagues.flatMap((l) => l.matches), expectations.flat(), now), leagues: leagues.map((l, k) => ({ league: l.key, ...modelHealth(l.matches, expectations[k]!, now) })) },
     checks: [...leagues.map((l) => ({ league: l.key as string, found: summarise(checkSeason(l.matches, now)) })), ...(cup ? [{ league: "champions-league", found: summarise(checkSeason(cup.matches, now, [], { league: false })) }] : [])].filter((c) => c.found.length > 0),
     finance: indicators.map((i) => ({ slug: i.indicator.slug_en, frequency: i.indicator.frequency, latest_period: i.points.at(-1)?.period ?? null, fetched_at: i.fetched_at, mode: i.mode })),
+    questions: await Promise.all(THRESHOLD_INDICATORS.map(async (i) => { const { open } = await getThresholdQuestions(i.slug_en); return { slug: i.slug_en, closes_on: open?.closes_on ?? null, period: open?.period ?? null }; })),
   };
   return Response.json(status, { headers: { "X-Robots-Tag": "noindex" } });
 }

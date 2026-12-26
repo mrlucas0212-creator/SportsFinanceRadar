@@ -4,7 +4,7 @@ import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { crest } from "@/components/Crest";
 import { LocalTime } from "@/components/LocalTime";
-import { hasOpenThreshold, ThresholdCard, THRESHOLD_INDICATORS } from "@/components/Threshold";
+import { hasOpenThreshold, ThresholdCard } from "@/components/Threshold";
 import { RaceChart } from "@/components/RaceChart";
 import { getLeague, getSeasonTrend, type League } from "@/lib/football";
 import { buildRace, teamPath } from "@/lib/football-view";
@@ -17,7 +17,7 @@ import { breadcrumbLd } from "@/lib/schema";
 import { scoreboardPath } from "@/lib/scoreboard-view";
 import { SEARCH_TEXT } from "@/lib/search";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
-import { THRESHOLD_TEXT } from "@/lib/threshold-view";
+import { THRESHOLD_INDICATORS, THRESHOLD_TEXT } from "@/lib/threshold-view";
 import { social } from "@/lib/social";
 import { jsonLd } from "@/lib/text";
 

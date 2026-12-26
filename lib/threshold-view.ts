@@ -29,6 +29,8 @@ export function likelyRange(marks: Mark[], share = 0.6): { low: number; high: nu
 /** Vị trí chèn dòng "hiện tại" trong danh sách mốc xếp từ cao xuống thấp. */
 export const placeOf = (marks: Mark[], value: number) => marks.filter((m) => m.threshold >= value).length;
 
+/** Chỉ số có câu hỏi ngưỡng. Thêm chỉ số khác khi engine đã qua kiểm lại cho chỉ số đó. */
+export const THRESHOLD_INDICATORS = [{ slug_vi: "ti-gia-eur-usd", slug_en: "eur-usd" }] as const;
 export const THRESHOLD_ANCHOR = "radar-ai";
 const level = (x: number, locale: Locale) => formatValue(x, 2, locale);
 const points = (n: number) => `${n > 0 ? "+" : "−"}${Math.abs(n)}`;
