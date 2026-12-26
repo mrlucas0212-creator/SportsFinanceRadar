@@ -1,5 +1,5 @@
 /**
- * Tỉ số đang đá. Trang vẫn dựng sẵn; riêng ô tỉ số của trận đang trong giờ thì trình duyệt hỏi `/truc-tiep.json` mỗi nửa phút.
+ * Tỉ số đang đá. Trang vẫn dựng sẵn; riêng ô tỉ số của trận đang trong giờ thì trình duyệt hỏi `/truc-tiep.json` mỗi phút.
  * Ngoài giờ có trận, hoặc khi thẻ trình duyệt bị ẩn, thì không hỏi gì. Hàm thuần, dùng chung cho máy chủ và trình duyệt.
  */
 export type LiveStatus = "scheduled" | "live" | "halftime" | "finished" | "postponed" | "cancelled";
@@ -9,7 +9,11 @@ export type LivePayload = { at: string; matches: LiveMatch[] };
 export const LIVE_PATH = "/truc-tiep.json";
 /** Máy chủ biên giữ câu trả lời chừng này giây: bao nhiêu người xem thì mỗi trung tâm dữ liệu cũng chỉ hỏi cơ sở dữ liệu ba lần một phút. */
 export const LIVE_TTL = 20;
-export const POLL_MS = 30_000;
+/**
+ * Một người mở trang suốt trận tốn khoảng 120 lượt gọi mỗi hai giờ; hạn của gói miễn phí là 100.000 lượt mỗi ngày cho cả trang.
+ * Nguồn chỉ được hỏi mỗi phút và vốn chậm 5 đến 15 phút, nên hỏi dày hơn không cho người xem số mới hơn đáng kể.
+ */
+export const POLL_MS = 60_000;
 const MINUTE = 60_000;
 /** Trận kéo dài nhất: hai hiệp, hiệp phụ, luân lưu, cộng chờ nguồn báo kết quả. */
 const LENGTH = 240 * MINUTE;
