@@ -46,6 +46,14 @@ jobs:
       - if: steps.ready.outputs.ok == 'true'
         run: npm ci
       - if: steps.ready.outputs.ok == 'true'
+        name: Khoá đọc cho máy chủ web
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        # Khoá service chỉ có ở bước này và bước bật khoá, không tới bước dựng trang.
+        run: bash scripts/khoa-doc.sh truoc
+      - if: steps.ready.outputs.ok == 'true'
         name: Vẽ thẻ ảnh chia sẻ
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -61,7 +69,10 @@ jobs:
           NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL || 'https://lucas-sport.radarss.workers.dev' }}
           SITE_INDEXABLE: ${{ vars.SITE_INDEXABLE }}
           NEXT_PUBLIC_CF_BEACON_TOKEN: ${{ vars.CF_BEACON_TOKEN }}
-        run: npx opennextjs-cloudflare build
+        run: |
+          npx opennextjs-cloudflare build
+          # Khoá đọc chỉ được nằm trong cấu hình bí mật của Worker, không nằm trong tệp nào của bản dựng.
+          if [ -n "${RADAR_READ_KEY:-}" ] && grep -rqF "$RADAR_READ_KEY" .open-next; then echo "::error::Khoá đọc lọt vào bản dựng" >&2; exit 1; fi
       - if: steps.ready.outputs.ok == 'true'
         name: Triển khai
         env:
@@ -69,7 +80,11 @@ jobs:
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           SITE_INDEXABLE: ${{ vars.SITE_INDEXABLE }}
         run: |
-          npx wrangler deploy --var "SUPABASE_URL:$SUPABASE_URL" --var "SUPABASE_ANON_KEY:$SUPABASE_ANON_KEY" --var "SITE_INDEXABLE:${SITE_INDEXABLE:-false}"
+          set -euo pipefail
+          umask 077
+          file="$RUNNER_TEMP/web-secrets.json"; trap 'rm -f "$file"' EXIT
+          if [ -n "${RADAR_READ_KEY:-}" ]; then jq -n '{RADAR_READ_KEY: env.RADAR_READ_KEY}' > "$file"; else echo '{}' > "$file"; fi
+          npx wrangler deploy --secrets-file "$file" --var "SUPABASE_URL:$SUPABASE_URL" --var "SUPABASE_ANON_KEY:$SUPABASE_ANON_KEY" --var "SITE_INDEXABLE:${SITE_INDEXABLE:-false}"
       - if: steps.ready.outputs.ok == 'true'
         name: Kiểm trang vừa đặt
         env:
@@ -81,3 +96,11 @@ jobs:
             sleep 20
           done
           exit 1
+      - if: steps.ready.outputs.ok == 'true'
+        name: Bật khoá đọc
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://lucas-sport.radarss.workers.dev' }}
+        run: bash scripts/khoa-doc.sh sau

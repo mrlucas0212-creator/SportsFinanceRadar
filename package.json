@@ -18,7 +18,7 @@
     "cards": "node --experimental-strip-types worker/jobs/run-cards.ts",
     "articles": "node --experimental-strip-types worker/jobs/articles.ts",
     "export:ledger": "node --experimental-strip-types worker/jobs/run-ledger.ts",
-    "test": "node --experimental-strip-types --test \"{lib,packages,worker}/**/*.test.ts\""
+    "test": "node --experimental-strip-types --test \"{lib,packages,scripts,worker}/**/*.test.ts\""
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",
