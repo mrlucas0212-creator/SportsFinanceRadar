@@ -9,12 +9,14 @@ import { getChampionsLeague, getLeagues, type League } from "./football";
 
 type Live = Row & Audited & { updated_at: string; published_at: string };
 const PAGE = 200;
+/** Khách không đọc được cột nội bộ (người soạn, ghi chú duyệt, báo cáo kiểm), nên không dùng `*` (migration 0053). */
+const COLUMNS = "id,translation_group,lang,kind,slug,title,summary,body,sources,seo_title,seo_description,noindex,author_id,competition_id,team_id,match_id,status,updated_at,published_at";
 
 /** Bài đang đăng, đọc bằng quyền người đọc ẩn danh: đúng những gì đang ở trên web. */
 async function getLive(): Promise<Live[]> {
   const out: Live[] = [];
   for (let from = 0; db; from += PAGE) {
-    const { data, error } = await db.from("articles").select("*").eq("status", "published").order("id").range(from, from + PAGE - 1).overrideTypes<Live[], { merge: false }>();
+    const { data, error } = await db.from("articles").select(COLUMNS).eq("status", "published").order("id").range(from, from + PAGE - 1).overrideTypes<Live[], { merge: false }>();
     if (error) fail("bài đang đăng", error.message);
     out.push(...data);
     if (data.length < PAGE) break;
