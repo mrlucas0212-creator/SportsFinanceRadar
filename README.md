@@ -20,6 +20,7 @@ printf '%s' '123|mystic|-|0.412000|0.270000|0.318000|2026-12-26T12:30:00.000000Z
 
 - `source`: `model` (mô hình số liệu · statistical model) hoặc `mystic` (bài đọc ngày · day reading).
 - `p_home`, `p_draw`, `p_away`: xác suất chủ nhà thắng, hoà, khách thắng · probability of home win, draw, away win.
+- Trận dời từ 24 giờ trở lên được khoá lại cho giờ mới: trận đó có hai dòng, dòng cũ không được chấm · A match moved by 24 hours or more is locked again for its new time: it has two lines, and the older one is not scored.
 - Thời gian theo UTC · Times are UTC.
 
 Không phải lời khuyên đặt cược · Not betting advice.
