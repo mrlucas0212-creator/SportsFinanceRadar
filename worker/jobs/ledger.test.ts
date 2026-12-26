@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
-import { buildLedger, buildThresholdLedger, hashOf, LEDGER_HEADER, line, stamp, type LedgerRow, type ThresholdLedgerRow } from "./ledger.ts";
+import { buildFedLedger, buildLedger, buildThresholdLedger, hashOf, LEDGER_HEADER, line, stamp, type FedLedgerRow, type LedgerRow, type ThresholdLedgerRow } from "./ledger.ts";
 
 // Trận và con số là giả.
 const row = (id: number, over: Partial<LedgerRow> = {}): LedgerRow => {
@@ -48,4 +48,13 @@ test("sổ câu hỏi tài chính: chỉ dài thêm, không nhận dòng ghi sau
   assert.ok(buildThresholdLedger([chance(2), chance(1, { baseline: 0.3 })], first).startsWith(first));
   assert.throws(() => buildThresholdLedger([chance(1, { baseline: 0.4 })], first), /ở xác suất 1/);
   assert.throws(() => buildThresholdLedger([chance(1, { recorded_at: "2027-01-29T10:00:00+00:00" })], null), /sau giờ chốt/);
+});
+
+test("sổ cuộc họp Fed: ghi bằng chữ, chỉ dài thêm, không nhận dòng ghi sau giờ chốt", () => {
+  const row = (id: number, over: Partial<FedLedgerRow> = {}): FedLedgerRow => ({ id, question: "fed-2030-02-01", move: -1, model_version_id: 3, probability: 0.25, baseline: 0.3, recorded_at: "2030-01-10T04:17:59.742791+00:00", closes_at: "2030-02-01T00:00:00+00:00", ...over });
+  const first = buildFedLedger([row(1)], null);
+  assert.equal(first.split("\n")[1], "1,fed-2030-02-01,cut,3,0.250000,0.300000,2030-01-10T04:17:59.742791Z,2030-02-01T00:00:00.000000Z");
+  assert.ok(buildFedLedger([row(2, { move: 1 }), row(1)], first).startsWith(first));
+  assert.throws(() => buildFedLedger([row(1, { probability: 0.4 })], first), /ở xác suất 1/);
+  assert.throws(() => buildFedLedger([row(1, { recorded_at: "2030-02-01T00:00:00+00:00" })], null), /sau giờ chốt/);
 });

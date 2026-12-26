@@ -162,6 +162,12 @@ for (const table of PRIVATE) {
   report(!error, `0051 câu hỏi ngưỡng tài chính: ${error ? (error.code === "PGRST205" || error.code === "42P01" ? "CHƯA chạy" : error.message) : "đã có"}`);
 }
 {
+  const { error } = await db.from("fed_scores").select("question_id").limit(1);
+  report(!error, `0054 câu hỏi cuộc họp Fed: ${error ? (error.code === "PGRST205" || error.code === "42P01" ? "CHƯA chạy" : error.message) : "đã có"}`);
+  const meetings = await db.from("fed_meetings").select("meeting").limit(1);
+  report(meetings.error?.code === DENIED, `0054 kín fed_meetings: ${meetings.error?.code === DENIED ? "người ngoài bị từ chối" : (meetings.error?.message ?? "NGƯỜI NGOÀI ĐỌC ĐƯỢC")}`);
+}
+{
   // Hàm cũ báo "hành động không hợp lệ" trước khi tìm mục; hàm mới nhận "publish" nên báo không có mục.
   const { error } = await db.rpc("kb_review", { p_id: -1, p_action: "publish" });
   report(error?.code === "P0002" || error?.code === "42501", `0044 đăng công khai mục kho: ${error?.code === "22023" ? "CHƯA chạy" : error?.code === "PGRST202" ? "CHƯA chạy 0043" : "đã có"}`);

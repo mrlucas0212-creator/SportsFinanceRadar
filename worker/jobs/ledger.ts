@@ -77,6 +77,22 @@ export function buildThresholdLedger(rows: ThresholdLedgerRow[], previous: strin
   return append(THRESHOLD_HEADER, byId, previous, "xác suất");
 }
 
+/** Một xác suất của câu hỏi cuộc họp Fed: -1 giảm, 0 giữ, 1 tăng. */
+export type FedLedgerRow = { id: number; question: string; move: -1 | 0 | 1; model_version_id: number; probability: number; baseline: number; recorded_at: string; closes_at: string };
+export const FED_HEADER = "id,question,outcome,model_version_id,p,p_baseline,recorded_at,closes_at";
+const MOVES = { "-1": "cut", "0": "hold", "1": "hike" } as const;
+
+/** Sổ của câu hỏi cuộc họp Fed: mỗi câu ba dòng, khoá một lần. */
+export function buildFedLedger(rows: FedLedgerRow[], previous: string | null): string {
+  const byId = new Map<string, string>();
+  for (const r of [...rows].sort((a, b) => a.id - b.id)) {
+    const [recorded, closes] = [stamp(r.recorded_at), stamp(r.closes_at)];
+    if (recorded >= closes) throw new Error(`Xác suất ${r.id}: ghi sau giờ chốt`);
+    byId.set(String(r.id), [r.id, r.question, MOVES[`${r.move}`], r.model_version_id, p6(r.probability), p6(r.baseline), recorded, closes].join(","));
+  }
+  return append(FED_HEADER, byId, previous, "xác suất");
+}
+
 export const LEDGER_README = `# Sổ cái dự đoán · Prediction ledger
 
 Tệp \`du-doan.csv\` ghi mọi dự đoán công khai Sports Finance Radar đã khoá trước giờ bóng lăn. Nhánh này chỉ được ghi thêm; lịch sử commit của GitHub cho biết mỗi dòng xuất hiện lúc nào.
@@ -109,6 +125,8 @@ Tệp \`cau-hoi-tai-chinh.csv\` ghi mọi xác suất của các câu hỏi như
 - \`p_above\`: xác suất cao hơn mốc \`level\` vào ngày chốt · probability of being above \`level\` on the closing day.
 - \`p_baseline\`: con số của mốc so sánh. Chỉ lần khoá lúc mở câu hỏi mới có ô này, và chỉ lần đó được chấm · the baseline's number. Only the lock made when the question opened has it, and only that lock is scored.
 - \`data_period\`: ngày của tỉ giá mới nhất lúc ghi · date of the latest rate when it was recorded.
+
+Tệp \`cau-hoi-fed.csv\` ghi xác suất Fed giảm (\`cut\`), giữ (\`hold\`) hay tăng (\`hike\`) lãi suất ở từng cuộc họp định kỳ. Mỗi cuộc khoá một lần, \`p_baseline\` là mốc so sánh. \`cau-hoi-fed.csv\` lists the probability that the Fed cuts, holds or hikes at each scheduled meeting. Each meeting is locked once; \`p_baseline\` is the baseline.
 
 Không phải lời khuyên đặt cược hay đầu tư · Not betting or investment advice.
 `;

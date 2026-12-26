@@ -1,8 +1,8 @@
-// Chạy: npm run export:ledger -- <thư mục>. Ghi du-doan.csv, cau-hoi-tai-chinh.csv và README.md vào thư mục; nếu ở đó đã có du-doan.csv thì kiểm rằng sổ mới chỉ dài thêm.
+// Chạy: npm run export:ledger -- <thư mục>. Ghi du-doan.csv, cau-hoi-tai-chinh.csv, cau-hoi-fed.csv và README.md vào thư mục; nếu ở đó đã có du-doan.csv thì kiểm rằng sổ mới chỉ dài thêm.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createClient } from "@supabase/supabase-js";
-import { buildLedger, buildThresholdLedger, LEDGER_README, type LedgerRow, type ThresholdLedgerRow } from "./ledger.ts";
+import { buildFedLedger, buildLedger, buildThresholdLedger, LEDGER_README, type FedLedgerRow, type LedgerRow, type ThresholdLedgerRow } from "./ledger.ts";
 
 const url = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -51,4 +51,18 @@ for (let from = 0; ; from += 1000) {
   if (data.length < 1000) break;
 }
 writeFileSync(financeFile, buildThresholdLedger(finance, financeBefore));
-console.log(`Sổ cái: ${rows.length} dự đoán, ${finance.length} xác suất tài chính`);
+
+type FedChance = { id: number; model_version_id: number; probability: number; as_of: string; cause: { baseline: number }; model: { status: string }; outcome: { move: -1 | 0 | 1; question: { slug_en: string; closes_at: string } } };
+const fedFile = join(dir, "cau-hoi-fed.csv");
+const fedBefore = existsSync(fedFile) ? readFileSync(fedFile, "utf8") : null;
+const fedShown = new Set((fedBefore ?? "").split("\n").slice(1).filter((l) => l !== "").map((l) => Number(l.slice(0, l.indexOf(",")))));
+// Bảy, tám cuộc họp mỗi năm, ba dòng một cuộc: 1.000 dòng đủ hơn bốn mươi năm.
+const fed = await db
+  .from("probability_history")
+  .select("id,model_version_id,probability,as_of,cause,model:model_versions!inner(status),outcome:question_outcomes!inner(move,question:questions!inner(slug_en,closes_at,kind))")
+  .eq("outcome.question.kind", "fed_meeting").order("id").limit(1000).overrideTypes<FedChance[], { merge: false }>();
+if (fed.error) throw new Error(`Supabase: đọc câu hỏi cuộc họp Fed: ${fed.error.message}`);
+const fedRows: FedLedgerRow[] = fed.data.filter((r) => fedShown.has(r.id) || r.model.status === "primary" || r.model.status === "retired")
+  .map((r) => ({ id: r.id, question: r.outcome.question.slug_en, move: r.outcome.move, model_version_id: r.model_version_id, probability: Number(r.probability), baseline: Number(r.cause.baseline), recorded_at: r.as_of, closes_at: r.outcome.question.closes_at }));
+writeFileSync(fedFile, buildFedLedger(fedRows, fedBefore));
+console.log(`Sổ cái: ${rows.length} dự đoán, ${finance.length} xác suất tài chính, ${fedRows.length} xác suất cuộc họp Fed`);

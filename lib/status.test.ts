@@ -59,4 +59,8 @@ test("câu hỏi tài chính: báo khi quên mở, quên chấm hoặc quên c�
   assert.match(found(null, null)[0]!, /không có câu nào/);
   assert.match(found("2027-01-27", "2027-01-26")[0]!, /chưa chấm/);
   assert.match(found("2027-02-26", "2027-01-20")[0]!, /đã 14 ngày/);
+  const once = (closes_on: string | null) => judge({ ...base, questions: [{ slug: "fed-funds-rate", closes_on, period: null, locked_once: true }] }, at).filter((p) => p.startsWith("Câu hỏi"));
+  assert.deepEqual(once("2027-03-17"), [], "câu khoá một lần không cần số mới");
+  assert.match(once(null)[0]!, /không có câu nào/);
+  assert.match(once("2027-01-27")[0]!, /chưa chấm/);
 });

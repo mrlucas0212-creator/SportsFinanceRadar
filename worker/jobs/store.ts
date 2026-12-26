@@ -1,3 +1,4 @@
+import type { FedStore } from "./fed-questions.ts";
 import type { Finding, ScoredAt } from "../../lib/data-checks.ts";
 import type { ExpectStore } from "./expectations.ts";
 import { createClient } from "@supabase/supabase-js";
@@ -112,6 +113,37 @@ export function createThresholdStore(url: string, serviceKey: string): Threshold
     async openThreshold(question) {
       const { data, error } = await db.rpc("open_threshold_question", { p: question });
       check("mở câu hỏi ngưỡng", error);
+      return data === null ? null : Number(data);
+    },
+  };
+}
+
+/** Câu hỏi cuộc họp Fed. Mọi lần ghi đi qua hàm của migration 0054. */
+export function createFedStore(url: string, serviceKey: string): FedStore {
+  const db = connect(url, serviceKey);
+  return {
+    primaryModel: createThresholdStore(url, serviceKey).primaryModel,
+    async settle() {
+      const { data, error } = await db.rpc("settle_fed_meetings");
+      check("chốt cuộc họp Fed", error);
+      return Number(data);
+    },
+    async meetings() {
+      const { data, error } = await db.from("fed_meetings").select("meeting,upper,question_id").order("meeting").limit(1000);
+      check("đọc lịch họp Fed", error);
+      return (data ?? []).map((r) => ({ meeting: String(r.meeting), upper: r.upper === null ? null : Number(r.upper), question_id: r.question_id === null ? null : Number(r.question_id) }));
+    },
+    async latestTarget() {
+      const { data: found, error: e } = await db.from("indicators").select("id").eq("source_key", "nyfed").eq("provider_key", "effr-target").maybeSingle();
+      check("đọc chỉ số mức mục tiêu", e);
+      if (!found) return null;
+      const { data, error } = await db.from("current_observations").select("period,value").eq("indicator_id", found.id).order("period", { ascending: false }).limit(1).maybeSingle();
+      check("đọc mức mục tiêu", error);
+      return data ? { period: String(data.period), value: Number(data.value) } : null;
+    },
+    async open(question) {
+      const { data, error } = await db.rpc("open_fed_question", { p: question });
+      check("mở câu hỏi cuộc họp Fed", error);
       return data === null ? null : Number(data);
     },
   };
