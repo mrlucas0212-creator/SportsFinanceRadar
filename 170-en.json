@@ -1,0 +1,64 @@
+{
+  "match_id": 170,
+  "lang": "en",
+  "slug": "crystal-palace-arsenal-preview-27-12-2026",
+  "title": "Crystal Palace v Arsenal preview: the league's leakiest defence hosts the leaders",
+  "summary": "Radar AI gives Arsenal a 72% chance of winning at Crystal Palace, who sit 18th and concede more per match than anyone in the Premier League. Palace have not won any of the last six league meetings.",
+  "answer_box": "Radar AI makes Arsenal clear favourites: 72% to win, 17% for the draw and 11% for Crystal Palace. A 2–0 away win is the single most likely score, at only 11%. Kick-off is 19:00 UTC on 27/12.",
+  "sections": [
+    {
+      "layer": "model",
+      "heading": "What Radar AI says",
+      "text": "Radar AI is this site's forecasting system. It locks each forecast about two days before kick-off and never edits it afterwards. For this match it gives Arsenal 72%, the draw 17% and Crystal Palace 11%.\n\nThe gap comes from its strength estimates. Arsenal's Radar Index is 1,730, the highest in the league, against 1,427 for Palace. Expected goals come out at 2.5 for Arsenal and 0.9 for the hosts.\n\nAll three of the likeliest scores are Arsenal wins: 2–0 at 11%, then 2–1 and 3–0 at 9% each. Both teams scoring is rated 54%, and a goalless game only 4%.\n\nA 72% favourite still fails to win more than one time in four: the chance of Arsenal not winning is 28%. Injuries, suspensions and line-ups are not part of the calculation."
+    },
+    {
+      "layer": "data",
+      "heading": "Top against third from bottom",
+      "text": "Arsenal lead the table with 37 points from 16 matches and are unbeaten in 11. Palace are 18th with 12 points.\n\nThe hosts' problem is at the back. They concede 2.38 goals per match, the worst figure among the 20 clubs, and have kept a clean sheet in just 6% of their games. Arsenal let in 0.88 per match."
+    },
+    {
+      "layer": "data",
+      "heading": "Recent form and head-to-head",
+      "text": "Palace's last 5 matches brought 1 win, 2 draws and 2 defeats. Arsenal won 2 of theirs, 3–2 and 4–1, and drew the other 3, so the leaders have dropped points more often than they have taken all of them lately.\n\nThe head-to-head record is one-sided. Across the last six league meetings Arsenal have won 5 and drawn 1. The two most recent both went Arsenal's way, 2–1 and then 1–0."
+    },
+    {
+      "layer": "data",
+      "heading": "What to watch",
+      "text": "Palace have 7.4 points fewer than Radar AI expected from the matches they have played. That may be bad luck or a weakness the numbers do not capture, and one fixture will not settle it.\n\nThe question is simple enough: can the division's most porous defence hold out against a side unbeaten in 11? This preview describes what the data shows. It is not betting advice."
+    }
+  ],
+  "facts": [
+    { "label": "Kick-off (UTC)", "value": "19:00, 27/12" },
+    { "label": "Probabilities from Radar AI: Crystal Palace, draw, Arsenal", "value": "11%; 17%; 72%" },
+    { "label": "Chance of Arsenal not winning", "value": "28%" },
+    { "label": "Most likely scores: Arsenal win 2–0, Arsenal win 2–1, Arsenal win 3–0", "value": "11%; 9%; 9%" },
+    { "label": "Both teams to score; goalless", "value": "54%; 4%" },
+    { "label": "Expected goals: Crystal Palace, Arsenal", "value": "0.9; 2.5" },
+    { "label": "Radar Index: Crystal Palace, Arsenal", "value": "1,427; 1,730" },
+    { "label": "League rank: Arsenal Radar Index before the match", "value": "1" },
+    { "label": "Arsenal league position", "value": "1" },
+    { "label": "Arsenal points", "value": "37" },
+    { "label": "Arsenal matches played", "value": "16" },
+    { "label": "Arsenal unbeaten run", "value": "11" },
+    { "label": "Arsenal goals conceded per match", "value": "0.88" },
+    { "label": "Crystal Palace league position", "value": "18" },
+    { "label": "Crystal Palace points", "value": "12" },
+    { "label": "Crystal Palace goals conceded per match", "value": "2.38" },
+    { "label": "League rank: Crystal Palace goals conceded per match", "value": "20" },
+    { "label": "Crystal Palace clean-sheet rate (%)", "value": "6%" },
+    { "label": "Crystal Palace points against Radar AI's expectation", "value": "-7.4" },
+    { "label": "Crystal Palace in their last 5 matches", "value": "won 1, drew 2, lost 2" },
+    { "label": "Arsenal in their last 5 matches", "value": "won 2 (3–2, 4–1), drew 3, unbeaten" },
+    { "label": "Last six meetings", "value": "Arsenal won 5, drew 1" },
+    { "label": "Last two meetings", "value": "Arsenal won 2–1 and 1–0" }
+  ],
+  "faq": [
+    { "q": "What time does Crystal Palace v Arsenal kick off?", "a": "19:00 UTC on 27/12." },
+    { "q": "Who is favoured in Crystal Palace v Arsenal?", "a": "Radar AI gives Arsenal 72%, the draw 17% and Crystal Palace 11%. The most likely single score is a 2–0 Arsenal win at 11%." },
+    { "q": "What is the recent head-to-head record?", "a": "Arsenal have won 5 and drawn 1 of the last six league meetings." }
+  ],
+  "sources": "football-data.org | https://www.football-data.org/\nHow Sports Finance Radar calculates | https://lucas-sport.radarss.workers.dev/en/how-it-works",
+  "seo_title": "Crystal Palace v Arsenal preview and score forecast",
+  "seo_description": "Radar AI: Arsenal 72%, draw 17%, Crystal Palace 11%. Likeliest score 0–2. Arsenal have won 5 of the last six league meetings.",
+  "focus": "Crystal Palace Arsenal preview"
+}

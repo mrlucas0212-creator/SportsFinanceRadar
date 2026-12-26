@@ -1,0 +1,64 @@
+{
+  "match_id": 170,
+  "lang": "vi",
+  "slug": "nhan-dinh-crystal-palace-arsenal-28-12-2026",
+  "title": "Nhận định Crystal Palace – Arsenal: đội đầu bảng gặp hàng thủ thủng lưới nhiều nhất giải",
+  "summary": "Radar AI cho Arsenal 72% khả năng thắng trên sân Crystal Palace, đội đang đứng thứ 18 và thủng lưới nhiều nhất Ngoại hạng Anh. Sáu lần gặp nhau gần nhất, Palace chưa thắng lần nào.",
+  "answer_box": "Radar AI nghiêng rõ về Arsenal: 72% thắng, 17% hoà, 11% cho Crystal Palace. Tỉ số dễ xảy ra nhất là Arsenal thắng 2–0, nhưng cũng chỉ 11%. Trận đá lúc 02:00 ngày 28/12, giờ Việt Nam.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Hai đội đang ở đâu trên bảng xếp hạng",
+      "text": "Arsenal dẫn đầu Ngoại hạng Anh với 37 điểm sau 16 trận và đang có chuỗi 11 trận bất bại. Crystal Palace ở đầu kia của bảng: đứng thứ 18 với 12 điểm, thuộc nhóm ba đội cuối.\n\nVấn đề lớn nhất của Palace nằm ở hàng thủ. Đội thủng lưới trung bình 2,38 bàn mỗi trận, nhiều nhất trong 20 đội của giải, và chỉ giữ sạch lưới ở 6% số trận. Arsenal thì ngược lại: mỗi trận chỉ để thua 0,88 bàn."
+    },
+    {
+      "layer": "data",
+      "heading": "Phong độ gần đây và lịch sử đối đầu",
+      "text": "Trong 5 trận gần nhất, Palace thắng 1, hoà 2, thua 2. Arsenal cùng quãng đó thắng 2 trận với tỉ số 3–2 và 4–1, hoà 3 và chưa thua. Ba trận hoà ấy là lời nhắc rằng đội đầu bảng cũng có những ngày không dứt điểm được đối thủ.\n\nLịch sử thì nghiêng hẳn về đội khách. Sáu lần gặp nhau gần nhất ở giải, Arsenal thắng 5 và hoà 1, Palace chưa thắng lần nào. Hai lần gần đây nhất, Arsenal thắng 2–1 vào tháng 5/2026 và 1–0 trước đó."
+    },
+    {
+      "layer": "model",
+      "heading": "Radar AI nói gì về trận này",
+      "text": "Radar AI là hệ thống dự báo của trang. Radar AI khoá dự đoán khoảng hai ngày trước giờ bóng lăn và không sửa sau đó. Với trận này, Radar AI cho Arsenal 72% khả năng thắng, hoà 17% và Crystal Palace thắng 11%.\n\nKhoảng cách đến từ sức mạnh ước tính của hai đội. Radar Index của Arsenal là 1.730, cao nhất giải; của Palace là 1.427. Bàn kỳ vọng là 2,5 cho Arsenal và 0,9 cho Palace.\n\nBa tỉ số được đánh giá cao nhất đều là Arsenal thắng: 2–0 ở mức 11%, 2–1 và 3–0 cùng 9%. Khả năng cả hai đội cùng ghi bàn là 54%, còn khả năng trận đấu không có bàn thắng chỉ 4%.\n\nCon số 72% không có nghĩa là kết quả đã định. Khả năng Arsenal không thắng vẫn là 28%, tức hơn một phần tư. Radar AI cũng chưa tính tới chấn thương, thẻ phạt và đội hình ra sân."
+    },
+    {
+      "layer": "data",
+      "heading": "Điều đáng theo dõi",
+      "text": "Tính từ đầu mùa, Palace có ít hơn 7,4 điểm so với mức Radar AI kỳ vọng từ chính các trận họ đã đá. Khoảng cách ấy có thể do vận rủi, cũng có thể do những điểm yếu mà Radar AI chưa nhìn thấy; một trận đấu không đủ để trả lời.\n\nCâu hỏi của trận này khá rõ: hàng thủ thủng lưới nhiều nhất giải có đứng vững được trước đội đang bất bại 11 trận hay không. Bài viết là góc nhìn từ số liệu, không phải lời khuyên đặt cược."
+    }
+  ],
+  "facts": [
+    { "label": "Giờ đá (giờ Việt Nam)", "value": "02:00, 28/12" },
+    { "label": "Xác suất theo Radar AI: Crystal Palace, hoà, Arsenal", "value": "11%; 17%; 72%" },
+    { "label": "Khả năng Arsenal không thắng", "value": "28%" },
+    { "label": "Tỉ số dễ xảy ra nhất: Arsenal thắng 2–0, Arsenal thắng 2–1, Arsenal thắng 3–0", "value": "11%; 9%; 9%" },
+    { "label": "Cả hai cùng ghi bàn; không có bàn thắng", "value": "54%; 4%" },
+    { "label": "Bàn kỳ vọng: Crystal Palace, Arsenal", "value": "0,9; 2,5" },
+    { "label": "Radar Index: Crystal Palace, Arsenal", "value": "1.427; 1.730" },
+    { "label": "Thứ hạng trong giải: Radar Index của Arsenal trước trận", "value": "1" },
+    { "label": "Hạng của Arsenal", "value": "1" },
+    { "label": "Điểm của Arsenal", "value": "37" },
+    { "label": "Số trận đã đá của Arsenal", "value": "16" },
+    { "label": "Chuỗi bất bại của Arsenal", "value": "11" },
+    { "label": "Bàn thua mỗi trận của Arsenal", "value": "0,88" },
+    { "label": "Hạng của Crystal Palace", "value": "18" },
+    { "label": "Điểm của Crystal Palace", "value": "12" },
+    { "label": "Bàn thua mỗi trận của Crystal Palace", "value": "2,38" },
+    { "label": "Thứ hạng trong giải: bàn thua mỗi trận của Crystal Palace", "value": "20" },
+    { "label": "Tỉ lệ trận sạch lưới của Crystal Palace (%)", "value": "6%" },
+    { "label": "Điểm của Crystal Palace so với kỳ vọng của Radar AI", "value": "-7,4" },
+    { "label": "Crystal Palace trong 5 trận gần nhất", "value": "thắng 1, hoà 2, thua 2" },
+    { "label": "Arsenal trong 5 trận gần nhất", "value": "thắng 2 (3–2, 4–1), hoà 3, bất bại" },
+    { "label": "Sáu lần gặp nhau gần nhất", "value": "Arsenal thắng 5, hoà 1" },
+    { "label": "Hai lần gặp nhau gần đây", "value": "Arsenal thắng 2–1 (tháng 5/2026) và 1–0" }
+  ],
+  "faq": [
+    { "q": "Crystal Palace gặp Arsenal đá lúc mấy giờ?", "a": "Trận đấu bắt đầu lúc 02:00 ngày 28/12 theo giờ Việt Nam." },
+    { "q": "Radar AI dự đoán trận Crystal Palace – Arsenal thế nào?", "a": "Arsenal thắng 72%, hoà 17%, Crystal Palace thắng 11%. Tỉ số dễ xảy ra nhất là Arsenal thắng 2–0 với 11%." },
+    { "q": "Lịch sử đối đầu gần đây giữa hai đội ra sao?", "a": "Sáu lần gặp nhau gần nhất ở Ngoại hạng Anh, Arsenal thắng 5 và hoà 1." }
+  ],
+  "sources": "football-data.org | https://www.football-data.org/\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh",
+  "seo_title": "Nhận định Crystal Palace – Arsenal 28/12, dự đoán tỉ số",
+  "seo_description": "Radar AI cho Arsenal 72% thắng, hoà 17%, Crystal Palace 11%. Tỉ số dễ xảy ra nhất 0–2. Sáu lần gặp gần nhất Arsenal thắng 5, hoà 1.",
+  "focus": "nhận định Crystal Palace Arsenal"
+}
