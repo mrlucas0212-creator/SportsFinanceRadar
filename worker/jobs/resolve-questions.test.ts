@@ -71,3 +71,23 @@ test("cơ sở dữ liệu chưa có migration: cảnh báo, không lỗi", asyn
   const out = await run(setup(season(), undefined, false));
   assert.match(out.warnings[0]!, /0039/);
 });
+
+test("Serie A: bằng điểm ở ranh giới suất thì chờ trận quyết định, không chốt theo đối đầu", () => {
+  const rules = parseLeagueRules({ ...RULES, tiebreakers: ["points", "head_to_head_points", "head_to_head_goal_diff", "goal_diff"], playoff: { tie_decider: true } });
+  // Đội 2 thắng đội 1 một lượt với tỉ số nhỏ hơn: hai đội cùng 15 điểm, đội 1 hơn hiệu số đối đầu.
+  const rows = flat(season()).map((m) => (m.home_team_id === 2 && m.away_team_id === 1 ? { ...m, home_score: 1, away_score: 0 } : m));
+  assert.deepEqual(finalSlots(TEAMS, rows, { ...rules, tie_decider: false }).winners.title, [1], "luật thường: đối đầu quyết");
+  const none = finalSlots(TEAMS, rows, rules);
+  assert.deepEqual([none.undecided, none.winners.top4, none.winners.relegation], [["title"], [1, 2], [4]]);
+  const game = (home_score: number, away_score: number) => finalSlots(TEAMS, rows, rules, [{ home_team_id: 1, away_team_id: 2, home_score, away_score }]);
+  assert.deepEqual([game(2, 1).winners.title, game(0, 1).winners.title, game(1, 1).undecided], [[1], [2], ["title"]]);
+});
+
+test("Serie A: trận quyết định không cộng vào bảng xếp hạng", async () => {
+  const rows = season().map((m) => (m.home_team_id === 2 && m.away_team_id === 1 ? { ...m, home_score: 1, away_score: 0 } : m));
+  const decider = { ...rows[0]!, id: 99, round: null, home_team_id: 1, away_team_id: 2, home_score: 0, away_score: 1 } as DbMatch;
+  const s = setup([...rows, decider]);
+  s.store.rules = async () => ({ ...RULES, playoff: { tie_decider: true } });
+  assert.deepEqual(await run(s), { warnings: [] });
+  assert.deepEqual(s.calls, [{ title: [2], top4: [2, 1], relegation: [4] }]);
+});
