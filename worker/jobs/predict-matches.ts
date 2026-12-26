@@ -142,6 +142,9 @@ export async function loadShared(store: Pick<PredictStore, "teamKeys" | "seasonI
   return { domestic, cup, leagues: leagues.length, current };
 }
 
+/** Mốc khoá đang dùng thật: bốn ngày trước giờ bóng lăn, để bài nhận định ra sớm (anh Lucas quyết 26/12/2026). Khoá sớm thì bỏ lỡ kết quả đá trong bốn ngày đó. */
+export const LOCK_HOURS = 96;
+
 /** Khoá dự đoán của mô hình và bài đọc ngày cho các trận sắp đá. Mỗi trận, mỗi nguồn chỉ khoá một lần; trận dời ngày thì khoá lại cho ngày mới. */
 export async function predictMatches(deps: PredictDeps): Promise<{ failures: string[]; warnings: string[] }> {
   const { store, provider, competitions = MODELLED, window_hours = 48, now = Date.now, log = console.log } = deps;

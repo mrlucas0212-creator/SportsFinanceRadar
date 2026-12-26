@@ -6,7 +6,7 @@ import { checkData } from "./check-data.ts";
 import { fillExpectations } from "./expectations.ts";
 import { forecastSeasons } from "./forecast-season.ts";
 import { resolveQuestions } from "./resolve-questions.ts";
-import { predictMatches } from "./predict-matches.ts";
+import { LOCK_HOURS, predictMatches } from "./predict-matches.ts";
 import { recordSharedIndex } from "./shared-index.ts";
 import { ingestFounded, ingestVenues } from "./ingest-venues.ts";
 import { ingestScorers } from "./ingest-scorers.ts";
@@ -31,7 +31,7 @@ const { failures, warnings } = await ingestFootball({ store: createFootballStore
 // Kiểm dữ liệu vừa nạp trước khi mô hình dùng: điều sai thành cảnh báo cho người xem, không chặn lượt chạy.
 warnings.push(...(await checkData({ store, source: provider.name, competitions: all })).warnings);
 // Khoá dự đoán sau khi nạp, để mô hình thấy kết quả mới nhất.
-const window_hours = Number(process.env.PREDICT_WINDOW_HOURS) || undefined;
+const window_hours = Number(process.env.PREDICT_WINDOW_HOURS) || LOCK_HOURS;
 // Cúp liên giải chỉ đi qua việc khoá dự đoán; mô hình chưa được kiểm trên trận cúp thì việc này tự bỏ qua.
 const cups = all.filter((c) => c.shared_with);
 for (const out of [await predictMatches({ store, provider, competitions: [...competitions, ...cups], window_hours }), await forecastSeasons({ store, provider, competitions: [...competitions, ...cups], backfill: process.env.FORECAST_BACKFILL === "true" }), await fillExpectations({ store, provider, competitions })]) {

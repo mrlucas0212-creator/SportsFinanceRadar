@@ -83,7 +83,7 @@ export const TERMS: Term[] = [
       slug: "du-doan-da-khoa", term: "Dự đoán đã khoá",
       short: "Dự đoán được chốt trước giờ bóng lăn và không ai sửa được sau đó.",
       body: [
-        "Ai cũng nói đúng được sau khi biết kết quả. Dự đoán chỉ có giá trị khi chứng minh được nó có trước trận. Sports Finance Radar khoá mỗi dự đoán khoảng 48 giờ trước giờ bóng lăn: cơ sở dữ liệu đóng dấu thời gian, tính một mã băm từ nội dung, và từ chối mọi lệnh sửa hay xoá.",
+        "Ai cũng nói đúng được sau khi biết kết quả. Dự đoán chỉ có giá trị khi chứng minh được nó có trước trận. Sports Finance Radar khoá mỗi dự đoán khoảng 96 giờ trước giờ bóng lăn: cơ sở dữ liệu đóng dấu thời gian, tính một mã băm từ nội dung, và từ chối mọi lệnh sửa hay xoá.",
         "Mã băm là một chuỗi ký tự tính ra từ nội dung dự đoán. Đổi một chữ số trong dự đoán thì mã băm đổi hoàn toàn, nên ai cũng tự kiểm được nội dung có bị sửa hay không.",
         "Mọi dự đoán đã khoá còn được chép sang một sổ cái công khai trên GitHub. Dấu thời gian ở đó do GitHub ghi, không phải do chúng tôi.",
       ],
@@ -92,7 +92,7 @@ export const TERMS: Term[] = [
       slug: "locked-forecast", term: "Locked forecast",
       short: "A forecast fixed before kick-off that nobody can change afterwards.",
       body: [
-        "Anyone can be right after the result is known. A forecast is only worth something if it can be shown to predate the match. Sports Finance Radar locks each forecast about 48 hours before kick-off: the database stamps the time, computes a hash of the content, and refuses any attempt to edit or delete it.",
+        "Anyone can be right after the result is known. A forecast is only worth something if it can be shown to predate the match. Sports Finance Radar locks each forecast about 96 hours before kick-off: the database stamps the time, computes a hash of the content, and refuses any attempt to edit or delete it.",
         "A hash is a string of characters computed from the forecast's content. Change one digit of the forecast and the hash changes completely, so anyone can check whether the content was altered.",
         "Every locked forecast is also copied to a public ledger on GitHub. The timestamp there is written by GitHub, not by us.",
       ],

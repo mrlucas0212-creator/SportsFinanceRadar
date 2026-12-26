@@ -1,11 +1,13 @@
 import { checkDraft, toPayload, type Draft, type Report } from "./admin/article.ts";
+import { GOOD, pointsOf, scoreFor } from "./admin/score.ts";
 import type { Layer } from "./article-check.ts";
 import { factStates, type SiteView } from "./fact-suggest.ts";
 
 /**
  * Cổng cho bài do máy soạn. Máy (mẫu câu, mô hình ngôn ngữ, hay một phiên làm việc tự động) chỉ nộp được bài nhận định của trận chưa đá,
  * và mọi dòng trong bảng dữ kiện phải khớp số trên trang: người viết được để "tự đối chiếu", máy thì không.
- * Qua cổng rồi bài vẫn chỉ vào hàng chờ duyệt (0050); người có quyền mới đăng được. Hàm thuần.
+ * Qua cổng thì bài lên web ngay, không có người duyệt (0051, anh Lucas quyết 26/12/2026): cổng này là lớp bảo vệ duy nhất trước khi đăng,
+ * sau đó lượt kiểm bài đang đăng (`lib/audit-source.ts`) so lại số sau mỗi lượt nạp. Hàm thuần.
  */
 export type Incoming = {
   match_id: number; lang: "vi" | "en"; slug: string; title: string; summary: string; answer_box: string;
@@ -20,6 +22,7 @@ export type Incoming = {
 /** Còn dưới chừng này giờ thì không nhận nữa: bài phải kịp có người đọc lại và lên web trước trận. */
 export const LEAD_HOURS = 6;
 const MIN_FACTS = 8;
+const MIN_FAQ = 2;
 
 const text = (v: unknown): v is string => typeof v === "string";
 const rows = <T>(v: unknown, ok: (x: Record<string, unknown>) => boolean): v is T[] => Array.isArray(v) && v.every((x) => x !== null && typeof x === "object" && ok(x as Record<string, unknown>));
@@ -50,6 +53,8 @@ export type GateInput = {
   /** Trận có bản dự đoán Radar AI đã khoá. */
   locked: boolean;
   kickoff_at: string; status: string;
+  /** Tên hai đội của trận, để chấm bài theo chuẩn SEO, AEO/GEO. */
+  pair: readonly [string, string];
   names: string[]; published: string[]; now: number;
 };
 export type Verdict = { ok: boolean; problems: string[]; report: Report };
@@ -70,7 +75,12 @@ export function gate(draft: Draft, g: GateInput): Verdict {
   });
   if (g.locked && !facts.some((f) => /radar (ai|index)/i.test(f.label))) problems.push("trận đã có dự đoán khoá mà bảng dữ kiện không có dòng Radar AI nào");
   if (!g.locked && draft.sections.some((s) => s.layer === "model")) problems.push("trận chưa có dự đoán khoá: bài chưa được có phần lớp mô hình");
-  return { ok: problems.length === 0, problems, report: { ...report, checked_at: new Date(g.now).toISOString() } };
+  // Bài máy soạn lên web không qua người duyệt, nên phải đạt chuẩn chứ không chỉ "không lỗi".
+  if (draft.faq.filter((f) => f.q.trim() && f.a.trim()).length < MIN_FAQ) problems.push(`cần ít nhất ${MIN_FAQ} câu hỏi đáp`);
+  for (const w of report.warnings) if (w.where === "Giọng văn" || w.where === "Cách gọi") problems.push(`${w.where}: ${w.message}`);
+  const score = scoreFor(draft, report, { pair: g.pair, author: "Ban biên tập", clash: null });
+  if (score.total < GOOD) problems.push(`điểm chuẩn bài ${score.total}/100, cần từ ${GOOD}. Việc nên sửa trước: ${score.checks.filter((c) => c.state !== "pass").sort((a, b) => b.gain - a.gain).slice(0, 3).map((c) => c.fix).join(" | ")}`);
+  return { ok: problems.length === 0, problems, report: { ...report, checked_at: new Date(g.now).toISOString(), score: pointsOf(score) } };
 }
 
 /** Tham số cho hàm `article_machine_submit`. Cơ sở dữ liệu tự gắn tác giả, giải, cặp ngôn ngữ và dấu máy soạn. */
