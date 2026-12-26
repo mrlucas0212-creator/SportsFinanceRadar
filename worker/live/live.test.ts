@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { deps } from "./index.ts";
-import { liveRows, runLive } from "./live.ts";
+import { daysToAsk, liveRows, runLive } from "./live.ts";
 import type { NormalizedMatch } from "../ingest/types.ts";
 
 // Trận và con số là giả.
@@ -27,7 +27,9 @@ test("không có trận trong giờ thì không hỏi nguồn; có trận mà ch
   // Sau nửa đêm UTC vẫn hỏi cả ngày hôm trước.
   const asked: string[] = [];
   await runLive({ due: async () => 1, matches: async (...d) => { asked.push(...d); return { data: [] }; }, send: never, now: () => Date.parse("2026-12-27T00:30:00Z") });
-  assert.deepEqual(asked, ["2026-12-26", "2026-12-27"]);
+  assert.deepEqual(asked, ["2026-12-26", "2026-12-28"]);
+  // Giữa ngày: ngày đầu và ngày cuối không bao giờ trùng nhau, vì nguồn bỏ ngày cuối.
+  assert.deepEqual(daysToAsk(NOW), ["2026-12-26", "2026-12-27"]);
 });
 
 test("một lượt có trận là đúng ba lời gọi; khoá football-data.org chỉ gửi tới nguồn, khoá tỉ số chỉ gửi tới cơ sở dữ liệu", async (t) => {

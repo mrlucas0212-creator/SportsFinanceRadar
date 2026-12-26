@@ -8,6 +8,7 @@ export type LiveRow = { key: string; status: "live" | "halftime" | "finished"; h
 export type LiveDeps = {
   /** Số trận chưa xong có giờ bóng lăn trong khoảng này. */
   due(from: string, to: string): Promise<number>;
+  /** Từ ngày `from` tới trước ngày `to`. */
   matches(from: string, to: string): Promise<{ data: NormalizedMatch[] }>;
   /** Trả số trận có thay đổi. */
   send(rows: LiveRow[]): Promise<number>;
@@ -19,7 +20,11 @@ const MINUTE = 60_000;
 /** Trong giới hạn sáu tiếng mà `live_update` chấp nhận. */
 const BACK = 240 * MINUTE;
 const AHEAD = 2 * MINUTE;
+const DAY = 1440 * MINUTE;
 const day = (t: number) => new Date(t).toISOString().slice(0, 10);
+
+/** Khoảng ngày UTC cần hỏi; ngày cuối không được tính nên lấy thêm một ngày. */
+export const daysToAsk = (now: number): [from: string, to: string] => [day(now - BACK), day(now + AHEAD + DAY)];
 
 /** Trận có hiệp phụ thì để việc nạp đầy đủ ghi kết quả cuối: việc chấm cần tỉ số sau 90 phút, thứ khoá hẹp này không gửi được. */
 export const liveRows = (matches: readonly NormalizedMatch[], now: number): LiveRow[] => matches.flatMap((m) => {
@@ -34,6 +39,6 @@ export async function runLive({ due, matches, send, now = Date.now }: LiveDeps):
   const t = now();
   const waiting = await due(new Date(t - BACK).toISOString(), new Date(t + AHEAD).toISOString());
   if (waiting === 0) return { due: 0, asked: false, sent: 0, changed: 0 };
-  const rows = liveRows((await matches(day(t - BACK), day(t + AHEAD))).data, t);
+  const rows = liveRows((await matches(...daysToAsk(t))).data, t);
   return { due: waiting, asked: true, sent: rows.length, changed: rows.length > 0 ? await send(rows) : 0 };
 }
