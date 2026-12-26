@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
+import { globSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { LIVE_PATH, LIVE_TTL } from "./live.ts";
-import { cleanUrl, serve, STATE, ttlOf, type Deps, type Store } from "./edge-cache.ts";
+import { cleanUrl, isJunk, serve, STATE, ttlOf, type Deps, type Store } from "./edge-cache.ts";
 
 const H = "https://vi-du.test";
 function setup(answer: (r: Request, n: number) => Response | Promise<Response>) {
@@ -28,8 +29,9 @@ const page = (n: number, headers: Record<string, string> = {}) => new Response(`
 test("thời hạn: trang số liệu một giờ, bài viết một phút, quản trị và API không giữ", () => {
   for (const p of ["/vi", "/en", "/vi/tran-dau/a-b", "/en/teams/x", "/sitemap.xml"]) assert.equal(ttlOf(p), 3600, p);
   for (const p of ["/vi/tin-tuc", "/vi/tin-tuc/a", "/en/news/a", "/vi/tac-gia/a", "/en/knowledge", "/vi/kien-thuc/a", "/rss.xml", "/rss.en.xml", "/news-sitemap.xml"]) assert.equal(ttlOf(p), 60, p);
+  assert.equal(ttlOf("/goi-y-du-kien"), 60);
   assert.equal(ttlOf(LIVE_PATH), LIVE_TTL);
-  for (const p of ["/vi/quan-tri", "/en/quan-tri", "/goi-y-du-kien", "/status.json", "/kiem-bai.json", "/_next/image", "/", "/robots.txt", "/video"]) assert.equal(ttlOf(p), null, p);
+  for (const p of ["/vi/quan-tri", "/en/quan-tri", "/status.json", "/kiem-bai.json", "/_next/image", "/", "/robots.txt", "/video"]) assert.equal(ttlOf(p), null, p);
 });
 
 test("lượt sau lấy từ đệm, giữ nguyên tiêu đề gốc", async () => {
@@ -48,7 +50,9 @@ test("liên kết từ mạng xã hội dùng chung một bản; tham số thậ
   assert.equal((await s.open("/vi/tin-tuc?fbclid=abc&utm_source=zalo")).state, "HIT");
   assert.equal((await s.open("/vi/tin-tuc?muc=la-liga&fbclid=1")).state, "MISS");
   assert.equal(s.seen[1]!.url, `${H}/vi/tin-tuc?muc=la-liga`);
-  assert.equal(cleanUrl(`${H}/vi?b=2&a=1&gclid=x`).search, "?a=1&b=2");
+  assert.equal(cleanUrl(`${H}/vi?b=2&a=1&gclid=x`).search, "");
+  assert.equal(cleanUrl(`${H}/goi-y-du-kien?team=2&match=1&x=3`).search, "?match=1&team=2");
+  assert.deepEqual([cleanUrl(`${H}/vi?_rsc=ab`).search, cleanUrl(`${H}/vi?_rsc=ab&z=1`, true).search], ["", "?_rsc=ab"]);
 });
 
 test("dữ liệu chuyển trang (RSC) không bao giờ đè lên bản HTML", async () => {
@@ -117,4 +121,37 @@ test("chỉ giữ lượt đọc thường: POST, có quyền, xem trước, t�
   await s.open("/vi", { authorization: "Bearer x" });
   await s.open("/vi", { range: "bytes=0-1" });
   assert.equal(s.kept.size, 0);
+});
+
+test("tham số bịa không ép được máy chủ dựng lại trang; quản trị giữ nguyên tham số", async () => {
+  const s = setup((_, n) => page(n));
+  await s.open("/vi/bang-diem");
+  for (const q of ["?x=1", "?x=2", "?giai=a&b=c"]) assert.equal((await s.open(`/vi/bang-diem${q}`)).state, "HIT");
+  await s.open("/vi/quan-tri?mo=5");
+  assert.equal(s.seen.at(-1)!.url, `${H}/vi/quan-tri?mo=5`);
+});
+
+test("tệp nào ở máy chủ đọc tham số thì phải có trong danh sách của lớp đệm", () => {
+  const readers = globSync("app/**/*.{ts,tsx}").filter((f) => /searchParams/.test(readFileSync(f, "utf8"))).sort();
+  assert.deepEqual(readers, ["app/[locale]/news/page.tsx", "app/[locale]/tin-tuc/page.tsx", "app/goi-y-du-kien/route.ts"]);
+  const names = /FILTER_PARAM[^=]*= \{ vi: "(\w+)", en: "(\w+)" \}/.exec(readFileSync("components/Articles.tsx", "utf8"))!;
+  assert.equal(cleanUrl(`${H}/vi/tin-tuc?${names[1]}=a`).search, `?${names[1]}=a`);
+  assert.equal(cleanUrl(`${H}/en/news?${names[2]}=a`).search, `?${names[2]}=a`);
+});
+
+test("đường dẫn máy quét: trả 404 ngay, không chạm Next; đường dẫn thật thì không", async () => {
+  const s = setup((_, n) => page(n));
+  for (const p of ["/wp-login.php", "/.env", "/.git/config", "/wp-admin/setup-config.php", "/vi/index.php", "/config.yml"]) assert.equal((await s.open(p)).status, 404, p);
+  assert.equal(s.seen.length, 0);
+  for (const p of ["/vi", "/.well-known/security.txt", "/robots.txt", "/manifest.webmanifest", "/vi/doi-bong/arsenal/lich.ics", "/_next/static/a.js", "/the/a.png", "/truc-tiep.json", "/vi/tin-tuc/phan-tich-env"]) assert.equal(isJunk(p), false, p);
+});
+
+test("mọi phản hồi có tiêu đề bảo mật: trang mới dựng, trang từ đệm, chuyển hướng, quản trị", async () => {
+  const s = setup((r) => (r.url.endsWith("/") ? new Response(null, { status: 308, headers: { location: "/vi" } }) : page(1)));
+  for (const p of ["/vi", "/vi", "/", "/vi/quan-tri"]) {
+    const res = await s.open(p);
+    assert.equal(res.headers.get("x-content-type-options"), "nosniff", p);
+    assert.match(res.headers.get("content-security-policy")!, /frame-ancestors 'self'/);
+  }
+  assert.equal((await s.open("/")).headers.get("location"), "/vi");
 });

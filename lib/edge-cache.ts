@@ -18,14 +18,24 @@ const PAGE = /^\/(vi|en)(\/|$)|^\/sitemap\.xml$/;
 export function ttlOf(path: string): number | null {
   if (/^\/(vi|en)\/quan-tri(\/|$)/.test(path)) return null;
   if (path === "/truc-tiep.json") return SCORES_TTL;
+  if (path === "/goi-y-du-kien") return EDITORIAL_TTL;
   return EDITORIAL.test(path) ? EDITORIAL_TTL : PAGE.test(path) ? PAGE_TTL : null;
 }
 
-/** Tham số mạng xã hội và quảng cáo gắn vào liên kết, không đổi nội dung. Không bỏ thì mỗi người bấm từ Facebook là một lần dựng trang. */
-const TRACKING = /^(utm_.*|fbclid|gclid|gbraid|wbraid|dclid|msclkid|ttclid|twclid|igshid|igsh|li_fat_id|yclid|zarsrc|mc_[ce]id|_gl|_ga|ref_src|mibextid|srsltid)$/i;
-export function cleanUrl(raw: string): URL {
+/**
+ * Tham số mà máy chủ thật sự đọc, theo trang. Mọi tham số khác bị bỏ trước khi dựng: nhãn theo dõi của mạng xã hội, hay tham số bịa để ép dựng lại trang.
+ * Trang đọc thêm tham số mới ở máy chủ thì phải khai báo ở đây (bài thử quét mã nguồn để nhắc). Tham số chỉ trình duyệt đọc, như `?q=` ở trang tìm kiếm, không cần.
+ */
+const PARAMS: readonly [RegExp, readonly string[]][] = [
+  [/^\/vi\/tin-tuc\/?$/, ["muc"]],
+  [/^\/en\/news\/?$/, ["topic"]],
+  [/^\/goi-y-du-kien$/, ["lang", "match", "team", "after"]],
+];
+/** `rsc`: lượt chuyển trang của Next kèm tham số `_rsc`, phải giữ để Next nhận ra. */
+export function cleanUrl(raw: string, rsc = false): URL {
   const url = new URL(raw);
-  for (const name of [...url.searchParams.keys()]) if (TRACKING.test(name)) url.searchParams.delete(name);
+  const known = PARAMS.find(([path]) => path.test(url.pathname))?.[1] ?? [];
+  for (const name of [...url.searchParams.keys()]) if (!known.includes(name) && !(rsc && name === "_rsc")) url.searchParams.delete(name);
   url.searchParams.sort();
   url.hash = "";
   return url;
@@ -33,6 +43,28 @@ export function cleanUrl(raw: string): URL {
 
 /** Các tiêu đề làm Next trả nội dung khác nhau cho cùng một đường dẫn. Có mặt trong khoá đệm, nên bản này không bao giờ đè lên bản kia. */
 const VARIANTS = ["rsc", "next-router-prefetch", "next-router-segment-prefetch", "next-router-state-tree", "next-url"];
+
+/** Đường dẫn máy quét lỗ hổng hay thử. Trang không có tệp nào như vậy: trả lời ngay, khỏi dựng trang 404 đầy đủ. */
+const JUNK = /\.(php\d?|phtml|aspx?|jsp|cgi|env|sql|bak|ini|ya?ml|log|zip|tar|gz)(\/|$)|^\/(\.(?!well-known\/)|wp-|cgi-bin|phpmyadmin|vendor\/)/i;
+export const isJunk = (path: string) => JUNK.test(path);
+
+/**
+ * Tiêu đề bảo mật cho mọi phản hồi. Không giới hạn nguồn mã lệnh (`script-src`): trang giữ trong đệm không mang được mã dùng một lần cho từng lượt xem,
+ * và danh sách nguồn ảnh, quảng cáo còn đổi. Không cho trang khác nhúng trang này vào khung; khi làm tiện ích nhúng thì mở riêng đường dẫn đó.
+ */
+const SECURITY: readonly [string, string][] = [
+  ["content-security-policy", "base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'self'"],
+  ["x-frame-options", "SAMEORIGIN"],
+  ["x-content-type-options", "nosniff"],
+  ["referrer-policy", "strict-origin-when-cross-origin"],
+  ["permissions-policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()"],
+  ["strict-transport-security", "max-age=31536000"],
+];
+function secured(res: Response): Response {
+  const out = new Response(res.body, res);
+  for (const [name, value] of SECURITY) if (!out.headers.has(name)) out.headers.set(name, value);
+  return out;
+}
 
 async function keyOf(request: Request, url: URL, version: string): Promise<Request> {
   const variant = VARIANTS.map((h) => request.headers.get(h) ?? "").join("\n");
@@ -93,10 +125,15 @@ function fromStore(res: Response, state: string): Response {
 /** Các trang đang được làm mới ở tiến trình này: nhiều người mở cùng lúc thì chỉ một lượt dựng lại. */
 const refreshing = new Set<string>();
 
-export async function serve(request: Request, { store, render, version, waitUntil, now = Date.now }: Deps): Promise<Response> {
-  const url = cleanUrl(request.url);
-  const ttl = skip(request) ? null : ttlOf(url.pathname);
+export async function serve(request: Request, deps: Deps): Promise<Response> {
+  if (isJunk(new URL(request.url).pathname)) return secured(new Response("404", { status: 404, headers: { "content-type": "text/plain", "cache-control": "public, max-age=86400" } }));
+  return secured(await answer(request, deps));
+}
+
+async function answer(request: Request, { store, render, version, waitUntil, now = Date.now }: Deps): Promise<Response> {
+  const ttl = skip(request) ? null : ttlOf(new URL(request.url).pathname);
   if (ttl === null) return render(request);
+  const url = cleanUrl(request.url, request.headers.has("rsc"));
   const clean = url.href === request.url ? request : new Request(url, request);
   const key = await keyOf(clean, url, version);
   // Kho đệm hỏng thì trang vẫn phải chạy như khi không có đệm.
