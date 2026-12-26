@@ -7,7 +7,7 @@ import { methodPath } from "@/lib/method-text";
 import { percent, QUESTION_TEXT } from "@/lib/question-view";
 import { FINANCE_LEDGER_URL } from "@/lib/site";
 import { getThresholdQuestions } from "@/lib/threshold-questions";
-import { likelyRange, placeOf, THRESHOLD_ANCHOR, THRESHOLD_TEXT, type Mark } from "@/lib/threshold-view";
+import { likelyRange, placeOf, THRESHOLD_ANCHOR, THRESHOLD_INDICATORS, THRESHOLD_TEXT, type Mark } from "@/lib/threshold-view";
 
 const Kicker = () => <p className="flex items-center gap-2 text-sm font-bold uppercase text-accent"><span aria-hidden="true" className="size-2 rounded-sm bg-accent" />Radar AI</p>;
 /** Đổi bao nhiêu điểm phần trăm từ lúc khoá, tính trên số đã làm tròn như người đọc thấy. */
@@ -107,6 +107,4 @@ export async function ThresholdCard({ indicator, locale }: { indicator: Pick<Ind
   );
 }
 
-/** Chỉ số có câu hỏi ngưỡng. Thêm chỉ số khác khi engine đã qua kiểm lại cho chỉ số đó. */
-export const THRESHOLD_INDICATORS = [{ slug_vi: "ti-gia-eur-usd", slug_en: "eur-usd" }] as const;
 export const hasOpenThreshold = async () => (await Promise.all(THRESHOLD_INDICATORS.map((i) => getThresholdQuestions(i.slug_en)))).some((q) => q.open);
