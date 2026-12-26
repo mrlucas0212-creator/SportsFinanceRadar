@@ -1,5 +1,6 @@
 import { parseLeagueRules, rankTeams, slotEdges, type LeagueRules, type PlayedMatch } from "../../packages/engine/rules/league.ts";
 import type { Json } from "../../packages/engine/core/result.ts";
+import { inTable } from "../../lib/football-view.ts";
 import { MODELLED } from "./ingest-football.ts";
 import type { DbMatch, PredictDeps, PredictStore } from "./predict-matches.ts";
 
@@ -72,8 +73,8 @@ export async function resolveQuestions(deps: ResolveDeps): Promise<{ warnings: s
       // Cúp liên giải: câu hỏi chỉ nói về vòng phân hạng (trận có `round` là số), như ở việc mô phỏng.
       const rules = parseLeagueRules(rulesJson);
       // Giải có trận quyết định: trận đó không có số vòng, không được cộng vào bảng xếp hạng.
-      const numbered = (m: DbMatch) => /^\d+$/.test(m.round ?? "");
-      const all = c.shared_with || rules.tie_decider ? everything.filter(numbered) : everything;
+      const numbered = (m: DbMatch) => inTable({ round: m.round ?? null });
+      const all = everything.filter(numbered);
       const deciders = rules.tie_decider ? everything.filter((m) => !numbered(m)).filter(done) : [];
       if (all.length === 0 || !all.every(done)) continue;
       if (Math.max(...all.map((m) => Date.parse(m.kickoff_at))) + SETTLE > now.getTime()) continue;
