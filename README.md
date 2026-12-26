@@ -31,4 +31,6 @@ Tệp `cau-hoi-tai-chinh.csv` ghi mọi xác suất của các câu hỏi như "
 - `p_baseline`: con số của mốc so sánh. Chỉ lần khoá lúc mở câu hỏi mới có ô này, và chỉ lần đó được chấm · the baseline's number. Only the lock made when the question opened has it, and only that lock is scored.
 - `data_period`: ngày của tỉ giá mới nhất lúc ghi · date of the latest rate when it was recorded.
 
+Tệp `cau-hoi-fed.csv` ghi xác suất Fed giảm (`cut`), giữ (`hold`) hay tăng (`hike`) lãi suất ở từng cuộc họp định kỳ. Mỗi cuộc khoá một lần, `p_baseline` là mốc so sánh. `cau-hoi-fed.csv` lists the probability that the Fed cuts, holds or hikes at each scheduled meeting. Each meeting is locked once; `p_baseline` is the baseline.
+
 Không phải lời khuyên đặt cược hay đầu tư · Not betting or investment advice.
