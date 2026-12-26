@@ -184,7 +184,7 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
   };
   const fullReport = (draft: Draft): Report => {
     const base = checkDraft(draft, names, published), clash = intentClash(draft, others);
-    const drift = states?.flatMap((s, i) => (s.state === "drift" ? [{ where: `Dữ kiện ${i + 1}`, message: `Bài ghi ${draft.facts[i]?.value}, trang đang là ${s.now}. Cập nhật số hoặc đổi nhãn cho đúng thời điểm.` }] : [])) ?? [];
+    const drift = states?.flatMap((s, i) => (s.state === "drift" ? [{ where: `Dữ kiện ${i + 1}`, message: `Bài ghi ${draft.facts[i]?.value}, trang đang là ${s.now}. Cập nhật số hoặc đổi nhãn cho đúng thời điểm.` }] : s.state === "off" ? [{ where: `Dữ kiện ${i + 1}`, message: `Bài ghi ${draft.facts[i]?.value}: ${s.why}. Sửa lại cho khớp số trên trang.` }] : [])) ?? [];
     const gone = draft.sections.flatMap((s, i) => hrefsOf(bodyOf({ ...draft, sections: [s] })).filter((h) => dead[h]).map((h) => ({ where: `Phần ${i + 1}`, message: `Liên kết ${h} không mở được (trang không tồn tại).` })));
     return { ...base, errors: [...base.errors, ...gone], warnings: [...drift, ...(clash ? [{ where: "Trùng ý", message: `${clash.why === "match" ? "Đã có bài cùng loại về trận này" : "Tiêu đề nhắm cùng một ý với bài"}: "${clash.other.title}" (${STATUSES[clash.other.status].toLowerCase()}). Nên gộp hoặc đổi góc.` }] : []), ...base.warnings] };
   };
@@ -239,7 +239,7 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
   const about = [d.lang === "vi" ? "Tiếng Việt" : "Tiếng Anh", KINDS[d.kind], picked ? `${picked.home} – ${picked.away}` : teams.find((t) => t.id === d.team_id)?.name ?? leagues.find((l) => l.id === d.competition_id)?.name, authors.find((a) => a.id === d.author_id)?.name ?? "chưa chọn tác giả"].filter(Boolean).join(" · ");
   // Bài mới mở sẵn mọi mục; bài đã lưu thì gập phần thiết lập và bảng dữ kiện, trừ khi có số lệch với trang.
   const [fresh] = useState(initial.id === null);
-  const drifted = states?.filter((s) => s.state === "drift").length ?? 0;
+  const drifted = states?.filter((s) => s.state === "drift" || s.state === "off").length ?? 0;
   // Bảng tự mở khi có số lệch, và ở nguyên đó sau khi sửa xong: không gập lại dưới tay người đang sửa.
   const [wasOff, setWasOff] = useState(false);
   if (drifted > 0 && !wasOff) setWasOff(true);
@@ -357,7 +357,7 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
               <input className={field} aria-label={`Giá trị dữ kiện ${i + 1}`} placeholder="42" value={f.value} onChange={(e) => rows("facts", d.facts, i, { value: e.target.value })} />
               {states && f.value.trim() && (() => {
                 const s = states[i]!;
-                return <p className={`text-xs max-sm:order-last max-sm:col-span-3 max-sm:-mt-1 ${s.state === "drift" ? "font-semibold text-red-700" : s.state === "match" || s.state === "part" ? "text-green-700" : "text-neutral-600"}`}>{s.state === "match" ? "✓ Khớp số trên trang" : s.state === "part" ? "✓ Số chính khớp, phần còn lại cần đọc lại" : s.state === "drift" ? <>{`Lệch: trang đang là ${s.now}`} <button type="button" className="underline underline-offset-2" onClick={() => rows("facts", d.facts, i, { value: s.now })}>Dùng số này</button></> : "Tự nhập, cần đối chiếu"}</p>;
+                return <p className={`text-xs max-sm:order-last max-sm:col-span-3 max-sm:-mt-1 ${s.state === "drift" || s.state === "off" ? "font-semibold text-red-700" : s.state === "match" || s.state === "part" ? "text-green-700" : "text-neutral-600"}`}>{s.state === "match" ? "✓ Khớp số trên trang" : s.state === "part" ? "✓ Số chính khớp, phần còn lại cần đọc lại" : s.state === "off" ? `Lệch: ${s.why}` : s.state === "drift" ? <>{`Lệch: trang đang là ${s.now}`} <button type="button" className="underline underline-offset-2" onClick={() => rows("facts", d.facts, i, { value: s.now })}>Dùng số này</button></> : "Tự nhập, cần đối chiếu"}</p>;
               })()}
               <button type="button" aria-label={`Bỏ dữ kiện ${i + 1}`} className={`${small} sm:col-start-4`} onClick={() => drop("facts", d.facts, i)}>Bỏ</button>
             </div>
