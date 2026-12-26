@@ -2,9 +2,10 @@ import "server-only";
 import { matchNumbers, sideFactsOf, sideNumbersOf } from "./article-audit";
 import type { SiteNumbers } from "./fact-read";
 import { matchFacts, recapFacts, sideFacts, type Fact } from "./fact-suggest";
-import { getExpectations, getPredictions, getRatings, type League } from "./football";
+import { getExpectations, getPastMeetings, getPredictions, getRatings, type League } from "./football";
 import { standings, type Match } from "./football-view";
 import type { Locale } from "./i18n";
+import { scenarios, scoreGrid } from "./score-grid";
 import { leagueFeaturesBefore, standoutFacts, standouts, topicsOf } from "./team-features";
 
 /** Số của trang về một trận hay một đội tại một thời điểm: nguồn chung cho gợi ý dữ kiện trong CMS và cho lượt kiểm bài đang đăng. */
@@ -25,7 +26,9 @@ async function notable(locale: Locale, league: League, prior: Match[], teamIds: 
 
 export async function getForecast(matchId: number) {
   const model = (await getPredictions([matchId])).get(matchId)?.model ?? null;
-  return model && { p_home: model.p_home, p_draw: model.p_draw, p_away: model.p_away, scoreline: model.scoreline, expected_goals: model.reasons.expected_goals, ratings: { home: model.reasons.home, away: model.reasons.away } };
+  const grid = model?.reasons.expected_goals ? scoreGrid({ p_draw: model.p_draw, expected: model.reasons.expected_goals, scoreline: model.scoreline }, 8) : null;
+  const all = grid && scenarios(grid);
+  return model && { ...(all && { scenarios: { both_score: all.both_score, goalless: all.goalless } }), p_home: model.p_home, p_draw: model.p_draw, p_away: model.p_away, scoreline: model.scoreline, expected_goals: model.reasons.expected_goals, ratings: { home: model.reasons.home, away: model.reasons.away } };
 }
 type Locked = Awaited<ReturnType<typeof getForecast>>;
 
@@ -33,16 +36,16 @@ type Locked = Awaited<ReturnType<typeof getForecast>>;
 export async function siteBefore(locale: Locale, league: League, match: Match, prior: Match[], forecast: Locked, known = match.kickoff_at): Promise<Site> {
   const [home, away] = await notable(locale, league, prior, [match.home_team_id, match.away_team_id], match.kickoff_at, known);
   const facts = matchFacts(locale, sideFactsOf(league, prior, match.home_team_id), sideFactsOf(league, prior, match.away_team_id), forecast);
-  return { facts: [...facts, ...home!.facts, ...away!.facts], topics: [...new Set([...home!.topics, ...away!.topics])], numbers: matchNumbers(league, prior, match, forecast) };
+  return { facts: [...facts, ...home!.facts, ...away!.facts], topics: [...new Set([...home!.topics, ...away!.topics])], numbers: matchNumbers(league, prior, match, forecast, true, await getPastMeetings(match.home_team_id, match.away_team_id)) };
 }
 
 /** Sau trận. Tính tới đúng giờ đá của trận này: mở lại bài sau nhiều vòng vẫn ra cùng số. null khi trận chưa có kết quả. */
-export function siteAfter(locale: Locale, league: League, match: Match, forecast: Locked): Site | null {
+export async function siteAfter(locale: Locale, league: League, match: Match, forecast: Locked): Promise<Site | null> {
   if (match.status !== "finished" || match.home_score === null || match.away_score === null) return null;
   const prior = league.matches.filter((m) => m.status === "finished" && m.kickoff_at < match.kickoff_at);
   const then = league.matches.filter((m) => m.status === "finished" && m.kickoff_at <= match.kickoff_at);
   const pair = (id: number) => ({ before: sideFactsOf(league, prior, id), after: sideFactsOf(league, then, id) });
-  return { facts: recapFacts(locale, { home: match.home_score, away: match.away_score }, pair(match.home_team_id), pair(match.away_team_id), forecast), topics: [], numbers: matchNumbers(league, then, match, forecast) };
+  return { facts: recapFacts(locale, { home: match.home_score, away: match.away_score }, pair(match.home_team_id), pair(match.away_team_id), forecast), topics: [], numbers: matchNumbers(league, then, match, forecast, true, await getPastMeetings(match.home_team_id, match.away_team_id)) };
 }
 
 export async function siteTeam(locale: Locale, league: League, teamId: number, prior: Match[], at: string): Promise<Site> {

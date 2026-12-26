@@ -65,7 +65,7 @@ export function createFinanceStore(url: string, serviceKey: string): FinanceStor
   };
 }
 
-/** Câu hỏi ngưỡng tài chính. Mọi lần ghi đi qua hàm của migration 0050. */
+/** Câu hỏi ngưỡng tài chính. Mọi lần ghi đi qua hàm của migration 0051. */
 export function createThresholdStore(url: string, serviceKey: string): ThresholdStore {
   const db = connect(url, serviceKey);
   return {

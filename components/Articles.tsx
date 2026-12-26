@@ -143,6 +143,7 @@ export function ArticleView({ article: a, preview = false }: { article: Article;
         {" · "}{text.published} <time dateTime={a.published_at}>{formatDay(a.published_at, locale)}</time>
         {a.updated_at.slice(0, 10) !== a.published_at.slice(0, 10) && <>{" · "}{text.updated} <time dateTime={a.updated_at}>{formatDay(a.updated_at, locale)}</time></>}
       </p>
+      {a.body.origin === "machine" && <p className="mt-1 text-sm text-neutral-600">{text.machine}</p>}
       <p className="mt-5 text-lg font-semibold leading-relaxed">{a.summary}</p>
       {a.corrections.length > 0 && (
         <aside aria-label={text.corrections} className="mt-5 rounded-xl border border-neutral-300 px-4 py-3 text-sm">

@@ -1,55 +1,45 @@
--- Câu hỏi ngưỡng tài chính. Giá trị và xác suất là giả. Chạy trong một giao dịch rồi hoàn tác.
+-- 0050: bài do máy soạn vào hàng chờ duyệt. Trận, đội và bài là giả. Chạy trong một giao dịch rồi hoàn tác.
 begin;
-insert into public.model_versions (engine, version, backtest, status) values ('threshold', 'thu-50', '{}', 'primary');
-insert into public.observations (indicator_id, period, value) select id, current_date - 1, 1.0695 from public.indicators where slug_en = 'eur-usd';
-create temp table t50 as select (select id from public.indicators where slug_en = 'eur-usd') as ind, (select id from public.model_versions where version = 'thu-50') as ver, null::bigint as q;
-grant all on t50 to service_role, anon;
-set local role service_role;
+create function pg_temp.fails(p_sql text, p_like text) returns void language plpgsql as $$
+begin
+  begin
+    execute p_sql;
+  exception when others then
+    if sqlerrm not like p_like then raise exception 'Bị chặn sai lý do: "%", chờ "%"', sqlerrm, p_like; end if;
+    return;
+  end;
+  raise exception 'Lẽ ra phải bị chặn: %', p_like;
+end $$;
 do $$
 declare
-  t record; q bigint; body jsonb; good jsonb := '[{"threshold":1.06,"p":0.8,"baseline":0.7},{"threshold":1.07,"p":0.4,"baseline":0.5}]';
+  season bigint := (select id from public.seasons order by id limit 1);
+  sport bigint := (select sport_id from public.competitions limit 1);
+  h bigint; g bigint; far bigint; near bigint; vi bigint; en bigint;
+  p jsonb := '{"kind": "preview", "lang": "vi", "slug": "may-thu-a-b", "title": "Nhận định thử A gặp thử B", "summary": "Tóm tắt thử.", "seo_title": "Tiêu đề SEO thử", "seo_description": "Mô tả SEO thử.",
+    "body": {"answer_box": "Câu trả lời.", "sections": [{"layer": "data", "heading": "A", "paragraphs": ["Một đoạn."]}], "key_numbers": [{"label": "Điểm", "value": "42", "fact_path": "facts.0"}], "faq": []},
+    "sources": [{"name": "Nguồn", "url": "https://example.com"}], "check_report": {"errors": [], "warnings": [], "checked_at": "2026-12-26T00:00:00Z"}}';
 begin
-  select * into t from t50;
-  body := jsonb_build_object('slug_vi', 'thu-50', 'slug_en', 'test-50', 'title_vi', 'a', 'title_en', 'b', 'rule_vi', 'a', 'rule_en', 'b', 'indicator_id', t.ind,
-    'closes_at', now() + interval '20 days', 'model_version_id', t.ver, 'period', current_date - 1, 'rows', good);
-  begin perform public.open_threshold_question(body || '{"rows":[{"threshold":1.06,"p":0.3,"baseline":0.7},{"threshold":1.07,"p":0.4,"baseline":0.5}]}'); raise exception 'lọt xác suất tăng theo mốc' using errcode = 'P0001'; exception when check_violation then null; end;
-  begin perform public.open_threshold_question(body || '{"rows":[{"threshold":1.06,"p":0.8}]}'); raise exception 'lọt lần đầu thiếu mốc so' using errcode = 'P0001'; exception when check_violation then null; end;
-  begin perform public.open_threshold_question(body || jsonb_build_object('period', current_date - 2)); raise exception 'lọt kỳ cũ' using errcode = 'P0001'; exception when check_violation then null; end;
-  assert not exists (select 1 from public.questions where slug_en = 'test-50'), 'mở hỏng thì không để lại câu hỏi';
-  q := public.open_threshold_question(body);
-  assert q is not null and public.open_threshold_question(body) is null, 'mở một lần';
-  assert public.record_threshold_probabilities(q, t.ver, current_date - 1, good) = 0, 'cùng kỳ thì không ghi thêm';
-  begin perform public.record_threshold_probabilities(q, t.ver, current_date - 1, '[{"threshold":1.06,"p":0.8}]'); raise exception 'lọt thiếu mốc' using errcode = 'P0001'; exception when check_violation then null; end;
-  begin update public.questions set closes_at = now() + interval '40 days' where id = q; raise exception 'đổi được ngày chốt' using errcode = 'P0001'; exception when check_violation then null; end;
-  begin update public.question_outcomes set threshold = 1.05 where question_id = q and threshold = 1.06; raise exception 'đổi được mốc' using errcode = 'P0001'; exception when check_violation then null; end;
-  insert into public.observations (indicator_id, period, value) values (t.ind, current_date, 1.075);
-  assert public.record_threshold_probabilities(q, t.ver, current_date, '[{"threshold":1.06,"p":0.95},{"threshold":1.07,"p":0.7}]') = 2, 'kỳ mới thì ghi thêm';
-  assert not public.resolve_threshold_question(q), 'chưa tới giờ chốt thì chưa đóng';
-  update t50 set q = q.id from (select q as id) q;
+  insert into public.teams (slug_vi, slug_en, name_vi, name_en, short_name, sport_id) values ('may-a', 'may-a', 'Máy A', 'Máy A', 'A', sport) returning id into h;
+  insert into public.teams (slug_vi, slug_en, name_vi, name_en, short_name, sport_id) values ('may-b', 'may-b', 'Máy B', 'Máy B', 'B', sport) returning id into g;
+  insert into public.matches (season_id, home_team_id, away_team_id, kickoff_at, slug_vi, slug_en) values (season, h, g, now() + interval '2 days', 'may-1', 'may-1') returning id into far;
+  insert into public.matches (season_id, home_team_id, away_team_id, kickoff_at, slug_vi, slug_en) values (season, g, h, now() + interval '1 hour', 'may-2', 'may-2') returning id into near;
+
+  assert not has_function_privilege('anon', 'public.article_machine_submit(jsonb)', 'execute'), 'khách không gọi được';
+  assert not has_function_privilege('authenticated', 'public.article_machine_submit(jsonb)', 'execute'), 'người đăng nhập không gọi được';
+  assert has_function_privilege('service_role', 'public.article_machine_submit(jsonb)', 'execute'), 'khoá máy chủ gọi được';
+
+  vi := public.article_machine_submit(p || jsonb_build_object('match_id', far));
+  assert (select status = 'submitted' and published_at is null and created_by = public.machine_writer() and body ->> 'origin' = 'machine' and competition_id is not null from public.articles where id = vi), 'bài vào hàng chờ duyệt, có dấu máy soạn';
+  assert (select count(*) = 1 from public.article_revisions where article_id = vi), 'có bản lưu đầu tiên';
+  assert (select count(*) = 1 from public.audit_log where action = 'article_machine_submit' and entity_id = vi::text), 'có dòng nhật ký';
+  assert public.article_machine_submit(p || jsonb_build_object('match_id', far, 'slug', 'may-thu-a-b-2')) is null, 'trận đã có bài cùng ngôn ngữ thì không tạo thêm';
+  en := public.article_machine_submit(p || jsonb_build_object('match_id', far, 'lang', 'en', 'slug', 'machine-test-a-b'));
+  assert (select a.translation_group = b.translation_group from public.articles a, public.articles b where a.id = vi and b.id = en), 'hai ngôn ngữ của cùng trận thành một cặp';
+
+  perform pg_temp.fails(format('select public.article_machine_submit(%L)', p || jsonb_build_object('match_id', near)), '%đã sát giờ%');
+  perform pg_temp.fails(format('select public.article_machine_submit(%L)', p || jsonb_build_object('match_id', far, 'kind', 'analysis')), '%chỉ gửi bài nhận định%');
+  perform pg_temp.fails(format('select public.article_machine_submit(%L)', p || jsonb_build_object('match_id', far, 'lang', 'en', 'check_report', '{"errors": [{"where": "x", "message": "y"}], "warnings": [], "checked_at": "2026-12-26T00:00:00Z"}'::jsonb)), '%chưa qua kiểm%');
+  perform pg_temp.fails(format('select public.article_machine_submit(%L)', jsonb_set(p, '{body,sections,0,layer}', '"mystic"') || jsonb_build_object('match_id', far, 'lang', 'en')), '%huyền học%');
+  perform pg_temp.fails(format('select public.article_machine_submit(%L)', (p - 'summary') || jsonb_build_object('match_id', far, 'lang', 'en')), '%còn thiếu%');
 end $$;
-reset role;
--- Giả như đã tới ngày chốt: lùi giờ chốt về hôm nay (chỉ làm được khi tắt trigger).
-alter table public.questions disable trigger questions_keep_resolution;
-update public.questions set closes_at = date_trunc('day', now(), 'UTC') where slug_en = 'test-50';
-alter table public.questions enable trigger questions_keep_resolution;
-set local role service_role;
-do $$
-declare q bigint := (select t50.q from t50); v bigint := (select ver from t50);
-begin
-  begin perform public.record_threshold_probabilities(q, v, current_date, '[{"threshold":1.06,"p":0.99},{"threshold":1.07,"p":0.99}]'); raise exception 'ghi được sau giờ chốt' using errcode = 'P0001'; exception when check_violation then null; end;
-  assert public.resolve_threshold_question(q), 'đóng'; assert not public.resolve_threshold_question(q), 'đóng một lần';
-  assert (select array_agg(happened order by threshold) = array[true, true] from public.question_outcomes where question_id = q), 'cả hai mốc đều vượt';
-  begin update public.questions set resolved_value = 2 where id = q; raise exception 'sửa được kết quả' using errcode = 'P0001'; exception when check_violation then null; end;
-end $$;
-reset role;
-set local role anon;
-do $$
-declare s record;
-begin
-  select * into s from public.threshold_scores where question_id = (select t50.q from t50);
-  -- Chấm lần khoá đầu: (0,2² + 0,6²)/2 = 0,2; mốc: (0,3² + 0,5²)/2 = 0,17.
-  assert s.brier = 0.2 and s.brier_base = 0.17 and s.outcomes = 2, 'chấm lần khoá đầu, không chấm lần sau';
-  begin perform public.resolve_threshold_question(1); raise exception 'người đọc gọi được' using errcode = 'P0001'; exception when insufficient_privilege then null; end;
-end $$;
-reset role;
 rollback;

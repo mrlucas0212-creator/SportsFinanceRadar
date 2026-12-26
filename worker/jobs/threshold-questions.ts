@@ -9,7 +9,7 @@ export type NewThreshold = {
   indicator_id: number; closes_at: string; model_version_id: number; period: string; rows: ThresholdRow[];
 };
 
-/** Những gì việc này cần ở cơ sở dữ liệu. Luật mở, ghi và đóng nằm trong các hàm của migration 0050. */
+/** Những gì việc này cần ở cơ sở dữ liệu. Luật mở, ghi và đóng nằm trong các hàm của migration 0051. */
 export type ThresholdStore = {
   primaryModel(engine: string): Promise<{ id: number; params: Json } | null>;
   indicatorId(source: string, key: string): Promise<number | null>;

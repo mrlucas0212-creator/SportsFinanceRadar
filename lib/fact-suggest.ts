@@ -101,9 +101,10 @@ export function mergeFacts(current: readonly Fact[], suggested: readonly Fact[])
 
 /**
  * `match`: khớp số trên trang; `part`: số khớp nhưng dòng còn phần máy không kiểm được; `drift`: trang đang có số khác;
+ * `off`: câu kể (đối đầu, phong độ) có điều không khớp, máy chỉ ra chỗ sai chứ không tự sửa được;
  * `manual`: trang không có số này, người duyệt phải tự đối chiếu.
  */
-export type FactState = { state: "match" | "part" | "manual" } | { state: "drift"; now: string };
+export type FactState = { state: "match" | "part" | "manual" } | { state: "drift"; now: string } | { state: "off"; why: string };
 /** Số của trang tại một thời điểm: các dòng gợi ý (so theo nhãn) và bộ số thô (đọc hiểu nhãn tự đặt). */
 export type SiteView = { facts: readonly Fact[]; numbers?: SiteNumbers | null };
 /**
@@ -115,7 +116,9 @@ export function factStates(facts: readonly Fact[], views: readonly SiteView[], l
   return facts.map((f) => {
     const seen = views.map((v, i): FactState | null => {
       const now = known[i]!.get(f.label.trim());
-      if (now !== undefined) return now === f.value.trim() ? { state: "match" } : { state: "drift", now };
+      // Nhãn đã ghi đơn vị "(%)" thì người viết thêm dấu % vào giá trị cũng là cùng một số.
+      const mine = f.value.trim(), given = /\(%\)/.test(f.label) && /^-?[\d.,]+\s?%$/.test(mine) ? mine.replace(/\s?%$/, "") : mine;
+      if (now !== undefined) return now === given ? { state: "match" } : { state: "drift", now };
       return v.numbers && f.value.trim() ? readFact(f, v.numbers, locale) : null;
     });
     return seen.find((s) => s?.state === "match") ?? seen.find((s) => s?.state === "part") ?? seen.find((s) => s !== null) ?? { state: "manual" };

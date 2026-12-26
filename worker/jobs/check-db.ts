@@ -154,7 +154,7 @@ for (const table of PRIVATE) {
 }
 {
   const { error } = await db.from("threshold_scores").select("question_id").limit(1);
-  report(!error, `0050 câu hỏi ngưỡng tài chính: ${error ? (error.code === "PGRST205" || error.code === "42P01" ? "CHƯA chạy" : error.message) : "đã có"}`);
+  report(!error, `0051 câu hỏi ngưỡng tài chính: ${error ? (error.code === "PGRST205" || error.code === "42P01" ? "CHƯA chạy" : error.message) : "đã có"}`);
 }
 {
   // Hàm cũ báo "hành động không hợp lệ" trước khi tìm mục; hàm mới nhận "publish" nên báo không có mục.
@@ -193,6 +193,12 @@ for (const table of PRIVATE) {
   // Hàm thuần, ai gọi cũng được: hỏi thử hai mốc cách nhau 25 giờ.
   const { data, error } = await db.rpc("lock_in_force", { p_locked_for: "2026-01-01T00:00:00Z", p_kickoff: "2026-01-02T01:00:00Z" });
   report(data === false, `0048 khoá lại khi trận dời ngày: ${error?.code === "PGRST202" ? "CHƯA chạy" : (error?.message ?? "đã có")}`);
+}
+
+{
+  // Khách không được gọi: có hàm thì bị từ chối quyền (42501), chưa có thì PostgREST trả PGRST202.
+  const { error } = await db.rpc("article_machine_submit", { p: {} });
+  report(error?.code === "42501", `0050 bài máy soạn vào hàng chờ duyệt: ${error?.code === "PGRST202" ? "CHƯA chạy" : error?.code === "42501" ? "đã có, khách không gọi được" : (error?.message ?? "KHÁCH GỌI ĐƯỢC, phải thu hồi quyền")}`);
 }
 
 // 0027 (chấm theo 90 phút) chỉ đổi thân hàm score_predictions(): khoá công khai không đọc được thân hàm nên không kiểm ở đây.
