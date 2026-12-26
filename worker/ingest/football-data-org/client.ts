@@ -82,7 +82,7 @@ export function createFootballDataOrg({ api_key, acquire, fetch: doFetch = fetch
       const { raw, items } = await call<"matches", FdoMatch>(endpoint, { season }, "matches");
       return { endpoint, params: { season }, raw, data: items.filter(teamsKnown).map(mapMatch) };
     },
-    /** Trận của nhiều giải trong khoảng ngày UTC, tính cả hai đầu, bằng một lời gọi. */
+    /** Trận của nhiều giải từ ngày `from` tới trước ngày `to` (UTC), bằng một lời gọi. Nguồn không tính ngày `to` (hỏi thử 26/12/2026: xin 26 tới 27 chỉ được ngày 26). */
     async matchesBetween(competitions: readonly string[], from: string, to: string): Promise<Fetched<NormalizedMatch[]>> {
       const params = { competitions: competitions.join(","), dateFrom: from, dateTo: to };
       const { raw, items } = await call<"matches", FdoMatch>("matches", params, "matches");
