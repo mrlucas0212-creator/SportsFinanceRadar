@@ -1,6 +1,8 @@
 import Link from "@/components/Link";
 import { LocalTime } from "@/components/LocalTime";
 import type { Locale } from "@/lib/i18n";
+import { getFedQuestions } from "@/lib/fed-questions";
+import { FED_ANCHOR, FED_INDICATOR } from "@/lib/fed-view";
 import { financePath, formatValue, withUnit, type Indicator } from "@/lib/indicator-view";
 import type { IndicatorData } from "@/lib/indicators";
 import { methodPath } from "@/lib/method-text";
@@ -22,6 +24,7 @@ export async function ThresholdSection({ data, locale }: { data: Pick<IndicatorD
   const { open, closed } = await getThresholdQuestions(i.slug_en);
   if (!open && closed.length === 0) return null;
   const text = THRESHOLD_TEXT[locale];
+  const fed = open ? (await getFedQuestions()).open : null;
   const last = points.at(-1)!;
   const spot = open ? placeOf(open.marks, last.value) : 0;
   const here = (
@@ -54,6 +57,9 @@ export async function ThresholdSection({ data, locale }: { data: Pick<IndicatorD
             {spot === open.marks.length && here}
           </ul>
           <p className="mt-3 text-sm text-neutral-600">{text.locked} <LocalTime iso={open.locked_at} locale={locale} />. {text.updated(open.period)}. {open.marks.some((m) => shift(m) !== 0) && `${text.small} `}{text.scored}</p>
+          {open && fed && fed.meets_on > open.period && fed.meets_on < open.closes_on && (
+            <p className="mt-3">{text.fed(fed.meets_on)} <Link href={`${financePath(locale, FED_INDICATOR)}#${FED_ANCHOR}`} className="underline">{text.fedLink}</Link></p>
+          )}
           <p className="mt-3">{text.meaning} <strong>{text.advice}</strong></p>
           <details className="mt-3">
             <summary className="min-h-11 cursor-pointer py-2 font-semibold">{text.rule}</summary>
