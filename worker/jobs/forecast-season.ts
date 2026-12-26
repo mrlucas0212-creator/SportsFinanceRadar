@@ -4,6 +4,7 @@ import { deciderChance, parseMatchModelParams, rateSeasons, rateTogether, type S
 import { parseLeagueRules } from "../../packages/engine/rules/league.ts";
 import { simulateSeasonStakes, type MatchStakes, type RankPoints } from "../../packages/engine/sim/season.ts";
 import type { Json } from "../../packages/engine/core/result.ts";
+import { inTable } from "../../lib/football-view.ts";
 import { ProviderBlocked } from "../ingest/api-football/client.ts";
 import { MODELLED } from "./ingest-football.ts";
 import { cupBacktest, currentSeason, loadPast, loadShared, type DbMatch, type PredictDeps, type PredictStore } from "./predict-matches.ts";
@@ -99,7 +100,8 @@ export async function forecastSeasons(deps: ForecastDeps): Promise<{ failures: s
     if (rulesJson === null) continue; // chưa khai báo luật giải thì chưa mô phỏng
     if (cup && !(typeof rulesJson === "object" && !Array.isArray(rulesJson) && Array.isArray(rulesJson.slots) && rulesJson.slots.length > 0)) continue; // chưa khai báo suất (migration 0033)
     const everything = (await store.matches(seasonId)).filter((m) => m.status !== "cancelled");
-    const all = cup ? everything.filter((m) => /^\d+$/.test(m.round ?? "")) : everything;
+    // Trận play-off hay trận quyết định của giải vô địch cũng mang tên vòng: không phải một phần của bảng.
+    const all = everything.filter((m) => inTable({ round: m.round ?? null }));
     const earlier = await store.runs(seasonId, model.id);
     const team_ids = [...new Set(all.flatMap((m) => [m.home_team_id, m.away_team_id]))];
     // Index của cúp nằm trên thang chung (bảng `shared_ratings`), không ghi vào `ratings`.

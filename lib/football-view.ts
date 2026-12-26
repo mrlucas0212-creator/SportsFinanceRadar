@@ -3,7 +3,7 @@ import { DEFAULT_LOCALE, LOCALES, type Locale } from "./i18n.ts";
 
 export type Venue = { name: string; capacity: number | null };
 /** `founded`: năm thành lập, khi đã nạp. */
-export type Team = { id: number; slug: string; name: string; short_name: string; /** Mã ba chữ (ARS); chưa có thì dùng tên ngắn. */ code?: string | null; /** Đường dẫn huy hiệu chính thức; chưa có thì vẽ huy hiệu bằng mã ba chữ. */ crest?: string | null; venue?: Venue | null; founded?: number | null };
+export type Team = { id: number; slug: string; name: string; short_name: string; /** Mã ba chữ (ARS); chưa có thì dùng tên ngắn. */ code?: string | null; /** Đường dẫn huy hiệu chính thức; chưa có thì vẽ huy hiệu bằng mã ba chữ. */ crest?: string | null; venue?: Venue | null; founded?: number | null; /** Số điểm bị trừ theo `seasons.rules.deductions` của mùa. */ deducted?: number };
 export type Match = {
   id: number;
   round: string | null;
@@ -31,10 +31,14 @@ export const alternatesOf = (locale: Locale, path: (l: Locale) => string) => ({
 
 /**
  * Thứ tự khi bằng điểm lấy từ điều lệ đã khai báo của mùa (`seasons.rules`). Giải chưa khai báo điều lệ thì dùng hiệu số rồi bàn thắng.
- * Điểm trừ chưa có nguồn nạp tự động, nên trang phải ghi rõ bảng do Sports Finance Radar tính.
+ * Điểm trừ đi theo từng đội (`Team.deducted`), nên mọi bảng trên trang tính giống nhau. Chưa có nguồn nạp tự động: khai báo tay trong điều lệ của mùa.
  */
 export const DEFAULT_ORDER: Tiebreaker[] = ["goal_diff", "goals_for"];
-const rulesWith = (tiebreakers: Tiebreaker[]): LeagueRules => ({ points: { win: 3, draw: 1, loss: 0 }, tiebreakers, deductions: [], slots: [] });
+export const tableRules = (teams: Team[], tiebreakers: Tiebreaker[] | null): LeagueRules =>
+  ({ points: { win: 3, draw: 1, loss: 0 }, tiebreakers: tiebreakers ?? DEFAULT_ORDER, deductions: teams.flatMap((t) => (t.deducted ? [{ team_id: t.id, points: t.deducted }] : [])), slots: [] });
+
+/** Trận play-off lên hạng, trụ hạng hay trận quyết định mang tên vòng thay vì số vòng: không tính vào bảng xếp hạng. */
+export const inTable = (m: Pick<Match, "round">) => m.round === null || /^\d+$/.test(m.round);
 
 type Played = Match & { home_score: number; away_score: number };
 const isPlayed = (m: Match): m is Played => m.status === "finished" && m.home_score !== null && m.away_score !== null;
@@ -57,7 +61,7 @@ export const formOf = (teamId: number, matches: Match[]): Result[] =>
 /** Đội bằng nhau ở mọi tiêu chí thì cùng hạng. */
 export function standings(teams: Team[], matches: Match[], tiebreakers: Tiebreaker[] | null = null): Standing[] {
   let rank = 1;
-  return rankTeams(teams.map((t) => t.id), matches.filter(isPlayed), rulesWith(tiebreakers ?? DEFAULT_ORDER)).flatMap((group) => {
+  return rankTeams(teams.map((t) => t.id), matches.filter(isPlayed).filter(inTable), tableRules(teams, tiebreakers)).flatMap((group) => {
     const at = rank;
     rank += group.length;
     return group.map((row) => ({ ...row, rank: at, form: formOf(row.team_id, matches) }));

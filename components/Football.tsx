@@ -124,7 +124,7 @@ export async function LeagueView({ locale, leagueKey }: { locale: Locale; league
           <Table rows={venueStandings(league.teams, league.matches, "home")} league={league} locale={locale} />
           <Table rows={venueStandings(league.teams, league.matches, "away")} league={league} locale={locale} />
         </Tabs>
-        <p className="mt-3 text-sm text-neutral-600">{text.tableNote((league.tiebreakers ?? DEFAULT_ORDER).map((t) => text.tiebreakers[t]).join(locale === "vi" ? ", rồi " : ", then "))} {text.views.venueNote}{rules && <> <Link href={kbPath(locale, rules.slug)} className="font-semibold underline">{text.rulesLink}</Link></>}</p>
+        <p className="mt-3 text-sm text-neutral-600">{text.tableNote((league.tiebreakers ?? DEFAULT_ORDER).map((t) => text.tiebreakers[t]).join(locale === "vi" ? ", rồi " : ", then "), league.teams.flatMap((t) => (t.deducted ? [{ name: t.short_name, points: t.deducted }] : [])))} {text.views.venueNote}{rules && <> <Link href={kbPath(locale, rules.slug)} className="font-semibold underline">{text.rulesLink}</Link></>}</p>
       </section>
       <WhatIfSection league={league} now={now} locale={locale} />
       <Strength league={league} locale={locale} />
