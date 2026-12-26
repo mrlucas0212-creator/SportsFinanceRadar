@@ -11,6 +11,7 @@ import type { SharedIndex } from "./index-view";
 import { DEFAULT_LEAGUE, LEAGUES, type LeagueKey } from "./leagues";
 import { remember } from "./remember";
 import type { Expectation, Total } from "./scoreboard-view";
+import { lockInForce } from "./lock-in-force";
 import { favourites, type Favourite } from "./scoreboard-view";
 import type { Stake } from "./stakes-view";
 import type { RankPoints, RatingPoint, Slot, TeamRanks } from "./summary-view";
@@ -283,7 +284,8 @@ export async function getPlayerSlugs(): Promise<string[]> {
 type Locked = { match_id: number; p_home: number; p_draw: number; p_away: number; locked_at: string; content_hash: string };
 export type ModelPrediction = Locked & { source: "model"; scoreline: { home: number; away: number; p: number }[]; reasons: ModelReasons };
 export type MysticPrediction = Locked & { source: "mystic"; reasons: MysticReasons };
-export type Predictions = { model: ModelPrediction | null; mystic: MysticPrediction | null };
+/** `replaced_at`: lúc khoá của bản hết hiệu lực vì trận dời ngày, nếu có. */
+export type Predictions = { model: ModelPrediction | null; mystic: MysticPrediction | null; replaced_at: string | null };
 
 /** Dự đoán đã khoá của các trận. RLS chỉ cho thấy mô hình bản chính (và bản đã nghỉ) cùng bài đọc ngày. */
 export const getPredictions = cache(async (ids: readonly number[]): Promise<Map<number, Predictions>> => {
@@ -291,14 +293,20 @@ export const getPredictions = cache(async (ids: readonly number[]): Promise<Map<
   if (!db || ids.length === 0) return out;
   const { data, error } = await db
     .from("predictions")
-    .select("match_id,source,p_home,p_draw,p_away,scoreline,reasons,locked_at,content_hash")
+    .select("match_id,source,p_home,p_draw,p_away,scoreline,reasons,locked_at,content_hash,kickoff_at,match:matches!inner(kickoff_at)")
     .in("match_id", ids)
     .in("source", ["model", "mystic"])
     .order("locked_at")
-    .overrideTypes<(ModelPrediction | MysticPrediction)[], { merge: false }>();
+    .overrideTypes<((ModelPrediction | MysticPrediction) & { kickoff_at: string; match: { kickoff_at: string } })[], { merge: false }>();
   if (error) fail("dự đoán", error.message);
-  for (const row of data) {
-    const entry = out.get(row.match_id) ?? { model: null, mystic: null };
+  for (const { match, kickoff_at, ...row } of data) {
+    const entry = out.get(row.match_id) ?? { model: null, mystic: null, replaced_at: null };
+    // Trận đã dời ngày: bản khoá cho ngày cũ không còn là dự đoán của trận này. Chỉ nhớ lại để nói rõ trên trang trận.
+    if (!lockInForce(kickoff_at, match.kickoff_at)) {
+      if (row.source === "model") entry.replaced_at = row.locked_at;
+      out.set(row.match_id, entry);
+      continue;
+    }
     // Nhiều phiên bản mô hình cùng khoá một trận thì lấy bản khoá sau cùng.
     if (row.source === "model") entry.model = row;
     else entry.mystic = row;

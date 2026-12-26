@@ -25,7 +25,7 @@ function setup(options: { model?: boolean; fail?: boolean; unconfirmed?: number[
     id, home_team_id: home, away_team_id: away, kickoff_at: new Date(NOW + hours * HOUR).toISOString(),
     status: score ? "finished" : "scheduled", home_score: score?.[0] ?? null, away_score: score?.[1] ?? null,
   });
-  const state = { now: NOW, calls: 0, locked: [] as PredictionRow[], jobs: [] as (string | null)[] };
+  const state = { now: NOW, calls: 0, locked: [] as PredictionRow[], jobs: [] as (string | null)[], at: new Map<PredictionRow, string>() };
   const matches = [game(1, 1, 11, -200, [3, 0]), game(2, 1, 11, 20), game(3, 2, 3, 47), game(4, 4, 5, 60), game(5, 6, 7, -30)].map((m) => ({ ...m, kickoff_confirmed: !options.unconfirmed?.includes(m.id) }));
   const store: PredictStore = {
     startJob: async () => state.jobs.push(null) - 1,
@@ -34,15 +34,16 @@ function setup(options: { model?: boolean; fail?: boolean; unconfirmed?: number[
     seasonId: async () => 7,
     matches: async () => matches,
     teamKeys: async () => new Map(TEAMS.map((t) => [String(t), t])),
-    locked: async (ids) => state.locked.filter((r) => ids.includes(r.match_id)),
+    locked: async (ids) => state.locked.filter((r) => ids.includes(r.match_id)).map((r) => ({ ...r, kickoff_at: state.at.get(r) })),
     primaryModel: async () => (options.model === false ? null : { id: 3, version: "thu-1", params: { index: { mean: 1500, initial_sd: 100, min_sd: 30, drift_per_day: 1, home_advantage: 50 }, per_point: 0.002, rho: -0.03 } }),
     squads: async () => [{ team_id: 1, slug: "a", name: "A", born: "1996-07-01" }, { team_id: 1, slug: "tre", name: "Trẻ", born: "2010-07-01" }, { team_id: 11, slug: "b", name: "B", born: "1990-07-01" }],
-    lock: async (rows) => void state.locked.push(...rows),
+    lock: async (rows) => { state.locked.push(...rows); for (const r of rows) state.at.set(r, matches.find((m) => m.id === r.match_id)!.kickoff_at); },
     ...(options.shadow ? { shadowModels: async () => [{ id: 9, version: "bong-1", params: { index: { mean: 1500, initial_sd: 100, min_sd: 30, drift_per_day: 1, home_advantage: 50, promoted_offset: 60 }, per_point: 0.002, rho: -0.03 } }] } : {}),
   };
   const fetcher = (async (u: string) => (state.calls++, options.fail ? new Response("", { status: 500 }) : new Response(JSON.stringify(season(Number(new URL(u).searchParams.get("season"))))))) as unknown as typeof fetch;
+  const move = (id: number, hours: number) => { matches.find((m) => m.id === id)!.kickoff_at = new Date(NOW + hours * HOUR).toISOString(); };
   const run = () => predictMatches({ competitions: ONE, store, now: () => state.now, log: () => {}, provider: createFootballDataOrg({ api_key: "k", acquire: async () => {}, fetch: fetcher }) });
-  return { run, state };
+  return { run, state, move };
 }
 
 test("chỉ khoá trận trong 48 giờ tới, mỗi nguồn một lần", async () => {
@@ -160,4 +161,18 @@ test("bản bóng thêm sau khi bản chính đã khoá: chỉ khoá phần củ
   s.state.locked.push(...[2, 3].flatMap((id) => [{ match_id: id, source: "model", model_version_id: 3 }, { match_id: id, source: "mystic", model_version_id: null }]) as never[]);
   await s.run();
   assert.deepEqual(s.state.locked.slice(4).map((r) => `${r.match_id}:${r.source}:${r.model_version_id}`), ["2:model:9", "3:model:9"]);
+});
+
+test("trận dời ngày thì khoá lại cho ngày mới; xê dịch vài giờ thì giữ bản cũ", async () => {
+  const s = setup();
+  await s.run();
+  s.move(2, 24); // từ 20 giờ sang 24 giờ
+  await s.run();
+  assert.equal(s.state.locked.length, 4, "xê dịch vài giờ không khoá thêm");
+  s.move(2, 500);
+  await s.run();
+  assert.equal(s.state.locked.length, 4, "ngày mới còn xa thì chưa khoá");
+  s.state.now = NOW + 460 * HOUR;
+  await s.run();
+  assert.deepEqual(s.state.locked.slice(4).map((r) => `${r.match_id}:${r.source}`), ["2:model", "2:mystic"]);
 });

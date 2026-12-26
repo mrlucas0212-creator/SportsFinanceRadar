@@ -3,6 +3,7 @@
 // Thiếu khoá hoặc lỗi đọc dữ liệu thì vẫn vẽ thẻ chung của trang: thiếu ảnh không được làm hỏng việc dựng trang.
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
+import { inForce } from "../../lib/lock-in-force.ts";
 import { scoreGrid } from "../../lib/score-grid.ts";
 import { cardFile, cardHash, EMPTY_MANIFEST, financeCard, inCardWindow, leagueCard, gridCard, matchCard, siteCard, teamCard, type Card, type CardManifest } from "../../lib/cards.ts";
 import { standings, type Match } from "../../lib/football-view.ts";
@@ -44,9 +45,9 @@ async function footballCards(url: string, key: string, now: number) {
     const teams = new Map((await read("đội bóng", db.from("teams").select("id,name_en").in("id", ids).overrideTypes<{ id: number; name_en: string }[], { merge: false }>())).map((t) => [Number(t.id), String(t.name_en)]));
 
     const near = matches.filter((m) => inCardWindow(m, now) || written.has(Number(m.id)));
-    const locked = near.length === 0 ? [] : await read("dự đoán", db.from("predictions").select("match_id,p_home,p_draw,p_away,scoreline,reasons,locked_at,model:model_versions!inner(status)").eq("source", "model").in("model.status", ["primary", "retired"]).in("match_id", near.map((m) => m.id)).order("locked_at")
-      .overrideTypes<{ match_id: number; p_home: number; p_draw: number; p_away: number; scoreline: { home: number; away: number; p: number }[]; reasons: { expected_goals?: { home: number; away: number } } }[], { merge: false }>());
-    const model = new Map(locked.map((p) => [Number(p.match_id), p])); // nhiều bản khoá thì lấy bản sau cùng, như trên trang
+    const locked = near.length === 0 ? [] : await read("dự đoán", db.from("predictions").select("match_id,p_home,p_draw,p_away,scoreline,reasons,locked_at,kickoff_at,match:matches!inner(kickoff_at),model:model_versions!inner(status)").eq("source", "model").in("model.status", ["primary", "retired"]).in("match_id", near.map((m) => m.id)).order("locked_at")
+      .overrideTypes<{ match_id: number; p_home: number; p_draw: number; p_away: number; scoreline: { home: number; away: number; p: number }[]; reasons: { expected_goals?: { home: number; away: number } }; kickoff_at: string; match: { kickoff_at: string } }[], { merge: false }>());
+    const model = new Map(inForce(locked).map((p) => [Number(p.match_id), p])); // nhiều bản khoá thì lấy bản sau cùng, như trên trang
     for (const m of near) {
       const names = { home: teams.get(m.home_team_id) ?? "", away: teams.get(m.away_team_id) ?? "" };
       if (!names.home || !names.away) continue;

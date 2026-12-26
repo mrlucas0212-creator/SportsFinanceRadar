@@ -86,7 +86,7 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
   const trendText = TREND_TEXT[locale];
   const past = pastSummary(pastRows, home.id, away.id);
   const compared = compareSides(before(league.matches, match), home.id, away.id);
-  const { model: forecast = null, mystic = null } = predictions.get(match.id) ?? {};
+  const { model: forecast = null, mystic = null, replaced_at = null } = predictions.get(match.id) ?? {};
   const names = { home: home.short_name, away: away.short_name };
   const prior = before(league.matches, match);
   const outcome = outcomeOf(match);
@@ -236,6 +236,7 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
       </Layer>
 
       <Layer id="mo-hinh" title={text.layers.model}>
+        {replaced_at && <p className="mt-4 max-w-3xl border-l-4 border-neutral-300 pl-3 text-sm">{text.replaced(<LocalTime iso={replaced_at} confirmed locale={locale} />)}</p>}
         {forecast ? (
           <Model forecast={forecast} names={names} locale={locale} trust={model?.backtest ? text.trust(model.backtest) : null} track={trackRecord(await getFavourites(), Math.max(forecast.p_home, forecast.p_draw, forecast.p_away))} />
         ) : (
