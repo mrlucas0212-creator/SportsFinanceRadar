@@ -3,6 +3,7 @@ import { createFootballDataOrg, FREE_PLAN, rememberSeasons } from "../ingest/foo
 import { createRateLimiter } from "../ingest/rate-limiter.ts";
 import { declared, ingestFootball } from "./ingest-football.ts";
 import { checkData } from "./check-data.ts";
+import { missed, snapshot, type InPlay } from "./live-watch.ts";
 import { fillExpectations } from "./expectations.ts";
 import { forecastSeasons } from "./forecast-season.ts";
 import { resolveQuestions } from "./resolve-questions.ts";
@@ -27,7 +28,20 @@ const { ready: all, waiting } = await declared(store, provider.name);
 const competitions = all.filter((c) => !c.ingest_only);
 if (waiting.length > 0) console.log(`Chưa khai báo trong cơ sở dữ liệu, bỏ qua: ${waiting.map((c) => c.code).join(", ")}`);
 if (all.length === 0) throw new Error("Chưa khai báo mùa giải nào trong cơ sở dữ liệu");
+const before = await snapshot(store, provider.name, all).catch((): InPlay[] => []); // canh Worker tỉ số: không đọc được thì bỏ qua lần này
 const { failures, warnings } = await ingestFootball({ store: createFootballStore(url, key), provider, competitions: all });
+// Worker tỉ số bỏ lỡ trận thì báo đỏ để chủ dự án nhận thư; các bước sau vẫn chạy bình thường.
+if (before.length > 0) {
+  try {
+    const ids = new Set(before.map((m) => m.id)), seasons = await Promise.all(all.map((c) => store.seasonId(provider.name, c.key)));
+    const after = (await Promise.all(seasons.filter((id) => id !== null).map((id) => store.matches(id)))).flat().filter((m) => ids.has(m.id));
+    const late = missed(before, after);
+    if (late) failures.push(late);
+    else console.log(`Worker tỉ số theo kịp ${before.length} trận trong giờ`);
+  } catch (error) {
+    warnings.push(`live-watch: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
 // Kiểm dữ liệu vừa nạp trước khi mô hình dùng: điều sai thành cảnh báo cho người xem, không chặn lượt chạy.
 warnings.push(...(await checkData({ store, source: provider.name, competitions: all })).warnings);
 // Khoá dự đoán sau khi nạp, để mô hình thấy kết quả mới nhất.
