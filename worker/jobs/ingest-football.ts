@@ -40,6 +40,14 @@ const HOUR = 3_600_000;
 const SQUAD_EVERY = 20 * HOUR;
 /** Lần thành công gần nhất còn trong hạn này thì một lần hụt chỉ là cảnh báo. */
 const TOLERATE = { squads: 72 * HOUR, matches: 24 * HOUR };
+/**
+ * Nguồn đôi khi trả nhầm một trận đã xong về "chưa đá" trong một lượt (gặp 26/12/2026: Aston Villa – Leeds 2–0, năm tiếng sau giờ bóng lăn).
+ * Trận đã quá giờ lâu mà nguồn nói chưa đá, hoặc vẫn đang đá, thì không mang tin gì mới: bỏ qua, giữ điều cơ sở dữ liệu đang có.
+ * Trận dời lịch có giờ mới ở tương lai nên không bị bỏ; trận thật sự chưa có kết quả vẫn bị báo ở phần kiểm dữ liệu.
+ */
+export const STALE_AFTER = { scheduled: 3 * HOUR, live: 5 * HOUR, halftime: 5 * HOUR } as const;
+export const isStale = (m: Pick<NormalizedMatch, "status" | "kickoff_at">, now: number): boolean =>
+  m.status in STALE_AFTER && now - Date.parse(m.kickoff_at) > STALE_AFTER[m.status as keyof typeof STALE_AFTER];
 const BATCH = 100;
 const RETRY_WAIT = 60_000;
 
@@ -113,8 +121,10 @@ export async function ingestFootball(deps: FootballDeps): Promise<{ failures: st
       if (got.data.length === 0) throw new Error("Nguồn không trả trận nào");
       let changed = 0;
       let queued = 0;
-      for (let i = 0; i < got.data.length; i += BATCH) {
-        const r = await store.ingestMatches(provider.name, got.data.slice(i, i + BATCH));
+      const rows = got.data.filter((m) => !isStale(m, now()));
+      if (rows.length < got.data.length) log(`Trận ${c.code}: bỏ qua ${got.data.length - rows.length} trận nguồn báo chưa xong dù đã quá giờ lâu`);
+      for (let i = 0; i < rows.length; i += BATCH) {
+        const r = await store.ingestMatches(provider.name, rows.slice(i, i + BATCH));
         changed += r.changed;
         queued += r.queued;
       }

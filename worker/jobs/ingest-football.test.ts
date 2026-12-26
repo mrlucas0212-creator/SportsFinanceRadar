@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createFootballDataOrg } from "../ingest/football-data-org/client.ts";
-import { COMPETITIONS, MODELLED, declared, ingestFootball, type FootballStore } from "./ingest-football.ts";
+import { COMPETITIONS, MODELLED, declared, ingestFootball, isStale, type FootballStore } from "./ingest-football.ts";
 
 /** Các bài thử chạy với một giải; nhiều giải có bài riêng. */
 const ONE = COMPETITIONS.slice(0, 1);
@@ -10,7 +10,7 @@ const ONE = COMPETITIONS.slice(0, 1);
 const HOUR = 3_600_000;
 const teams = { teams: [{ id: 1, name: "Đội Ø FC", shortName: "Ø", tla: "DOI", squad: [{ id: 5, name: "Người Một", position: "Midfield", dateOfBirth: "1999-01-02", nationality: null }] }] };
 const matches = { matches: Array.from({ length: 150 }, (_, i) => ({
-  id: i, utcDate: "2026-08-21T19:00:00Z", status: "TIMED", matchday: 1, competition: { id: 2021, name: "G" }, season: { startDate: "2026-08-21" },
+  id: i, utcDate: "2027-02-21T19:00:00Z", status: "TIMED", matchday: 1, competition: { id: 2021, name: "G" }, season: { startDate: "2026-08-21" },
   homeTeam: { id: 1, name: "A" }, awayTeam: { id: 2, name: "B" }, score: { duration: "REGULAR", fullTime: { home: null, away: null } },
 })) };
 
@@ -100,4 +100,17 @@ test("giải chỉ gom dữ liệu không nằm trong danh sách đi qua mô hì
   assert.deepEqual(MODELLED.map((c) => c.code), ["PL", "PD", "SA", "BL1", "FL1"]);
   // Giải chỉ số liệu không phải cúp liên giải: không được lọt vào việc khoá dự đoán qua nhánh cúp.
   assert.deepEqual(COMPETITIONS.filter((c) => c.shared_with).map((c) => c.code), ["CL"]);
+});
+
+test("nguồn trả nhầm trận đã xong về chưa đá thì bỏ qua; trận dời lịch, hoãn hay có kết quả vẫn được ghi", async () => {
+  const now = Date.parse("2026-12-26T17:51:00Z"), at = (status: string, kickoff_at: string) => isStale({ status, kickoff_at } as Parameters<typeof isStale>[0], now);
+  assert.equal(at("scheduled", "2026-12-26T12:30:00Z"), true);
+  assert.equal(at("live", "2026-12-26T12:30:00Z"), true);
+  assert.equal(at("live", "2026-12-26T15:00:00Z"), false);
+  assert.equal(at("scheduled", "2026-12-26T17:30:00Z"), false);
+  assert.equal(at("scheduled", "2027-01-20T19:00:00Z"), false);
+  for (const s of ["finished", "postponed", "cancelled"]) assert.equal(at(s, "2026-12-20T12:30:00Z"), false);
+  const s = setup((u) => new Response(JSON.stringify(u.includes("/teams") ? teams : { matches: matches.matches.map((m, i) => (i < 10 ? { ...m, utcDate: "2027-01-09T12:00:00Z" } : m)) })));
+  await s.run();
+  assert.deepEqual(s.state.batches, [100, 40]);
 });
