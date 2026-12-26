@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
-import { buildLedger, hashOf, LEDGER_HEADER, line, stamp, type LedgerRow } from "./ledger.ts";
+import { buildLedger, buildThresholdLedger, hashOf, LEDGER_HEADER, line, stamp, type LedgerRow, type ThresholdLedgerRow } from "./ledger.ts";
 
 // Trận và con số là giả.
 const row = (id: number, over: Partial<LedgerRow> = {}): LedgerRow => {
@@ -39,4 +39,13 @@ test("sổ cái chỉ được dài thêm", () => {
 test("dòng bị sửa sau khi khoá thì dừng", () => {
   const good = row(1);
   assert.throws(() => buildLedger([{ ...good, p_home: 0.9 }], null), /mã băm không khớp/);
+});
+
+test("sổ câu hỏi tài chính: chỉ dài thêm, không nhận dòng ghi sau giờ chốt", () => {
+  const chance = (id: number, over: Partial<ThresholdLedgerRow> = {}): ThresholdLedgerRow => ({ id, question: "eur-usd-2027-01-29", threshold: 1.1, model_version_id: 3, probability: 0.25, baseline: null, data_period: "2026-12-24", recorded_at: "2026-12-26T04:17:59.742791+00:00", closes_at: "2027-01-29T00:00:00+00:00", ...over });
+  const first = buildThresholdLedger([chance(1, { baseline: 0.3 })], null);
+  assert.equal(first.split("\n")[1], "1,eur-usd-2027-01-29,1.1,3,0.250000,0.300000,2026-12-24,2026-12-26T04:17:59.742791Z,2027-01-29T00:00:00.000000Z");
+  assert.ok(buildThresholdLedger([chance(2), chance(1, { baseline: 0.3 })], first).startsWith(first));
+  assert.throws(() => buildThresholdLedger([chance(1, { baseline: 0.4 })], first), /ở xác suất 1/);
+  assert.throws(() => buildThresholdLedger([chance(1, { recorded_at: "2027-01-29T10:00:00+00:00" })], null), /sau giờ chốt/);
 });

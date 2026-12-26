@@ -27,7 +27,7 @@ function setup(backtest: unknown, last: string | null = null) {
     // Mùa này mỗi giải có một trận; đội 50 chỉ có lịch, chưa có trong lịch sử nào.
     matches: async (id) => (COMPETITIONS[id - 1] === cup ? [game(900, 1, 3), { ...game(901, 50, 2), status: "scheduled", home_score: null, away_score: null }] : [game(id * 10, 1, 2)]),
     teamKeys: async () => new Map([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((t) => [String(t), t])),
-    primaryModel: async () => ({ id: 3, version: "thu-1", params: { index: { mean: 1500, initial_sd: 100, min_sd: 30, drift_per_day: 1, home_advantage: 50 }, per_point: 0.002, rho: -0.03 }, backtest: backtest as never }),
+    primaryModel: async () => ({ id: 3, version: "thu-1", params: { index: { mean: 1000, initial_sd: 200, min_sd: 60, drift_per_day: 7, home_advantage: 111 }, per_point: 0.001, rho: -0.011 }, backtest: backtest as never }),
     sharedIndexDate: async () => last,
     recordSharedIndex: async (_m, as_of, rows) => void state.recorded.push({ as_of, rows }),
   };

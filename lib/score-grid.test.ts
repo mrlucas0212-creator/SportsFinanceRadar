@@ -9,7 +9,7 @@ const lock = (home: number, away: number, rho: number) => {
 };
 
 test("dựng lại đúng bảng tỉ số từ bản khoá, với nhiều cặp bàn kỳ vọng và hệ số", () => {
-  for (const [h, a, rho] of [[1.6, 1.1, -0.05], [2.4, 0.7, -0.05], [0.9, 1.9, 0], [1.3, 1.3, 0.08], [3.1, 0.5, -0.1]] as const) {
+  for (const [h, a, rho] of [[1.6, 1.1, -0.044], [2.4, 0.7, -0.044], [0.9, 1.9, 0], [1.3, 1.3, 0.08], [3.1, 0.5, -0.1]] as const) {
     const { model, locked } = lock(h, a, rho);
     const grid = scoreGrid(locked)!;
     assert.ok(grid, `${h}-${a}`);

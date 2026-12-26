@@ -5,6 +5,7 @@ import { financePath, formatValue, withUnit, type Indicator } from "@/lib/indica
 import type { IndicatorData } from "@/lib/indicators";
 import { methodPath } from "@/lib/method-text";
 import { percent, QUESTION_TEXT } from "@/lib/question-view";
+import { FINANCE_LEDGER_URL } from "@/lib/site";
 import { getThresholdQuestions } from "@/lib/threshold-questions";
 import { likelyRange, placeOf, THRESHOLD_ANCHOR, THRESHOLD_TEXT, type Mark } from "@/lib/threshold-view";
 
@@ -75,7 +76,7 @@ export async function ThresholdSection({ data, locale }: { data: Pick<IndicatorD
           <p className="mt-2 text-sm text-neutral-600">{text.scoreNote}</p>
         </>
       )}
-      <p className="mt-3 text-sm"><Link href={methodPath(locale)} className="underline">{QUESTION_TEXT[locale].method}</Link></p>
+      <p className="mt-3 text-sm"><Link href={methodPath(locale)} className="underline">{QUESTION_TEXT[locale].method}</Link> · <a href={FINANCE_LEDGER_URL} rel="noreferrer" className="underline">{text.ledger}</a></p>
     </section>
   );
 }

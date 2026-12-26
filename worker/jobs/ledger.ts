@@ -48,13 +48,33 @@ export function buildLedger(rows: LedgerRow[], previous: string | null): string 
     if (hashOf(r) !== r.content_hash) throw new Error(`Dự đoán ${r.id}: mã băm không khớp nội dung`);
     byId.set(String(r.id), line(r));
   }
+  return append(LEDGER_HEADER, byId, previous, "dự đoán");
+}
+
+/** Giữ nguyên mọi dòng đã công bố rồi nối dòng mới vào cuối; dòng cũ lệch với cơ sở dữ liệu thì dừng. */
+function append(header: string, byId: Map<string, string>, previous: string | null, what: string): string {
   const old = (previous ?? "").split("\n").filter((l) => l !== "").slice(1);
   for (const l of old) {
     const id = l.slice(0, l.indexOf(","));
-    if (byId.get(id) !== l) throw new Error(`Sổ cái đã công bố lệch với cơ sở dữ liệu ở dự đoán ${id}`);
+    if (byId.get(id) !== l) throw new Error(`Sổ cái đã công bố lệch với cơ sở dữ liệu ở ${what} ${id}`);
     byId.delete(id);
   }
-  return [LEDGER_HEADER, ...old, ...byId.values()].join("\n") + "\n";
+  return [header, ...old, ...byId.values()].join("\n") + "\n";
+}
+
+/** Một xác suất của câu hỏi ngưỡng tài chính. */
+export type ThresholdLedgerRow = { id: number; question: string; threshold: number; model_version_id: number; probability: number; baseline: number | null; data_period: string; recorded_at: string; closes_at: string };
+export const THRESHOLD_HEADER = "id,question,level,model_version_id,p_above,p_baseline,data_period,recorded_at,closes_at";
+
+/** Sổ của câu hỏi tài chính. `p_baseline` chỉ có ở lần khoá đầu, cũng là lần đem chấm. Dòng ghi sau ngày chốt là lỗi. */
+export function buildThresholdLedger(rows: ThresholdLedgerRow[], previous: string | null): string {
+  const byId = new Map<string, string>();
+  for (const r of [...rows].sort((a, b) => a.id - b.id)) {
+    const [recorded, closes] = [stamp(r.recorded_at), stamp(r.closes_at)];
+    if (recorded >= closes) throw new Error(`Xác suất ${r.id}: ghi sau giờ chốt`);
+    byId.set(String(r.id), [r.id, r.question, r.threshold, r.model_version_id, p6(r.probability), r.baseline === null ? "" : p6(r.baseline), r.data_period, recorded, closes].join(","));
+  }
+  return append(THRESHOLD_HEADER, byId, previous, "xác suất");
 }
 
 export const LEDGER_README = `# Sổ cái dự đoán · Prediction ledger
@@ -77,10 +97,18 @@ match_id|source|model_version_id|p_home|p_draw|p_away|kickoff_at|locked_at
 printf '%s' '123|mystic|-|0.412000|0.270000|0.318000|2026-12-26T12:30:00.000000Z|2026-12-24T13:24:05.123456Z' | sha256sum
 \`\`\`
 
-- \`source\`: \`model\` (mô hình số liệu · statistical model) hoặc \`mystic\` (bài đọc ngày · day reading).
+- \`source\`: \`model\` (Radar AI) hoặc \`mystic\` (bài đọc ngày · day reading).
 - \`p_home\`, \`p_draw\`, \`p_away\`: xác suất chủ nhà thắng, hoà, khách thắng · probability of home win, draw, away win.
 - Trận dời từ 24 giờ trở lên được khoá lại cho giờ mới: trận đó có hai dòng, dòng cũ không được chấm · A match moved by 24 hours or more is locked again for its new time: it has two lines, and the older one is not scored.
 - Thời gian theo UTC · Times are UTC.
 
-Không phải lời khuyên đặt cược · Not betting advice.
+## Câu hỏi tài chính · Finance questions
+
+Tệp \`cau-hoi-tai-chinh.csv\` ghi mọi xác suất của các câu hỏi như "EUR/USD ngày 29/01/2027 cao hơn mốc nào". \`cau-hoi-tai-chinh.csv\` lists every probability recorded for questions such as "Where will EUR/USD be on 29 January 2027?".
+
+- \`p_above\`: xác suất cao hơn mốc \`level\` vào ngày chốt · probability of being above \`level\` on the closing day.
+- \`p_baseline\`: con số của mốc so sánh. Chỉ lần khoá lúc mở câu hỏi mới có ô này, và chỉ lần đó được chấm · the baseline's number. Only the lock made when the question opened has it, and only that lock is scored.
+- \`data_period\`: ngày của tỉ giá mới nhất lúc ghi · date of the latest rate when it was recorded.
+
+Không phải lời khuyên đặt cược hay đầu tư · Not betting or investment advice.
 `;

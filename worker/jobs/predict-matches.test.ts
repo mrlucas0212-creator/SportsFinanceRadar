@@ -35,10 +35,10 @@ function setup(options: { model?: boolean; fail?: boolean; unconfirmed?: number[
     matches: async () => matches,
     teamKeys: async () => new Map(TEAMS.map((t) => [String(t), t])),
     locked: async (ids) => state.locked.filter((r) => ids.includes(r.match_id)).map((r) => ({ ...r, kickoff_at: state.at.get(r) })),
-    primaryModel: async () => (options.model === false ? null : { id: 3, version: "thu-1", params: { index: { mean: 1500, initial_sd: 100, min_sd: 30, drift_per_day: 1, home_advantage: 50 }, per_point: 0.002, rho: -0.03 } }),
+    primaryModel: async () => (options.model === false ? null : { id: 3, version: "thu-1", params: { index: { mean: 1000, initial_sd: 200, min_sd: 60, drift_per_day: 7, home_advantage: 111 }, per_point: 0.001, rho: -0.011 } }),
     squads: async () => [{ team_id: 1, slug: "a", name: "A", born: "1996-07-01" }, { team_id: 1, slug: "tre", name: "Trẻ", born: "2010-07-01" }, { team_id: 11, slug: "b", name: "B", born: "1990-07-01" }],
     lock: async (rows) => { state.locked.push(...rows); for (const r of rows) state.at.set(r, matches.find((m) => m.id === r.match_id)!.kickoff_at); },
-    ...(options.shadow ? { shadowModels: async () => [{ id: 9, version: "bong-1", params: { index: { mean: 1500, initial_sd: 100, min_sd: 30, drift_per_day: 1, home_advantage: 50, promoted_offset: 60 }, per_point: 0.002, rho: -0.03 } }] } : {}),
+    ...(options.shadow ? { shadowModels: async () => [{ id: 9, version: "bong-1", params: { index: { mean: 1000, initial_sd: 200, min_sd: 60, drift_per_day: 7, home_advantage: 111, promoted_offset: 60 }, per_point: 0.001, rho: -0.011 } }] } : {}),
   };
   const fetcher = (async (u: string) => (state.calls++, options.fail ? new Response("", { status: 500 }) : new Response(JSON.stringify(season(Number(new URL(u).searchParams.get("season"))))))) as unknown as typeof fetch;
   const move = (id: number, hours: number) => { matches.find((m) => m.id === id)!.kickoff_at = new Date(NOW + hours * HOUR).toISOString(); };
@@ -113,7 +113,7 @@ test("cúp liên giải: Index chung với các giải quốc nội, chỉ khoá
       matches: async (id) => (COMPETITIONS[id - 1] === cup ? [game(900, 1, 3, -100, [1, 0]), game(901, 1, 2, 20)] : [game(id * 10, 1, 2, -50 - id, [2, 0])]),
       teamKeys: async () => new Map(TEAMS.map((t) => [String(t), t])),
       locked: async () => [],
-      primaryModel: async () => ({ id: 3, version: "thu-1", params: { index: { mean: 1500, initial_sd: 100, min_sd: 30, drift_per_day: 1, home_advantage: 50 }, per_point: 0.002, rho: -0.03 }, backtest: backtest as never }),
+      primaryModel: async () => ({ id: 3, version: "thu-1", params: { index: { mean: 1000, initial_sd: 200, min_sd: 60, drift_per_day: 7, home_advantage: 111 }, per_point: 0.001, rho: -0.011 }, backtest: backtest as never }),
       squads: async () => [{ team_id: 1, slug: "a", name: "A", born: "1996-07-01" }],
       lock: async (rows) => void locked.push(...rows),
     };
