@@ -18,9 +18,17 @@ match_id|source|model_version_id|p_home|p_draw|p_away|kickoff_at|locked_at
 printf '%s' '123|mystic|-|0.412000|0.270000|0.318000|2026-12-26T12:30:00.000000Z|2026-12-24T13:24:05.123456Z' | sha256sum
 ```
 
-- `source`: `model` (mô hình số liệu · statistical model) hoặc `mystic` (bài đọc ngày · day reading).
+- `source`: `model` (Radar AI) hoặc `mystic` (bài đọc ngày · day reading).
 - `p_home`, `p_draw`, `p_away`: xác suất chủ nhà thắng, hoà, khách thắng · probability of home win, draw, away win.
 - Trận dời từ 24 giờ trở lên được khoá lại cho giờ mới: trận đó có hai dòng, dòng cũ không được chấm · A match moved by 24 hours or more is locked again for its new time: it has two lines, and the older one is not scored.
 - Thời gian theo UTC · Times are UTC.
 
-Không phải lời khuyên đặt cược · Not betting advice.
+## Câu hỏi tài chính · Finance questions
+
+Tệp `cau-hoi-tai-chinh.csv` ghi mọi xác suất của các câu hỏi như "EUR/USD ngày 29/01/2027 cao hơn mốc nào". `cau-hoi-tai-chinh.csv` lists every probability recorded for questions such as "Where will EUR/USD be on 29 January 2027?".
+
+- `p_above`: xác suất cao hơn mốc `level` vào ngày chốt · probability of being above `level` on the closing day.
+- `p_baseline`: con số của mốc so sánh. Chỉ lần khoá lúc mở câu hỏi mới có ô này, và chỉ lần đó được chấm · the baseline's number. Only the lock made when the question opened has it, and only that lock is scored.
+- `data_period`: ngày của tỉ giá mới nhất lúc ghi · date of the latest rate when it was recorded.
+
+Không phải lời khuyên đặt cược hay đầu tư · Not betting or investment advice.
