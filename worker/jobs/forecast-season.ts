@@ -1,6 +1,6 @@
 import { hashInputs } from "../../packages/engine/core/result.ts";
 import { expectedGoals } from "../../packages/engine/index/lucas-index.ts";
-import { parseMatchModelParams, rateSeasons, rateTogether, type SeasonHistory, type Strength } from "../../packages/engine/match/predict.ts";
+import { deciderChance, parseMatchModelParams, rateSeasons, rateTogether, type SeasonHistory, type Strength } from "../../packages/engine/match/predict.ts";
 import { parseLeagueRules } from "../../packages/engine/rules/league.ts";
 import { simulateSeasonStakes, type MatchStakes, type RankPoints } from "../../packages/engine/sim/season.ts";
 import type { Json } from "../../packages/engine/core/result.ts";
@@ -137,6 +137,8 @@ export async function forecastSeasons(deps: ForecastDeps): Promise<{ failures: s
       const inputs_hash = await hashInputs({
         model: model.version, iterations, rules: rulesJson,
         played: played.map((m) => [m.id, m.home_score, m.away_score]), left: left.map((m) => m.id),
+        // Đổi cách mô phỏng thì đổi mã băm, để lần đã ghi không bị coi là cùng một phép tính.
+        ...(parseLeagueRules(rulesJson).tie_decider && { decider: 1 }),
         ...(shared && { rated: [...shared.domestic, ...shared.cup].map((m) => [m.kickoff_at, m.home_team_id, m.away_team_id, m.home_score, m.away_score]) }),
       });
       const latest = [...earlier].sort((a, b) => Date.parse(b.as_of) - Date.parse(a.as_of))[0];
@@ -206,6 +208,7 @@ export async function forecastSeasons(deps: ForecastDeps): Promise<{ failures: s
             return { home_team_id: m.home_team_id, away_team_id: m.away_team_id, home_goals: clamp(g.home_goals), away_goals: clamp(g.away_goals) };
           }),
           uncertainty: { sd: Object.fromEntries(team_ids.map((id) => [id, rating(id).sd])), per_point: params.per_point },
+          ...(rules.tie_decider && { decider: deciderChance(strength, params) }),
         }, watch.map((x) => x.k));
         const rows: ForecastRow[] = forecast.flatMap((f) =>
           Object.entries(f.slots).map(([kind, p]) => ({ kind, team_id: f.team_id, probability: round6(p), cause: kind === rules.slots[0]?.label_key ? { mean_points: Math.round(f.mean_points * 10) / 10 } : null })),

@@ -1,4 +1,4 @@
-import { parseLeagueRules, rankTeams, type LeagueRules, type PlayedMatch } from "../../packages/engine/rules/league.ts";
+import { parseLeagueRules, rankTeams, slotEdges, type LeagueRules, type PlayedMatch } from "../../packages/engine/rules/league.ts";
 import type { Json } from "../../packages/engine/core/result.ts";
 import { MODELLED } from "./ingest-football.ts";
 import type { DbMatch, PredictDeps, PredictStore } from "./predict-matches.ts";
@@ -19,9 +19,13 @@ const done = (m: DbMatch): m is DbMatch & { home_score: number; away_score: numb
 /**
  * Đội đạt từng suất theo bảng xếp hạng cuối. Một nhóm đội bằng nhau ở mọi tiêu chí mà nằm vắt qua ranh giới của suất
  * thì bảng xếp hạng không quyết được (cần trận quyết định hay bốc thăm): suất đó vào `undecided`, không đoán.
+ *
+ * Giải có `tie_decider`: hai đội bằng điểm ở ranh giới thì thứ hạng do trận quyết định, không do thành tích đối đầu. `deciders` là các trận
+ * đó; chưa đá, hay hoà trong 90 phút và nguồn không cho biết ai thắng luân lưu, thì cả nhóm vẫn là chưa quyết được.
  */
-export function finalSlots(teamIds: number[], matches: PlayedMatch[], rules: LeagueRules): { winners: Record<string, number[]>; undecided: string[] } {
+export function finalSlots(teamIds: number[], matches: PlayedMatch[], rules: LeagueRules, deciders: PlayedMatch[] = []): { winners: Record<string, number[]>; undecided: string[] } {
   const groups = rankTeams(teamIds, matches, rules);
+  if (rules.tie_decider) for (const edge of slotEdges(rules, teamIds.length)) settle(groups, edge, deciders);
   const winners: Record<string, number[]> = {};
   const undecided = new Set<string>();
   for (const slot of rules.slots) {
@@ -38,6 +42,20 @@ export function finalSlots(teamIds: number[], matches: PlayedMatch[], rules: Lea
   return { winners, undecided: [...undecided] };
 }
 
+/** Xử lý ranh giới giữa hạng `edge` và `edge + 1`: đội thắng trận quyết định đứng trên; chưa rõ thì gộp hai đội thành một nhóm chưa phân định. */
+function settle(groups: ReturnType<typeof rankTeams>, edge: number, deciders: PlayedMatch[]): void {
+  let last = 0;
+  const at = groups.findIndex((g) => (last += g.length) >= edge);
+  // Ranh giới đã nằm giữa một nhóm bằng nhau mọi tiêu chí: để nguyên cho người quyết.
+  if (last !== edge) return;
+  const [up, down] = [groups[at]!, groups[at + 1]!];
+  if (up[0]!.points !== down[0]!.points) return;
+  const [a, b] = [up.at(-1)!, down[0]!];
+  const game = up.length === 1 && down.length === 1 ? deciders.find((m) => (m.home_team_id === a.team_id && m.away_team_id === b.team_id) || (m.home_team_id === b.team_id && m.away_team_id === a.team_id)) : undefined;
+  if (!game || game.home_score === game.away_score) groups.splice(at, 2, [...up, ...down]);
+  else if ((game.home_score > game.away_score ? game.home_team_id : game.away_team_id) === b.team_id) groups.splice(at, 2, down, up);
+}
+
 /** Đóng các câu hỏi cả mùa của những giải đã đá xong. Chưa xong thì không làm gì; đã đóng thì không đóng lại. */
 export async function resolveQuestions(deps: ResolveDeps): Promise<{ warnings: string[] }> {
   const { store, provider, now = new Date(), log = console.log } = deps;
@@ -52,12 +70,16 @@ export async function resolveQuestions(deps: ResolveDeps): Promise<{ warnings: s
       if (rulesJson === null) continue;
       const everything = (await store.matches(seasonId)).filter((m) => m.status !== "cancelled");
       // Cúp liên giải: câu hỏi chỉ nói về vòng phân hạng (trận có `round` là số), như ở việc mô phỏng.
-      const all = c.shared_with ? everything.filter((m) => /^\d+$/.test(m.round ?? "")) : everything;
+      const rules = parseLeagueRules(rulesJson);
+      // Giải có trận quyết định: trận đó không có số vòng, không được cộng vào bảng xếp hạng.
+      const numbered = (m: DbMatch) => /^\d+$/.test(m.round ?? "");
+      const all = c.shared_with || rules.tie_decider ? everything.filter(numbered) : everything;
+      const deciders = rules.tie_decider ? everything.filter((m) => !numbered(m)).filter(done) : [];
       if (all.length === 0 || !all.every(done)) continue;
       if (Math.max(...all.map((m) => Date.parse(m.kickoff_at))) + SETTLE > now.getTime()) continue;
-      const rules = parseLeagueRules(rulesJson);
-      const { winners, undecided } = finalSlots([...new Set(all.flatMap((m) => [m.home_team_id, m.away_team_id]))], all, rules);
-      for (const kind of undecided) if (open.includes(kind)) warnings.push(`resolve:${c.code}: suất "${kind}" có đội bằng nhau ở mọi tiêu chí, cần người quyết định`);
+      const { winners, undecided } = finalSlots([...new Set(all.flatMap((m) => [m.home_team_id, m.away_team_id]))], all, rules, deciders);
+      const why = rules.tie_decider ? "có đội bằng điểm, cần kết quả trận quyết định" : "có đội bằng nhau ở mọi tiêu chí";
+      for (const kind of undecided) if (open.includes(kind)) warnings.push(`resolve:${c.code}: suất "${kind}" ${why}, cần người quyết định`);
       const ready = Object.fromEntries(Object.entries(winners).filter(([kind]) => open.includes(kind)));
       if (Object.keys(ready).length === 0) continue;
       const closed = await store.resolveQuestions(seasonId, ready);

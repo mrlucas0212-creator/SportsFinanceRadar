@@ -22,6 +22,8 @@ export type LeagueRules = {
   tiebreakers: Tiebreaker[];
   deductions: { team_id: number; points: number }[];
   slots: { label_key: string; from_rank: number; to_rank: number }[];
+  /** Hai đội bằng điểm ở ranh giới của một suất thì đá trận quyết định, không dùng tiêu chí phụ (Serie A, NOIF điều 51). */
+  tie_decider?: boolean;
 };
 
 export type PlayedMatch = { home_team_id: number; away_team_id: number; home_score: number; away_score: number };
@@ -59,7 +61,13 @@ export function parseLeagueRules(json: Json): LeagueRules {
       const slot = { label_key: String(s.label_key ?? bad("label_key")), from_rank: num(s, "from_rank"), to_rank: num(s, "to_rank") };
       return slot.from_rank >= 1 && slot.to_rank >= slot.from_rank ? slot : bad("slots");
     }),
+    ...(isObj(json.playoff) && json.playoff.tie_decider === true && { tie_decider: true }),
   };
+}
+
+/** Các ranh giới giữa hạng k và k+1 có quyết định một suất; trả về các k, tăng dần. */
+export function slotEdges(rules: LeagueRules, teams: number): number[] {
+  return [...new Set(rules.slots.flatMap((s) => [s.from_rank - 1, s.to_rank]))].filter((k) => k >= 1 && k < teams).sort((a, b) => a - b);
 }
 
 export type TableRow = {
