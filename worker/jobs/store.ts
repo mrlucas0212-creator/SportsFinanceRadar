@@ -118,7 +118,7 @@ export function createThresholdStore(url: string, serviceKey: string): Threshold
   };
 }
 
-/** Câu hỏi cuộc họp Fed. Mọi lần ghi đi qua hàm của migration 0054. */
+/** Câu hỏi cuộc họp Fed. Mọi lần ghi đi qua hàm của migration 0055. */
 export function createFedStore(url: string, serviceKey: string): FedStore {
   const db = connect(url, serviceKey);
   return {

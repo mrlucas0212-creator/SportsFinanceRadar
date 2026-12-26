@@ -7,7 +7,7 @@ export type NewFedQuestion = {
   meeting: string; slug_vi: string; slug_en: string; title_vi: string; title_en: string; rule_vi: string; rule_en: string;
   model_version_id: number; rows: { move: FedMove; p: number; baseline: number }[];
 };
-/** Những gì việc này cần ở cơ sở dữ liệu. Luật mở, chốt và chấm nằm trong các hàm của migration 0054. */
+/** Những gì việc này cần ở cơ sở dữ liệu. Luật mở, chốt và chấm nằm trong các hàm của migration 0055. */
 export type FedStore = {
   primaryModel(engine: string): Promise<{ id: number; params: Json } | null>;
   /** Ghi mức sau các cuộc họp đã qua và đóng câu hỏi của chúng; trả số cuộc vừa ghi. */

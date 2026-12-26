@@ -163,9 +163,9 @@ for (const table of PRIVATE) {
 }
 {
   const { error } = await db.from("fed_scores").select("question_id").limit(1);
-  report(!error, `0054 câu hỏi cuộc họp Fed: ${error ? (error.code === "PGRST205" || error.code === "42P01" ? "CHƯA chạy" : error.message) : "đã có"}`);
+  report(!error, `0055 câu hỏi cuộc họp Fed: ${error ? (error.code === "PGRST205" || error.code === "42P01" ? "CHƯA chạy" : error.message) : "đã có"}`);
   const meetings = await db.from("fed_meetings").select("meeting").limit(1);
-  report(meetings.error?.code === DENIED, `0054 kín fed_meetings: ${meetings.error?.code === DENIED ? "người ngoài bị từ chối" : (meetings.error?.message ?? "NGƯỜI NGOÀI ĐỌC ĐƯỢC")}`);
+  report(meetings.error?.code === DENIED, `0055 kín fed_meetings: ${meetings.error?.code === DENIED ? "người ngoài bị từ chối" : (meetings.error?.message ?? "NGƯỜI NGOÀI ĐỌC ĐƯỢC")}`);
 }
 {
   // Hàm cũ báo "hành động không hợp lệ" trước khi tìm mục; hàm mới nhận "publish" nên báo không có mục.
