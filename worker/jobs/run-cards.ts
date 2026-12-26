@@ -24,8 +24,11 @@ async function draw(locale: Locale, name: string, card: Card): Promise<string> {
   return hash;
 }
 
+/** Khoá đọc số của engine (0056); chạy ở máy riêng thì không có, thẻ thiếu phần đó. */
+const readKey = process.env.RADAR_READ_KEY ? { global: { headers: { "x-radar-key": process.env.RADAR_READ_KEY } } } : {};
+
 async function footballCards(url: string, key: string, now: number) {
-  const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false }, ...readKey });
   const read = async <T>(what: string, query: PromiseLike<{ data: T | null; error: { message: string } | null }>): Promise<T> => {
     const { data, error } = await query;
     if (error || data === null) throw new Error(`không đọc được ${what}: ${error?.message ?? "rỗng"}`);
@@ -104,7 +107,7 @@ if (url && key) {
   }
   // Thẻ từng chỉ số tài chính: đọc đúng cách trang đọc, gồm cả chỉ số Sports Finance Radar tự tính.
   try {
-    const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+    const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false }, ...readKey });
     for (const item of buildIndicators(await fromDb(db), "live")) {
       const entry: Partial<Record<Locale, string>> = {};
       for (const locale of LOCALES) {
