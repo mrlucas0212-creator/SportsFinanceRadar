@@ -4,7 +4,7 @@ import type { Json } from "../../../packages/engine/core/result.ts";
 export type Observation = { provider_key: string; period: string; value: number };
 
 /** Nguồn chính thức, đọc không cần khoá. Khoá của `data_sources`. */
-export type OfficialSource = "ecb" | "nyfed" | "bls" | "worldbank";
+export type OfficialSource = "ecb" | "nyfed" | "bls" | "worldbank" | "ustreasury";
 
 /** Nguồn trả mã lỗi HTTP. */
 export class SourceHttpError extends Error {
@@ -16,7 +16,7 @@ export class SourceHttpError extends Error {
 }
 
 type UrlOptions = { since?: string; blsKey?: string };
-type Reader = { url: (key: string, options: UrlOptions) => string; parse: (body: string, key: string) => Observation[] };
+type Reader = { url: (key: string, options: UrlOptions) => string; parse: (body: string, key: string) => Observation[]; /** Bỏ phần cũ của phản hồi trước khi đọc và lưu, cho nguồn luôn trả cả lịch sử. */ trim?: (body: string, since: string) => string };
 type Obj = { [key: string]: Json };
 
 const list = (v: Json | undefined): Obj[] => {
@@ -28,10 +28,13 @@ const make = (provider_key: string, period: string, value: number): Observation 
   return { provider_key, period, value };
 };
 
+/** "12/24/2026" → "2026-12-24". Dạng khác thì trả nguyên văn để `make` báo lỗi. */
+const usDay = (text: string) => text.replace(/^(\d{2})\/(\d{2})\/(\d{4})$/, "$3-$1-$2");
+
 export const OFFICIAL_SOURCES: Record<OfficialSource, Reader> = {
-  /** Tỉ giá tham chiếu ECB. Khoá ví dụ: "D.USD.EUR.SP00.A" (1 EUR bằng bao nhiêu USD). */
+  /** ECB. Khoá ví dụ: "D.USD.EUR.SP00.A" (1 EUR bằng bao nhiêu USD); khoá có dấu "/" thì tự kèm bộ dữ liệu, như "FM/..." là lãi suất. */
   ecb: {
-    url: (key, { since }) => `https://data-api.ecb.europa.eu/service/data/EXR/${key}?format=csvdata${since ? `&startPeriod=${since}` : ""}`,
+    url: (key, { since }) => `https://data-api.ecb.europa.eu/service/data/${key.includes("/") ? key : `EXR/${key}`}?format=csvdata${since ? `&startPeriod=${since}` : ""}`,
     parse: (body, key) => {
       const [head, ...rows] = body.trim().split(/\r?\n/).map((r) => r.split(","));
       const at = head!.indexOf("TIME_PERIOD");
@@ -49,6 +52,21 @@ export const OFFICIAL_SOURCES: Record<OfficialSource, Reader> = {
       if (typeof value !== "number") throw new Error(`Fed New York thiếu số: ${key} ${String(r.effectiveDate)}`);
       return make(key, String(r.effectiveDate), value);
     }),
+  },
+  /** Kho bạc Mỹ: đường cong lợi suất hằng ngày từ 1990. Khoá là tên cột: "6 Mo", "2 Yr", "10 Yr". */
+  ustreasury: {
+    url: () => "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/all?type=daily_treasury_yield_curve&field_tdr_date_value=all&page&_format=csv",
+    trim: (body, since) => {
+      const [head, ...rows] = body.trim().split(/\r?\n/);
+      return [head, ...rows.filter((r) => usDay(r.slice(0, r.indexOf(","))) >= since)].join("\n");
+    },
+    parse: (body, key) => {
+      const [head, ...rows] = body.trim().split(/\r?\n/).map((r) => r.split(",").map((c) => c.replace(/^"|"$/g, "")));
+      const at = head!.indexOf(key);
+      if (head![0] !== "Date" || at < 0) throw new Error(`Tệp Kho bạc Mỹ thiếu cột ${key}`);
+      // Ngày chưa bán kỳ hạn đó thì ô trống.
+      return rows.filter((r) => r[at]).map((r) => make(key, usDay(r[0]!), Number(r[at])));
+    },
   },
   /**
    * Cục Thống kê Lao động Mỹ. Khoá: "CUUR0000SA0" (chỉ số giá tiêu dùng). Không có khoá đăng ký (miễn phí) thì hạn mức
@@ -90,6 +108,7 @@ export async function fetchOfficial(
   await acquire();
   const res = await doFetch(url, { signal: AbortSignal.timeout(90_000) });
   if (!res.ok) throw new SourceHttpError(source, res.status);
-  const raw = await res.text();
+  const body = await res.text();
+  const raw = reader.trim && options.since ? reader.trim(body, options.since) : body;
   return { url, raw, data: reader.parse(raw, key).sort((a, b) => a.period.localeCompare(b.period)) };
 }

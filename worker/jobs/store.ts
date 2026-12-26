@@ -128,10 +128,15 @@ export function createFedStore(url: string, serviceKey: string): FedStore {
       check("chốt cuộc họp Fed", error);
       return Number(data);
     },
+    async recordYields() {
+      const { data, error } = await db.rpc("record_fed_yields");
+      check("ghi lợi suất sau cuộc họp Fed", error);
+      return Number(data);
+    },
     async meetings() {
-      const { data, error } = await db.from("fed_meetings").select("meeting,upper,question_id").order("meeting").limit(1000);
+      const { data, error } = await db.from("fed_meetings").select("meeting,upper,question_id,bill_yield").order("meeting").limit(1000);
       check("đọc lịch họp Fed", error);
-      return (data ?? []).map((r) => ({ meeting: String(r.meeting), upper: r.upper === null ? null : Number(r.upper), question_id: r.question_id === null ? null : Number(r.question_id) }));
+      return (data ?? []).map((r) => ({ meeting: String(r.meeting), upper: r.upper === null ? null : Number(r.upper), question_id: r.question_id === null ? null : Number(r.question_id), bill_yield: r.bill_yield === null ? null : Number(r.bill_yield) }));
     },
     async latestTarget() {
       const { data: found, error: e } = await db.from("indicators").select("id").eq("source_key", "nyfed").eq("provider_key", "effr-target").maybeSingle();

@@ -2,8 +2,9 @@ import Link from "@/components/Link";
 import { LocalTime } from "@/components/LocalTime";
 import { Bar, Kicker } from "@/components/Threshold";
 import { getFedQuestions } from "@/lib/fed-questions";
-import { FED_ANCHOR, FED_INDICATOR, FED_TEXT, type Chance } from "@/lib/fed-view";
+import { BILL_INDICATOR, FED_ANCHOR, FED_INDICATOR, FED_TEXT, type Chance } from "@/lib/fed-view";
 import type { Locale } from "@/lib/i18n";
+import { getIndicators } from "@/lib/indicators";
 import { financePath, formatValue } from "@/lib/indicator-view";
 import { methodPath } from "@/lib/method-text";
 import { percent, QUESTION_TEXT } from "@/lib/question-view";
@@ -39,6 +40,7 @@ export async function FedSection({ locale }: { locale: Locale }) {
   const { open, closed } = await getFedQuestions();
   if (!open && closed.length === 0) return null;
   const text = FED_TEXT[locale];
+  const bill = open ? (await getIndicators()).find((x) => x.mode === "live" && x.indicator.slug_en === BILL_INDICATOR.slug_en)?.points.at(-1) : undefined;
   return (
     <section id={FED_ANCHOR} aria-labelledby={`${FED_ANCHOR}-h`} className="mt-12 scroll-mt-24 rounded-2xl border border-neutral-200 bg-white p-4 shadow-card sm:p-6">
       <Kicker />
@@ -49,8 +51,14 @@ export async function FedSection({ locale }: { locale: Locale }) {
           <p className="mt-1 text-neutral-600">{text.now(open.upper)}</p>
           <Chances chances={open.chances} locale={locale} />
           <p className="mt-3 text-sm text-neutral-600">{text.baseNote}</p>
-          <p className="mt-3">{text.limits} <strong>{text.advice}</strong></p>
+          <p className="mt-3">{open.bill_yield === null ? text.limits : text.limitsYield(open.bill_yield)} <strong>{text.advice}</strong></p>
           <p className="mt-3 text-sm text-neutral-600">{text.locked} <LocalTime iso={open.locked_at} locale={locale} />. {text.once}</p>
+          {bill && (
+            <>
+              <h3 className="mt-4 font-bold">{text.marketTitle}</h3>
+              <p className="mt-1">{text.market(bill.value, bill.period, open.upper, open.bill_yield !== null)} <Link href={financePath(locale, BILL_INDICATOR)} className="underline">{text.marketLink}</Link></p>
+            </>
+          )}
           <details className="mt-3">
             <summary className="min-h-11 cursor-pointer py-2 font-semibold">{text.rule}</summary>
             <p className="text-neutral-700">{open.rule[locale]}</p>
@@ -86,7 +94,7 @@ export async function FedCard({ locale }: { locale: Locale }) {
       <Kicker />
       <h3 className="mt-2 font-bold">{open.title[locale]}</h3>
       <Chances chances={open.chances} locale={locale} />
-      <p className="mt-2 text-sm text-neutral-600">{FED_TEXT[locale].short}</p>
+      <p className="mt-2 text-sm text-neutral-600">{open.bill_yield === null ? FED_TEXT[locale].short : FED_TEXT[locale].shortYield}</p>
       <p className="mt-3 text-sm font-semibold underline">{FED_TEXT[locale].open}</p>
     </Link>
   );

@@ -22,7 +22,7 @@ export const getFedQuestions = cache(async (): Promise<FedQuestions> => {
   ]);
   if (history?.error) fail("xác suất cuộc họp Fed", history.error.message);
   if (scores?.error) fail("điểm cuộc họp Fed", scores.error.message);
-  const found = chancesOf((history?.data ?? []).map((r) => ({ move: Number(r.outcome.move) as Move, probability: Number(r.probability), as_of: r.as_of, cause: { baseline: Number(r.cause.baseline), upper: Number(r.cause.upper) } })));
+  const found = chancesOf((history?.data ?? []).map((r) => ({ move: Number(r.outcome.move) as Move, probability: Number(r.probability), as_of: r.as_of, cause: { baseline: Number(r.cause.baseline), upper: Number(r.cause.upper), ...(r.cause.bill_yield !== undefined && { bill_yield: Number(r.cause.bill_yield) }) } })));
   const common = (q: Row) => ({ id: Number(q.id), title: { vi: q.title_vi, en: q.title_en }, meets_on: new Date(q.closes_at).toISOString().slice(0, 10) });
   return {
     open: current && found ? { ...common(current), rule: { vi: current.resolution_rule_vi, en: current.resolution_rule_en }, ...found } : null,

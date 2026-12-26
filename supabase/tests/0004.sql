@@ -77,7 +77,7 @@ declare
 begin
   assert (select count(*) from public.observations) = 0, 'nguồn chưa duyệt thì không hiện';
   assert (select count(*) from public.current_observations) = 0, 'view không lách được quyền';
-  assert (select array_agg(distinct source_key order by source_key) from public.indicators) = array['bls', 'ecb', 'nyfed'], 'thấy chỉ số của nguồn đã duyệt, không thấy của nguồn chưa duyệt';
+  assert (select array_agg(distinct source_key order by source_key) from public.indicators) = array['bls', 'ecb', 'nyfed', 'ustreasury'], 'thấy chỉ số của nguồn đã duyệt, không thấy của nguồn chưa duyệt';
   assert not exists (select 1 from public.data_sources where may_display and attribution is null), 'nguồn được hiện phải có câu ghi nguồn';
   foreach stmt in array array['select 1 from public.match_reports', 'select 1 from public.entity_review_queue',
     'select public.ingest_match(''worldbank'', ''{}'')', 'select public.ingest_observations(''worldbank'', ''K'', ''[]'')'] loop
@@ -94,7 +94,7 @@ set local role anon;
 do $$ begin
   assert (select count(*) from public.observations) = 3, 'nguồn đã duyệt thì hiện';
   assert (select count(*) from public.current_observations) = 2, 'người đọc xem được giá trị hiện hành';
-  assert (select array_agg(key order by key) from public.data_sources where may_display) = array['bls', 'ecb', 'football-data-org', 'nyfed', 'wikidata', 'worldbank'], 'chỉ các nguồn đã duyệt được hiện';
+  assert (select array_agg(key order by key) from public.data_sources where may_display) = array['bls', 'ecb', 'football-data-org', 'nyfed', 'ustreasury', 'wikidata', 'worldbank'], 'chỉ các nguồn đã duyệt được hiện';
 end $$;
 reset role;
 rollback;

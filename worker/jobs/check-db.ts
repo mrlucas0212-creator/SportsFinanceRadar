@@ -233,7 +233,7 @@ for (const table of PRIVATE) {
 {
   const { data } = await db.from("data_sources").select("key").eq("may_display", true).order("key");
   const shown = (data ?? []).map((s) => s.key).join(", ");
-  report(shown === "bls, ecb, football-data-org, nyfed" || shown === "bls, ecb, football-data-org, nyfed, wikidata", `0006–0007, 0019 nguồn được hiện: ${shown || "chưa có"}`);
+  report(["bls", "ecb", "football-data-org", "nyfed"].every((k) => shown.split(", ").includes(k)) && shown.split(", ").every((k) => ["bls", "ecb", "football-data-org", "nyfed", "wikidata", "ustreasury"].includes(k)), `0006–0007, 0019 nguồn được hiện: ${shown || "chưa có"}`);
 }
 console.log(failed === 0 ? "Tất cả đạt" : `${failed} mục lỗi`);
 if (failed > 0) process.exitCode = 1;
