@@ -10,6 +10,7 @@ import { footballText } from "@/lib/football-text";
 import { alternatesOf, standings, teamPath, type Match } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
 import { percents } from "@/lib/match-view";
+import { QUESTION_TEXT } from "@/lib/question-view";
 import { social } from "@/lib/social";
 
 
@@ -28,12 +29,16 @@ const TEXT = {
     versus: "gặp", or: "hoặc", results: (r: string) => `Kết quả lượt ${r}`, fixtures: (r: string) => `Lịch lượt ${r}`, round: (r: string) => `Lượt ${r}`,
     odds: "Cơ hội đi tiếp", oddsCols: { top8: (n: number) => `Tốp ${n}`, top24: (n: number) => `Tốp ${n}`, points: "Điểm dự kiến" },
     oddsNote: (left: number, date: string) => `Mô phỏng nhiều lần ${left} trận còn lại của vòng phân hạng, tính ngày ${date}. Tốp 8 vào thẳng vòng 1/8; tốp 24 gồm cả các đội đá play-off. Xếp theo cơ hội vào tốp 24, rồi tốp 8. Hai tiêu chí cuối của điều lệ (điểm kỷ luật, hệ số câu lạc bộ) chưa có dữ liệu nên khi bằng nhau tới đó, mô phỏng chia đều.`,
+    titleLead: (list: string, clear: boolean) => (clear ? `Có một đội vượt lên: ${list}.` : `Chưa đội nào bỏ xa phần còn lại: ${list}.`),
+    stages: { last16: "Vòng 1/8", quarter: "Tứ kết", semi: "Bán kết", final: "Chung kết", title: "Vô địch" },
+    others: (n: number) => `Xem ${n} đội còn lại`,
+    titleNote: (date: string) => `Tính ngày ${date}, từ kết quả đã có, các trận còn lại và sơ đồ nhánh đấu trong điều lệ UEFA. Mỗi cột là cơ hội tới được chặng đó. Radar AI chưa biết chấn thương và đội hình; đội ngoài năm giải lớn có ít dữ liệu hơn nên con số kém chắc hơn. Khi giải kết thúc, các con số đã công bố sẽ được chấm điểm.`,
     model: "Radar AI", said: (h: number, d: number, a: number) => `Chủ nhà thắng ${h}% · hoà ${d}% · khách thắng ${a}%`,
     lockedAt: "Khoá lúc",
     modelNote: (b: { matches: number; seasons: string; accuracy: number; baseline_accuracy: number; brier: number; baseline_brier: number }) =>
       `Radar AI khoá dự đoán trong 96 giờ trước giờ bóng lăn và không sửa sau đó. Sức mạnh đội là Radar Index tính chung một bảng cho năm giải quốc nội và Champions League, nên trận cúp chính là cầu nối giữa các giải. Kiểm lại trên ${b.matches} trận Champions League ${b.seasons}: đoán đúng kết quả ${Math.round(b.accuracy * 100)}% (luôn chọn chủ nhà: ${Math.round(b.baseline_accuracy * 100)}%), điểm Brier ${b.brier.toFixed(3).replace(".", ",")} so với ${b.baseline_brier.toFixed(3).replace(".", ",")} của mốc tần suất; càng thấp càng tốt. Đội ngoài năm giải có ít trận hơn nên Index của họ kém chắc hơn.`,
     noModel: "Trang này chỉ có lớp Số liệu. Radar AI của Sports Finance Radar chưa dự đoán các trận liên giải vì chưa có thước đo sức mạnh giữa các giải đã qua kiểm lại.",
-    source: (date: string) => `Điều lệ: UEFA, Regulations of the UEFA Champions League, mùa 2026/27 (điều 17–19), đọc ngày ${date}.`,
+    source: (date: string) => `Điều lệ: UEFA, Regulations of the UEFA Champions League, mùa 2026/27 (điều 17–22, phụ lục B), đọc ngày ${date}.`,
   },
   en: {
     layer: "Data",
@@ -49,12 +54,16 @@ const TEXT = {
     versus: "v", or: "or", results: (r: string) => `Matchday ${r} results`, fixtures: (r: string) => `Matchday ${r} fixtures`, round: (r: string) => `Matchday ${r}`,
     odds: "Chances of going through", oddsCols: { top8: (n: number) => `Top ${n}`, top24: (n: number) => `Top ${n}`, points: "Expected points" },
     oddsNote: (left: number, date: string) => `The ${left} remaining league-phase matches simulated many times, computed on ${date}. The top 8 go straight to the round of 16; the top 24 includes the play-off places. Sorted by top-24 chance, then top-8. The last two criteria in the regulations (disciplinary points, club coefficient) are not available, so ties that reach them are split evenly.`,
+    titleLead: (list: string, clear: boolean) => (clear ? `One club stands out: ${list}.` : `No club has pulled clear: ${list}.`),
+    stages: { last16: "Last 16", quarter: "Quarter-final", semi: "Semi-final", final: "Final", title: "Winner" },
+    others: (n: number) => `Show the other ${n} clubs`,
+    titleNote: (date: string) => `Computed on ${date} from results so far, the remaining matches and the bracket in the UEFA regulations. Each column is the chance of reaching that stage. Radar AI does not know about injuries or line-ups, and clubs outside the five big leagues have less data, so their numbers are less certain. When the competition ends, the published numbers will be scored.`,
     model: "Radar AI", said: (h: number, d: number, a: number) => `Home win ${h}% · draw ${d}% · away win ${a}%`,
     lockedAt: "Locked",
     modelNote: (b: { matches: number; seasons: string; accuracy: number; baseline_accuracy: number; brier: number; baseline_brier: number }) =>
       `Radar AI locks its forecast within 96 hours of kick-off and never edits it afterwards. Team strength is the Radar Index computed in one table across the five domestic leagues and the Champions League, so the cup matches themselves link the leagues. Backtested on ${b.matches} Champions League matches (${b.seasons}): it picked the right result ${Math.round(b.accuracy * 100)}% of the time (always picking the home side: ${Math.round(b.baseline_accuracy * 100)}%), with a Brier score of ${b.brier.toFixed(3)} against ${b.baseline_brier.toFixed(3)} for the frequency baseline; lower is better. Clubs outside the five leagues have fewer matches, so their Index is less certain.`,
     noModel: "This page is the Data layer only. Radar AI does not yet predict cross-league matches: it has no tested measure of strength between leagues.",
-    source: (date: string) => `Rules: UEFA, Regulations of the UEFA Champions League, 2026/27 season (articles 17–19), read on ${date}.`,
+    source: (date: string) => `Rules: UEFA, Regulations of the UEFA Champions League, 2026/27 season (articles 17–22 and Annex B), read on ${date}.`,
   },
 } as const;
 
@@ -95,8 +104,12 @@ export async function ChampionsLeagueView({ locale }: { locale: Locale }) {
   const predictions = tested ? await getPredictions(shown.map((m) => m.id)) : new Map();
   // Cơ hội đi tiếp: chỉ khi mô hình đã được kiểm trên trận cúp, đã có lần mô phỏng và vòng phân hạng còn trận.
   const left = phaseMatches.filter((m) => m.status !== "finished").length;
-  const forecast = tested && left > 0 ? await getSeasonForecast(cup.season_id) : null;
-  const odds = (forecast?.teams ?? []).filter((t) => t.top24 !== undefined && t.top8 !== undefined)
+  const crowned = cup.matches.some((m) => m.round === "final" && m.status === "finished");
+  const forecast = tested && !crowned ? await getSeasonForecast(cup.season_id) : null;
+  // Ngôi vô địch và các chặng đấu loại: chặng nào đã chốt thì lần mô phỏng mới không còn cột đó.
+  const race = (forecast?.teams ?? []).filter((t) => t.title > 0).sort((a, b) => b.title - a.title || (b.final ?? 0) - (a.final ?? 0));
+  const stages = (["last16", "quarter", "semi", "final", "title"] as const).filter((s) => race.some((t) => t[s] !== undefined));
+  const odds = (left > 0 ? (forecast?.teams ?? []) : []).filter((t) => t.top24 !== undefined && t.top8 !== undefined)
     .sort((a, b) => b.top24! - a.top24! || b.top8! - a.top8! || (b.mean_points ?? 0) - (a.mean_points ?? 0));
   const formatDay = (iso: string) => new Intl.DateTimeFormat(locale === "vi" ? "vi-VN" : "en-GB", { timeZone: "UTC", day: "numeric", month: locale === "vi" ? "numeric" : "long", year: "numeric" }).format(new Date(iso));
   const date = locale === "vi" ? "23/12/2026" : "23 December 2026";
@@ -132,12 +145,55 @@ export async function ChampionsLeagueView({ locale }: { locale: Locale }) {
       </ol>
     </section>
   );
+  // Điện thoại: ba chặng cuối; màn rộng thêm vòng 1/8 và tứ kết.
+  const wide = (s: (typeof stages)[number]) => (s === "last16" || s === "quarter" ? "hidden sm:table-cell" : "");
+  const raceTable = (rows: typeof race, offset: number) => (
+    <table className="w-full border-collapse text-left tabular-nums">
+      <thead>
+        <tr className="border-b border-neutral-300 text-sm text-neutral-600">
+          <th scope="col" className="py-2 pr-2 font-semibold">{text.cols.team}</th>
+          {stages.map((s) => <th key={s} scope="col" className={`w-[4.75rem] py-2 pl-2 text-right font-semibold sm:w-24 ${wide(s)}`}>{text.stages[s]}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((t, i) => (
+          <tr key={t.team_id} className="border-b border-neutral-200">
+            <th scope="row" className="py-2.5 pr-2 align-top font-semibold">{name(t.team_id, true)}</th>
+            {stages.map((s) => (
+              <td key={s} className={`py-2.5 pl-2 text-right align-top ${s === "title" ? "font-bold" : ""} ${wide(s)}`}>
+                {t[s] === undefined ? "–" : chance(t[s])}
+                {s === "title" && <span aria-hidden="true" className="mt-1 block h-1 overflow-hidden rounded-full bg-neutral-200"><span className={`block h-full ${i + offset === 0 ? "bg-accent" : "bg-neutral-500"}`} style={{ width: `${(t.title / race[0]!.title) * 100}%` }} /></span>}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+  const TOP = 8;
+  const label = (id: number) => team(id).short_name;
   return (
     <>
       <p className="text-sm font-bold uppercase text-neutral-600">{text.layer}</p>
       <h1 className="mt-1 text-4xl font-bold">{CUP_NAME}</h1>
       <p className="mt-3 max-w-3xl text-lg">{text.intro(cup.season, cup.phase.matches_each, cup.phase.direct_to_rank, cup.phase.playoff_to_rank, cup.phase.teams)}</p>
       <p className="mt-2 max-w-3xl">{text.progress(phaseMatches.filter((m) => m.status === "finished").length, phaseMatches.length, complete.length, days.length)}</p>
+
+      {forecast && race.length > 0 && (
+        <section id="vo-dich" aria-labelledby="vo-dich-c1" className="mt-10 max-w-3xl scroll-mt-24">
+          <p className="flex items-center gap-2 text-sm font-bold uppercase text-accent"><span aria-hidden="true" className="size-2 rounded-sm bg-accent" />{text.model}</p>
+          <h2 id="vo-dich-c1" className="mt-1 text-2xl font-bold">{QUESTION_TEXT[locale].cupTitle(cup.season)}</h2>
+          {race.length > 2 && <p className="mt-2">{text.titleLead(race.slice(0, 3).map((t) => `${label(t.team_id)} ${chance(t.title)}`).join(", "), race[0]!.title >= 2 * race[1]!.title)}</p>}
+          <div className="mt-3">{raceTable(race.slice(0, TOP), 0)}</div>
+          {race.length > TOP && (
+            <details className="mt-2">
+              <summary className="flex min-h-11 cursor-pointer items-center font-semibold underline">{text.others(race.length - TOP)}</summary>
+              {raceTable(race.slice(TOP), TOP)}
+            </details>
+          )}
+          <p className="mt-3 text-sm text-neutral-600">{text.titleNote(formatDay(forecast.as_of))}</p>
+        </section>
+      )}
 
       <section aria-labelledby="bang-c1" className="mt-10">
         <h2 id="bang-c1" className="text-xl font-bold">{text.table}</h2>

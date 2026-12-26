@@ -1,6 +1,7 @@
 import { COMPETITIONS } from "./ingest-football.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { parseLeagueRules, rankTeams } from "../../packages/engine/rules/league.ts";
 import { createFootballDataOrg } from "../ingest/football-data-org/client.ts";
 import { forecastSeasons, weeklyCutoffs, type ForecastRow, type ForecastStore, type RatingRow, type StakeRow, type Summary } from "./forecast-season.ts";
 import type { DbMatch } from "./predict-matches.ts";
@@ -35,7 +36,7 @@ function setup(fail = false, stakesTable = true, summaryTable = true) {
     matches: async () => matches,
     teamKeys: async () => new Map(TEAMS.map((t) => [String(t), t])),
     primaryModel: async () => ({ id: 3, version: "thu-1", params: { index: { mean: 1000, initial_sd: 200, min_sd: 60, drift_per_day: 7, home_advantage: 111 }, per_point: 0.001, rho: -0.011 } }),
-    rules: async () => RULES,
+    rules: async () => RULES, openQuestionKinds: async () => [],
     runs: async () => state.runs.map((r, i) => ({ as_of: r.as_of ?? new Date(Date.UTC(2026, 11, 1) + i * 1000).toISOString(), inputs_hash: r.inputs_hash })),
     record: async (run) => void state.runs.push(run),
     stakeMatches: async (_s, _m, hash) => {
@@ -217,7 +218,7 @@ test("cúp liên giải: mô phỏng vòng phân hạng bằng Index chung, khô
       matches: async (id) => (COMPETITIONS[id - 1] === cup ? cupMatches : [game(id * 10, "1", 1, 2, true), ...(moreDomestic ? [game(id * 10 + 1, "2", 2, 1, true)] : [])]),
       teamKeys: async () => new Map(TEAMS.map((t) => [String(t), t])),
       primaryModel: async () => ({ id: 3, version: "thu-1", params: { index: { mean: 1000, initial_sd: 200, min_sd: 60, drift_per_day: 7, home_advantage: 111 }, per_point: 0.001, rho: -0.011 }, backtest: backtest as never }),
-      rules: async () => ({ ...RULES, slots }) as never,
+      rules: async () => ({ ...RULES, slots }) as never, openQuestionKinds: async () => assert.fail("chưa khai báo nhánh đấu loại thì không hỏi"),
       runs: async () => state.runs.map((r) => ({ as_of: "2026-12-01T12:00:00.000Z", inputs_hash: r.inputs_hash })) as never, record: async (r) => void state.runs.push(r as never),
       stakeMatches: async () => [], recordStakes: async () => void state.stakes++,
       hasSummary: async () => state.summaries.length > 0, recordSummary: async (_s, _m, _h, summary) => void state.summaries.push(summary),
@@ -253,4 +254,48 @@ test("cúp liên giải: mô phỏng vòng phân hạng bằng Index chung, khô
   assert.equal(on.state.runs.length, 1);
   await run({ cup: { matches: 1 } }, SLOTS, on.state, true);
   assert.equal(on.state.runs.length, 2);
+});
+
+test("cúp có nhánh đấu loại: mô phỏng tới ngôi vô địch, dùng cặp đấu thật khi có, bỏ câu hỏi đã chốt, dừng sau chung kết", async () => {
+  const cup = COMPETITIONS.find((c) => c.shared_with)!;
+  const T = Array.from({ length: 36 }, (_, k) => k + 1);
+  let id = 0;
+  const game = (round: string, home: number, away: number, day: number, score: [number, number] | null): DbMatch => ({
+    id: ++id, round, home_team_id: home, away_team_id: away, kickoff_at: new Date(Date.UTC(2026, 8, day)).toISOString(), status: score ? "finished" : "scheduled", home_score: score?.[0] ?? null, away_score: score?.[1] ?? null });
+  const CUP_RULES = { ...RULES, tiebreakers: ["points", "goal_diff", "goals_for", "away_goals", "wins", "away_wins", "opponent_points", "opponent_goal_diff", "opponent_goals_for"] };
+  const phase = Array.from({ length: 8 }, (_, r) => T.slice(0, 18).map((h, k) => { const a = 19 + ((k + r) % 18); return game(String(r + 1), h, a, 1 + r, [(h * 7 + r * 5 + k * k) % 6, (a * 3 + r * r + k * r) % 5]); })).flat();
+  let matches: DbMatch[] = phase.map((m, k) => (k >= 126 ? { ...m, status: "scheduled", home_score: null, away_score: null } : m));
+  let openKinds = ["title", "final", "semi", "quarter", "last16", "top8", "top24"];
+  const runs: { rows: ForecastRow[] }[] = [];
+  const store: ForecastStore = {
+    startJob: async () => 0, finishJob: async () => {}, seasonId: async (_s, key) => COMPETITIONS.findIndex((c) => c.key === key) + 1,
+    matches: async (sid) => (COMPETITIONS[sid - 1] === cup ? matches : [game("1", 101, 102, 1, [1, 0])]), teamKeys: async () => new Map(),
+    primaryModel: async () => ({ id: 3, version: "thu-1", params: { index: { mean: 1000, initial_sd: 200, min_sd: 60, drift_per_day: 7, home_advantage: 90 }, per_point: 0.001, rho: 0 }, backtest: { cup: { matches: 1 } } as never }),
+    rules: async () => ({ ...CUP_RULES, slots: [{ label_key: "top8", from_rank: 1, to_rank: 8 }, { label_key: "top24", from_rank: 1, to_rank: 24 }], knockout: { stages: { title: 1 } } }) as never,
+    openQuestionKinds: async () => openKinds,
+    runs: async () => [], record: async (r) => void runs.push(r), stakeMatches: async () => [], recordStakes: async () => {}, hasSummary: async () => true, recordSummary: async () => {}, ratingDates: async () => [], recordRatings: async () => assert.fail("cúp không ghi Index riêng"),
+  };
+  const run = async () => {
+    const before = runs.length;
+    const out = await forecastSeasons({ competitions: [cup], store, now: new Date("2027-01-01T00:00:00Z"), iterations: 200, log: () => {}, provider: createFootballDataOrg({ api_key: "k", acquire: async () => {}, fetch: (async (u: string) => new Response(JSON.stringify(season(Number(new URL(u).searchParams.get("season")))))) as unknown as typeof fetch }) });
+    assert.deepEqual(out, { failures: [], warnings: [] });
+    const rows = runs.slice(before).flatMap((r) => r.rows);
+    return { rows, sum: (kind: string) => Math.round(rows.filter((x) => x.kind === kind).reduce((s, x) => s + x.probability, 0) * 1000) / 1000, p: (kind: string, team: number) => rows.find((x) => x.kind === kind && x.team_id === team)?.probability };
+  };
+  const early = await run();
+  assert.deepEqual(["top8", "top24", "last16", "quarter", "semi", "final", "title"].map(early.sum), [8, 24, 16, 8, 4, 2, 1]);
+
+  // Vòng phân hạng xong, câu hỏi tốp 8 và tốp 24 đã chốt; hạng thật lấy từ chính bảng.
+  matches = phase; openKinds = openKinds.slice(0, 5);
+  const groups = rankTeams(T, phase.map((m) => ({ home_team_id: m.home_team_id, away_team_id: m.away_team_id, home_score: m.home_score!, away_score: m.away_score! })), parseLeagueRules(CUP_RULES));
+  assert.equal(groups.length, 36, "dữ liệu thử phải cho thứ hạng không trùng");
+  const order = groups.flat().map((r) => r.team_id);
+  const at = (rank: number) => order[rank - 1]!;
+  matches = [...phase, game("playoffs", at(24), at(9), 20, [3, 0]), game("playoffs", at(9), at(24), 27, [0, 0])];
+  const ko = await run();
+  assert.deepEqual([...new Set(ko.rows.map((r) => r.kind))].sort(), ["final", "last16", "quarter", "semi", "title"]);
+  assert.deepEqual([ko.p("last16", at(24)), ko.p("last16", at(9)), ko.p("last16", at(1)), ko.sum("title")], [1, 0, 1, 1]);
+
+  matches = [...matches, game("final", at(1), at(2), 60, [1, 0])];
+  assert.equal((await run()).rows.length, 0, "đã có nhà vô địch thì không mô phỏng nữa");
 });

@@ -2,6 +2,7 @@ import { hashInputs } from "../../packages/engine/core/result.ts";
 import { expectedGoals } from "../../packages/engine/index/lucas-index.ts";
 import { deciderChance, parseMatchModelParams, rateSeasons, rateTogether, type SeasonHistory, type Strength } from "../../packages/engine/match/predict.ts";
 import { parseLeagueRules } from "../../packages/engine/rules/league.ts";
+import { createBracket, knownTies, STAGES, type KnownTie } from "../../packages/engine/sim/bracket.ts";
 import { simulateSeasonStakes, type MatchStakes, type RankPoints } from "../../packages/engine/sim/season.ts";
 import type { Json } from "../../packages/engine/core/result.ts";
 import { ProviderBlocked } from "../ingest/api-football/client.ts";
@@ -14,6 +15,8 @@ export type Summary = { team_ranks: { team_id: number; ranks: number[] }[]; rank
 export type RatingRow = { team_id: number; rating: number; rating_sd: number; rank_in_competition: number };
 export type ForecastStore = Pick<PredictStore, "startJob" | "finishJob" | "seasonId" | "matches" | "teamKeys" | "primaryModel"> & {
   rules(seasonId: number): Promise<Json>;
+  /** Loại của các câu hỏi cả mùa còn mở. */
+  openQuestionKinds(seasonId: number): Promise<string[]>;
   /** Mốc thời gian và mã băm đầu vào của các lần mô phỏng đã ghi cho mùa với phiên bản mô hình này. */
   runs(seasonId: number, modelVersionId: number): Promise<{ as_of: string; inputs_hash: string }[]>;
   /** `as_of` rỗng = bây giờ; có giá trị = lần tính lại sau cho một mốc trong quá khứ. */
@@ -79,6 +82,14 @@ export function weeklyCutoffs(matches: DbMatch[], now: Date): string[] {
   return out;
 }
 
+/** Mùa giải có khai báo nhánh đấu loại (migration 0052) thì mô phỏng tới ngôi vô địch. */
+export const hasKnockout = (rules: Json): boolean => typeof rules === "object" && rules !== null && !Array.isArray(rules) && typeof rules.knockout === "object" && rules.knockout !== null;
+
+/** Các cặp đấu loại thật từ trận trong cơ sở dữ liệu. */
+export const realTies = (matches: DbMatch[]): KnownTie[] =>
+  knownTies([...matches].sort((a, b) => Date.parse(a.kickoff_at) - Date.parse(b.kickoff_at))
+    .map((m) => ({ round: m.round ?? null, home_team_id: m.home_team_id, away_team_id: m.away_team_id, score: done(m) ? { home: m.home_score, away: m.away_score } : null })));
+
 /** Mô phỏng phần còn lại của mùa mỗi khi có kết quả mới. Đầu vào không đổi thì không chạy lại. */
 /** Dự báo đang hiện cũ hơn mức này mà lượt chạy vẫn không tính lại được thì báo lỗi thay vì cảnh báo. */
 const STALE_AFTER = 24 * 3_600_000;
@@ -92,7 +103,7 @@ export async function forecastSeasons(deps: ForecastDeps): Promise<{ failures: s
     const seasonId = await store.seasonId(provider.name, c.key);
     const model = await store.primaryModel("match");
     if (seasonId === null || !model) continue; // việc khoá dự đoán đã báo hai trường hợp này
-    // Cúp liên giải: chỉ mô phỏng vòng phân hạng (trận có `round` là số), Index tính chung với các giải quốc nội, và chỉ khi mô hình đã được kiểm trên trận cúp.
+    // Cúp liên giải: bảng xếp hạng chỉ tính trận vòng phân hạng (trận có `round` là số), Index tính chung với các giải quốc nội, và chỉ khi mô hình đã được kiểm trên trận cúp.
     const cup = Boolean(c.shared_with);
     if (cup && !cupBacktest(model.backtest)) continue;
     const rulesJson = await store.rules(seasonId);
@@ -100,6 +111,12 @@ export async function forecastSeasons(deps: ForecastDeps): Promise<{ failures: s
     if (cup && !(typeof rulesJson === "object" && !Array.isArray(rulesJson) && Array.isArray(rulesJson.slots) && rulesJson.slots.length > 0)) continue; // chưa khai báo suất (migration 0033)
     const everything = (await store.matches(seasonId)).filter((m) => m.status !== "cancelled");
     const all = cup ? everything.filter((m) => /^\d+$/.test(m.round ?? "")) : everything;
+    const bracket = cup && hasKnockout(rulesJson);
+    // Trận đấu loại đã biết đội. Chung kết đá xong thì không còn gì để mô phỏng.
+    const knockout = bracket ? everything.filter((m) => !all.includes(m)) : [];
+    const champion = knockout.some((m) => m.round === "final" && done(m));
+    // Câu hỏi đã chốt thì không ghi thêm xác suất: con số ghi sau khi biết kết quả sẽ làm đẹp điểm chấm.
+    const open = bracket ? new Set(await store.openQuestionKinds(seasonId)) : null;
     const earlier = await store.runs(seasonId, model.id);
     const team_ids = [...new Set(all.flatMap((m) => [m.home_team_id, m.away_team_id]))];
     // Index của cúp nằm trên thang chung (bảng `shared_ratings`), không ghi vào `ratings`.
@@ -121,7 +138,7 @@ export async function forecastSeasons(deps: ForecastDeps): Promise<{ failures: s
     let past: SeasonHistory[] | null = null;
     // Sức mạnh ở cúp đến từ Index chung, nên kết quả năm giải quốc nội cũng là đầu vào: đọc trước để đưa vào mã băm.
     let shared: Awaited<ReturnType<typeof loadShared>> | null = null;
-    if (cup && everything.some(done) && everything.some((m) => !done(m))) {
+    if (cup && everything.some(done) && !champion && (bracket || everything.some((m) => !done(m)))) {
       try {
         shared = await loadShared(store, provider, c, everything);
       } catch (error) {
@@ -132,13 +149,14 @@ export async function forecastSeasons(deps: ForecastDeps): Promise<{ failures: s
     for (const view of views) {
       const played = view.matches.filter(done);
       const left = view.matches.filter((m) => !done(m));
-      if (left.length === 0 || played.length === 0) continue;
+      if ((left.length === 0 && (!bracket || champion)) || played.length === 0) continue;
       // Mã băm chỉ cần phần có thể đổi: kết quả mùa này, lịch còn lại, luật, phiên bản mô hình.
       const inputs_hash = await hashInputs({
         model: model.version, iterations, rules: rulesJson,
         played: played.map((m) => [m.id, m.home_score, m.away_score]), left: left.map((m) => m.id),
         // Đổi cách mô phỏng thì đổi mã băm, để lần đã ghi không bị coi là cùng một phép tính.
         ...(parseLeagueRules(rulesJson).tie_decider && { decider: 1 }),
+        ...(bracket && { knockout: knockout.map((m) => [m.round ?? null, m.home_team_id, m.away_team_id, m.status, m.home_score, m.away_score]) }),
         ...(shared && { rated: [...shared.domestic, ...shared.cup].map((m) => [m.kickoff_at, m.home_team_id, m.away_team_id, m.home_score, m.away_score]) }),
       });
       const latest = [...earlier].sort((a, b) => Date.parse(b.as_of) - Date.parse(a.as_of))[0];
@@ -209,9 +227,15 @@ export async function forecastSeasons(deps: ForecastDeps): Promise<{ failures: s
           }),
           uncertainty: { sd: Object.fromEntries(team_ids.map((id) => [id, rating(id).sd])), per_point: params.per_point },
           ...(rules.tie_decider && { decider: deciderChance(strength, params) }),
+          ...(bracket && { knockout: createBracket({
+            // Thứ hạng chỉ cố định khi vòng phân hạng xong; trước đó chưa có cặp đấu thật nào.
+            known: left.length > 0 ? [] : realTies(knockout),
+            rating: (id) => rating(id).rating, base_home: strength.base_home, base_away: strength.base_away, per_point: params.per_point, rho: params.rho,
+            seed: parseInt(inputs_hash.slice(8, 16), 16),
+          }) }),
         }, watch.map((x) => x.k));
         const rows: ForecastRow[] = forecast.flatMap((f) =>
-          Object.entries(f.slots).map(([kind, p]) => ({ kind, team_id: f.team_id, probability: round6(p), cause: kind === rules.slots[0]?.label_key ? { mean_points: Math.round(f.mean_points * 10) / 10 } : null })),
+          [...Object.entries(f.slots), ...STAGES.flatMap((s) => (f.stages ? [[s, f.stages[s]] as const] : []))].filter(([kind]) => !open || open.has(kind)).map(([kind, p]) => ({ kind, team_id: f.team_id, probability: round6(p), cause: kind === rules.slots[0]?.label_key ? { mean_points: Math.round(f.mean_points * 10) / 10 } : null })),
         );
         if (!unchanged) {
           await store.record({ season_id: seasonId, model_version_id: model.id, seed, iterations, inputs_hash, rows, as_of: view.as_of });

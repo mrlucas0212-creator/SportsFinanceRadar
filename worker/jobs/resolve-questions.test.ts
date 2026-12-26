@@ -4,7 +4,7 @@ import { parseLeagueRules } from "../../packages/engine/rules/league.ts";
 import { createFootballDataOrg } from "../ingest/football-data-org/client.ts";
 import { COMPETITIONS } from "./ingest-football.ts";
 import type { DbMatch } from "./predict-matches.ts";
-import { finalSlots, resolveQuestions, type ResolveStore } from "./resolve-questions.ts";
+import { finalSlots, resolveQuestions, stageWinners, type ResolveStore } from "./resolve-questions.ts";
 
 // Đội và tỉ số đều là giả.
 const RULES = { schema_version: 1, points: { win: 3, draw: 1, loss: 0 }, tiebreakers: ["points", "goal_diff", "goals_for"], deductions: [],
@@ -90,4 +90,12 @@ test("Serie A: trận quyết định không cộng vào bảng xếp hạng", a
   s.store.rules = async () => ({ ...RULES, playoff: { tie_decider: true } });
   assert.deepEqual(await run(s), { warnings: [] });
   assert.deepEqual(s.calls, [{ title: [2], top4: [2, 1], relegation: [4] }]);
+});
+
+test("cúp: chặng đấu loại chỉ chốt khi đủ mặt đội; chung kết hoà thì chờ người", () => {
+  const ko = (round: string, home: number, away: number, score: [number, number] | null = null) => ({ id: home * 100 + away, round, home_team_id: home, away_team_id: away, kickoff_at: "2027-04-01T19:00:00Z", status: score ? "finished" : "scheduled", home_score: score?.[0] ?? null, away_score: score?.[1] ?? null }) as DbMatch;
+  assert.deepEqual(stageWinners([ko("semi-finals", 1, 2)]), {}, "mới biết một cặp bán kết");
+  assert.deepEqual(stageWinners([ko("semi-finals", 1, 2), ko("semi-finals", 3, 4)]), { semi: [1, 2, 3, 4] });
+  assert.deepEqual(stageWinners([ko("final", 1, 3, [2, 1])]), { final: [1, 3], title: [1] });
+  assert.deepEqual(stageWinners([ko("final", 1, 3, [1, 1])]), { final: [1, 3] });
 });

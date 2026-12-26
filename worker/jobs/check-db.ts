@@ -130,6 +130,11 @@ for (const table of PRIVATE) {
   report(!error && ok, `0033 cơ hội vòng phân hạng Champions League: ${error?.message ?? (ok ? "đã khai báo hai câu hỏi" : "CHƯA chạy")}`);
 }
 {
+  const { data, error } = await db.from("questions").select("kind").in("kind", ["last16", "quarter", "semi", "final"]);
+  const ok = new Set((data ?? []).map((q) => q.kind)).size === 4;
+  report(!error && ok, `0052 nhánh đấu loại Champions League: ${error?.message ?? (ok ? "đã khai báo các chặng" : "CHƯA chạy")}`);
+}
+{
   const { count, error } = await db.from("teams").select("id", { count: "exact", head: true }).not("crest_url", "is", null);
   report(!error, `0034 huy hiệu đội: ${error?.code === "42703" ? "CHƯA CÓ cột teams.crest_url" : (error?.message ?? `${count ?? 0} đội đã có huy hiệu`)}`);
 }
