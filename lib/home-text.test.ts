@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { boardFor, countdown, dayIn, dayStrip, pickSpot, trimBoard, type BoardGroup, type SpotMatch } from "./home-text.ts";
+import { boardFor, countdown, dayIn, dayStrip, pickSpot, trimBoard, type BoardFilter, type BoardGroup, type BoardState, type SpotMatch } from "./home-text.ts";
 
 const t = { name: "A", slug: null, code: null, crest: null };
 const m = (id: number, iso: string, done = false, confirmed = true) => ({ id, iso, confirmed, done, home: t, away: t, score: null, href: null, p: null });
@@ -24,6 +24,12 @@ test("bảng trận một ngày: lọc theo ngày và trạng thái, bỏ giải
   assert.deepEqual(ids("2026-12-26", "all"), [["a", [2]]]);
   assert.deepEqual(ids("2026-12-26", "next"), []);
   assert.deepEqual(ids("2026-12-26", "done"), [["a", [2]]]);
+});
+
+test("bộ lọc theo trạng thái mới hơn bản dựng sẵn", () => {
+  const groups: BoardGroup[] = [{ key: "a", name: "A", href: "/a", emblem: "", matches: [1, 2, 3, 4].map((id) => m(id, "2026-12-26T12:30:00Z", id === 4)) }];
+  const ids = (f: BoardFilter) => boardFor(groups, "2026-12-26", "UTC", f, new Map<number, BoardState>([[1, "live"], [2, "done"], [4, "live"]])).flatMap((g) => g.matches.map((x) => x.id));
+  assert.deepEqual([ids("all"), ids("live"), ids("next"), ids("done")], [[1, 2, 3, 4], [1], [3], [2, 4]]);
 });
 
 test("rút gọn ngày đông trận: giữ thứ tự giải, dư một hai trận thì hiện hết", () => {

@@ -19,13 +19,15 @@ async function ask() {
     const res = await fetch(LIVE_PATH);
     const got = res.ok ? parseLive(await res.json()) : null;
     if (got) {
+      const before = latest;
       // Ghép vào kho cũ chứ không thay: trận vừa xong ra khỏi khung giờ vẫn giữ kết quả cho tới khi người xem tải lại trang.
       latest = new Map([...latest, ...got.matches.map((m): [number, LiveMatch] => {
         const old = latest.get(m.id);
         // Không đổi thì giữ đúng đối tượng cũ, để ô tỉ số không vẽ lại.
         return [m.id, old && JSON.stringify(old) === JSON.stringify(m) ? old : m];
       })]);
-      for (const w of watching) w.changed();
+      if (latest.size === before.size && [...latest].every(([id, m]) => before.get(id) === m)) latest = before;
+      else for (const w of watching) w.changed();
     }
   } catch { /* Mất mạng: giữ số đang có, lượt sau hỏi lại. */ } finally { asking = false; }
 }
@@ -53,6 +55,16 @@ export type LiveOf = { id: number; iso: string; confirmed: boolean; /** Bản d�
 export function useLive({ id, iso, confirmed, done }: LiveOf): LiveView | null {
   const subscribe = useCallback((changed: () => void) => (done ? () => {} : watch({ iso, confirmed, changed })), [iso, confirmed, done]);
   return liveView(useSyncExternalStore(subscribe, () => (done ? undefined : latest.get(id)), () => undefined));
+}
+
+const NOTHING: ReadonlyMap<number, LiveMatch> = new Map();
+/** Trạng thái mới nhất của nhiều trận cùng lúc, kể cả trận chưa hiện trên màn hình. `matches` phải là cùng một mảng giữa các lần vẽ. */
+export function useLiveAll(matches: readonly LiveOf[]): ReadonlyMap<number, LiveMatch> {
+  const subscribe = useCallback((changed: () => void) => {
+    const stops = matches.filter((m) => !m.done).map((m) => watch({ iso: m.iso, confirmed: m.confirmed, changed }));
+    return () => stops.forEach((stop) => stop());
+  }, [matches]);
+  return useSyncExternalStore(subscribe, () => latest, () => NOTHING);
 }
 
 export const LiveDot = () => <span aria-hidden="true" className="pulse-dot inline-block size-2 shrink-0 rounded-full bg-accent align-middle" />;
