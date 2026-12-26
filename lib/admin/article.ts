@@ -36,6 +36,8 @@ export type Draft = {
   competition_id: number | null;
   team_id: number | null;
   match_id: number | null;
+  /** Bài do máy soạn: giữ dấu này qua mọi lần sửa, người đọc có quyền biết. */
+  origin?: "machine";
 };
 
 export const KINDS: Record<Kind, string> = { preview: "Nhận định trước trận", recap: "Tường thuật sau trận", analysis: "Phân tích", explainer: "Giải thích", finance: "Tài chính" };
@@ -66,6 +68,7 @@ export function bodyOf(d: Draft): ArticleBody {
     faq: filled(d.faq).map((f) => ({ q: f.q.trim(), a: f.a.trim() })),
     ...(d.focus.trim() && { focus: d.focus.trim() }),
     ...(d.cover && { cover: d.cover }),
+    ...(d.origin === "machine" && { origin: "machine" as const }),
   };
 }
 
@@ -97,6 +100,7 @@ export function fromRow(r: Row): Draft {
     sections: (r.body.sections ?? []).map((s) => ({ layer: s.layer, heading: s.heading, text: s.paragraphs.join("\n\n") })),
     facts: (r.body.key_numbers ?? []).map((k) => ({ label: k.label, value: k.value })), faq: r.body.faq ?? [],
     sources: (r.sources ?? []).map((s) => `${s.name} | ${s.url}`).join("\n"), seo_title: r.seo_title, seo_description: r.seo_description, focus: r.body.focus ?? "", noindex: r.noindex, author_id: r.author_id, competition_id: r.competition_id ?? null, team_id: r.team_id ?? null, match_id: r.match_id ?? null,
+    ...(r.body.origin === "machine" && { origin: "machine" as const }),
   };
 }
 

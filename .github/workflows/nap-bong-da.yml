@@ -54,6 +54,21 @@ jobs:
           FOOTBALL_DATA_ORG_KEY: ${{ secrets.FOOTBALL_DATA_ORG_KEY }}
           FORECAST_BACKFILL: ${{ inputs.backfill || false }}
         run: npm run ingest:football
+      # Bài máy soạn nằm ở nhánh bai-cho dưới dạng tệp JSON. Tệp chỉ được đọc như dữ liệu, qua cổng kiểm rồi vào hàng chờ duyệt;
+      # mã chạy cổng lấy từ nhánh chính. Lỗi ở bước này không làm hỏng lượt nạp.
+      - name: Nhập bài máy soạn vào hàng chờ duyệt
+        if: steps.ready.outputs.ok == 'true'
+        continue-on-error: true
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          if git fetch -q --depth 1 origin bai-cho 2>/dev/null; then
+            git worktree add -q --detach ../bai-cho FETCH_HEAD
+            npm run -s articles -- import ../bai-cho
+          else
+            echo "Chưa có nhánh bai-cho."
+          fi
   # Chép mọi dự đoán đã khoá sang nhánh so-cai. Dấu thời gian của commit là bằng chứng độc lập rằng dự đoán có trước giờ bóng lăn.
   # Job riêng để chỉ nó có quyền ghi repo.
   ledger:

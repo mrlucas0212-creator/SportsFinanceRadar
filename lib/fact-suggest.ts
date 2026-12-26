@@ -116,7 +116,9 @@ export function factStates(facts: readonly Fact[], views: readonly SiteView[], l
   return facts.map((f) => {
     const seen = views.map((v, i): FactState | null => {
       const now = known[i]!.get(f.label.trim());
-      if (now !== undefined) return now === f.value.trim() ? { state: "match" } : { state: "drift", now };
+      // Nhãn đã ghi đơn vị "(%)" thì người viết thêm dấu % vào giá trị cũng là cùng một số.
+      const mine = f.value.trim(), given = /\(%\)/.test(f.label) && /^-?[\d.,]+\s?%$/.test(mine) ? mine.replace(/\s?%$/, "") : mine;
+      if (now !== undefined) return now === given ? { state: "match" } : { state: "drift", now };
       return v.numbers && f.value.trim() ? readFact(f, v.numbers, locale) : null;
     });
     return seen.find((s) => s?.state === "match") ?? seen.find((s) => s?.state === "part") ?? seen.find((s) => s !== null) ?? { state: "manual" };

@@ -150,3 +150,9 @@ test("khả năng cả hai cùng ghi bàn đọc từ bảng tỉ số của b�
   assert.deepEqual(readFact({ label: "Both teams to score", value: "56%" }, n, "en"), { state: "match" });
   assert.equal(read("Cả hai cùng ghi bàn", "56%"), null, "bản khoá không dựng lại được bảng tỉ số thì không kết luận");
 });
+
+test("nhãn ghi đơn vị (%) thì giá trị có hay không có dấu % đều là một số", () => {
+  const views = [{ facts: [{ label: "Tỉ lệ trận sạch lưới của Ipswich (%)", value: "6" }] }];
+  assert.deepEqual(factStates([{ label: "Tỉ lệ trận sạch lưới của Ipswich (%)", value: "6%" }], views, "vi"), [{ state: "match" }]);
+  assert.deepEqual(factStates([{ label: "Tỉ lệ trận sạch lưới của Ipswich (%)", value: "7%" }], views, "vi"), [{ state: "drift", now: "6" }]);
+});

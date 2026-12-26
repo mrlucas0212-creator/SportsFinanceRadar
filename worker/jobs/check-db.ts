@@ -191,6 +191,12 @@ for (const table of PRIVATE) {
   report(data === false, `0048 khoá lại khi trận dời ngày: ${error?.code === "PGRST202" ? "CHƯA chạy" : (error?.message ?? "đã có")}`);
 }
 
+{
+  // Khách không được gọi: có hàm thì bị từ chối quyền (42501), chưa có thì PostgREST trả PGRST202.
+  const { error } = await db.rpc("article_machine_submit", { p: {} });
+  report(error?.code === "42501", `0050 bài máy soạn vào hàng chờ duyệt: ${error?.code === "PGRST202" ? "CHƯA chạy" : error?.code === "42501" ? "đã có, khách không gọi được" : (error?.message ?? "KHÁCH GỌI ĐƯỢC, phải thu hồi quyền")}`);
+}
+
 // 0027 (chấm theo 90 phút) chỉ đổi thân hàm score_predictions(): khoá công khai không đọc được thân hàm nên không kiểm ở đây.
 {
   // anon không được gọi; hàm chưa có thì PostgREST trả PGRST202.

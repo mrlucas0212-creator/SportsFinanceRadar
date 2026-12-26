@@ -14,6 +14,8 @@ export type ArticleBody = {
   focus?: string;
   /** Ảnh bìa: đầu bài, thẻ tin và thẻ chia sẻ. Đọc qua `readImage()`. */
   cover?: ImageFigure;
+  /** Bài do máy soạn từ số liệu rồi người duyệt (0050). Trang bài ghi rõ điều này cho người đọc. */
+  origin?: "machine";
 };
 
 export type Rejection = {
