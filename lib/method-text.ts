@@ -89,6 +89,14 @@ const TEXT: Record<Locale, Text> = {
         ],
       },
       {
+        id: "tai-chinh",
+        title: "Câu hỏi về tỉ giá",
+        body: [
+          "Mỗi tháng Radar AI trả lời một câu: tỉ giá EUR/USD ngày chốt có cao hơn từng mốc không. Con số dựa trên mức dao động gần đây của tỉ giá do Ngân hàng Trung ương châu Âu công bố, nên chỉ nói tỉ giá có thể đi xa tới đâu, không nói sẽ lên hay xuống.",
+          "Xác suất được khoá ngay khi mở câu hỏi, và chính con số đó đem chấm bằng điểm Brier. Vì mỗi mốc chỉ có hai khả năng, điểm ở đây tính trung bình qua các mốc và chạy từ 0 tới 1, không so trực tiếp với điểm của trận bóng.",
+        ],
+      },
+      {
         id: "khong-lam",
         title: "Điều chúng tôi không làm",
         body: [],
@@ -176,6 +184,14 @@ const TEXT: Record<Locale, Text> = {
           "After each match, every forecast gets a Brier score: take the probability given to each outcome, subtract what happened (1 if it did, 0 if not), square it, and add the three up. Zero is perfect and 2 is completely wrong; lower is better.",
           "For example: 60% home win, 25% draw, 15% away win, and the home side wins. The score is 0.4² + 0.25² + 0.15² = 0.245.",
           "A score only means something next to a baseline. Ours is someone who knows nothing about the two teams and always quotes the league's base rates. A forecast that cannot beat that has no value yet.",
+        ],
+      },
+      {
+        id: "finance",
+        title: "Exchange-rate questions",
+        body: [
+          "Each month Radar AI answers one question: will EUR/USD be above each of several levels on the closing day? The numbers rest on how much the European Central Bank's published rate has moved recently, so they say how far it could travel, not whether it will rise or fall.",
+          "The probabilities are locked the moment the question opens, and those are the numbers that get a Brier score. Each level has only two outcomes, so the score here is averaged across levels and runs from 0 to 1. It cannot be compared directly with match scores.",
         ],
       },
       {

@@ -1,7 +1,9 @@
 import { pageMeta, social } from "@/lib/social";
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Link from "@/components/Link";
 import { notFound } from "next/navigation";
+import { ThresholdCard, THRESHOLD_INDICATORS, ThresholdSection } from "@/components/Threshold";
 import { LineChart } from "@/components/LineChart";
 import { datasetLd } from "@/lib/schema";
 import { SEARCH_TEXT } from "@/lib/search";
@@ -48,7 +50,7 @@ function Sparkline({ points, indicator }: Pick<IndicatorData, "points" | "indica
   );
 }
 
-function IndicatorCards({ items, locale }: { items: IndicatorData[]; locale: Locale }) {
+function IndicatorCards({ items, locale, extra }: { items: IndicatorData[]; locale: Locale; extra?: ReactNode }) {
   const text = t(locale).finance;
   const notices = new Set(items.flatMap(({ indicator: i, derived }) => (derived?.sources ?? [i.source]).flatMap((s) => s.attribution ?? [])));
   return (
@@ -74,6 +76,7 @@ function IndicatorCards({ items, locale }: { items: IndicatorData[]; locale: Loc
           </li>
         );
       })}
+      {extra}
     </ul>
     {/* Fed New York bắt buộc có câu này ở mọi nơi hiện số của họ, nên nó đi liền với thẻ. */}
     <div className="mt-8 space-y-1 text-sm text-neutral-600">
@@ -133,7 +136,7 @@ export async function FinanceList({ locale }: { locale: Locale }) {
       <p className="mt-2 mb-8 text-neutral-700">{text.intro}</p>
       {items.length === 0 && <p className="py-12 text-neutral-600">{text.empty}</p>}
       {items[0] && <Notice mode={items[0].mode} locale={locale} />}
-      <IndicatorCards items={items} locale={locale} />
+      <IndicatorCards items={items} locale={locale} extra={items.length > 0 && THRESHOLD_INDICATORS.map((i) => <li key={i.slug_en} className="empty:hidden sm:col-span-2"><ThresholdCard indicator={i} locale={locale} /></li>)} />
     </>
   );
 }
@@ -183,6 +186,7 @@ export async function IndicatorView({ locale, slug }: { locale: Locale; slug: st
         <LineChart points={points} indicator={{ unit: i.unit, decimals: i.decimals, frequency: i.frequency }} locale={locale} label={nameOf(i, locale)} help={text.chartHelp} />
         {hasGap && <p className="mt-2 text-sm text-neutral-600">{text.gap}</p>}
       </div>
+      <ThresholdSection data={{ indicator: i, points }} locale={locale} />
       {releases.length > 0 && (
         <section aria-labelledby="lich-cong-bo" className="mt-8">
           <h2 id="lich-cong-bo" className="text-xl font-bold">
