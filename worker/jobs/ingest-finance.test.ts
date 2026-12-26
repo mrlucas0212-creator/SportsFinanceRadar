@@ -17,6 +17,7 @@ function setup(indicators: FinanceIndicator[], answer: (url: string, call: numbe
   const store: FinanceStore = {
     indicators: async () => indicators,
     lastPeriod: async (id) => [...rows.keys()].filter((k) => k.startsWith(`${id}|`)).map((k) => k.split("|")[1]!).sort().at(-1) ?? null,
+    firstPeriod: async (id) => [...rows.keys()].filter((k) => k.startsWith(`${id}|`)).map((k) => k.split("|")[1]!).sort()[0] ?? null,
     startJob: async () => jobs.push({ records: -1, error: "đang chạy" }) - 1,
     finishJob: async (id, r) => void (jobs[id] = r),
     saveRaw: async () => void raws++,
@@ -42,6 +43,16 @@ test("chạy lại không ghi thêm; lần sau chỉ xin từ 30 ngày trước 
   assert.match(s.urls[0]!, /startPeriod=2025-01-10/);
   assert.match(s.urls[1]!, /startPeriod=2026-12-09/);
   assert.equal(s.raws(), 1, "không có gì mới thì không lưu phản hồi thô");
+});
+
+test("chuỗi cần cả lịch sử: xin từ đầu tới khi đủ, rồi trở về nhịp 30 ngày", async () => {
+  const eur: FinanceIndicator = { ...ecb, provider_key: "D.USD.EUR.SP00.A" };
+  const recent = "2027-01-07,1.5\n2027-01-08,1.6\n";
+  const s = setup([eur], (_, call) => new Response(`TIME_PERIOD,OBS_VALUE\n${call === 1 ? "" : "1999-01-04,1.2\n"}${recent}`));
+  await s.run();
+  assert.equal((await s.run()).saved, 1, "lần sau mới có kỳ đầu thì chỉ thêm kỳ đó");
+  await s.run();
+  assert.deepEqual(s.urls.map((u) => /startPeriod=(.*)/.exec(u)![1]), ["1999-01-04", "1999-01-04", "2026-12-09"]);
 });
 
 test("lỗi tạm thời thì thử lại có giãn cách rồi thành công", async () => {

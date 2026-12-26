@@ -15,6 +15,7 @@ export type JobStore = {
 export type FinanceStore = JobStore & {
   indicators(): Promise<FinanceIndicator[]>;
   lastPeriod(indicatorId: number): Promise<string | null>;
+  firstPeriod(indicatorId: number): Promise<string | null>;
   /** Trả số dòng mới hoặc đã đổi. */
   ingest(source: string, key: string, rows: Pick<Observation, "period" | "value">[]): Promise<number>;
 };
@@ -34,6 +35,11 @@ const DAY = 86_400_000;
 const STALE_DAYS = { daily: 10, monthly: 100, yearly: 900 } as const;
 /** Lấy hụt mà số đang có vẫn trong hạn này thì chỉ ghi nhận, không báo động: hôm sau lấy lại là đủ. */
 const FRESH_DAYS = { daily: 5, monthly: 75, yearly: 600 } as const;
+/**
+ * Chuỗi cần cả lịch sử, kèm kỳ đầu tiên nguồn có. Mốc so khi chấm câu hỏi ngưỡng tính từ toàn bộ quá khứ; chỉ hai năm thì mốc quá dễ vượt.
+ * Kho chưa có tới kỳ này thì lần chạy đó xin lại từ đầu; có đủ rồi thì trở về nhịp 30 ngày.
+ */
+const HISTORY_FROM: Record<string, string> = { "ecb:D.USD.EUR.SP00.A": "1999-01-04" };
 const RETRY_WAITS = [30_000, 120_000];
 
 const dateOf = (ms: number) => new Date(ms).toISOString().slice(0, 10);
@@ -76,7 +82,9 @@ export async function ingestFinance(deps: FinanceDeps): Promise<{ saved: number;
     try {
       last = await store.lastPeriod(indicator.id);
       // Lùi 30 ngày để bắt các số được nguồn sửa lại; lần đầu lấy hai năm.
-      const since = dateOf(last ? Date.parse(last) - 30 * DAY : now() - 730 * DAY);
+      const from = HISTORY_FROM[name];
+      const first = from === undefined ? null : await store.firstPeriod(indicator.id);
+      const since = from !== undefined && (first === null || first > from) ? from : dateOf(last ? Date.parse(last) - 30 * DAY : now() - 730 * DAY);
       const { url, raw, data } = await read(source, indicator.provider_key, since);
       if (data.length === 0) throw new Error("Nguồn không trả giá trị nào");
       records = await store.ingest(source, indicator.provider_key, data.map(({ period, value }) => ({ period, value })));

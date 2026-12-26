@@ -57,6 +57,11 @@ export function createFinanceStore(url: string, serviceKey: string): FinanceStor
       check("đọc kỳ mới nhất", error);
       return data?.[0] ? String(data[0].period) : null;
     },
+    async firstPeriod(id) {
+      const { data, error } = await db.from("observations").select("period").eq("indicator_id", id).order("period").limit(1);
+      check("đọc kỳ đầu tiên", error);
+      return data?.[0] ? String(data[0].period) : null;
+    },
     async ingest(source, key, rows) {
       const { data, error } = await db.rpc("ingest_observations", { p_source: source, p_key: key, p_rows: rows });
       check("ghi số liệu", error);
@@ -80,9 +85,14 @@ export function createThresholdStore(url: string, serviceKey: string): Threshold
       return data ? Number(data.id) : null;
     },
     async observed(id) {
-      const { data, error } = await db.from("current_observations").select("period,value").eq("indicator_id", id).order("period", { ascending: false }).limit(1000);
-      check("đọc số liệu", error);
-      return (data ?? []).map((r) => ({ period: String(r.period), value: Number(r.value) })).reverse();
+      // Máy chủ trả tối đa 1.000 dòng một lần; đi theo kỳ, không theo số thứ tự, để số mới chen vào giữa chừng không làm lệch trang.
+      const out: { period: string; value: number }[] = [];
+      for (;;) {
+        const { data, error } = await db.from("current_observations").select("period,value").eq("indicator_id", id).gt("period", out.at(-1)?.period ?? "0001-01-01").order("period").limit(1000);
+        check("đọc số liệu", error);
+        out.push(...(data ?? []).map((r) => ({ period: String(r.period), value: Number(r.value) })));
+        if ((data ?? []).length < 1000) return out;
+      }
     },
     async openThresholds(id) {
       const { data, error } = await db.from("questions").select("id,closes_at,question_outcomes(threshold)").eq("indicator_id", id).eq("kind", "threshold").eq("status", "open").order("closes_at");
