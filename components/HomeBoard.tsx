@@ -1,18 +1,17 @@
 "use client";
 
 import Link from "@/components/Link";
-import { useState, useSyncExternalStore } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { crest } from "@/components/Crest";
-import { LiveDot, useLive } from "@/components/Live";
+import { LiveDot, useLive, useLiveAll } from "@/components/Live";
 import type { Locale } from "@/lib/i18n";
 import { useFavourite } from "@/components/Favourite";
 import { useNow } from "@/components/useNow";
-import { boardFor, dayIn, dayStrip, HOME_TEXT, PLAYING, trimBoard, type BoardGroup, type BoardMatch } from "@/lib/home-text";
-import { LIVE_TEXT } from "@/lib/live";
+import { boardFor, dayIn, dayStrip, HOME_TEXT, PLAYING, trimBoard, type BoardFilter, type BoardGroup, type BoardMatch, type BoardState } from "@/lib/home-text";
+import { LIVE_TEXT, liveView } from "@/lib/live";
 
 const HOME_ZONE = "Asia/Ho_Chi_Minh";
 const never = () => () => {};
-type Filter = "all" | "next" | "done";
 /** Ngày cuối tuần có hơn ba mươi trận: hiện chừng này trước, phần còn lại mở bằng một nút. */
 const FIRST = 9;
 
@@ -69,7 +68,7 @@ export function HomeBoard({ groups, today, locale }: { groups: BoardGroup[]; tod
   const zone = useSyncExternalStore(never, () => Intl.DateTimeFormat().resolvedOptions().timeZone || HOME_ZONE, () => HOME_ZONE);
   const now = useSyncExternalStore(never, () => dayIn(new Date().toISOString(), Intl.DateTimeFormat().resolvedOptions().timeZone || HOME_ZONE), () => today);
   const [picked, setPicked] = useState<string | null>(null);
-  const [filter, setFilter] = useState<Filter>("all");
+  const [picking, setFilter] = useState<BoardFilter>("all");
   const [open, setOpen] = useState(false);
   const mine = useFavourite();
   const clockNow = useNow();
@@ -77,12 +76,18 @@ export function HomeBoard({ groups, today, locale }: { groups: BoardGroup[]; tod
   const busy = new Set(strip.filter((d) => boardFor(groups, d, zone, "all").length > 0));
   // Hôm nay không có trận thì mở sẵn ngày có trận gần nhất: ưu tiên ngày sắp tới, rồi mới tới ngày đã qua.
   const day = picked ?? [now, ...strip.filter((d) => d > now), ...strip.filter((d) => d < now).reverse()].find((d) => busy.has(d)) ?? now;
-  const { shown, rest } = trimBoard(boardFor(groups, day, zone, filter), open ? Infinity : FIRST);
+  const all = useMemo(() => groups.flatMap((g) => g.matches), [groups]);
+  const latest = useLiveAll(all);
+  const states = new Map([...latest].flatMap(([id, m]): [number, BoardState][] => { const v = liveView(m); return v ? [[id, v.kind === "done" ? "done" : "live"]] : []; }));
+  const playing = boardFor(groups, day, zone, "live", states).reduce((n, g) => n + g.matches.length, 0);
+  // Trận cuối vừa xong thì nút "Đang đá" biến mất: quay về "Tất cả" thay vì để lại một danh sách trống.
+  const filter = picking === "live" && playing === 0 ? "all" : picking;
+  const { shown, rest } = trimBoard(boardFor(groups, day, zone, filter, states), open ? Infinity : FIRST);
   const clock = (m: BoardMatch) => new Intl.DateTimeFormat("en-GB", { timeZone: zone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(m.iso));
-  const chip = (value: Filter, label: string) => (
+  const chip = (value: BoardFilter, label: string) => (
     <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}
-      className="min-h-11 rounded-full border border-neutral-300 px-4 text-sm font-semibold aria-pressed:border-neutral-900 aria-pressed:bg-neutral-900 aria-pressed:text-white">
-      {label}
+      className="group flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-neutral-300 px-3 text-sm sm:px-4 font-semibold aria-pressed:border-neutral-900 aria-pressed:bg-neutral-900 aria-pressed:text-white">
+      {value === "live" && <span aria-hidden="true" className="pulse-dot size-2 rounded-full bg-accent group-aria-pressed:bg-current" />}{label}
     </button>
   );
   return (
@@ -101,7 +106,7 @@ export function HomeBoard({ groups, today, locale }: { groups: BoardGroup[]; tod
           );
         })}
       </div>
-      <div className="flex flex-wrap gap-2 border-b border-neutral-200 px-4 pb-3">{chip("all", text.filterAll)}{chip("next", text.filterNext)}{chip("done", text.filterDone)}</div>
+      <div className="flex gap-1.5 overflow-x-auto border-b border-neutral-200 px-4 pt-0.5 pb-3 [scrollbar-width:none] sm:gap-2">{chip("all", text.filterAll)}{playing > 0 && chip("live", text.filterLive(playing))}{chip("next", text.filterNext)}{chip("done", text.filterDone)}</div>
       {shown.length === 0 && <p className="px-4 py-10 text-center text-neutral-600">{filter === "all" ? text.empty : text.emptyFilter}</p>}
       {shown.map((g) => (
         <div key={g.key}>

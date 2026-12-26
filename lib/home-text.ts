@@ -5,7 +5,7 @@ export const HOME_TEXT = {
   vi: {
     leagues: "Giải đấu", spot: "Trận tâm điểm", spotMine: "Trận của đội bạn", closest: "Cân sức nhất 24 giờ tới", win: "thắng", draw: "Hoà", lockedNote: "Radar AI đã khoá dự đoán trước giờ bóng lăn", preview: "Đọc nhận định", open: "Xem trận đấu",
     started: "Đã tới giờ đá", waiting: "Chờ kết quả", showMore: (n: number) => `Xem thêm ${n} trận`, mine: "Đội của bạn",
-    board: "Lịch và kết quả", today: "Nay", filterAll: "Tất cả", filterNext: "Sắp đá", filterDone: "Kết thúc", days: ["CN", "T2", "T3", "T4", "T5", "T6", "T7"],
+    board: "Lịch và kết quả", today: "Nay", filterAll: "Tất cả", filterLive: (n: number) => `Đang đá ${n}`, filterNext: "Sắp đá", filterDone: "Kết thúc", days: ["CN", "T2", "T3", "T4", "T5", "T6", "T7"],
     empty: "Không có trận nào của các giải Sports Finance Radar theo dõi trong ngày này.", emptyFilter: "Không có trận nào khớp bộ lọc trong ngày này.",
     full: "KT", tbc: "Chưa chốt giờ", model: "Radar AI", locked: (h: number, d: number, a: number) => `Radar AI đã khoá: chủ nhà ${h}%, hoà ${d}%, khách ${a}%`,
     questions: "Câu hỏi của mùa", layer: "Radar AI", titleQ: (team: string, league: string) => `${team} vô địch ${league}?`,
@@ -15,7 +15,7 @@ export const HOME_TEXT = {
   en: {
     leagues: "Competitions", spot: "Match in focus", spotMine: "Your team plays", closest: "Tightest call in the next 24 hours", win: "to win", draw: "Draw", lockedNote: "Radar AI locked this forecast before kick-off", preview: "Read the preview", open: "Open the match",
     started: "Kick-off time reached", waiting: "Awaiting result", showMore: (n: number) => `Show ${n} more ${n === 1 ? "match" : "matches"}`, mine: "Your team",
-    board: "Fixtures and results", today: "Today", filterAll: "All", filterNext: "Upcoming", filterDone: "Finished", days: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    board: "Fixtures and results", today: "Today", filterAll: "All", filterLive: (n: number) => `In play ${n}`, filterNext: "Upcoming", filterDone: "Finished", days: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
     empty: "No matches on this day in the competitions Sports Finance Radar follows.", emptyFilter: "No matches fit this filter on this day.",
     full: "FT", tbc: "Time to be confirmed", model: "Radar AI", locked: (h: number, d: number, a: number) => `Locked Radar AI forecast: home ${h}%, draw ${d}%, away ${a}%`,
     questions: "Questions of the season", layer: "Radar AI", titleQ: (team: string, league: string) => `${team} to win ${league}?`,
@@ -39,10 +39,14 @@ export function dayStrip(today: string, before = 3, after = 4): string[] {
   return Array.from({ length: before + after + 1 }, (_, i) => new Date(base + (i - before) * 86_400_000).toISOString().slice(0, 10));
 }
 
-/** Trận của một ngày theo múi giờ người xem, giữ nhóm theo giải, bỏ giải không có trận. Trận chưa chốt giờ xếp theo ngày UTC của nguồn. */
-export function boardFor(groups: BoardGroup[], day: string, timeZone: string, filter: "all" | "next" | "done"): BoardGroup[] {
+export type BoardState = "live" | "next" | "done";
+export type BoardFilter = "all" | BoardState;
+
+/** Trận của một ngày theo múi giờ người xem, giữ nhóm theo giải, bỏ giải không có trận. Trận chưa chốt giờ xếp theo ngày UTC của nguồn. `states`: trạng thái mới hơn bản dựng sẵn, theo mã trận. */
+export function boardFor(groups: BoardGroup[], day: string, timeZone: string, filter: BoardFilter, states: ReadonlyMap<number, BoardState> = new Map()): BoardGroup[] {
+  const stateOf = (m: BoardMatch): BoardState => (m.done ? "done" : states.get(m.id) ?? "next");
   return groups
-    .map((g) => ({ ...g, matches: g.matches.filter((m) => (m.confirmed ? dayIn(m.iso, timeZone) : m.iso.slice(0, 10)) === day && (filter === "all" || (filter === "done") === m.done)) }))
+    .map((g) => ({ ...g, matches: g.matches.filter((m) => (m.confirmed ? dayIn(m.iso, timeZone) : m.iso.slice(0, 10)) === day && (filter === "all" || filter === stateOf(m))) }))
     .filter((g) => g.matches.length > 0);
 }
 
