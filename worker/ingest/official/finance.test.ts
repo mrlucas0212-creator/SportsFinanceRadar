@@ -11,6 +11,10 @@ test("đọc bốn nguồn chính thức về cùng một dạng, xếp theo th�
   assert.deepEqual(ecb.data, [{ provider_key: "K", period: "2027-01-04", value: 1.25 }, { provider_key: "K", period: "2027-01-05", value: 1.5 }]);
   const fed = await read("nyfed", "effr", JSON.stringify({ refRates: [{ effectiveDate: "2027-01-04", percentRate: 9.5 }] }));
   assert.deepEqual(fed.data, [{ provider_key: "effr", period: "2027-01-04", value: 9.5 }]);
+  const target = await read("nyfed", "effr-target", JSON.stringify({ refRates: [{ effectiveDate: "2027-01-04", percentRate: 9.5, targetRateFrom: 9.25, targetRateTo: 9.75 }] }));
+  assert.deepEqual(target.data, [{ provider_key: "effr-target", period: "2027-01-04", value: 9.75 }]);
+  assert.match(target.url, /unsecured\/effr\/last/);
+  await assert.rejects(read("nyfed", "effr-target", JSON.stringify({ refRates: [{ effectiveDate: "2027-01-04", percentRate: 9.5, targetRateTo: "" }] })), /thiếu số/);
   const bls = await read("bls", "S", JSON.stringify({ status: "REQUEST_SUCCEEDED", Results: { series: [{ data: [{ year: "2027", period: "M02", value: "11.0" }, { year: "2027", period: "M01", value: "-" }, { year: "2026", period: "M13", value: "9" }] }] } }));
   assert.deepEqual(bls.data, [{ provider_key: "S", period: "2027-02-01", value: 11 }]);
   const wb = await read("worldbank", "VN/X", JSON.stringify([{}, [{ date: "2026", value: null }, { date: "2025", value: 7 }]]));

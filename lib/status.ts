@@ -9,7 +9,7 @@ export type Status = {
   checks?: { league: string; found: CheckSummary[] }[];
   finance: { slug: string; frequency: "daily" | "monthly" | "yearly"; latest_period: string | null; fetched_at: string; mode: string }[];
   /** Câu hỏi tài chính đang mở của từng chỉ số; `closes_on` rỗng nghĩa là không có câu nào mở. Trang dựng trước khi có mục này thì không có. */
-  questions?: { slug: string; closes_on: string | null; period: string | null }[];
+  questions?: { slug: string; closes_on: string | null; period: string | null; /** Câu khoá một lần, không cập nhật theo số mới nên không có `period`. */ locked_once?: boolean }[];
 };
 
 import type { CheckSummary } from "./data-checks.ts";
@@ -67,10 +67,10 @@ export function judge(status: Status, now: Date, maxBuildAgeHours = 9): string[]
   }
   const late = (day: string) => Math.floor((now.getTime() - Date.parse(day)) / (24 * HOUR));
   for (const q of status.questions ?? []) {
-    if (!q.closes_on || !q.period) problems.push(`Câu hỏi ${q.slug}: không có câu nào đang mở, việc nạp số tài chính chưa mở câu mới.`);
+    if (!q.closes_on || (!q.period && !q.locked_once)) problems.push(`Câu hỏi ${q.slug}: không có câu nào đang mở, việc nạp số tài chính chưa mở câu mới.`);
     // Nguồn công bố cùng ngày chốt; kỳ nghỉ dài nhất của ECB là bốn ngày.
     else if (late(q.closes_on) > 5) problems.push(`Câu hỏi ${q.slug}: đã quá ngày chốt ${q.closes_on} ${late(q.closes_on)} ngày mà chưa chấm.`);
-    else if (late(q.period) > MAX_AGE_DAYS.daily) problems.push(`Câu hỏi ${q.slug}: xác suất vẫn theo số ngày ${q.period}, đã ${late(q.period)} ngày.`);
+    else if (q.period && late(q.period) > MAX_AGE_DAYS.daily) problems.push(`Câu hỏi ${q.slug}: xác suất vẫn theo số ngày ${q.period}, đã ${late(q.period)} ngày.`);
   }
   return problems;
 }

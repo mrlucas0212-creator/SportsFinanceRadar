@@ -9,10 +9,10 @@ import { FINANCE_LEDGER_URL } from "@/lib/site";
 import { getThresholdQuestions } from "@/lib/threshold-questions";
 import { likelyRange, placeOf, THRESHOLD_ANCHOR, THRESHOLD_INDICATORS, THRESHOLD_TEXT, type Mark } from "@/lib/threshold-view";
 
-const Kicker = () => <p className="flex items-center gap-2 text-sm font-bold uppercase text-accent"><span aria-hidden="true" className="size-2 rounded-sm bg-accent" />Radar AI</p>;
+export const Kicker = () => <p className="flex items-center gap-2 text-sm font-bold uppercase text-accent"><span aria-hidden="true" className="size-2 rounded-sm bg-accent" />Radar AI</p>;
 /** Đổi bao nhiêu điểm phần trăm từ lúc khoá, tính trên số đã làm tròn như người đọc thấy. */
 const shift = (m: Mark) => Math.round(m.now * 100) - Math.round(m.first * 100);
-const Bar = ({ p }: { p: number }) => (
+export const Bar = ({ p }: { p: number }) => (
   <span aria-hidden="true" className="block h-1.5 overflow-hidden rounded-full bg-neutral-200"><span className="block h-full rounded-full bg-accent" style={{ width: `${Math.round(p * 100)}%` }} /></span>
 );
 

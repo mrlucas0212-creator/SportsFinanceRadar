@@ -41,10 +41,14 @@ export const OFFICIAL_SOURCES: Record<OfficialSource, Reader> = {
       return rows.filter((r) => r[value] !== "" && r[value] !== "NaN").map((r) => make(key, r[at]!, Number(r[value])));
     },
   },
-  /** Lãi suất liên ngân hàng của Fed New York. Khoá: "effr". */
+  /** Fed New York. Khoá: "effr" (lãi suất liên ngân hàng), "effr-target" (cận trên khung mục tiêu, nằm trong cùng phản hồi). */
   nyfed: {
-    url: (key) => `https://markets.newyorkfed.org/api/rates/unsecured/${key}/last/300.json`,
-    parse: (body, key) => list((JSON.parse(body) as Obj).refRates).map((r) => make(key, String(r.effectiveDate), Number(r.percentRate))),
+    url: (key) => `https://markets.newyorkfed.org/api/rates/unsecured/${key.replace(/-target$/, "")}/last/300.json`,
+    parse: (body, key) => list((JSON.parse(body) as Obj).refRates).map((r) => {
+      const value = key.endsWith("-target") ? r.targetRateTo : r.percentRate;
+      if (typeof value !== "number") throw new Error(`Fed New York thiếu số: ${key} ${String(r.effectiveDate)}`);
+      return make(key, String(r.effectiveDate), value);
+    }),
   },
   /**
    * Cục Thống kê Lao động Mỹ. Khoá: "CUUR0000SA0" (chỉ số giá tiêu dùng). Không có khoá đăng ký (miễn phí) thì hạn mức

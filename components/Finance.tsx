@@ -3,7 +3,9 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "@/components/Link";
 import { notFound } from "next/navigation";
+import { FedCard, FedSection } from "@/components/FedMeeting";
 import { ThresholdCard, ThresholdSection } from "@/components/Threshold";
+import { FED_INDICATOR } from "@/lib/fed-view";
 import { THRESHOLD_INDICATORS } from "@/lib/threshold-view";
 import { LineChart } from "@/components/LineChart";
 import { datasetLd } from "@/lib/schema";
@@ -137,7 +139,7 @@ export async function FinanceList({ locale }: { locale: Locale }) {
       <p className="mt-2 mb-8 text-neutral-700">{text.intro}</p>
       {items.length === 0 && <p className="py-12 text-neutral-600">{text.empty}</p>}
       {items[0] && <Notice mode={items[0].mode} locale={locale} />}
-      <IndicatorCards items={items} locale={locale} extra={items.length > 0 && THRESHOLD_INDICATORS.map((i) => <li key={i.slug_en} className="empty:hidden sm:col-span-2"><ThresholdCard indicator={i} locale={locale} /></li>)} />
+      <IndicatorCards items={items} locale={locale} extra={items.length > 0 && <>{THRESHOLD_INDICATORS.map((i) => <li key={i.slug_en} className="empty:hidden sm:col-span-2"><ThresholdCard indicator={i} locale={locale} /></li>)}<li className="empty:hidden sm:col-span-2 lg:col-span-3"><FedCard locale={locale} /></li></>} />
     </>
   );
 }
@@ -188,6 +190,7 @@ export async function IndicatorView({ locale, slug }: { locale: Locale; slug: st
         {hasGap && <p className="mt-2 text-sm text-neutral-600">{text.gap}</p>}
       </div>
       <ThresholdSection data={{ indicator: i, points }} locale={locale} />
+      {i.slug_en === FED_INDICATOR.slug_en && <FedSection locale={locale} />}
       {releases.length > 0 && (
         <section aria-labelledby="lich-cong-bo" className="mt-8">
           <h2 id="lich-cong-bo" className="text-xl font-bold">
