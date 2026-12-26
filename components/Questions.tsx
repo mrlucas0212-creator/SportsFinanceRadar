@@ -6,10 +6,11 @@ import { crest } from "@/components/Crest";
 import { LocalTime } from "@/components/LocalTime";
 import { hasOpenThreshold, ThresholdCard } from "@/components/Threshold";
 import { RaceChart } from "@/components/RaceChart";
-import { getLeague, getSeasonTrend, type League } from "@/lib/football";
+import { CUP_NAME, CUP_PATH } from "@/lib/cup-view";
+import { getChampionsLeague, getLeague, getSeasonTrend, type League } from "@/lib/football";
 import { buildRace, teamPath } from "@/lib/football-view";
 import { LOCALES, type Locale } from "@/lib/i18n";
-import { leagueInfo, leaguePath } from "@/lib/leagues";
+import { CUP_EMBLEM, leagueInfo, leaguePath } from "@/lib/leagues";
 import { methodPath } from "@/lib/method-text";
 import { daysBetween, KINDS, movers, percent, playedBetween, QUESTION_TEXT, questionPath, resultLine, signedPoints, type Line, type Mover, type Question } from "@/lib/question-view";
 import { getBoard, getQuestions, type Board } from "@/lib/questions";
@@ -107,16 +108,28 @@ export function questionsMetadata(locale: Locale): Metadata {
   return { title: page.title, description: page.description, alternates: alternates(locale), ...social(locale, page) };
 }
 
-function Card({ entry, locale }: { entry: Entry; locale: Locale }) {
-  const { question, league, list } = entry;
-  const days = span(entry.board);
+type CardData = { href: string; name: string; emblem: string | null; title: string; teams: League["teams"]; list: Line[]; days: number };
+const cardOf = (locale: Locale, { question, league, list, board }: Entry): CardData =>
+  ({ href: questionPath(locale, question), name: leagueInfo(league.key).name[locale], emblem: leagueInfo(league.key).emblem, title: question.title[locale], teams: league.teams, list, days: span(board) });
+
+/** Champions League không có trang câu hỏi riêng: thẻ dẫn tới khối "Đội nào vô địch" ở trang giải. Có sau migration 0052 và lần mô phỏng đầu tiên. */
+async function cupCard(locale: Locale): Promise<CardData | null> {
+  const cup = await getChampionsLeague();
+  if (!cup || cup.matches.some((m) => m.round === "final" && m.status === "finished")) return null;
+  const board = await getBoard(cup.season_id);
+  const list = board?.kinds.get("title");
+  return board && list ? { href: `${CUP_PATH(locale)}#vo-dich`, name: CUP_NAME, emblem: CUP_EMBLEM, title: QUESTION_TEXT[locale].cupTitle(cup.season), teams: cup.teams, list, days: span(board) } : null;
+}
+
+function Card({ card, locale }: { card: CardData; locale: Locale }) {
+  const { teams, list, days } = card;
   return (
-    <Link href={questionPath(locale, question)} className="block h-full rounded-2xl border border-neutral-200 bg-white p-4 hover:border-neutral-900">
-      <p className="flex items-center gap-2 text-sm text-neutral-600">{crest({ crest: leagueInfo(league.key).emblem }, "sm", true)}{leagueInfo(league.key).name[locale]}</p>
-      <h3 className="mt-2 font-bold">{question.title[locale]}</h3>
+    <Link href={card.href} className="block h-full rounded-2xl border border-neutral-200 bg-white p-4 hover:border-neutral-900">
+      <p className="flex items-center gap-2 text-sm text-neutral-600">{crest({ crest: card.emblem }, "sm", true)}{card.name}</p>
+      <h3 className="mt-2 font-bold">{card.title}</h3>
       <ul className="mt-3 space-y-3">
         {list.slice(0, 3).map((l, i) => {
-          const team = league.teams.find((x) => x.id === l.team_id);
+          const team = teams.find((x) => x.id === l.team_id);
           return team && (
             <li key={l.team_id}>
               <span className="flex items-center gap-2">
@@ -184,7 +197,8 @@ export async function QuestionsIndex({ locale }: { locale: Locale }) {
   if (entries.length === 0) notFound();
   const moved = allMovers(entries, 6);
   const finance = await hasOpenThreshold();
-  const groups = KINDS.map((kind) => ({ kind, items: entries.filter((e) => e.question.kind === kind) })).filter((g) => g.items.length > 0);
+  const cup = await cupCard(locale);
+  const groups = KINDS.map((kind) => ({ kind, items: [...entries.filter((e) => e.question.kind === kind).map((e) => cardOf(locale, e)), ...(kind === "title" && cup ? [cup] : [])] })).filter((g) => g.items.length > 0);
   const crumbs = [{ name: SEARCH_TEXT[locale].nav.home, path: `/${locale}` }, { name: text.title, path: questionPath(locale) }];
   return (
     <>
@@ -212,7 +226,7 @@ export async function QuestionsIndex({ locale }: { locale: Locale }) {
         <section key={g.kind} id={g.kind} aria-labelledby={`${g.kind}-h`} className="mt-12 scroll-mt-24">
           <h2 id={`${g.kind}-h`} className="mb-4 text-xl font-bold">{text.kinds[g.kind]}</h2>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {g.items.map((e) => <li key={e.question.id}><Card entry={e} locale={locale} /></li>)}
+            {g.items.map((card) => <li key={card.href}><Card card={card} locale={locale} /></li>)}
           </ul>
         </section>
       ))}
