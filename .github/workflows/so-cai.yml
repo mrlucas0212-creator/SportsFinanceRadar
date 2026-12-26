@@ -1,0 +1,46 @@
+name: Sổ cái công khai
+# Chép mọi dự đoán đã khoá sang nhánh so-cai. Dấu thời gian của commit là bằng chứng độc lập rằng dự đoán có trước sự kiện.
+# Hai việc nạp (bóng đá, tài chính) cùng gọi, nên câu hỏi vừa khoá là có ngay trong sổ.
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  ledger:
+    # Hai lượt nạp có thể trùng giờ: xếp hàng để không đẩy đè nhau.
+    concurrency:
+      group: so-cai
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - name: Lấy engine từ kho riêng tư
+        run: bash scripts/lay-engine.sh
+        env:
+          ENGINE_TOKEN: ${{ secrets.ENGINE_TOKEN }}
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Sổ cái công khai
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          if git fetch -q origin so-cai 2>/dev/null; then
+            git worktree add -q -B so-cai ../so-cai FETCH_HEAD
+          else
+            git worktree add -q --detach ../so-cai && git -C ../so-cai checkout -q --orphan so-cai && git -C ../so-cai rm -rfq --ignore-unmatch .
+          fi
+          npm run -s export:ledger -- ../so-cai
+          cd ../so-cai
+          git add -A
+          if ! git diff --cached --quiet; then
+            n=$(($(wc -l < du-doan.csv) - 1))
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Sổ cái: $n dự đoán"
+            git push -q origin so-cai
+          fi

@@ -12,6 +12,8 @@ jobs:
   ingest:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      ok: ${{ steps.ready.outputs.ok }}
     steps:
       - id: ready
         env:
@@ -39,3 +41,11 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
         run: npm run ingest:finance
+  # Job riêng để chỉ nó có quyền ghi repo.
+  ledger:
+    needs: ingest
+    if: always() && needs.ingest.outputs.ok == 'true'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/so-cai.yml
+    secrets: inherit

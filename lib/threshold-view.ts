@@ -39,6 +39,7 @@ const day = (period: string, locale: Locale) => formatPeriod(period, "daily", lo
 /** Chữ trên trang chỉ nói con số nghĩa là gì, yếu ở đâu, chấm ra sao; không nói cách tính. */
 export const THRESHOLD_TEXT = {
   vi: {
+    fed: (on: string) => `Fed họp ngày ${day(on, "vi")}, trước ngày chốt. Quyết định lãi suất có thể làm tỉ giá đi xa hơn mức gần đây.`, fedLink: "Radar AI nói gì về cuộc họp này",
     group: "Tài chính", above: (x: number) => `Cao hơn ${level(x, "vi")}`, now: (v: string, on: string) => `Mức gần nhất: ${v} (${day(on, "vi")})`,
     lead: (r: { low: number; high: number; p: number } | null, on: string) => (r ? `Radar AI cho ${percent(r.p)} khả năng tỉ giá ngày ${day(on, "vi")} nằm trong khoảng ${level(r.low, "vi")}–${level(r.high, "vi")}.` : `Radar AI chưa nghiêng rõ về khoảng nào cho ngày ${day(on, "vi")}.`),
     level: "Mốc", chance: "Khả năng", since: (d: number, p: number) => `Lúc khoá là ${percent(p)}, nay đổi ${points(d)} điểm phần trăm`, moved: (d: number) => points(d),
@@ -52,6 +53,7 @@ export const THRESHOLD_TEXT = {
     scoreNote: "Điểm Brier trung bình qua các mốc, từ 0 tới 1, càng thấp càng tốt. Mốc so là người chỉ nói lại tần suất đã thấy trong quá khứ.", open: "Xem mọi mốc", ledger: "Tự kiểm trong sổ cái công khai",
   },
   en: {
+    fed: (on: string) => `The Fed meets on ${day(on, "en")}, before this question settles. A rate decision could move the rate further than it has moved lately.`, fedLink: "What Radar AI says about that meeting",
     group: "Finance", above: (x: number) => `Above ${level(x, "en")}`, now: (v: string, on: string) => `Latest rate: ${v} (${day(on, "en")})`,
     lead: (r: { low: number; high: number; p: number } | null, on: string) => (r ? `Radar AI gives a ${percent(r.p)} chance that the rate on ${day(on, "en")} falls between ${level(r.low, "en")} and ${level(r.high, "en")}.` : `Radar AI does not clearly favour any range for ${day(on, "en")}.`),
     level: "Level", chance: "Chance", since: (d: number, p: number) => `${percent(p)} when locked, ${points(d)} percentage points since`, moved: (d: number) => points(d),

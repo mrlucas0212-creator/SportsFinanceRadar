@@ -7,8 +7,9 @@ import { yearOnYear, type Indicator, type Point } from "./indicator-view.ts";
  * (chạy bằng Node, ngoài Next.js) dùng chung đúng một cách đọc với trang.
  */
 /** sample: số bịa có nhãn; snapshot: số thật chụp một lần để xem thử; live: từ cơ sở dữ liệu. */
+/** `level` = chuỗi chỉ số gốc, chỉ có ở chỉ số hiện dạng so với cùng kỳ. */
 /** `derived` = chỉ số Sports Finance Radar tự tính từ các chuỗi khác; khi đó `sources` liệt kê các nguồn gốc. */
-export type IndicatorData = { indicator: Indicator; points: Point[]; fetched_at: string; mode: "sample" | "snapshot" | "live"; derived?: { sources: Indicator["source"][] } };
+export type IndicatorData = { indicator: Indicator; points: Point[]; fetched_at: string; mode: "sample" | "snapshot" | "live"; derived?: { sources: Indicator["source"][] }; level?: Point[] };
 export type Raw = Omit<IndicatorData, "mode">;
 
 const ROWS = 400; // đủ hơn một năm dữ liệu ngày
@@ -60,6 +61,6 @@ function derivedIndicators(items: IndicatorData[]): IndicatorData[] {
 
 /** Từ chuỗi thô ra chuỗi hiển thị: đổi sang so với cùng kỳ nếu chỉ số khai báo vậy, thêm chỉ số tự tính, bỏ chuỗi quá ngắn. */
 export function buildIndicators(raw: Raw[], mode: IndicatorData["mode"]): IndicatorData[] {
-  const direct = raw.map((x) => ({ ...x, mode, points: x.indicator.transform === "yoy" ? yearOnYear(x.points) : x.points }) as IndicatorData);
+  const direct = raw.map((x) => ({ ...x, mode, points: x.indicator.transform === "yoy" ? yearOnYear(x.points) : x.points, ...(x.indicator.transform === "yoy" ? { level: x.points } : {}) }) as IndicatorData);
   return [...direct, ...derivedIndicators(direct)].filter((x) => x.points.length >= 2);
 }

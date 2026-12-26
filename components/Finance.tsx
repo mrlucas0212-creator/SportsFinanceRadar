@@ -17,6 +17,7 @@ import {
   financeAlternates, financePath, formatPeriod, formatValue, linePath, MAX_GAP_DAYS, pointYearAgo, withUnit, type Indicator,
 } from "@/lib/indicator-view";
 import { LocalTime, ZoneNote } from "@/components/LocalTime";
+import { NextInflation } from "@/components/NextInflation";
 import { earlierPoints, indicatorContext } from "@/lib/indicator-stats";
 import { isFollower, releaseText, upcomingReleases } from "@/lib/release-calendar";
 import { getIndicators, type IndicatorData } from "@/lib/indicators";
@@ -145,7 +146,7 @@ export async function FinanceList({ locale }: { locale: Locale }) {
 }
 
 export async function IndicatorView({ locale, slug }: { locale: Locale; slug: string }) {
-  const { indicator: i, points, fetched_at, mode, derived } = await find(locale, slug);
+  const { indicator: i, points, fetched_at, mode, derived, level } = await find(locale, slug);
   const text = t(locale).finance;
   const last = points.at(-1)!;
   const before = points.at(-2)!;
@@ -191,6 +192,7 @@ export async function IndicatorView({ locale, slug }: { locale: Locale; slug: st
       </div>
       <ThresholdSection data={{ indicator: i, points }} locale={locale} />
       {i.slug_en === FED_INDICATOR.slug_en && <FedSection locale={locale} />}
+      {level && <NextInflation level={level} locale={locale} />}
       {releases.length > 0 && (
         <section aria-labelledby="lich-cong-bo" className="mt-8">
           <h2 id="lich-cong-bo" className="text-xl font-bold">
