@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { crest } from "@/components/Crest";
 import { LocalTime } from "@/components/LocalTime";
 import { FedCard } from "@/components/FedMeeting";
+import { InflationCard } from "@/components/InflationQuestion";
 import { hasOpenThreshold, ThresholdCard } from "@/components/Threshold";
 import { RaceChart } from "@/components/RaceChart";
 import { CUP_NAME, CUP_PATH } from "@/lib/cup-view";
@@ -16,6 +17,7 @@ import { methodPath } from "@/lib/method-text";
 import { daysBetween, KINDS, movers, percent, playedBetween, QUESTION_TEXT, questionPath, resultLine, signedPoints, type Line, type Mover, type Question } from "@/lib/question-view";
 import { getBoard, getQuestions, type Board } from "@/lib/questions";
 import { getFedQuestions } from "@/lib/fed-questions";
+import { getInflationQuestions } from "@/lib/inflation-questions";
 import { breadcrumbLd } from "@/lib/schema";
 import { scoreboardPath } from "@/lib/scoreboard-view";
 import { SEARCH_TEXT } from "@/lib/search";
@@ -198,8 +200,8 @@ export async function QuestionsIndex({ locale }: { locale: Locale }) {
   const entries = await load();
   if (entries.length === 0) notFound();
   const moved = allMovers(entries, 6);
-  const [threshold, fed] = [await hasOpenThreshold(), (await getFedQuestions()).open !== null];
-  const finance = (threshold ? THRESHOLD_INDICATORS.length : 0) + (fed ? 1 : 0);
+  const [threshold, fed, inflation] = [await hasOpenThreshold(), (await getFedQuestions()).open !== null, (await getInflationQuestions()).open !== null];
+  const finance = (threshold ? THRESHOLD_INDICATORS.length : 0) + (fed ? 1 : 0) + (inflation ? 1 : 0);
   const cup = await cupCard(locale);
   const groups = KINDS.map((kind) => ({ kind, items: [...entries.filter((e) => e.question.kind === kind).map((e) => cardOf(locale, e)), ...(kind === "title" && cup ? [cup] : [])] })).filter((g) => g.items.length > 0);
   const crumbs = [{ name: SEARCH_TEXT[locale].nav.home, path: `/${locale}` }, { name: text.title, path: questionPath(locale) }];
@@ -239,6 +241,7 @@ export async function QuestionsIndex({ locale }: { locale: Locale }) {
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {THRESHOLD_INDICATORS.map((i) => <li key={i.slug_en} className="empty:hidden"><ThresholdCard indicator={i} locale={locale} /></li>)}
             <li className="empty:hidden"><FedCard locale={locale} /></li>
+            <li className="empty:hidden"><InflationCard locale={locale} /></li>
           </ul>
         </section>
       )}

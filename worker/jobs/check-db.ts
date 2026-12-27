@@ -162,6 +162,8 @@ for (const table of PRIVATE) {
   report(!error, `0051 câu hỏi ngưỡng tài chính: ${error ? (error.code === "PGRST205" || error.code === "42P01" ? "CHƯA chạy" : error.message) : "đã có"}`);
 }
 {
+  const inflation = await db.from("inflation_scores").select("question_id").limit(1);
+  report(!inflation.error, `0058 câu hỏi lạm phát: ${inflation.error ? (inflation.error.code === "PGRST205" || inflation.error.code === "42P01" ? "CHƯA chạy" : inflation.error.message) : "đã có"}`);
   const { error } = await db.from("fed_scores").select("question_id").limit(1);
   report(!error, `0055 câu hỏi cuộc họp Fed: ${error ? (error.code === "PGRST205" || error.code === "42P01" ? "CHƯA chạy" : error.message) : "đã có"}`);
   const meetings = await db.from("fed_meetings").select("meeting").limit(1);

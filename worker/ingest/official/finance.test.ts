@@ -48,3 +48,10 @@ test("ECB: khoá kèm bộ dữ liệu thì không thêm EXR", () => {
   assert.match(OFFICIAL_SOURCES.ecb.url("FM/D.X", {}), /data\/FM\/D\.X\?/);
   assert.match(OFFICIAL_SOURCES.ecb.url("D.USD.EUR.SP00.A", {}), /data\/EXR\/D\.USD/);
 });
+
+test("BLS: chỉ xin theo năm khi cần lịch sử xa, tối đa hai mươi năm", () => {
+  const url = OFFICIAL_SOURCES.bls.url;
+  assert.match(url("CUUR0000SA0", { blsKey: "k", since: "2005-01-01" }), /startyear=2005&endyear=2024$/);
+  assert.doesNotMatch(url("CUUR0000SA0", { blsKey: "k", since: new Date().toISOString().slice(0, 10) }), /startyear/);
+  assert.doesNotMatch(url("CUUR0000SA0", { since: "2005-01-01" }), /startyear/);
+});

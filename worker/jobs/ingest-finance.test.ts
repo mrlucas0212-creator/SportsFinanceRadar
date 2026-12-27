@@ -100,3 +100,14 @@ test("khoá BLS không lọt vào câu báo lỗi", async () => {
   assert.match(failures[0]!, /\*\*\*/);
   assert.ok(!(failures[0]! + s.jobs[0]!.error!).includes("khoa-bi-mat"));
 });
+
+test("BLS: lấy bù lịch sử xa không bị coi là số cũ, rồi trở về nhịp thường", async () => {
+  const cpi: FinanceIndicator = { id: 3, source_key: "bls", provider_key: "CUUR0000SA0", frequency: "monthly" };
+  // Số giả.
+  const body = (rows: [string, string][]) => new Response(JSON.stringify({ status: "REQUEST_SUCCEEDED", Results: { series: [{ data: rows.map(([year, period]) => ({ year, period, value: "5" })) }] } }));
+  const s = setup([cpi], (_, call) => (call === 2 ? body([["2024", "M12"], ["2005", "M01"]]) : body([["2026", "M12"], ["2025", "M01"]])));
+  assert.equal((await s.run()).saved, 2);
+  assert.deepEqual(await s.run(), { saved: 2, failures: [], warnings: [] });
+  await s.run();
+  assert.deepEqual(s.urls.map((u) => u.includes("startyear=2005&endyear=2024")), [true, true, false]);
+});
