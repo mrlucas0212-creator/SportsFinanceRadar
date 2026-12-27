@@ -33,4 +33,6 @@ Tệp `cau-hoi-tai-chinh.csv` ghi mọi xác suất của các câu hỏi như "
 
 Tệp `cau-hoi-fed.csv` ghi xác suất Fed giảm (`cut`), giữ (`hold`) hay tăng (`hike`) lãi suất ở từng cuộc họp định kỳ. Mỗi cuộc khoá một lần, `p_baseline` là mốc so sánh. `cau-hoi-fed.csv` lists the probability that the Fed cuts, holds or hikes at each scheduled meeting. Each meeting is locked once; `p_baseline` is the baseline.
 
+Tệp `cau-hoi-lam-phat.csv` ghi xác suất lạm phát Mỹ của tháng được hỏi đạt từ `level` phần trăm trở lên (`p_at_least`). Mỗi tháng khoá một lần, trước giờ công bố. `cau-hoi-lam-phat.csv` lists the probability that US inflation for the month in question comes in at `level` percent or higher (`p_at_least`). Each month is locked once, before the release.
+
 Không phải lời khuyên đặt cược hay đầu tư · Not betting or investment advice.
