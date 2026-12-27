@@ -107,6 +107,7 @@ test("nguồn trả nhầm trận đã xong về chưa đá thì bỏ qua; trậ
   assert.equal(at("scheduled", "2026-12-26T12:30:00Z"), true);
   assert.equal(at("live", "2026-12-26T12:30:00Z"), true);
   assert.equal(at("live", "2026-12-26T15:00:00Z"), false);
+  assert.equal(at("scheduled", "2026-12-26T15:00:00Z"), true);
   assert.equal(at("scheduled", "2026-12-26T17:30:00Z"), false);
   assert.equal(at("scheduled", "2027-01-20T19:00:00Z"), false);
   for (const s of ["finished", "postponed", "cancelled"]) assert.equal(at(s, "2026-12-20T12:30:00Z"), false);
