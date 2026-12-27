@@ -10,7 +10,7 @@ import { RateGap } from "@/components/RateGap";
 import { InflationCard, InflationSection } from "@/components/InflationQuestion";
 import { ThresholdCard, ThresholdSection } from "@/components/Threshold";
 import { FED_INDICATOR } from "@/lib/fed-view";
-import { GAP_INDICATOR } from "@/lib/rate-gap";
+import { GAPS } from "@/lib/rate-gap";
 import { INFLATION_INDICATOR } from "@/lib/inflation-question";
 import { THRESHOLD_INDICATORS } from "@/lib/threshold-view";
 import { LineChart } from "@/components/LineChart";
@@ -210,7 +210,7 @@ export async function IndicatorView({ locale, slug }: { locale: Locale; slug: st
         {hasGap && <p className="mt-2 text-sm text-neutral-600">{text.gap}</p>}
       </div>
       <ThresholdSection data={{ indicator: i, points }} locale={locale} />
-      {(i.slug_en === "eur-usd" || i.slug_en === GAP_INDICATOR.slug_en) && <RateGap locale={locale} here={i.slug_en} />}
+      {(i.slug_en === "eur-usd" || GAPS.some((g) => g.indicator.slug_en === i.slug_en)) && <RateGap locale={locale} here={i.slug_en} />}
       {i.slug_en === FED_INDICATOR.slug_en && <FedSection locale={locale} />}
       {i.slug_en === INFLATION_INDICATOR.slug_en && <InflationSection locale={locale} />}
       {level && <NextInflation level={level} locale={locale} />}
