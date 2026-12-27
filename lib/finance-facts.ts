@@ -2,7 +2,7 @@ import type { Fact } from "./fact-suggest.ts";
 import type { Locale } from "./i18n.ts";
 import type { IndicatorData } from "./indicator-load.ts";
 import { formatPeriod, formatValue, MAX_GAP_DAYS, withUnit, type Indicator, type Point } from "./indicator-view.ts";
-import { HIT, YIELD_HIT } from "./rate-gap.ts";
+import { HIT, YIELD_HIT, YIELD_LATER } from "./rate-gap.ts";
 import { RELEASES } from "./release-calendar.ts";
 
 /**
@@ -14,7 +14,7 @@ import { RELEASES } from "./release-calendar.ts";
  *   us-6-month-yield~fed-funds-rate@2026-12-23  số thứ nhất trừ số thứ hai, cùng kỳ
  *   release:us-inflation:2026-12              ngày công bố theo lịch của nguồn
  *   radar:fed-2027-01-27:hold                 xác suất Radar AI đã khoá, đọc từ sổ cái công khai
- *   measure:rate-gap, measure:yield-gap       kết quả phép đo đã công bố trên trang EUR/USD
+ *   measure:rate-gap, measure:yield-gap(-later)  kết quả phép đo đã công bố trên trang EUR/USD
  * Hàm thuần.
  */
 export type LedgerRow = { question: string; outcome: string; p: number; recorded_at: string; closes_at: string };
@@ -32,14 +32,14 @@ const TEXT = {
     less: (a: string, b: string, on: string) => `${a} trừ ${b}, ${on}`, points: "điểm phần trăm", release: (month: string) => `Ngày công bố lạm phát Mỹ ${month}`,
     fed: { cut: "Fed giảm lãi suất", hold: "Fed giữ nguyên lãi suất", hike: "Fed tăng lãi suất" }, onFed: (what: string, on: string) => `Radar AI: ${what}, họp ngày ${on}`,
     cpi: { up: "tăng", same: "không đổi", down: "giảm" }, onCpi: (what: string, month: string) => `Radar AI: lạm phát Mỹ ${month} ${what} so với kỳ trước`,
-    above: (level: string, on: string) => `Radar AI: EUR/USD cao hơn ${level} ngày ${on}`, measure: "Số lần tỉ giá EUR/USD đi đúng chiều chênh lệch lãi suất, từng 12 tháng từ năm 2000 tới 2026", yields: "Số lần tỉ giá EUR/USD đi cùng chiều chênh lệch lợi suất 2 năm, từng 12 tháng từ năm 2004 tới 2026",
+    above: (level: string, on: string) => `Radar AI: EUR/USD cao hơn ${level} ngày ${on}`, measure: "Số lần tỉ giá EUR/USD đi đúng chiều chênh lệch lãi suất, từng 12 tháng từ năm 2000 tới 2026", yields: "Số lần tỉ giá EUR/USD đi cùng chiều chênh lệch lợi suất 2 năm, từng 12 tháng từ năm 2004 tới 2026", later: "Số lần tỉ giá EUR/USD đi cùng chiều chênh lệch lợi suất 2 năm, riêng nửa sau của giai đoạn đo",
   },
   en: {
     change: (n: string, a: string, b: string) => `${n}, change from ${a} to ${b}`, low: (n: string, a: string, b: string) => `${n}, low from ${a} to ${b}`, high: (n: string, a: string, b: string) => `${n}, high from ${a} to ${b}`,
     less: (a: string, b: string, on: string) => `${a} minus ${b}, ${on}`, points: "percentage points", release: (month: string) => `Release date for US inflation, ${month}`,
     fed: { cut: "Fed cuts rates", hold: "Fed holds rates", hike: "Fed raises rates" }, onFed: (what: string, on: string) => `Radar AI: ${what} at the ${on} meeting`,
     cpi: { up: "rises", same: "is unchanged", down: "falls" }, onCpi: (what: string, month: string) => `Radar AI: US inflation ${what} in ${month}`,
-    above: (level: string, on: string) => `Radar AI: EUR/USD above ${level} on ${on}`, measure: "How often EUR/USD moved the way the rate gap pointed, 12-month stretches from 2000 to 2026", yields: "How often EUR/USD moved with the 2-year yield gap, 12-month stretches from 2004 to 2026",
+    above: (level: string, on: string) => `Radar AI: EUR/USD above ${level} on ${on}`, measure: "How often EUR/USD moved the way the rate gap pointed, 12-month stretches from 2000 to 2026", yields: "How often EUR/USD moved with the 2-year yield gap, 12-month stretches from 2004 to 2026", later: "How often EUR/USD moved with the 2-year yield gap, later half of the period tested",
   },
 } as const;
 
@@ -107,7 +107,10 @@ export function buildFinanceFacts(refs: readonly string[], locale: Locale, site:
       return { label: text.onCpi(text.cpi[m[2] as "up"], formatPeriod(`${m[1]}-01`, "monthly", locale)), value: pct(p[m[2] as "up"], locale), sources: [], radar: true };
     }
     if (ref === "measure:rate-gap") return { label: text.measure, value: `${HIT}%`, sources: ["Federal Reserve Bank of New York", "European Central Bank"] };
-    if (ref === "measure:yield-gap") return { label: text.yields, value: `${YIELD_HIT}%`, sources: ["U.S. Department of the Treasury", "European Central Bank"] };
+    if (ref === "measure:yield-gap" || ref === "measure:yield-gap-later") {
+      const later = ref.endsWith("-later");
+      return { label: later ? text.later : text.yields, value: `${later ? YIELD_LATER : YIELD_HIT}%`, sources: ["U.S. Department of the Treasury", "European Central Bank"] };
+    }
     throw new Error("mã không đúng dạng nào");
   };
   for (const ref of refs) try { facts.push(one(ref)); } catch (e) { problems.push(`Dữ kiện "${ref}": ${(e as Error).message}`); }
