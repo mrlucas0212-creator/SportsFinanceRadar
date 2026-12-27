@@ -6,6 +6,7 @@ import type { Locale } from "./i18n";
 import { getMatchBlock, getMatchFaces } from "./match-faces";
 import { remember } from "./remember";
 import { readImage } from "./rich";
+import { currentUrl } from "./site";
 
 /** Bài đã đăng, đọc bằng quyền của người đọc ẩn danh: RLS chỉ trả bài đã đăng và đã tới giờ. */
 const SUMMARY = "lang,kind,slug,title,summary,published_at,updated_at,noindex,author:authors!inner(slug,name,bio_vi,bio_en)";
@@ -63,7 +64,7 @@ export const getArticle = cache(async (locale: Locale, slug: string): Promise<Ar
   const match: ArticleLinks["match"] = face ? { id: face.match.id, slug_vi: face.match.slug_vi, slug_en: face.match.slug_en, home: face.home.short_name, away: face.away.short_name } : null;
   const { competition, team, match_id: _match, ...rest } = data;
   void _match;
-  return { ...rest, links: { competition, team, match }, twin_slug: twin, corrections };
+  return { ...rest, sources: rest.sources.map((s) => ({ ...s, url: currentUrl(s.url) })), links: { competition, team, match }, twin_slug: twin, corrections };
 });
 
 export const getAuthor = cache(async (slug: string): Promise<Author | null> => {
