@@ -14,6 +14,7 @@ import { INFO_PAGES, infoPath } from "@/lib/info-text";
 import { glossaryPath, TERMS } from "@/lib/glossary";
 import { methodPath } from "@/lib/method-text";
 import { scoreboardPath } from "@/lib/scoreboard-view";
+import { correctionsPath } from "@/lib/corrections-view";
 import { DEFAULT_LOCALE, LOCALES, type Locale } from "@/lib/i18n";
 import { financeAlternates, financePath } from "@/lib/indicator-view";
 import { getIndicators } from "@/lib/indicators";
@@ -87,6 +88,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...LOCALES.map((l) => ({
       url: `${SITE_URL}${scoreboardPath(l)}`,
       alternates: { languages: langs((x) => `${SITE_URL}${scoreboardPath(x)}`) },
+    })),
+    ...LOCALES.map((l) => ({
+      url: `${SITE_URL}${correctionsPath(l)}`,
+      alternates: { languages: langs((x) => `${SITE_URL}${correctionsPath(x)}`) },
     })),
     ...INFO_PAGES.flatMap((page) =>
       LOCALES.map((l) => ({

@@ -17,6 +17,7 @@ import { breadcrumbLd } from "@/lib/schema";
 import { SEARCH_TEXT } from "@/lib/search";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { jsonLd } from "@/lib/text";
+import { correctionsPath, correctionsText } from "@/lib/corrections-view";
 import { CalibrationChart } from "@/components/CalibrationChart";
 
 export function scoreboardMetadata(locale: Locale): Metadata {
@@ -51,7 +52,9 @@ export async function ScoreboardView({ locale }: { locale: Locale }) {
         <h2 id="da-khoa" className="text-xl font-bold">
           {text.officialTitle}
         </h2>
-        <p className="mt-2 max-w-3xl">{text.officialIntro}</p>
+        <p className="mt-2 max-w-3xl">
+          {text.officialIntro} <Link href={correctionsPath(locale)} className="underline">{correctionsText(locale).title}</Link>
+        </p>
         {shown.length === 0 ? (
           <p className="mt-4 max-w-3xl border border-neutral-300 p-4">{text.officialEmpty}</p>
         ) : (

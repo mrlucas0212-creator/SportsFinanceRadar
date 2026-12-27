@@ -43,7 +43,8 @@ end $$;
 set local role anon;
 do $$ begin
   begin perform 1 from public.data_issues; raise exception 'lọt' using errcode = 'P0001'; exception when insufficient_privilege then null; end;
-  begin perform 1 from public.match_revisions; raise exception 'lọt' using errcode = 'P0001'; exception when insufficient_privilege then null; end;
+  -- Từ 0062 khách đọc được sổ đính chính; ghi thì vẫn không.
+  begin delete from public.match_revisions; raise exception 'lọt' using errcode = 'P0001'; exception when insufficient_privilege then null; end;
   begin perform public.record_data_issues(1, '[]'); raise exception 'lọt' using errcode = 'P0001'; exception when insufficient_privilege then null; end;
 end $$;
 reset role;
