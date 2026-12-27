@@ -20,6 +20,7 @@ const vi = {
   backHome: "Về trang chủ",
   finance: {
     title: "Tài chính",
+    articles: "Nhận định",
     intro: "Con số mới nhất từ nguồn chính thức, kèm ngày và nơi công bố.",
     empty: "Chưa có chỉ số nào được mở.",
     sample: "Số liệu mẫu để xem giao diện, không phải số thật.",
@@ -58,6 +59,7 @@ const DICTIONARY: Record<Locale, typeof vi> = {
     backHome: "Back to home",
     finance: {
       title: "Finance",
+      articles: "Commentary",
       intro: "The latest figures from official sources, with dates and who published them.",
       empty: "No indicators are open yet.",
       sample: "Sample figures to preview the layout. These are not real.",

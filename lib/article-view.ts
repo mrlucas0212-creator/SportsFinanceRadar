@@ -35,7 +35,7 @@ export function articleAlternates(a: Pick<Article, "lang" | "slug" | "twin_slug"
 export const ARTICLE_TEXT = {
   vi: {
     title: "Tin tức",
-    description: "Nhận định, tường thuật và phân tích của Sports Finance Radar, viết từ số liệu trên trang và được người duyệt đọc trước khi đăng.",
+    description: "Nhận định, tường thuật và phân tích của Sports Finance Radar, viết từ số liệu trên trang và được kiểm từng con số trước khi đăng.",
     empty: "Chưa có bài nào.",
     all: "Tất cả tin",
     kind: { preview: "Nhận định trước trận", recap: "Tường thuật sau trận", analysis: "Phân tích", explainer: "Giải thích", finance: "Tài chính" },
@@ -59,14 +59,15 @@ export const ARTICLE_TEXT = {
     articlesBy: (name: string) => `Bài của ${name}`,
     authorDescription: (name: string) => `Hồ sơ tác giả ${name} và các bài đã đăng trên Sports Finance Radar.`,
     disclaimer: "Xác suất trong bài để hiểu trận đấu, không phải lời khuyên cá cược hay đầu tư.",
+    financeDisclaimer: "Bài viết để hiểu số liệu, không phải khuyến nghị đầu tư. Xác suất không phải lời hứa.",
   },
   en: {
     title: "News",
-    description: "Previews, recaps and analysis from Sports Finance Radar, written from the figures on the site and read by an editor before publication.",
+    description: "Previews, recaps and analysis from Sports Finance Radar, written from the figures on the site, with every number checked before publication.",
     empty: "No articles yet.",
     all: "All news",
     kind: { preview: "Match preview", recap: "Match recap", analysis: "Analysis", explainer: "Explainer", finance: "Finance" },
-    layer: { data: "Data", model: "Model", mystic: "Mystic" },
+    layer: { data: "Data", model: "Radar AI", mystic: "Mystic" },
     mysticNote: "Just for fun. This section is not data and not advice.",
     by: "By",
     machine: "Drafted by software from this site's data and passed through automatic checks before publication. Every figure is compared with the numbers on this site.",
@@ -86,6 +87,7 @@ export const ARTICLE_TEXT = {
     articlesBy: (name: string) => `Articles by ${name}`,
     authorDescription: (name: string) => `Author profile of ${name} and their articles on Sports Finance Radar.`,
     disclaimer: "Probabilities here are for understanding the match, not betting or investment advice.",
+    financeDisclaimer: "Written to help you read the figures, not as investment advice. A probability is not a promise.",
   },
 } as const;
 

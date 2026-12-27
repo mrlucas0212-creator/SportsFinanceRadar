@@ -1,5 +1,5 @@
 import { chartRows, inlineText, parseBlock, plainBody, readImage, runsOf, splitBlocks, type ImageFigure } from "../rich.ts";
-import { checkArticle, type ArticleBody, type Lang, type Layer, type Rejection } from "../article-check.ts";
+import { checkArticle, fullDates, type ArticleBody, type Lang, type Layer, type Rejection } from "../article-check.ts";
 
 /** Trang quản trị: hình dạng bản nháp, đổi qua lại với hàng trong CSDL, và bộ kiểm chặn đăng. Hàm thuần. */
 export type Kind = "preview" | "recap" | "analysis" | "explainer" | "finance";
@@ -219,7 +219,9 @@ export function checkDraft(d: Draft, names: string[], published: string[]): Repo
   if (body.faq.length === 0) warnings.push({ where: "Hỏi đáp", message: "Nên có ít nhất hai câu hỏi đáp để công cụ tìm kiếm và trợ lý AI trích được." });
 
   const hasMystic = body.sections.some((s) => s.layer === "mystic");
-  const facts = { facts: body.key_numbers.map((k) => k.value), mystic: hasMystic ? ["khối huyền học"] : [] };
+  // Bài tài chính do máy soạn: nhãn do mã dựng từ chính chuỗi số liệu ("Lợi suất … 2 năm, 23/12/2026") nên ngày và kỳ hạn trong nhãn cũng là dữ kiện.
+  const labels = d.kind === "finance" && d.origin === "machine" ? body.key_numbers.map((k) => k.label) : [];
+  const facts = { facts: body.key_numbers.map((k) => k.value), labels, dates: labels.length > 0 ? fullDates([...labels, ...body.key_numbers.map((k) => k.value)].join(" ; ")) : [], mystic: hasMystic ? ["khối huyền học"] : [] };
   // Người viết hay gọi tắt ("Brighton" cho "Brighton & Hove Albion"): nhận từng từ trong tên. Luật này chỉ để bắt lỗi chính tả.
   const glossary = [...new Set(names.flatMap((n) => [n, ...n.split(/[\s&]+/).filter((w) => w.length >= 3)]))];
   for (const r of checkArticle({ title: d.title, body, facts, lang: d.lang, glossary, published, min_words: MIN_WORDS[d.kind], max_overlap: 0.3 })) {

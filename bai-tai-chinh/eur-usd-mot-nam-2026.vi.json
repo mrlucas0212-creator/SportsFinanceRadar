@@ -1,0 +1,71 @@
+{
+  "kind": "finance",
+  "topic": "eur-usd-mot-nam-2026",
+  "lang": "vi",
+  "slug": "vi-sao-eur-usd-giam-2026-lai-suat-loi-suat",
+  "title": "EUR/USD giảm 9,4% một năm, dù chênh lệch lãi suất nghiêng về euro",
+  "summary": "ECB tăng lãi suất nhiều hơn Fed trong năm qua, nhưng euro vẫn mất giá so với đô la. Lợi suất trái phiếu Mỹ 2 năm cho thấy một phần câu chuyện mà lãi suất ngắn hạn bỏ sót.",
+  "answer_box": "EUR/USD giảm 9,4%, từ 1,1786 ngày 23/12/2025 xuống 1,0678 ngày 23/12/2026. Cùng lúc đó chênh lệch lãi suất Mỹ và khu vực đồng euro lại nghiêng 0,25 điểm phần trăm về phía euro. Lợi suất Mỹ 2 năm thì tăng 1,38 điểm phần trăm, dấu hiệu thị trường chờ lãi suất Mỹ cao hơn.",
+  "focus": "EUR/USD giảm lãi suất",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Lãi suất nghiêng về euro, tỉ giá lại đi về phía đô la",
+      "text": "Theo số liệu của Fed New York, lãi suất quỹ liên bang Mỹ ngày 23/12/2026 là 4,14%, tăng 0,50 điểm phần trăm sau một năm. ECB tăng nhiều hơn: lãi suất tiền gửi lên 2,75%, thêm 0,75 điểm phần trăm.\n\nVì vậy [chênh lệch lãi suất Mỹ và khu vực đồng euro](/vi/tai-chinh/chenh-lech-lai-suat-my-euro) thu hẹp từ 1,64% xuống 1,39%. Theo cách giải thích quen thuộc, euro đáng lẽ mạnh lên. [Tỉ giá EUR/USD](/vi/tai-chinh/ti-gia-eur-usd) đi ngược lại: từng lên 1,1974 ngày 28/01/2026, rồi về 1,0678 vào ngày 23/12/2026.\n\n::indicator {\"slug\": \"eur-usd\"}"
+    },
+    {
+      "layer": "data",
+      "heading": "Lợi suất Mỹ 2 năm nói điều lãi suất ngắn hạn bỏ sót",
+      "text": "Lãi suất quỹ liên bang chỉ cho biết giá của tiền qua một đêm. Lợi suất trái phiếu 2 năm gói cả điều thị trường chờ đợi trong thời gian tới, nên thường đổi trước khi Fed hành động.\n\nNgày 23/12/2025, lợi suất 2 năm là 3,48%, thấp hơn lãi suất quỹ liên bang 0,16 điểm phần trăm: thị trường khi đó nghiêng về khả năng Fed còn giảm lãi suất. Ngày 23/12/2026, lợi suất này là 4,86%, cao hơn lãi suất quỹ liên bang 0,72 điểm phần trăm. Đó là dấu hiệu kỳ vọng đã quay từ giảm sang tăng.\n\nLợi suất 10 năm cũng tăng 0,85 điểm phần trăm. Tiền đặt vào trái phiếu Mỹ được trả cao hơn hẳn một năm trước, ở cả kỳ hạn ngắn lẫn dài.\n\n::indicator {\"slug\": \"us-2-year-yield\"}\n\n::note-caution Hai việc xảy ra cùng lúc chưa phải là nguyên nhân và kết quả. Trang cũng chưa có lợi suất 2 năm của khu vực đồng euro, nên bài này chỉ thấy được một vế của phép so sánh."
+    },
+    {
+      "layer": "data",
+      "heading": "Quy tắc lãi suất và tỉ giá đúng được bao nhiêu lần",
+      "text": "Sports Finance Radar đã đo quy tắc này trên số liệu từ năm 2000 tới 2026. Xét từng khoảng 12 tháng, tỉ giá đi đúng chiều chênh lệch lãi suất 56% số lần. Con số đó chưa khác rõ với tung đồng xu.\n\nNăm vừa rồi vì thế không phải chuyện lạ. Ai chỉ nhìn lãi suất Fed và ECB để đoán EUR/USD sẽ thường xuyên bị bất ngờ."
+    },
+    {
+      "layer": "model",
+      "heading": "Radar AI nghĩ gì về EUR/USD ngày 29/01/2027",
+      "text": "Radar AI cho 86% khả năng EUR/USD ngày 29/01/2027 cao hơn 1,05, và 13% khả năng cao hơn 1,09. Đây là con số khoá lúc mở câu hỏi và sẽ được chấm công khai khi có tỉ giá ngày đó.\n\nRadar AI không dùng chênh lệch lãi suất cho câu hỏi này, vì các phép đo của trang không cho thấy nó giúp đoán đúng hơn. Con số chỉ cho biết tỉ giá có thể đi xa tới đâu, không nói sẽ lên hay xuống."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Vì sao EUR/USD giảm khi chênh lệch lãi suất thu hẹp?",
+      "a": "Không ai chứng minh được một nguyên nhân duy nhất. Điều thấy rõ trong số liệu là lợi suất Mỹ 2 năm tăng 1,38 điểm phần trăm trong cùng thời gian, dấu hiệu thị trường chờ lãi suất Mỹ cao hơn."
+    },
+    {
+      "q": "Chênh lệch lãi suất có dự báo được EUR/USD không?",
+      "a": "Rất yếu. Từ năm 2000 tới 2026, xét từng 12 tháng, nó chỉ đúng chiều 56% số lần."
+    },
+    {
+      "q": "EUR/USD đang ở mức nào?",
+      "a": "Tỉ giá tham chiếu của ECB ngày 23/12/2026 là 1,0678 đô la cho một euro. Trang chỉ số cập nhật mỗi ngày làm việc."
+    }
+  ],
+  "facts": [
+    "eur-usd@2025-12-23",
+    "eur-usd@2026-12-23",
+    "eur-usd@2025-12-23..2026-12-23",
+    "eur-usd@high:2025-12-23..2026-12-23",
+    "fed-funds-rate@2026-12-23",
+    "fed-funds-rate@2025-12-23..2026-12-23",
+    "ecb-deposit-rate@2026-12-23",
+    "ecb-deposit-rate@2025-12-23..2026-12-23",
+    "us-euro-rate-gap@2025-12-23",
+    "us-euro-rate-gap@2026-12-23",
+    "us-euro-rate-gap@2025-12-23..2026-12-23",
+    "us-2-year-yield@2025-12-23",
+    "us-2-year-yield@2026-12-23",
+    "us-2-year-yield@2025-12-23..2026-12-23",
+    "us-2-year-yield~fed-funds-rate@2025-12-23",
+    "us-2-year-yield~fed-funds-rate@2026-12-23",
+    "us-10-year-yield@2025-12-23..2026-12-23",
+    "measure:rate-gap",
+    "radar:eur-usd-2027-01-29:1.05",
+    "radar:eur-usd-2027-01-29:1.09"
+  ],
+  "sources": "European Central Bank | https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html\nFederal Reserve Bank of New York | https://www.newyorkfed.org/markets/reference-rates/effr\nU.S. Department of the Treasury | https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+  "seo_title": "EUR/USD giảm 9,4%: lãi suất không giải thích hết",
+  "seo_description": "EUR/USD giảm 9,4% trong một năm dù ECB tăng lãi suất nhiều hơn Fed. Lợi suất Mỹ 2 năm và phép đo từ năm 2000 cho thấy vì sao quy tắc cũ hay sai."
+}

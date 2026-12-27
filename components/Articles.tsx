@@ -3,6 +3,7 @@ import Link from "@/components/Link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ARTICLE_TEXT, articleAlternates, articleLd, articlePath, authorAlternates, authorPath, formatDay, listAlternates, type Article, type NewsItem } from "@/lib/article-view";
 import { getArticle, getArticles, getAuthor, getArticlesAbout, getMovedSlug } from "@/lib/articles";
+import { getIndicators } from "@/lib/indicators";
 import { getMatchFaces } from "@/lib/match-faces";
 import { arrangeNews, byFilter, newsFilters, nextReads, NEWS_TEXT } from "@/lib/news-view";
 import { LeadCard, NewsGrid } from "@/components/News";
@@ -215,9 +216,17 @@ export function ArticleView({ article: a, preview = false }: { article: Article;
         </section>
       )}
       <NextReads article={a} />
-      <p className="mt-10 border-t border-neutral-200 pt-4 text-sm text-neutral-600">{text.disclaimer}</p>
+      <p className="mt-10 border-t border-neutral-200 pt-4 text-sm text-neutral-600">{a.kind === "finance" ? text.financeDisclaimer : text.disclaimer}</p>
+      {a.kind === "finance" && <SourceNotices sources={a.sources} />}
     </article>
   );
+}
+
+/** Câu ghi nguồn mà điều khoản bắt buộc (Fed New York, ECB) ở mọi nơi hiện số của họ. */
+async function SourceNotices({ sources }: { sources: Article["sources"] }) {
+  const all = (await getIndicators()).map((x) => x.indicator.source);
+  const notices = new Set(all.flatMap((s) => (s.attribution && sources.some((x) => x.name === s.name) ? [s.attribution] : [])));
+  return [...notices].map((n) => <p key={n} lang="en" className="mt-2 text-xs text-neutral-600">{n}</p>);
 }
 
 /** Không thấy bài ở đường dẫn này: bài đã đổi đường dẫn thì chuyển hướng vĩnh viễn sang chỗ mới. */

@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { FedCard, FedSection } from "@/components/FedMeeting";
+import { NewsGrid } from "@/components/News";
+import { getArticles } from "@/lib/articles";
 import { RateGap } from "@/components/RateGap";
 import { InflationCard, InflationSection } from "@/components/InflationQuestion";
 import { ThresholdCard, ThresholdSection } from "@/components/Threshold";
@@ -135,6 +137,18 @@ export async function indicatorMetadata(locale: Locale, slug: string): Promise<M
   return { title: page.title, description: page.description, alternates: financeAlternates(locale, i), ...social(locale, page, { indicator: i.slug_en }) };
 }
 
+/** Bài nhận định tài chính mới nhất; chưa có bài thì không hiện gì. */
+async function FinanceNews({ locale }: { locale: Locale }) {
+  const articles = (await getArticles(locale, 60)).filter((a) => a.kind === "finance").slice(0, 3);
+  if (articles.length === 0) return null;
+  return (
+    <section aria-labelledby="nhan-dinh" className="mt-10">
+      <h2 id="nhan-dinh" className="mb-4 text-xl font-bold">{t(locale).finance.articles}</h2>
+      <NewsGrid items={articles} locale={locale} />
+    </section>
+  );
+}
+
 export async function FinanceList({ locale }: { locale: Locale }) {
   const text = t(locale).finance;
   const items = await getIndicators();
@@ -145,6 +159,7 @@ export async function FinanceList({ locale }: { locale: Locale }) {
       {items.length === 0 && <p className="py-12 text-neutral-600">{text.empty}</p>}
       {items[0] && <Notice mode={items[0].mode} locale={locale} />}
       <IndicatorCards items={items} locale={locale} extra={items.length > 0 && <>{THRESHOLD_INDICATORS.map((i) => <li key={i.slug_en} className="empty:hidden sm:col-span-2"><ThresholdCard indicator={i} locale={locale} /></li>)}<li className="empty:hidden sm:col-span-2 lg:col-span-3"><FedCard locale={locale} /></li><li className="empty:hidden sm:col-span-2 lg:col-span-3"><InflationCard locale={locale} /></li></>} />
+      <FinanceNews locale={locale} />
     </>
   );
 }
