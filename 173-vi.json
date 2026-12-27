@@ -1,0 +1,155 @@
+{
+  "match_id": 173,
+  "lang": "vi",
+  "slug": "nhan-dinh-everton-man-city-30-12-2026",
+  "title": "Nhận định Everton – Man City: 7 trận chưa thắng gặp 7 trận bất bại",
+  "summary": "Everton đã 7 trận chưa thắng và thua 3 trận liền; Man City bất bại 7 trận và đứng thứ 2. Radar AI cho Man City 62% khả năng thắng.",
+  "answer_box": "Radar AI cho Man City thắng 62%, hoà 21%, Everton thắng 17%. Tỉ số dễ xảy ra nhất là Man City thắng 2–1, ở mức 10%. Trận đá lúc 03:15 ngày 30/12, giờ Việt Nam.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Hai chuỗi trận ngược chiều",
+      "text": "Everton đứng thứ 14 với 18 điểm và đang trượt dài: chuỗi chưa thắng đã lên 7 trận, trong đó 3 trận gần nhất đều thua. Năm trận gần nhất của đội là hoà 1 và thua 4.\n\nMan City đứng thứ 2 với 34 điểm và đang bất bại 7 trận. Năm trận gần nhất của đội là thắng 3, hoà 2."
+    },
+    {
+      "layer": "data",
+      "heading": "Man City gần như trận nào cũng ghi bàn",
+      "text": "Man City ghi trung bình 2,00 bàn mỗi trận, cao thứ 2 giải, và chỉ tịt ngòi ở 6% số trận, tỉ lệ thấp nhất giải. Everton thì ghi 1,06 bàn mỗi trận, xếp thứ 14.\n\nĐiểm đáng để ý ở phía Man City là hàng thủ: 22 bàn thua sau 17 trận. Đội khách thắng nhờ ghi nhiều hơn là nhờ giữ sạch lưới."
+    },
+    {
+      "layer": "data",
+      "heading": "Lịch sử đối đầu",
+      "text": "Sáu lần gặp nhau gần nhất ở giải, Man City thắng 4 và hoà 2; Everton chưa thắng lần nào. Lần gần nhất, hai đội hoà 3–3."
+    },
+    {
+      "layer": "model",
+      "heading": "Radar AI nói gì",
+      "text": "Radar AI là hệ thống dự báo của trang, khoá con số trước giờ bóng lăn và không sửa sau đó. Với trận này, Radar AI cho Man City thắng 62%, hoà 21%, Everton thắng 17%.\n\nBàn kỳ vọng là 2,1 cho Man City và 1,0 cho Everton. Hai tỉ số được đánh giá cao nhất gần như ngang nhau, cùng ở mức 10%: Man City thắng 2–1 và hoà 1–1. Khả năng cả hai đội cùng ghi bàn là 57%; khả năng không có bàn thắng là 5%.\n\nDù vậy, khả năng Man City không thắng vẫn là 38%, tức hơn một phần ba. Radar AI chưa tính tới chấn thương, thẻ phạt và đội hình ra sân."
+    },
+    {
+      "layer": "data",
+      "heading": "Điều đáng theo dõi",
+      "text": "Everton cần một điểm tựa để chặn đà rơi, và lần gặp nhau gần nhất cho thấy họ có thể ghi bàn vào lưới đối thủ này: trận ấy kết thúc 3–3. Nhưng với một đội khách chỉ tịt ngòi ở 6% số trận, giữ sạch lưới là việc rất khó. Bài viết là góc nhìn từ số liệu, không phải lời khuyên đặt cược."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Giờ đá (giờ Việt Nam)",
+      "value": "03:15, 30/12"
+    },
+    {
+      "label": "Xác suất theo Radar AI: Everton, hoà, Man City",
+      "value": "17%; 21%; 62%"
+    },
+    {
+      "label": "Khả năng Man City không thắng",
+      "value": "38%"
+    },
+    {
+      "label": "Tỉ số dễ xảy ra nhất: Man City thắng 2–1, hoà 1–1",
+      "value": "10%; 10%"
+    },
+    {
+      "label": "Cả hai cùng ghi bàn; không có bàn thắng",
+      "value": "57%; 5%"
+    },
+    {
+      "label": "Bàn kỳ vọng: Everton, Man City",
+      "value": "1,0; 2,1"
+    },
+    {
+      "label": "Hạng của Everton",
+      "value": "14"
+    },
+    {
+      "label": "Điểm của Everton",
+      "value": "18"
+    },
+    {
+      "label": "Chuỗi chưa thắng của Everton",
+      "value": "7"
+    },
+    {
+      "label": "Chuỗi thua liên tiếp của Everton",
+      "value": "3"
+    },
+    {
+      "label": "Bàn thắng mỗi trận của Everton",
+      "value": "1,06"
+    },
+    {
+      "label": "Thứ hạng trong giải: bàn thắng mỗi trận của Everton",
+      "value": "14"
+    },
+    {
+      "label": "Hạng của Man City",
+      "value": "2"
+    },
+    {
+      "label": "Điểm của Man City",
+      "value": "34"
+    },
+    {
+      "label": "Chuỗi bất bại của Man City",
+      "value": "7"
+    },
+    {
+      "label": "Bàn thắng mỗi trận của Man City",
+      "value": "2,00"
+    },
+    {
+      "label": "Thứ hạng trong giải: bàn thắng mỗi trận của Man City",
+      "value": "2"
+    },
+    {
+      "label": "Tỉ lệ trận không ghi bàn của Man City (%)",
+      "value": "6%"
+    },
+    {
+      "label": "Thứ hạng trong giải: tỉ lệ trận không ghi bàn của Man City (%)",
+      "value": "1"
+    },
+    {
+      "label": "Bàn thua của Man City",
+      "value": "22"
+    },
+    {
+      "label": "Số trận đã đá của Man City",
+      "value": "17"
+    },
+    {
+      "label": "Everton trong năm trận gần nhất",
+      "value": "hoà 1, thua 4"
+    },
+    {
+      "label": "Man City trong năm trận gần nhất",
+      "value": "thắng 3, hoà 2"
+    },
+    {
+      "label": "Sáu lần gặp nhau gần nhất",
+      "value": "Man City thắng 4, hoà 2"
+    },
+    {
+      "label": "Lần gặp nhau gần nhất",
+      "value": "hoà 3–3"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Everton gặp Man City đá lúc mấy giờ?",
+      "a": "Trận đấu bắt đầu lúc 03:15 ngày 30/12 theo giờ Việt Nam."
+    },
+    {
+      "q": "Radar AI dự đoán trận Everton – Man City thế nào?",
+      "a": "Man City thắng 62%, hoà 21%, Everton thắng 17%. Tỉ số dễ xảy ra nhất là Man City thắng 2–1 với 10%."
+    },
+    {
+      "q": "Everton đang có phong độ ra sao?",
+      "a": "Everton đã 7 trận chưa thắng và thua cả 3 trận gần nhất."
+    }
+  ],
+  "seo_title": "Nhận định Everton – Man City 30/12, dự đoán tỉ số",
+  "seo_description": "Radar AI cho Man City 62% thắng, hoà 21%, Everton 17%. Everton đã 7 trận chưa thắng, còn Man City đang bất bại 7 trận và đứng thứ 2.",
+  "focus": "nhận định Everton Man City",
+  "sources": "football-data.org | https://www.football-data.org/\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}

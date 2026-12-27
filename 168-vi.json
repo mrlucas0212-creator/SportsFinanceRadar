@@ -1,0 +1,130 @@
+{
+  "match_id": 168,
+  "lang": "vi",
+  "slug": "nhan-dinh-coventry-city-chelsea-27-12-2026",
+  "title": "Nhận định Coventry City – Chelsea: công mạnh gặp thủ yếu",
+  "summary": "Radar AI cho Chelsea 56% khả năng thắng trên sân Coventry City, đội đứng thứ 16 và để thua trung bình 2,13 bàn mỗi trận. Nhưng Chelsea cũng vừa thua hai trong năm trận gần nhất.",
+  "answer_box": "Radar AI nghiêng về Chelsea với 56% khả năng thắng; hoà 23%, Coventry City thắng 21%. Tỉ số dễ xảy ra nhất là hoà 1–1, ở mức 11%. Trận đá lúc 21:00 ngày 27/12, giờ Việt Nam.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Một bên ghi bàn tốt, một bên thủ kém",
+      "text": "Chelsea đứng thứ 10 với 23 điểm, nhưng thứ hạng ấy che đi một hàng công rất sắc: 1,88 bàn mỗi trận, cao thứ 3 giải. Coventry City đứng thứ 16 với 16 điểm và có vấn đề ở cả hai đầu sân.\n\nĐội chủ nhà để thua trung bình 2,13 bàn mỗi trận, xếp thứ 18 giải về phòng ngự. Ở phía trên, họ không ghi được bàn nào trong 44% số trận đã đá, tỉ lệ cao thứ 19 giải. Một đội khó ghi bàn mà lại dễ thủng lưới thì rất khó giữ điểm trước đối thủ ghi bàn đều."
+    },
+    {
+      "layer": "data",
+      "heading": "Phong độ: cả hai đều chưa ổn",
+      "text": "Năm trận gần nhất của Coventry City là thắng 1, hoà 1, thua 3, với tổng tỉ số 4–13. Trong đó có trận thua 0–6 ngay trên sân nhà.\n\nChelsea cũng không đến đây với phong độ tròn trịa: thắng 2, hoà 1, thua 2 trong cùng quãng, và trận gần nhất là thất bại 0–2. Đây là lần đầu hai đội gặp nhau trong dữ liệu giải mà trang đang có, nên không có lịch sử đối đầu để tham chiếu."
+    },
+    {
+      "layer": "model",
+      "heading": "Radar AI nói gì",
+      "text": "Radar AI là hệ thống dự báo của trang, khoá con số trước giờ bóng lăn và không sửa sau đó. Với trận này, Radar AI cho Chelsea thắng 56%, hoà 23%, Coventry City thắng 21%.\n\nRadar Index, thước đo sức mạnh của Radar AI, là 1.525 cho Chelsea và 1.348 cho Coventry City. Bàn kỳ vọng là 1,9 cho đội khách và 1,1 cho đội chủ nhà.\n\nBa tỉ số được đánh giá cao nhất là hoà 1–1 ở mức 11%, Chelsea thắng 2–1 ở mức 10% và Chelsea thắng 2–0 ở mức 9%. Khả năng cả hai đội cùng ghi bàn là 58%; khả năng không có bàn thắng là 5%.\n\nKhả năng Chelsea không thắng vẫn là 44%, gần một nửa. Radar AI chưa tính tới chấn thương, thẻ phạt và đội hình ra sân."
+    },
+    {
+      "layer": "data",
+      "heading": "Điều đáng theo dõi",
+      "text": "Câu hỏi của trận nằm ở bàn thắng đầu tiên. Coventry City tịt ngòi ở 44% số trận, nên một bàn thua sớm sẽ nặng hơn bình thường. Ngược lại, Chelsea vừa thua 0–2 ở trận gần nhất, và một đội đang thiếu ổn định thì lợi thế trên giấy chưa nói hết câu chuyện. Bài viết là góc nhìn từ số liệu, không phải lời khuyên đặt cược."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Giờ đá (giờ Việt Nam)",
+      "value": "21:00, 27/12"
+    },
+    {
+      "label": "Xác suất theo Radar AI: Coventry City, hoà, Chelsea",
+      "value": "21%; 23%; 56%"
+    },
+    {
+      "label": "Khả năng Chelsea không thắng",
+      "value": "44%"
+    },
+    {
+      "label": "Tỉ số dễ xảy ra nhất: hoà 1–1, Chelsea thắng 2–1, Chelsea thắng 2–0",
+      "value": "11%; 10%; 9%"
+    },
+    {
+      "label": "Cả hai cùng ghi bàn; không có bàn thắng",
+      "value": "58%; 5%"
+    },
+    {
+      "label": "Bàn kỳ vọng: Coventry City, Chelsea",
+      "value": "1,1; 1,9"
+    },
+    {
+      "label": "Radar Index: Coventry City, Chelsea",
+      "value": "1.348; 1.525"
+    },
+    {
+      "label": "Hạng của Chelsea",
+      "value": "10"
+    },
+    {
+      "label": "Điểm của Chelsea",
+      "value": "23"
+    },
+    {
+      "label": "Bàn thắng mỗi trận của Chelsea",
+      "value": "1,88"
+    },
+    {
+      "label": "Thứ hạng trong giải: bàn thắng mỗi trận của Chelsea",
+      "value": "3"
+    },
+    {
+      "label": "Hạng của Coventry City",
+      "value": "16"
+    },
+    {
+      "label": "Điểm của Coventry City",
+      "value": "16"
+    },
+    {
+      "label": "Bàn thua mỗi trận của Coventry City",
+      "value": "2,13"
+    },
+    {
+      "label": "Thứ hạng trong giải: bàn thua mỗi trận của Coventry City",
+      "value": "18"
+    },
+    {
+      "label": "Tỉ lệ trận không ghi bàn của Coventry City (%)",
+      "value": "44%"
+    },
+    {
+      "label": "Thứ hạng trong giải: tỉ lệ trận không ghi bàn của Coventry City (%)",
+      "value": "19"
+    },
+    {
+      "label": "Coventry City trong năm trận gần nhất",
+      "value": "thắng 1, hoà 1, thua 3 (có trận 0–6), tổng tỉ số 4–13"
+    },
+    {
+      "label": "Chelsea trong năm trận gần nhất",
+      "value": "thắng 2, hoà 1, thua 2"
+    },
+    {
+      "label": "Trận gần nhất của Chelsea",
+      "value": "thua 0–2"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Coventry City gặp Chelsea đá lúc mấy giờ?",
+      "a": "Trận đấu bắt đầu lúc 21:00 ngày 27/12 theo giờ Việt Nam."
+    },
+    {
+      "q": "Radar AI dự đoán trận Coventry City – Chelsea thế nào?",
+      "a": "Chelsea thắng 56%, hoà 23%, Coventry City thắng 21%. Tỉ số dễ xảy ra nhất là hoà 1–1 với 11%."
+    },
+    {
+      "q": "Điểm yếu lớn nhất của Coventry City là gì?",
+      "a": "Đội để thua trung bình 2,13 bàn mỗi trận và không ghi bàn ở 44% số trận đã đá."
+    }
+  ],
+  "seo_title": "Nhận định Coventry City – Chelsea 27/12, dự đoán tỉ số",
+  "seo_description": "Radar AI cho Chelsea 56% thắng, hoà 23%, Coventry City 21%. Tỉ số dễ xảy ra nhất 1–1. Coventry City thua 2,13 bàn mỗi trận.",
+  "focus": "nhận định Coventry City Chelsea",
+  "sources": "football-data.org | https://www.football-data.org/\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}

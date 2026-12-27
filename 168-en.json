@@ -1,0 +1,130 @@
+{
+  "match_id": 168,
+  "lang": "en",
+  "slug": "coventry-city-chelsea-preview-27-12-2026",
+  "title": "Coventry City v Chelsea preview: sharp attack, shaky hosts",
+  "summary": "Radar AI gives Chelsea a 56% chance of winning at Coventry City, who fail to score in 44% of their matches and concede 2.13 a game. Chelsea, though, have lost two of their last five.",
+  "answer_box": "Radar AI leans towards Chelsea at 56%, with the draw at 23% and Coventry City at 21%. The most likely single score is 1–1, at 11%. Kick-off is 14:00 UTC on 27/12.",
+  "sections": [
+    {
+      "layer": "model",
+      "heading": "What Radar AI says about Coventry City v Chelsea",
+      "text": "Radar AI, this site's forecasting system, locks its numbers before kick-off and does not edit them. It has Chelsea at 56%, the draw at 23% and Coventry City at 21%.\n\nIts strength measure, the Radar Index, stands at 1,525 for Chelsea and 1,348 for Coventry City. Expected goals are 1.9 for the visitors and 1.1 for the hosts.\n\nThe three likeliest scores are 1–1 at 11%, a 2–1 Chelsea win at 10% and a 2–0 Chelsea win at 9%. Both teams scoring is rated 58%; a goalless game 5%.\n\nNote how much room that leaves: the chance of Chelsea not winning is 44%. Injuries, suspensions and line-ups are not in the calculation."
+    },
+    {
+      "layer": "data",
+      "heading": "Where Coventry City hurt",
+      "text": "Coventry City are 16th with 16 points, and the trouble is at both ends. They concede 2.13 goals per match, 18th in the league, and they have failed to score in 44% of their games, the 19th-ranked record.\n\nTheir last five league matches read won 1, drew 1, lost 3, with an aggregate of 4–13 that includes a 0–6 defeat."
+    },
+    {
+      "layer": "data",
+      "heading": "Why Chelsea are not a sure thing",
+      "text": "Chelsea are 10th with 23 points, a position that undersells an attack scoring 1.88 goals per match, the 3rd-best rate in the division.\n\nConsistency is the issue. Over their last five they won 2, drew 1 and lost 2, and the most recent match was a 0–2 defeat. There is no previous league meeting between the clubs in this site's data, so the head-to-head offers no guide."
+    },
+    {
+      "layer": "data",
+      "heading": "What to watch",
+      "text": "The first goal matters more than usual. A team that draws a blank in 44% of its matches can ill afford to concede first, while a visiting side that has just lost 0–2 cannot take its edge for granted. This preview describes what the data shows. It is not betting advice."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Kick-off (UTC)",
+      "value": "14:00, 27/12"
+    },
+    {
+      "label": "Probabilities from Radar AI: Coventry City, draw, Chelsea",
+      "value": "21%; 23%; 56%"
+    },
+    {
+      "label": "Chance of Chelsea not winning",
+      "value": "44%"
+    },
+    {
+      "label": "Most likely scores: draw 1–1, Chelsea win 2–1, Chelsea win 2–0",
+      "value": "11%; 10%; 9%"
+    },
+    {
+      "label": "Both teams to score; goalless",
+      "value": "58%; 5%"
+    },
+    {
+      "label": "Expected goals: Coventry City, Chelsea",
+      "value": "1.1; 1.9"
+    },
+    {
+      "label": "Radar Index: Coventry City, Chelsea",
+      "value": "1,348; 1,525"
+    },
+    {
+      "label": "Chelsea league position",
+      "value": "10"
+    },
+    {
+      "label": "Chelsea points",
+      "value": "23"
+    },
+    {
+      "label": "Chelsea goals scored per match",
+      "value": "1.88"
+    },
+    {
+      "label": "League rank: Chelsea goals scored per match",
+      "value": "3"
+    },
+    {
+      "label": "Coventry City league position",
+      "value": "16"
+    },
+    {
+      "label": "Coventry City points",
+      "value": "16"
+    },
+    {
+      "label": "Coventry City goals conceded per match",
+      "value": "2.13"
+    },
+    {
+      "label": "League rank: Coventry City goals conceded per match",
+      "value": "18"
+    },
+    {
+      "label": "Coventry City share of matches without scoring (%)",
+      "value": "44%"
+    },
+    {
+      "label": "League rank: Coventry City share of matches without scoring (%)",
+      "value": "19"
+    },
+    {
+      "label": "Coventry City in their last five matches",
+      "value": "won 1, drew 1, lost 3 (one of them 0–6), aggregate 4–13"
+    },
+    {
+      "label": "Chelsea in their last five matches",
+      "value": "won 2, drew 1, lost 2"
+    },
+    {
+      "label": "Chelsea's last match",
+      "value": "lost 0–2"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What time does Coventry City v Chelsea kick off?",
+      "a": "14:00 UTC on 27/12."
+    },
+    {
+      "q": "Who is favoured in Coventry City v Chelsea?",
+      "a": "Radar AI gives Chelsea 56%, the draw 23% and Coventry City 21%. The most likely single score is 1–1 at 11%."
+    },
+    {
+      "q": "How often do Coventry City fail to score?",
+      "a": "In 44% of their league matches so far, the 19th-ranked record in the division."
+    }
+  ],
+  "seo_title": "Coventry City v Chelsea preview and score forecast",
+  "seo_description": "Radar AI: Chelsea 56%, draw 23%, Coventry City 21%. Likeliest score 1–1. Coventry City fail to score in 44% of matches.",
+  "focus": "Coventry City Chelsea preview",
+  "sources": "football-data.org | https://www.football-data.org/\nHow Sports Finance Radar calculates | https://lucas-sport.radarss.workers.dev/en/how-it-works"
+}
