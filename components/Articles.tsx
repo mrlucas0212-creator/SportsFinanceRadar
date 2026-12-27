@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { ARTICLE_TEXT, articleAlternates, articleLd, articlePath, authorAlternates, authorPath, formatDay, listAlternates, type Article, type NewsItem } from "@/lib/article-view";
+import { ARTICLE_TEXT, articleAlternates, articleLd, articlePath, figuresAsOf, authorAlternates, authorPath, formatDay, listAlternates, type Article, type NewsItem } from "@/lib/article-view";
 import { getArticle, getArticles, getAuthor, getArticlesAbout, getMovedSlug } from "@/lib/articles";
 import { getIndicators } from "@/lib/indicators";
 import { getMatchFaces } from "@/lib/match-faces";
@@ -131,6 +131,7 @@ export function ArticleView({ article: a, preview = false }: { article: Article;
     ...(a.links.team ? [[teamPath(locale, a.links.team.slug_en), a.links.team.name_en] as [string, string]] : []),
     ...(league ? [[leaguePath(locale, league.key), league.name[locale]] as [string, string]] : []),
   ];
+  const asOf = figuresAsOf(a);
   const plain = plainBody(a.body), cover = readImage(a.body.cover), base = process.env.SUPABASE_URL;
   const terms = termsIn(locale, [a.title, a.summary, plain.answer_box, ...plain.sections.flatMap((s) => [s.heading, ...s.paragraphs])]);
   return (
@@ -145,6 +146,7 @@ export function ArticleView({ article: a, preview = false }: { article: Article;
         {a.updated_at.slice(0, 10) !== a.published_at.slice(0, 10) && <>{" · "}{text.updated} <time dateTime={a.updated_at}>{formatDay(a.updated_at, locale)}</time></>}
       </p>
       {a.body.origin === "machine" && <p className="mt-1 text-sm text-neutral-600">{text.machine}</p>}
+      {asOf && <p className="mt-1 text-sm text-neutral-600">{asOf}</p>}
       <p className="mt-5 text-lg font-semibold leading-relaxed">{a.summary}</p>
       {a.corrections.length > 0 && (
         <aside aria-label={text.corrections} className="mt-5 rounded-xl border border-neutral-300 px-4 py-3 text-sm">
