@@ -43,9 +43,10 @@ const TOLERATE = { squads: 72 * HOUR, matches: 24 * HOUR };
 /**
  * Nguồn đôi khi trả nhầm một trận đã xong về "chưa đá" trong một lượt (gặp 26/12/2026: Aston Villa – Leeds 2–0, năm tiếng sau giờ bóng lăn).
  * Trận đã quá giờ lâu mà nguồn nói chưa đá, hoặc vẫn đang đá, thì không mang tin gì mới: bỏ qua, giữ điều cơ sở dữ liệu đang có.
+ * Đêm 26/12 nguồn trả nhầm thêm ba lần, mỗi lần 5 đến 12 trận. Ngưỡng: nguồn báo bóng lăn chậm nhất 15 phút; hiệp phụ và luân lưu xong trước ba tiếng.
  * Trận dời lịch có giờ mới ở tương lai nên không bị bỏ; trận thật sự chưa có kết quả vẫn bị báo ở phần kiểm dữ liệu.
  */
-export const STALE_AFTER = { scheduled: 3 * HOUR, live: 5 * HOUR, halftime: 5 * HOUR } as const;
+export const STALE_AFTER = { scheduled: 0.75 * HOUR, live: 3 * HOUR, halftime: 3 * HOUR } as const;
 export const isStale = (m: Pick<NormalizedMatch, "status" | "kickoff_at">, now: number): boolean =>
   m.status in STALE_AFTER && now - Date.parse(m.kickoff_at) > STALE_AFTER[m.status as keyof typeof STALE_AFTER];
 const BATCH = 100;
