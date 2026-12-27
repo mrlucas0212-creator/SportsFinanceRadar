@@ -1,7 +1,7 @@
 // Bài do máy soạn: xếp hàng trận cần bài, kiểm tệp bài, nhập vào hàng chờ duyệt.
 //   npm run articles -- queue [thư-mục-bài-chờ]   trận sắp đá chưa có bài nhận định (chỉ đọc, khoá công khai)
 //   npm run articles -- check <tệp.json>…         chạy đúng cổng mà lượt nhập sẽ chạy (chỉ đọc, khoá công khai)
-//   npm run articles -- import <thư-mục-bài-chờ>  đăng các bài qua cổng (cần SUPABASE_SERVICE_ROLE_KEY)
+//   npm run articles -- import <thư-mục-bài-chờ>  đăng các bài chưa có và qua cổng (cần SUPABASE_SERVICE_ROLE_KEY)
 //   npm run articles -- check-finance <tệp.json>…   như trên, cho bài tài chính
 //   npm run articles -- import-finance <thư-mục>    đăng các bài tài chính chưa có trên web (cần SUPABASE_SERVICE_ROLE_KEY)
 // Bài qua cổng lên web ngay (0051). Chưa chạy 0051 thì bài nằm ở hàng chờ duyệt như 0050.
@@ -36,6 +36,8 @@ async function read<T>(what: string, query: PromiseLike<{ data: T | null; error:
   return data;
 }
 
+const STATUS: Record<string, string> = { draft: "bản nháp", submitted: "chờ duyệt", changes_requested: "cần sửa", approved: "đã duyệt", published: "đã đăng", withdrawn: "đã gỡ" };
+
 type MatchRow = { id: number; kickoff_at: string; status: string; kickoff_confirmed: boolean; home: { name_en: string; short_name: string | null }; away: { name_en: string; short_name: string | null }; season: { competition: { slug_en: string } } };
 const MATCH = "id,kickoff_at,status,kickoff_confirmed,home:teams!matches_home_team_id_fkey(name_en,short_name),away:teams!matches_away_team_id_fkey(name_en,short_name),season:seasons!inner(competition:competitions!inner(slug_en))";
 
@@ -51,6 +53,16 @@ async function siteViews(matchId: number, lang: string): Promise<{ views: SiteVi
 const filesIn = (dir: string) => (existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".json")).sort().map((f) => join(dir, f)).filter((f) => statSync(f).isFile() && statSync(f).size <= MAX_BYTES).slice(0, MAX_FILES) : []);
 function load(file: string): { article: Incoming } | { error: string } {
   try { return parseIncoming(JSON.parse(readFileSync(file, "utf8"))); } catch (e) { return { error: `không đọc được JSON (${e instanceof Error ? e.message : String(e)})` }; }
+}
+
+const keyOf = (a: { match_id: number; lang: string }) => `${a.match_id}:${a.lang}`;
+/** Bài nhận định đã có của các trận này, ở mọi trạng thái (nháp, chờ duyệt, đang đăng, đã gỡ): khoá trận và ngôn ngữ → các trạng thái. */
+async function previewsOf(ids: number[]): Promise<Map<string, string[]>> {
+  const out = new Map<string, string[]>();
+  if (ids.length === 0) return out;
+  const rows = await read("bài đã có", db.from("articles").select("match_id,lang,status").eq("kind", "preview").in("match_id", ids).limit(1000).overrideTypes<{ match_id: number; lang: string; status: string }[], { merge: false }>());
+  for (const a of rows) out.set(keyOf(a), [...(out.get(keyOf(a)) ?? []), a.status]);
+  return out;
 }
 
 /** Chạy cổng cho một tệp. `published`: toàn văn bài đang đăng theo ngôn ngữ, để so trùng. */
@@ -81,9 +93,9 @@ if (command === "queue") {
   const now = Date.now(), from = new Date(now + LEAD_HOURS * 3_600_000).toISOString(), to = new Date(now + AHEAD_DAYS * 86_400_000).toISOString();
   const matches = await read("lịch đấu", db.from("matches").select(MATCH).eq("status", "scheduled").eq("kickoff_confirmed", true).gt("kickoff_at", from).lte("kickoff_at", to).in("season.competition.slug_en", LEAGUES.map((l) => l.key)).order("kickoff_at").limit(300).overrideTypes<MatchRow[], { merge: false }>());
   const ids = matches.map((m) => m.id);
-  const have = new Set((ids.length ? await read("bài đã có", db.from("articles").select("match_id,lang").eq("kind", "preview").in("match_id", ids).limit(1000).overrideTypes<{ match_id: number; lang: string }[], { merge: false }>()) : []).map((a) => `${a.match_id}:${a.lang}`));
+  const have = new Set((await previewsOf(ids)).keys());
   // Bài đã nằm trong thư mục chờ thì coi như đã viết, dù chưa nhập.
-  for (const f of args[0] ? filesIn(args[0]) : []) { const p = load(f); if ("article" in p) have.add(`${p.article.match_id}:${p.article.lang}`); }
+  for (const f of args[0] ? filesIn(args[0]) : []) { const p = load(f); if ("article" in p) have.add(keyOf(p.article)); }
   const locked = new Set((ids.length ? await read("dự đoán", db.from("predictions").select("match_id").eq("source", "model").in("match_id", ids).limit(2000).overrideTypes<{ match_id: number }[], { merge: false }>()) : []).map((p) => Number(p.match_id)));
   const queue = matches.map((m) => ({
     match_id: m.id, league: m.season.competition.slug_en, kickoff_at: m.kickoff_at, home: m.home.short_name ?? m.home.name_en, away: m.away.short_name ?? m.away.name_en, radar_ai: locked.has(m.id),
@@ -91,8 +103,21 @@ if (command === "queue") {
   })).filter((q) => q.missing.length > 0);
   console.log(JSON.stringify({ built_at: new Date(now).toISOString(), note: "radar_ai=false: dự đoán chưa khoá, bài chưa được có lớp mô hình; nên chờ tới khi khoá rồi mới viết.", queue }, null, 2));
 } else if (command === "check" || command === "import") {
-  const files = command === "import" ? filesIn(args[0] ?? "") : args;
+  let files = command === "import" ? filesIn(args[0] ?? "") : args;
   if (files.length === 0) { console.log(command === "import" ? "Không có bài chờ nào." : "Chưa chỉ tệp nào để kiểm."); process.exit(0); }
+  if (command === "import") {
+    // Trận đã có bài thì bỏ qua trước cổng: tệp cũ nằm lại trên nhánh chờ đương nhiên trùng với chính bài đã đăng.
+    // Tính cả bài đã gỡ, để bài người ta rút xuống không tự lên lại; muốn sửa hay đăng lại thì làm ở trang quản trị.
+    const loaded = files.map((file) => ({ file, p: load(file) }));
+    const have = await previewsOf([...new Set(loaded.flatMap(({ p }) => ("article" in p ? [p.article.match_id] : [])))]);
+    files = loaded.flatMap(({ file, p }) => {
+      const states = "article" in p ? have.get(keyOf(p.article)) : undefined;
+      if (!states || !("article" in p)) return [file];
+      console.log(`${file}: trận ${p.article.match_id} đã có bài nhận định ${p.article.lang} (${states.map((s) => STATUS[s] ?? s).join(", ")}), bỏ qua`);
+      return [];
+    });
+    if (files.length === 0) { console.log("Không có bài nào mới."); process.exit(0); }
+  }
   const { names, published } = await context();
   let bad = 0;
   for (const file of files) {
