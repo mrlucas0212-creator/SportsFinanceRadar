@@ -49,8 +49,8 @@ function Row({ m, locale, time, clockNow }: { m: BoardMatch; locale: Locale; tim
           {!m.confirmed && !score && <span>{text.tbc}</span>}
           {pct && (
             <>
-              <span className="font-bold whitespace-nowrap text-accent">{told ? (told.hit ? text.right : text.wrong) : text.model}</span>
-              <span role="img" aria-label={text.locked(...pct)} className="flex h-1.5 w-32 gap-0.5 overflow-hidden rounded-full sm:w-36">
+              <span className={`font-bold whitespace-nowrap ${told && !told.hit ? "text-neutral-600" : "text-accent"}`}>{told ? (told.hit ? `✓ ${text.right}` : `✕ ${text.wrong}`) : text.model}</span>
+              <span role="img" aria-label={text.locked(...pct)} className="flex h-1.5 w-24 gap-0.5 overflow-hidden rounded-full sm:w-36">
                 <span className="bg-accent" style={{ width: `${pct[0]}%` }} />
                 <span className="bg-neutral-400" style={{ width: `${pct[1]}%` }} />
                 <span className="bg-neutral-900" style={{ width: `${pct[2]}%` }} />

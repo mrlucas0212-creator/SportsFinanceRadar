@@ -69,7 +69,7 @@ function Words({ item, face, locale, label, level: H = "h3", big = false }: { it
       <p className={`mt-2 text-neutral-700 ${big ? "line-clamp-4" : "line-clamp-3 text-sm"}`}>{item.summary}</p>
       <p className={`flex flex-wrap items-center gap-x-3 gap-y-1 pt-3 text-xs text-neutral-600 ${big ? "" : "mt-auto"}`}>
         <time dateTime={item.published_at}>{formatDay(item.published_at, locale)}</time>
-        {hit !== null && <span className="font-semibold text-neutral-900">{hit ? `✓ ${text.hit}` : `✕ ${text.miss}`}</span>}
+        {hit !== null && <span className={`font-semibold ${hit ? "text-accent" : "text-neutral-600"}`}>{hit ? `✓ ${text.hit}` : `✕ ${text.miss}`}</span>}
       </p>
     </div>
   );
