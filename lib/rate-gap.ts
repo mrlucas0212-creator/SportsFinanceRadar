@@ -44,7 +44,7 @@ export function readGap(past: NonNullable<GapStory["past"]>, gap: number) {
 export const HIT = 56;
 /** Lợi suất 2 năm, đo trên số từ 9/2004 tới 12/2026: khoảng 95% là 58–80% nên khác 50%; nửa sau giai đoạn yếu hơn. Báo trước một tháng thì không đạt (54%). */
 export const YIELD_HIT = 70;
-const YIELD_LATER = 61;
+export const YIELD_LATER = 61;
 
 export const GAP_TEXT = {
   vi: {

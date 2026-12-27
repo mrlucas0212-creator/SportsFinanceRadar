@@ -1,0 +1,79 @@
+{
+  "kind": "finance",
+  "topic": "loi-suat-2-nam-va-eur-usd",
+  "lang": "vi",
+  "slug": "loi-suat-2-nam-my-euro-va-ti-gia-eur-usd",
+  "title": "Lợi suất 2 năm đi sát EUR/USD hơn lãi suất ngắn hạn",
+  "summary": "Chênh lệch lợi suất 2 năm giữa Mỹ và khu vực đồng euro hay đi cùng tỉ giá EUR/USD, còn lãi suất ngắn hạn thì không rõ. Nhưng cả hai đều không báo trước tháng sau.",
+  "answer_box": "Từ năm 2004 tới 2026, xét từng khoảng 12 tháng, EUR/USD đi cùng chiều chênh lệch lợi suất 2 năm giữa Mỹ và khu vực đồng euro 70% số lần. Một năm qua chênh lệch này rộng thêm 0,47 điểm phần trăm về phía Mỹ và EUR/USD giảm 9,4%. Dù vậy, nó không cho biết tháng sau tỉ giá đi hướng nào.",
+  "focus": "lợi suất 2 năm EUR/USD",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Hai chênh lệch, hai câu chuyện trái ngược",
+      "text": "Cách so lãi suất Mỹ với khu vực đồng euro quen thuộc nhất là lấy lãi suất ngắn hạn của hai bên. Trong một năm tới ngày 23/12/2026, [chênh lệch lãi suất ngắn hạn](/vi/tai-chinh/chenh-lech-lai-suat-my-euro) thu hẹp 0,25 điểm phần trăm, tức nghiêng về phía euro. Vậy mà [EUR/USD](/vi/tai-chinh/ti-gia-eur-usd) giảm 9,4%.\n\nLợi suất 2 năm kể câu chuyện khác. Lợi suất Mỹ tăng 1,38 điểm phần trăm, lên 4,86%. Lợi suất khu vực đồng euro cũng tăng, nhưng ít hơn: 0,91 điểm phần trăm, lên 3,03%. [Chênh lệch lợi suất 2 năm](/vi/tai-chinh/chenh-lech-loi-suat-2-nam-my-euro) vì thế rộng ra từ 1,36% lên 1,83%, nghiêng về phía đô la, cùng hướng với tỉ giá.\n\n::indicator {\"slug\": \"us-euro-2-year-yield-gap\"}"
+    },
+    {
+      "layer": "data",
+      "heading": "Vì sao kỳ hạn 2 năm nói được nhiều hơn",
+      "text": "Lãi suất ngắn hạn là giá của tiền qua một đêm, do ngân hàng trung ương định hướng. Nó chỉ cho biết chuyện hôm nay.\n\nLợi suất 2 năm gói thêm điều nhà đầu tư chờ đợi ở các cuộc họp sắp tới của Fed và ECB. Tỉ giá cũng phản ứng với kỳ vọng, nên hai thứ dễ đổi cùng lúc. Đó là cách giải thích thường gặp. Số liệu của trang hợp với cách hiểu này, nhưng chưa chứng minh được nó."
+    },
+    {
+      "layer": "data",
+      "heading": "Đo lại từ năm 2004: đúng 70%, nhưng đang yếu đi",
+      "text": "Sports Finance Radar đã đo trên số liệu từ năm 2004 tới 2026. Xét từng khoảng 12 tháng, chênh lệch lợi suất 2 năm nghiêng về bên nào thì đồng tiền bên đó mạnh lên trong 70% số lần.\n\nVới lãi suất ngắn hạn, phép đo từ năm 2000 chỉ được 56%, chưa khác rõ với tung đồng xu.\n\nCó một điểm cần nhớ: riêng nửa sau của giai đoạn đo, con số của lợi suất 2 năm còn 61%. Mối liên hệ vẫn còn, nhưng lỏng hơn trước."
+    },
+    {
+      "layer": "data",
+      "heading": "Ngay trong năm qua cũng có lúc đi ngược",
+      "text": "Từ ngày 23/12/2025 tới ngày 07/04/2026, chênh lệch lợi suất 2 năm thu hẹp 0,21 điểm phần trăm, xuống 1,15%. Theo quy tắc, euro phải mạnh lên. Thực tế EUR/USD giảm 1,9%.\n\nTừ ngày 07/04/2026 tới ngày 23/12/2026 thì khớp: chênh lệch rộng thêm 0,68 điểm phần trăm và EUR/USD giảm 7,6%, từ 1,1557 xuống 1,0678.\n\n::indicator {\"slug\": \"eur-usd\"}\n\n::note-caution Đi cùng nhau không phải là báo trước. Khi thử dùng chênh lệch vừa đổi để đoán EUR/USD tháng sau, kết quả chưa khác rõ với tung đồng xu. Vì vậy Radar AI không dùng nó cho câu hỏi EUR/USD."
+    },
+    {
+      "layer": "data",
+      "heading": "Đọc hai con số này thế nào cho đúng",
+      "text": "Dùng lợi suất 2 năm để hiểu một đoạn đã qua, đừng dùng để đoán đoạn sắp tới. Hãy nhìn mức thay đổi qua nhiều tháng thay vì từng ngày, vì Kho bạc Mỹ và ECB tính lợi suất hơi khác nhau.\n\nNếu lợi suất 2 năm và tỉ giá đi ngược nhau, đó là lúc nên tìm lý do khác. Bài [EUR/USD giảm dù lãi suất nghiêng về euro](/vi/tin-tuc/vi-sao-eur-usd-giam-2026-lai-suat-loi-suat) kể kỹ hơn về phía Mỹ của câu chuyện."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Chênh lệch lợi suất 2 năm Mỹ và khu vực đồng euro là gì?",
+      "a": "Là lợi suất trái phiếu Kho bạc Mỹ 2 năm trừ lợi suất 2 năm của các chính phủ hạng AAA trong khu vực đồng euro. Ngày 23/12/2026 con số này là 1,83%."
+    },
+    {
+      "q": "Lợi suất 2 năm có dự báo được EUR/USD không?",
+      "a": "Không. Nó hay đi cùng tỉ giá trong cùng khoảng thời gian, nhưng phép đo của trang không thấy nó báo trước được tháng sau."
+    },
+    {
+      "q": "Vì sao đô la mạnh lên khi lợi suất Mỹ tăng nhanh hơn?",
+      "a": "Cách giải thích thường gặp là trái phiếu Mỹ trả cao hơn nên hút thêm tiền vào đô la. Số liệu hợp với điều đó, nhưng không loại trừ các lý do khác."
+    }
+  ],
+  "facts": [
+    "eur-usd@2025-12-23..2026-12-23",
+    "eur-usd@2025-12-23",
+    "eur-usd@2026-04-07",
+    "eur-usd@2026-12-23",
+    "eur-usd@2025-12-23..2026-04-07",
+    "eur-usd@2026-04-07..2026-12-23",
+    "us-2-year-yield@2025-12-23",
+    "us-2-year-yield@2026-12-23",
+    "us-2-year-yield@2025-12-23..2026-12-23",
+    "euro-area-2-year-yield@2025-12-23",
+    "euro-area-2-year-yield@2026-12-23",
+    "euro-area-2-year-yield@2025-12-23..2026-12-23",
+    "us-euro-2-year-yield-gap@2025-12-23",
+    "us-euro-2-year-yield-gap@2026-04-07",
+    "us-euro-2-year-yield-gap@2026-12-23",
+    "us-euro-2-year-yield-gap@2025-12-23..2026-12-23",
+    "us-euro-2-year-yield-gap@2025-12-23..2026-04-07",
+    "us-euro-2-year-yield-gap@2026-04-07..2026-12-23",
+    "us-euro-rate-gap@2025-12-23..2026-12-23",
+    "us-euro-rate-gap@2026-12-23",
+    "measure:rate-gap",
+    "measure:yield-gap",
+    "measure:yield-gap-later"
+  ],
+  "sources": "European Central Bank | https://www.ecb.europa.eu/stats/financial_markets_and_interest_rates/euro_area_yield_curves/html/index.en.html\nU.S. Department of the Treasury | https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve\nFederal Reserve Bank of New York | https://www.newyorkfed.org/markets/reference-rates/effr",
+  "seo_title": "Lợi suất 2 năm và EUR/USD: đi cùng 70%, không báo trước",
+  "seo_description": "Chênh lệch lợi suất 2 năm Mỹ và khu vực đồng euro đi cùng chiều EUR/USD 70% số lần từ năm 2004, rõ hơn lãi suất ngắn hạn. Vì sao vẫn không nên dùng nó để đoán."
+}

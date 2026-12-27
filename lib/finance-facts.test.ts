@@ -63,3 +63,8 @@ test("facts gõ số tay hoặc topic lạ thì từ chối", () => {
   assert.ok("error" in parseFinance({ ...raw("x"), topic: "Có Dấu" }));
   assert.ok("error" in parseFinance({ ...raw("x"), kind: "preview" }));
 });
+
+test("kết quả phép đo lấy từ hằng số của trang, không gõ tay", () => {
+  const r = buildFinanceFacts(["measure:rate-gap", "measure:yield-gap", "measure:yield-gap-later"], "vi", { items: [], ledger: [], now: Date.parse("2030-01-01") });
+  assert.deepEqual([r.problems.length, r.facts.map((f) => f.value)], [0, ["56%", "70%", "61%"]]);
+});

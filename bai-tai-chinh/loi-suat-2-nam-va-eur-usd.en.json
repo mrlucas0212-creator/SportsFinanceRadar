@@ -1,0 +1,79 @@
+{
+  "kind": "finance",
+  "topic": "loi-suat-2-nam-va-eur-usd",
+  "lang": "en",
+  "slug": "us-euro-2-year-yield-gap-and-eur-usd",
+  "title": "For EUR/USD, watch 2-year yields rather than overnight rates",
+  "summary": "The gap between US and euro area 2-year yields has tended to move with EUR/USD, while overnight rates have not clearly done so. Neither one tells you what comes next month.",
+  "answer_box": "Across 12-month stretches from 2004 to 2026, EUR/USD moved the way the US and euro area 2-year yield gap pointed 70% of the time. Over the past year the gap shifted 0.47 percentage points toward the US and EUR/USD fell 9.4%. The gap still gives no reliable signal about the month ahead.",
+  "focus": "EUR/USD 2-year yield",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Two gaps that told opposite stories",
+      "text": "The familiar way to compare US and euro area rates is to look at overnight money. On that measure the year to December 23, 2026 favored the euro, with the [overnight rate gap](/en/finance/us-euro-rate-gap) narrowing by 0.25 percentage points. [EUR/USD](/en/finance/eur-usd) fell 9.4% anyway.\n\nTwo-year yields pointed the other way. The US yield climbed 1.38 percentage points to 4.86%. The euro area yield rose too, but by less: 0.91 percentage points, to 3.03%. That widened the [2-year yield gap](/en/finance/us-euro-2-year-yield-gap) from 1.36% to 1.83%, in the dollar's favor and in step with the exchange rate.\n\n::indicator {\"slug\": \"us-euro-2-year-yield-gap\"}"
+    },
+    {
+      "layer": "data",
+      "heading": "What a 2-year yield knows that an overnight rate does not",
+      "text": "An overnight rate is steered by the central bank and describes today. A 2-year yield adds what investors expect from the Fed and ECB meetings still to come.\n\nCurrencies trade on expectations as well, so it makes sense that the two often shift together. That is the usual explanation, and our figures are consistent with it. They do not prove it."
+    },
+    {
+      "layer": "data",
+      "heading": "The record since 2004: a real link, but a looser one",
+      "text": "We tested the idea on data from 2004 to 2026. Across 12-month stretches, the currency favored by the change in the 2-year gap gained 70% of the time.\n\nThe same exercise with overnight rates, run from 2000, managed 56%. That is not clearly better than a coin toss.\n\nThere is a catch. In the later half of the period the 2-year figure drops to 61%, so the link has held but loosened."
+    },
+    {
+      "layer": "data",
+      "heading": "Even this year it failed for a while",
+      "text": "Between December 23, 2025 and April 7, 2026 the 2-year gap narrowed by 0.21 percentage points to 1.15%. That should have helped the euro. EUR/USD slipped 1.9% instead.\n\nThe pattern then reasserted itself. From April 7 to December 23, 2026 the gap widened by 0.68 percentage points and EUR/USD dropped 7.6%, from 1.1557 to 1.0678.\n\n::indicator {\"slug\": \"eur-usd\"}\n\n::note-caution Moving together is not the same as leading. When we used recent changes in the gap to call EUR/USD one month ahead, the results were not clearly better than a coin toss. That is why Radar AI leaves the gap out of its EUR/USD question."
+    },
+    {
+      "layer": "data",
+      "heading": "How to use the 2-year gap without fooling yourself",
+      "text": "Treat it as a way to make sense of a move that has already happened. Look at changes over several months rather than single days, because the US Treasury and the ECB calculate their yields slightly differently.\n\nWhen the gap and the exchange rate part ways, that is a cue to look for another explanation. Our earlier piece on [why EUR/USD fell as rates favored the euro](/en/news/why-eur-usd-fell-2026-interest-rates-yields) covers the US side in more detail."
+    }
+  ],
+  "faq": [
+    {
+      "q": "What is the US and euro area 2-year yield gap?",
+      "a": "It is the US 2-year Treasury yield minus the 2-year yield of AAA-rated euro area governments. On December 23, 2026 it stood at 1.83%."
+    },
+    {
+      "q": "Can 2-year yields predict EUR/USD?",
+      "a": "Not on our evidence. The gap tends to move with the exchange rate over the same period, but we found no reliable signal for the following month."
+    },
+    {
+      "q": "Why would higher US yields lift the dollar?",
+      "a": "The usual argument is that better pay on US bonds draws money into dollars. The figures fit that view without ruling out other causes."
+    }
+  ],
+  "facts": [
+    "eur-usd@2025-12-23..2026-12-23",
+    "eur-usd@2025-12-23",
+    "eur-usd@2026-04-07",
+    "eur-usd@2026-12-23",
+    "eur-usd@2025-12-23..2026-04-07",
+    "eur-usd@2026-04-07..2026-12-23",
+    "us-2-year-yield@2025-12-23",
+    "us-2-year-yield@2026-12-23",
+    "us-2-year-yield@2025-12-23..2026-12-23",
+    "euro-area-2-year-yield@2025-12-23",
+    "euro-area-2-year-yield@2026-12-23",
+    "euro-area-2-year-yield@2025-12-23..2026-12-23",
+    "us-euro-2-year-yield-gap@2025-12-23",
+    "us-euro-2-year-yield-gap@2026-04-07",
+    "us-euro-2-year-yield-gap@2026-12-23",
+    "us-euro-2-year-yield-gap@2025-12-23..2026-12-23",
+    "us-euro-2-year-yield-gap@2025-12-23..2026-04-07",
+    "us-euro-2-year-yield-gap@2026-04-07..2026-12-23",
+    "us-euro-rate-gap@2025-12-23..2026-12-23",
+    "us-euro-rate-gap@2026-12-23",
+    "measure:rate-gap",
+    "measure:yield-gap",
+    "measure:yield-gap-later"
+  ],
+  "sources": "European Central Bank | https://www.ecb.europa.eu/stats/financial_markets_and_interest_rates/euro_area_yield_curves/html/index.en.html\nU.S. Department of the Treasury | https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve\nFederal Reserve Bank of New York | https://www.newyorkfed.org/markets/reference-rates/effr",
+  "seo_title": "EUR/USD and 2-year yields: a 70% link, not a forecast",
+  "seo_description": "Since 2004 EUR/USD has moved with the US and euro area 2-year yield gap 70% of the time, a clearer link than overnight rates. Why it is no forecast."
+}
