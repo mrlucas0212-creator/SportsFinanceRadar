@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { articleAlternates, articleLd, articlePath, authorPath, type Article } from "./article-view.ts";
+import { articleAlternates, articleLd, articlePath, authorPath, figuresAsOf, type Article } from "./article-view.ts";
 
 const article: Article = {
   lang: "vi", kind: "analysis", slug: "bai-thu", title: "Bài thử", summary: "Tóm tắt", published_at: "2026-12-24T03:00:00Z", updated_at: "2026-12-24T04:00:00Z", noindex: false,
@@ -44,4 +44,17 @@ test("ảnh chụp trong dữ liệu có cấu trúc: kích cỡ, người giữ
   assert.deepEqual(of(image), [{ "@type": "ImageObject", url: image.url, width: 1600, height: 900, caption: "Khán đài", creditText: "Lan" }]);
   assert.equal((of({ ...image, licence: "https://l.example" })![0] as { license: string }).license, "https://l.example");
   assert.equal(of(null), undefined);
+});
+
+test("bài nhận định nói rõ số liệu tính đến lúc nào; bài đã sửa thì không khẳng định một giờ; loại khác không ghi", () => {
+  const links = { ...article.links, match: { id: 1, slug_vi: "a", slug_en: "a", home: "A", away: "B" } };
+  // 18:05 UTC là 01:05 hôm sau ở Việt Nam.
+  const preview = { ...article, kind: "preview" as const, links, published_at: "2026-12-26T18:05:25.430737+00:00", updated_at: "2026-12-26T18:05:25.430737+00:00" };
+  assert.equal(figuresAsOf(preview), "Số liệu tính đến 01:05 ngày 27/12/2026 (giờ Việt Nam). Thứ hạng có thể đổi khi các đội khác đá thêm.");
+  assert.equal(figuresAsOf({ ...preview, lang: "en" }), "Figures as of 18:05 UTC on 26 December 2026. League positions can change as other teams play.");
+  const edited = { ...preview, updated_at: "2026-12-27T02:00:00Z" };
+  assert.equal(figuresAsOf(edited), "Số liệu tính đến lúc bài được đăng hoặc cập nhật gần nhất. Thứ hạng có thể đổi khi các đội khác đá thêm.");
+  assert.equal(figuresAsOf({ ...edited, lang: "en" }), "Figures as of publication or the latest update. League positions can change as other teams play.");
+  assert.equal(figuresAsOf({ ...preview, kind: "recap" }), null);
+  assert.equal(figuresAsOf(article), null);
 });

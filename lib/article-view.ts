@@ -97,6 +97,20 @@ export function formatDay(iso: string, locale: Locale): string {
   return new Intl.DateTimeFormat(locale === "vi" ? "vi-VN" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(iso));
 }
 
+/**
+ * Bài nhận định ghi số lúc viết, còn bảng xếp hạng của trang chạy tiếp khi đội khác đá: nói rõ số tính đến lúc nào. Giờ viết theo múi giờ
+ * mà bài của ngôn ngữ đó dùng (Việt Nam, UTC). Bài đã sửa sau khi đăng thì không biết từng số lấy lúc nào, nên không ghi một giờ cụ thể.
+ */
+export function figuresAsOf(a: Pick<Article, "lang" | "kind" | "links" | "published_at" | "updated_at">): string | null {
+  if (a.kind !== "preview" || !a.links.match) return null;
+  const vi = a.lang === "vi", edited = Date.parse(a.updated_at) > Date.parse(a.published_at);
+  const move = vi ? "Thứ hạng có thể đổi khi các đội khác đá thêm." : "League positions can change as other teams play.";
+  if (edited) return `${vi ? "Số liệu tính đến lúc bài được đăng hoặc cập nhật gần nhất." : "Figures as of publication or the latest update."} ${move}`;
+  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: vi ? "Asia/Ho_Chi_Minh" : "UTC", hour: "2-digit", minute: "2-digit", hourCycle: "h23", day: "numeric", month: vi ? "numeric" : "long", year: "numeric" }).formatToParts(new Date(a.published_at));
+  const p = (type: Intl.DateTimeFormatPartTypes) => parts.find((x) => x.type === type)!.value, time = `${p("hour")}:${p("minute")}`;
+  return vi ? `Số liệu tính đến ${time} ngày ${Number(p("day"))}/${Number(p("month"))}/${p("year")} (giờ Việt Nam). ${move}` : `Figures as of ${time} UTC on ${p("day")} ${p("month")} ${p("year")}. ${move}`;
+}
+
 /** Dữ liệu có cấu trúc của một bài: bài báo, đường dẫn phân cấp và hỏi đáp (khi có). */
 export function articleLd(a: Article, site: { name: string; url: string }, image: string | { url: string; w: number; h: number; alt: string; credit: string; licence: string } | null = null) {
   const text = ARTICLE_TEXT[a.lang];
