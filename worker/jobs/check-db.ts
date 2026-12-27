@@ -237,5 +237,9 @@ for (const table of PRIVATE) {
   const shown = (data ?? []).map((s) => s.key).join(", ");
   report(["bls", "ecb", "football-data-org", "nyfed"].every((k) => shown.split(", ").includes(k)) && shown.split(", ").every((k) => ["bls", "ecb", "football-data-org", "nyfed", "wikidata", "ustreasury"].includes(k)), `0006–0007, 0019 nguồn được hiện: ${shown || "chưa có"}`);
 }
+{
+  const { error } = await db.rpc("season_trend", { p_season_id: 0, p_kind: "title", p_team_ids: [] });
+  report(!error, `0061 kết quả không lùi, xác suất theo ngày: ${error ? (error.code === "PGRST202" ? "CHƯA chạy" : error.message) : "đã có"}`);
+}
 console.log(failed === 0 ? "Tất cả đạt" : `${failed} mục lỗi`);
 if (failed > 0) process.exitCode = 1;

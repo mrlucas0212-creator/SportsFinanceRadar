@@ -1,7 +1,8 @@
-import { getChampionsLeague, getExpectations, getLeagues } from "@/lib/football";
+import { getChampionsLeague, getExpectations, getLeagues, getPredictions } from "@/lib/football";
+import { isFeatured } from "@/lib/leagues";
 import { modelHealth } from "@/lib/scoreboard-view";
 import { getIndicators } from "@/lib/indicators";
-import { footballStatus, type Status } from "@/lib/status";
+import { footballStatus, lockDue, type Status } from "@/lib/status";
 import { getFedQuestions } from "@/lib/fed-questions";
 import { FED_INDICATOR } from "@/lib/fed-view";
 import { INFLATION_INDICATOR } from "@/lib/inflation-question";
@@ -17,9 +18,11 @@ export async function GET() {
   const now = new Date();
   const [leagues, cup, indicators] = await Promise.all([getLeagues(), getChampionsLeague(), getIndicators()]);
   const expectations = await Promise.all(leagues.map((l) => getExpectations(l.season_id)));
+  const due = leagues.map((l) => (isFeatured(l.key) ? lockDue(l.matches, now) : []));
+  const locked = await getPredictions(due.flat().map((m) => m.id));
   const status: Status = {
     built_at: now.toISOString(),
-    football: [...leagues.map((l) => footballStatus(l.key, l.matches, now)), ...(cup ? [footballStatus("champions-league", cup.matches, now)] : [])],
+    football: [...leagues.map((l, k) => ({ ...footballStatus(l.key, l.matches, now), ...(isFeatured(l.key) && { unlocked: due[k]!.filter((m) => !locked.get(m.id)?.model).length }) })), ...(cup ? [footballStatus("champions-league", cup.matches, now)] : [])],
     model: { all: modelHealth(leagues.flatMap((l) => l.matches), expectations.flat(), now), leagues: leagues.map((l, k) => ({ league: l.key, ...modelHealth(l.matches, expectations[k]!, now) })) },
     checks: [...leagues.map((l) => ({ league: l.key as string, found: summarise(checkSeason(l.matches, now)) })), ...(cup ? [{ league: "champions-league", found: summarise(checkSeason(cup.matches, now, [], { league: false })) }] : [])].filter((c) => c.found.length > 0),
     finance: indicators.map((i) => ({ slug: i.indicator.slug_en, frequency: i.indicator.frequency, latest_period: i.points.at(-1)?.period ?? null, fetched_at: i.fetched_at, mode: i.mode })),

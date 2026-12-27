@@ -392,6 +392,11 @@ export type TrendPoint = { team_id: number; as_of: string; probability: number; 
 /** Xác suất theo thời gian của vài đội cho một câu hỏi của mùa. Điểm ghi muộn hơn mốc của nó quá một ngày là điểm tính lại sau. */
 export const getSeasonTrend = cache(async (seasonId: number, kind: "title" | "top4" | "relegation", teamIds: number[]): Promise<TrendPoint[]> => {
   if (!db || teamIds.length === 0) return [];
+  const point = (team_id: number, r: { as_of: string; created_at: string; probability: number }): TrendPoint => ({ team_id, as_of: r.as_of, probability: Number(r.probability), backfilled: Date.parse(r.created_at) - Date.parse(r.as_of) > 86_400_000 });
+  // Mỗi đội mỗi ngày một điểm, tính ở cơ sở dữ liệu (0061), nên cả mùa vẫn vừa một lượt đọc. Chưa có hàm thì đọc kiểu cũ.
+  const daily = await db.rpc("season_trend", { p_season_id: seasonId, p_kind: kind, p_team_ids: teamIds }).limit(5000);
+  if (!daily.error) return (daily.data as { team_id: number; as_of: string; created_at: string; probability: number }[]).map((r) => point(Number(r.team_id), r)).sort((x, y) => Date.parse(x.as_of) - Date.parse(y.as_of));
+  if (daily.error.code !== "PGRST202") fail("xác suất theo thời gian", daily.error.message);
   const { data, error } = await db
     .from("probability_history")
     .select("as_of,created_at,probability,outcome:question_outcomes!inner(team_id,question:questions!inner(kind,season_id))")
@@ -402,7 +407,7 @@ export const getSeasonTrend = cache(async (seasonId: number, kind: "title" | "to
     .limit(1000) // lấy các điểm mới nhất: nếu vượt 1.000 dòng thì mất phần đầu mùa, không mất phần mới
     .overrideTypes<{ as_of: string; created_at: string; probability: number; outcome: { team_id: number } }[], { merge: false }>();
   if (error) fail("xác suất theo thời gian", error.message);
-  return data.toReversed().map((r) => ({ team_id: r.outcome.team_id, as_of: r.as_of, probability: Number(r.probability), backfilled: Date.parse(r.created_at) - Date.parse(r.as_of) > 86_400_000 }));
+  return data.toReversed().map((r) => point(r.outcome.team_id, r));
 });
 
 const missing = (code: string | undefined) => code === "PGRST205" || code === "42P01";

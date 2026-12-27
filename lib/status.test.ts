@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { footballStatus, judge, watch, type Status } from "./status.ts";
+import { footballStatus, judge, watch, type Status, lockDue } from "./status.ts";
 
 const now = new Date("2026-12-24T12:00:00Z");
 const ok: Status = {
@@ -63,4 +63,14 @@ test("câu hỏi tài chính: báo khi quên mở, quên chấm hoặc quên c�
   assert.deepEqual(once("2027-03-17"), [], "câu khoá một lần không cần số mới");
   assert.match(once(null)[0]!, /không có câu nào/);
   assert.match(once("2027-01-27")[0]!, /chưa chấm/);
+});
+
+test("trận sắp đá mà chưa có dự đoán khoá thì báo; trận chưa chốt giờ, còn xa hay đã đá thì không tính", () => {
+  const now = new Date("2026-12-27T12:00:00Z"), m = (kickoff_at: string, kickoff_confirmed = true, status = "scheduled") => ({ kickoff_at, kickoff_confirmed, status });
+  const list = [m("2026-12-28T15:00:00Z"), m("2026-12-29T11:59:00Z"), m("2026-12-29T12:01:00Z"), m("2026-12-28T15:00:00Z", false), m("2026-12-27T11:00:00Z"), m("2026-12-27T20:00:00Z", true, "postponed")];
+  assert.deepEqual(lockDue(list, now), list.slice(0, 2));
+  const status = (unlocked?: number): Status => ({ built_at: now.toISOString(), finance: [{ slug: "x", frequency: "daily", latest_period: "2026-12-24", fetched_at: now.toISOString(), mode: "live" }], football: [{ league: "premier-league", matches: 380, finished: 170, last_result_at: null, next_kickoff_at: null, overdue: 0, ...(unlocked !== undefined && { unlocked }) }] });
+  assert.deepEqual(judge(status(), now), []);
+  assert.deepEqual(judge(status(0), now), []);
+  assert.match(judge(status(2), now).join(), /premier-league: 2 trận đá trong 48 giờ tới mà Radar AI chưa khoá/);
 });
