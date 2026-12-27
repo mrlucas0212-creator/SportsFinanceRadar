@@ -241,5 +241,9 @@ for (const table of PRIVATE) {
   const { error } = await db.rpc("season_trend", { p_season_id: 0, p_kind: "title", p_team_ids: [] });
   report(!error, `0061 kết quả không lùi, xác suất theo ngày: ${error ? (error.code === "PGRST202" ? "CHƯA chạy" : error.message) : "đã có"}`);
 }
+{
+  const { error } = await db.from("match_revisions").select("id").limit(1);
+  report(!error, `0062 sổ đính chính công khai: ${error ? (error.code === DENIED ? "CHƯA chạy" : error.message) : "đọc được"}`);
+}
 console.log(failed === 0 ? "Tất cả đạt" : `${failed} mục lỗi`);
 if (failed > 0) process.exitCode = 1;

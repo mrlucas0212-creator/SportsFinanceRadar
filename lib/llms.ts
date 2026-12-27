@@ -7,6 +7,7 @@ import { infoPath } from "./info-text.ts";
 import { isFeatured, LEAGUES, leaguePath } from "./leagues.ts";
 import { methodPath } from "./method-text.ts";
 import { scoreboardPath } from "./scoreboard-view.ts";
+import { correctionsPath, correctionsText } from "./corrections-view.ts";
 import { LEDGER_URL, SITE_NAME, SITE_URL } from "./site.ts";
 
 const TEXT = {
@@ -68,6 +69,7 @@ export function llmsText(locale: Locale): string {
     `## ${x.method}`,
     link(locale === "vi" ? "Cách tính" : "How it works", methodPath(locale), x.methodLine),
     link(locale === "vi" ? "Bảng điểm dự đoán" : "Prediction scoreboard", scoreboardPath(locale), x.scoreboard),
+    link(correctionsText(locale).title, correctionsPath(locale), correctionsText(locale).description),
     link(locale === "vi" ? "Sổ cái" : "Ledger", LEDGER_URL, x.ledger),
     link(locale === "vi" ? "Thuật ngữ" : "Glossary", glossaryPath(locale), x.glossary), "",
     `## ${x.facts}`, ...x.factList.map((f) => `- ${f}`), "",
