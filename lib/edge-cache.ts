@@ -89,6 +89,8 @@ export type Deps = {
   /** Mã bản triển khai. */
   version: string;
   waitUntil: (work: Promise<unknown>) => void;
+  /** Địa chỉ chính, như `https://ten-mien.com`. Trống khi chưa có tên miền riêng. */
+  home?: string | undefined;
   now?: () => number;
 };
 
@@ -125,9 +127,20 @@ function fromStore(res: Response, state: string): Response {
 /** Các trang đang được làm mới ở tiến trình này: nhiều người mở cùng lúc thì chỉ một lượt dựng lại. */
 const refreshing = new Set<string>();
 
+/**
+ * Mở bằng địa chỉ cũ (`workers.dev`), `www` hay http thì chuyển về địa chỉ chính, giữ nguyên đường dẫn: máy tìm kiếm chỉ thấy một trang, liên kết đã chia sẻ vẫn chạy.
+ * Trình duyệt chỉ nhớ một giờ, nên đổi ý về tên miền thì không ai bị kẹt.
+ */
+function toHome(request: Request, home: string | undefined): Response | null {
+  if (!home || (request.method !== "GET" && request.method !== "HEAD")) return null;
+  const url = new URL(request.url);
+  if (url.origin === home) return null;
+  return new Response(null, { status: 301, headers: { location: home + url.pathname + url.search, "cache-control": "public, max-age=3600" } });
+}
+
 export async function serve(request: Request, deps: Deps): Promise<Response> {
   if (isJunk(new URL(request.url).pathname)) return secured(new Response("404", { status: 404, headers: { "content-type": "text/plain", "cache-control": "public, max-age=86400" } }));
-  return secured(await answer(request, deps));
+  return secured(toHome(request, deps.home) ?? await answer(request, deps));
 }
 
 async function answer(request: Request, { store, render, version, waitUntil, now = Date.now }: Deps): Promise<Response> {

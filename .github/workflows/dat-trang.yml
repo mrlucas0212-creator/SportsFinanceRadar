@@ -54,6 +54,12 @@ jobs:
         # Khoá service chỉ có ở bước này và bước bật khoá, không tới bước dựng trang.
         run: bash scripts/khoa-doc.sh truoc
       - if: steps.ready.outputs.ok == 'true'
+        name: Địa chỉ chính của trang
+        env:
+          WANT: ${{ vars.SITE_URL }}
+        # Tên miền riêng chưa chạy thì vẫn đặt trang ở địa chỉ cũ, để đặt biến SITE_URL sớm cũng không làm sập trang.
+        run: bash scripts/dia-chi.sh
+      - if: steps.ready.outputs.ok == 'true'
         name: Vẽ thẻ ảnh chia sẻ
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -65,8 +71,8 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-          # Địa chỉ công khai của trang. Khi có tên miền riêng thì đặt biến SITE_URL của repo. Trang chỉ cho máy tìm kiếm vào khi SITE_INDEXABLE là "true".
-          NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL || 'https://lucas-sport.radarss.workers.dev' }}
+          # Địa chỉ do bước "Địa chỉ chính của trang" chọn. Trang chỉ cho máy tìm kiếm vào khi SITE_INDEXABLE là "true".
+          NEXT_PUBLIC_SITE_URL: ${{ env.SITE_URL }}
           SITE_INDEXABLE: ${{ vars.SITE_INDEXABLE }}
           NEXT_PUBLIC_CF_BEACON_TOKEN: ${{ vars.CF_BEACON_TOKEN }}
         run: |
@@ -84,11 +90,9 @@ jobs:
           umask 077
           file="$RUNNER_TEMP/web-secrets.json"; trap 'rm -f "$file"' EXIT
           if [ -n "${RADAR_READ_KEY:-}" ]; then jq -n '{RADAR_READ_KEY: env.RADAR_READ_KEY}' > "$file"; else echo '{}' > "$file"; fi
-          npx wrangler deploy --secrets-file "$file" --var "SUPABASE_URL:$SUPABASE_URL" --var "SUPABASE_ANON_KEY:$SUPABASE_ANON_KEY" --var "SITE_INDEXABLE:${SITE_INDEXABLE:-false}"
+          npx wrangler deploy --secrets-file "$file" --var "SUPABASE_URL:$SUPABASE_URL" --var "SUPABASE_ANON_KEY:$SUPABASE_ANON_KEY" --var "SITE_INDEXABLE:${SITE_INDEXABLE:-false}" --var "SITE_HOME:${SITE_HOME:-}"
       - if: steps.ready.outputs.ok == 'true'
         name: Kiểm trang vừa đặt
-        env:
-          SITE_URL: ${{ vars.SITE_URL || 'https://lucas-sport.radarss.workers.dev' }}
         # Bản mới cần ít giây để tới mọi máy chủ biên, nên thử lại vài lần trước khi báo đỏ. Chỉ đọc trang công khai.
         run: |
           for i in 1 2 3 4 5; do
@@ -102,5 +106,4 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          SITE_URL: ${{ vars.SITE_URL || 'https://lucas-sport.radarss.workers.dev' }}
         run: bash scripts/khoa-doc.sh sau

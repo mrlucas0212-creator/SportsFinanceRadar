@@ -155,3 +155,19 @@ test("mọi phản hồi có tiêu đề bảo mật: trang mới dựng, trang 
   }
   assert.equal((await s.open("/")).headers.get("location"), "/vi");
 });
+
+test("có địa chỉ chính thì địa chỉ cũ, www và http đều chuyển về đó, giữ đường dẫn; chưa có thì không chuyển", async () => {
+  const s = setup(() => page(1)), home = "https://ten-mien.test";
+  const go = (url: string, deps: Deps, init?: RequestInit) => serve(new Request(url, init), deps);
+  assert.equal((await go("https://cu.workers.test/vi", s.deps)).status, 200);
+  const moved = { ...s.deps, home };
+  for (const from of ["https://cu.workers.test", "https://www.ten-mien.test", "http://ten-mien.test"]) {
+    const res = await go(`${from}/vi/tin-tuc?muc=x`, moved);
+    assert.equal(res.status, 301, from);
+    assert.equal(res.headers.get("location"), `${home}/vi/tin-tuc?muc=x`);
+    assert.equal(res.headers.get("x-content-type-options"), "nosniff");
+  }
+  assert.equal((await go(`${home}/vi`, moved)).status, 200);
+  assert.equal((await go("https://cu.workers.test/api/x", moved, { method: "POST", body: "a" })).status, 200);
+  assert.equal((await go("https://cu.workers.test//la.test/x", moved)).headers.get("location"), `${home}//la.test/x`);
+});

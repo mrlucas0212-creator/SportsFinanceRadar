@@ -62,6 +62,7 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 - Bài gắn trận (`components/ArticleMatch.tsx`): ảnh bìa là bản đồ tỉ số (`gridCard`; chưa vẽ được thì dùng thẻ trận), còn thẻ chia sẻ của trận là `og:image` và `image` trong JSON-LD, kèm khối số liệu lấy từ bản dự đoán đã khoá. Không dùng ảnh chụp lấy trên mạng
 - Câu hỏi cuộc họp Fed (0055): `worker/jobs/fed-questions.ts` chạy sau lượt nạp số tài chính. Lịch họp và mức mục tiêu ở bảng `fed_meetings` (người đọc không thấy); kết quả đọc từ chuỗi ẩn `effr-target` (`indicators.listed = false`: dùng để chốt, không thành trang). Khoá một lần cho mỗi cuộc họp, không cập nhật. Trang (`components/FedMeeting.tsx`, `lib/fed-view.ts`) luôn đặt tần suất quá khứ cạnh con số, ở thẻ cũng như ở khối, và luôn nói giới hạn; không viết là hơn thị trường. Lịch còn dưới ba cuộc thì worker nhắc: thêm dòng vào `fed_meetings` từ trang lịch của Fed, ngày ghi là ngày cuối của cuộc họp, bỏ các cuộc không ra quyết định
 - `supabase/migrations/`: mỗi `NNNN_ten.sql` có `NNNN_ten.down.sql`, kiểm bằng `supabase/tests/run.sh`
+- Không nhờ anh Lucas dán SQL nữa (từ 27/12/2026). Migration vào `main` rồi thì việc "Tự cập nhật cơ sở dữ liệu" ở kho riêng tư tự sao lưu, chạy thử trên bản sao và chạy thật, ba giờ một lần. Vì vậy mã web phải chạy được cả khi migration chưa vào; không sửa migration đã vào `main`; tệp có lệnh xoá bảng, cột hay dòng dữ liệu thì máy dừng chờ anh duyệt
 
 ## Sổ cái và điểm chấm
 
@@ -154,6 +155,7 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 - Mỗi ngôn ngữ viết riêng, không dịch máy.
 - Quảng cáo: hỏi `ad_allowed()`, không viết cứng luật trong code. Vị trí huyền học luôn cấm loại nhà cái.
 - Google index bị chặn cho tới khi đặt `SITE_INDEXABLE=true`.
+- Tên miền riêng: đặt biến `SITE_URL` của repo. `scripts/dia-chi.sh` chỉ dùng tên miền khi nó đã trỏ về trang; lúc đó lớp trước Next chuyển `workers.dev`, `www` và http về địa chỉ chính (`SITE_HOME`). Không viết cứng địa chỉ trang ở nơi khác; địa chỉ lưu trong bài đi qua `currentUrl()`.
 - Trước khi đẩy: `npm run lint && npm run typecheck && npm test && npm run build`; đổi SQL thì chạy thêm `./supabase/tests/run.sh`.
 - Thẻ ảnh chia sẻ: `npm run cards` vẽ ảnh PNG vào `public/the` (không commit) và ghi `lib/cards-manifest.json` trước khi dựng trang; máy chủ không vẽ ảnh. Tệp danh sách trong kho phải để rỗng: chạy thử trên máy xong thì `git checkout lib/cards-manifest.json`. Thẻ chỉ có lớp Mô hình, không huy hiệu, không kèo. Thẻ đội (`teamCard`) chỉ có số từ bảng xếp hạng và ghi nguồn dữ liệu trận; trang đội dùng thẻ đội, chưa có thì lùi về thẻ giải. Thẻ chỉ số tài chính (`financeCard`): số mới nhất, số một năm trước, đường diễn biến đứt ở chỗ thiếu số, tên nguồn; không nhận định, không nói chiều tăng giảm. `lib/indicator-load.ts` là cách đọc chỉ số dùng chung cho trang và việc vẽ thẻ. Đổi cách vẽ thì tăng `CARD_VERSION`.
 

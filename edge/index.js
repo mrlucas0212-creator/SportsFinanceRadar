@@ -8,6 +8,7 @@ const worker = {
       store: caches.default,
       render: (r) => next.fetch(r, env, ctx),
       version: env.VERSION?.id ?? "dev",
+      home: env.SITE_HOME,
       waitUntil: (work) => ctx.waitUntil(work),
     });
   },
