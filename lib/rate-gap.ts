@@ -35,7 +35,7 @@ export function readGap(past: NonNullable<GapStory["past"]>, gap: number) {
 }
 
 /** Đo một lần trên số từ 7/2000 tới 12/2026, từng khoảng 12 tháng; khoảng 95% là 44–70% nên chưa phân biệt được với 50%. */
-const HIT = 56;
+export const HIT = 56;
 
 export const GAP_TEXT = {
   vi: {

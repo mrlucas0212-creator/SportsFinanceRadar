@@ -2,7 +2,10 @@
 //   npm run articles -- queue [thư-mục-bài-chờ]   trận sắp đá chưa có bài nhận định (chỉ đọc, khoá công khai)
 //   npm run articles -- check <tệp.json>…         chạy đúng cổng mà lượt nhập sẽ chạy (chỉ đọc, khoá công khai)
 //   npm run articles -- import <thư-mục-bài-chờ>  đăng các bài qua cổng (cần SUPABASE_SERVICE_ROLE_KEY)
+//   npm run articles -- check-finance <tệp.json>…   như trên, cho bài tài chính
+//   npm run articles -- import-finance <thư-mục>    đăng các bài tài chính chưa có trên web (cần SUPABASE_SERVICE_ROLE_KEY)
 // Bài qua cổng lên web ngay (0051). Chưa chạy 0051 thì bài nằm ở hàng chờ duyệt như 0050.
+import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
@@ -10,12 +13,14 @@ import { fullText } from "../../lib/admin/article.ts";
 import type { ArticleBody } from "../../lib/article-check.ts";
 import type { Fact, SiteView } from "../../lib/fact-suggest.ts";
 import type { SiteNumbers } from "../../lib/fact-read.ts";
+import { readLedger, type FinanceSite } from "../../lib/finance-facts.ts";
 import { TERMS } from "../../lib/glossary.ts";
 import { LEAGUES } from "../../lib/leagues.ts";
-import { gate, LEAD_HOURS, machinePayload, parseIncoming, toDraft, type Incoming } from "../../lib/machine-article.ts";
+import { buildIndicators, fromDb } from "../../lib/indicator-load.ts";
+import { financePayload, gate, gateFinance, LEAD_HOURS, machinePayload, parseFinance, parseIncoming, toDraft, type Incoming } from "../../lib/machine-article.ts";
 
 const [command, ...args] = process.argv.slice(2);
-const url = process.env.SUPABASE_URL, key = command === "import" ? process.env.SUPABASE_SERVICE_ROLE_KEY : (process.env.SUPABASE_ANON_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY);
+const url = process.env.SUPABASE_URL, key = command?.startsWith("import") ? process.env.SUPABASE_SERVICE_ROLE_KEY : (process.env.SUPABASE_ANON_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY);
 const site = (process.env.SITE_URL ?? "https://lucas-sport.radarss.workers.dev").replace(/\/$/, "");
 if (!url || !key) throw new Error("Thiếu SUPABASE_URL hoặc khoá Supabase");
 const db: SupabaseClient = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -114,6 +119,26 @@ if (command === "queue") {
   }
   // Kiểm tay thì báo lỗi bằng mã thoát; lượt nhập tự động thì không làm hỏng cả lượt nạp vì một bài.
   if (command === "check" && bad > 0) process.exitCode = 1;
+} else if (command === "check-finance" || command === "import-finance") {
+  const importing = command === "import-finance", files = importing ? filesIn(args[0] ?? "") : args;
+  const { names, published } = await context();
+  // Bài đã có (kể cả bài đã rút) thì bỏ qua trước khi kiểm: số trong bài cũ đương nhiên không còn mới.
+  const slugs = new Set(importing ? (await read("bài tài chính đã có", db.from("articles").select("lang,slug").eq("kind", "finance").limit(1000).overrideTypes<{ lang: string; slug: string }[], { merge: false }>())).map((a) => `${a.lang}:${a.slug}`) : []);
+  const todo = files.flatMap((file) => { let raw: unknown = null; try { raw = JSON.parse(readFileSync(file, "utf8")); } catch { /* parseFinance báo */ } const p = parseFinance(raw); return "article" in p && slugs.has(`${p.article.lang}:${p.article.slug}`) ? [] : [{ file, p }]; });
+  if (todo.length === 0) { console.log("Không có bài tài chính nào mới."); process.exit(0); }
+  // Xác suất Radar AI lấy từ sổ cái công khai: đúng con số ai cũng tự kiểm được.
+  execFileSync("git", ["fetch", "-q", "origin", "so-cai"]);
+  const ledger = ["cau-hoi-fed.csv", "cau-hoi-tai-chinh.csv", "cau-hoi-lam-phat.csv"].flatMap((f) => readLedger(execFileSync("git", ["show", `FETCH_HEAD:${f}`], { encoding: "utf8" })));
+  const site: FinanceSite = { items: buildIndicators(await fromDb(db), "live"), ledger, now: Date.now() };
+  for (const { file, p } of todo) {
+    const r = "error" in p ? { ok: false as const, problems: [p.error] } : gateFinance(p.article, site, names, published[p.article.lang] ?? []);
+    if (!r.ok || "error" in p) { if (!importing) process.exitCode = 1; console.log(`${importing ? "::warning::" : ""}${file}: KHÔNG QUA\n${r.problems.map((x) => `  - ${x}`).join("\n")}`); continue; }
+    for (const w of r.report.warnings) console.log(`  (nên xem) ${w.where}: ${w.message}`);
+    if (!importing) { console.log(`${file}: QUA CỔNG (điểm ${r.report.score!.total})\n${r.draft.facts.map((f) => `    ${f.label}: ${f.value}`).join("\n")}`); continue; }
+    const { data, error } = await db.rpc("article_machine_finance_submit", { p: financePayload(p.article.topic, r.draft, r.report) });
+    if (error?.code === "PGRST202") { console.log("::warning::Chưa chạy migration 0059 nên chưa đăng được bài tài chính."); break; }
+    console.log(error ? `::warning::${file}: cơ sở dữ liệu từ chối: ${error.message}` : data === null ? `${file}: chủ đề đã có bài ${p.article.lang}, bỏ qua` : `${file}: đã đăng, bài số ${data}`);
+  }
 } else {
-  throw new Error("Dùng: articles queue [thư-mục] | check <tệp…> | import <thư-mục>");
+  throw new Error("Dùng: articles queue [thư-mục] | check <tệp…> | import <thư-mục> | check-finance <tệp…> | import-finance <thư-mục>");
 }

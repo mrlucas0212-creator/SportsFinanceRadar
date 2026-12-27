@@ -1,0 +1,69 @@
+{
+  "kind": "finance",
+  "topic": "lich-thang-1-2027",
+  "lang": "en",
+  "slug": "us-inflation-fed-meeting-january-2027",
+  "title": "US inflation, then the Fed: what January 2027 will settle",
+  "summary": "US inflation data lands on January 13 and the Fed decides on January 27. Bond markets lean toward higher rates while Radar AI still sees a hold as more likely.",
+  "answer_box": "US inflation for December 2026 is due on January 13, 2027, two weeks before the Fed decides on January 27, 2027. Radar AI gives a 68% chance of a hold and 32% of a hike. The 6-month Treasury yield sits 0.52 percentage points above the federal funds rate, a sign that markets expect rates to rise.",
+  "focus": "US inflation Fed meeting January 2027",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "US inflation has stalled, and the core is creeping up",
+      "text": "[US inflation](/en/finance/us-inflation) was 3.7% in November 2026, according to the Bureau of Labor Statistics. That is off the 4.2% peak of May 2026, which sounds like progress.\n\nCore inflation, which leaves out food and energy, tells a less comfortable story. It reached 2.9%, up 0.3 percentage points since September 2026. Policymakers watch it closely because it does not jump around with fuel prices.\n\nNor does the job market argue for easier money. Unemployment is 4.0%, down 0.5 percentage points in a year.\n\n::indicator {\"slug\": \"us-inflation\"}"
+    },
+    {
+      "layer": "data",
+      "heading": "The Fed has raised rates, but after inflation they are barely positive",
+      "text": "The [federal funds rate](/en/finance/fed-funds-rate) went from 3.88% on November 24 to 4.14% on December 23. Take away inflation and the real rate for November 2026 was just 0.2%. Cash was doing little more than keeping up with prices.\n\nThe 6-month Treasury yield was 4.66% on December 23, or 0.52 percentage points above the funds rate. Investors usually settle there when they think the coming half-year will bring higher rates than today's.\n\n::indicator {\"slug\": \"us-6-month-yield\"}"
+    },
+    {
+      "layer": "model",
+      "heading": "The odds Radar AI has locked in",
+      "text": "On December inflation, Radar AI gives a 45% chance of a rise and a 40% chance of a fall from the previous reading. That is close to even, so a small move either way should not count as a shock.\n\nOn the Fed, it gives 68% to a hold, 32% to a hike and under 1% to a cut. A hike is the less likely outcome, but at nearly one in three it is far from remote.\n\n::note-how These probabilities were locked ahead of the events and cannot be edited. The January 13 data could change what markets think about the Fed, but the locked number is the one that gets scored."
+    },
+    {
+      "layer": "data",
+      "heading": "Three things to check when US inflation comes out",
+      "text": "- **The core.** A core reading above 2.9% would matter more than a small miss around 3.7% on the headline.\n- **The 6-month yield.** If its 0.52 percentage point lead over the funds rate widens, markets are growing more confident of a hike.\n- **The dollar.** Our [EUR/USD](/en/finance/eur-usd) question settles on January 29, just after the meeting. Radar AI gives a 48% chance that the rate is above 1.07 that day."
+    }
+  ],
+  "faq": [
+    {
+      "q": "When is US inflation for December 2026 released?",
+      "a": "On January 13, 2027, according to the Bureau of Labor Statistics schedule, which can change."
+    },
+    {
+      "q": "Will the Fed raise rates in January 2027?",
+      "a": "Radar AI gives a hike a 32% chance and a hold 68%. The Fed decides on January 27, 2027."
+    },
+    {
+      "q": "What is the US real interest rate?",
+      "a": "About 0.2% in November 2026, taking the month's average federal funds rate and subtracting inflation."
+    }
+  ],
+  "facts": [
+    "release:us-inflation:2026-12",
+    "us-inflation@2026-11-01",
+    "us-inflation@high:2025-12-01..2026-11-01",
+    "us-core-inflation@2026-11-01",
+    "us-core-inflation@2026-09-01..2026-11-01",
+    "us-real-interest-rate@2026-11-01",
+    "us-unemployment-rate@2026-11-01",
+    "us-unemployment-rate@2025-11-01..2026-11-01",
+    "fed-funds-rate@2026-11-24",
+    "fed-funds-rate@2026-12-23",
+    "us-6-month-yield@2026-12-23",
+    "us-6-month-yield~fed-funds-rate@2026-12-23",
+    "radar:us-inflation-2026-12:up",
+    "radar:us-inflation-2026-12:down",
+    "radar:fed-2027-01-27:cut",
+    "radar:fed-2027-01-27:hold",
+    "radar:fed-2027-01-27:hike",
+    "radar:eur-usd-2027-01-29:1.07"
+  ],
+  "sources": "U.S. Bureau of Labor Statistics | https://www.bls.gov/cpi/\nFederal Reserve Board | https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm\nFederal Reserve Bank of New York | https://www.newyorkfed.org/markets/reference-rates/effr\nU.S. Department of the Treasury | https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+  "seo_title": "US inflation and the January 2027 Fed meeting",
+  "seo_description": "US inflation is due on January 13, 2027 and the Fed meets on January 27. Radar AI puts a hold at 68%, while the 6-month Treasury yield leans toward a hike."
+}

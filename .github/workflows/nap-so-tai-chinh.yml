@@ -41,6 +41,14 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
         run: npm run ingest:finance
+      # Bài nhận định tài chính nằm ở thư mục bai-tai-chinh, đi qua PR. Bài nào chưa có trên web thì qua cổng rồi đăng.
+      - name: Đăng bài nhận định tài chính mới
+        if: steps.ready.outputs.ok == 'true'
+        continue-on-error: true
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: npm run -s articles -- import-finance bai-tai-chinh
   # Job riêng để chỉ nó có quyền ghi repo.
   ledger:
     needs: ingest

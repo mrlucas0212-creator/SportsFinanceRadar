@@ -1,0 +1,71 @@
+{
+  "kind": "finance",
+  "topic": "eur-usd-mot-nam-2026",
+  "lang": "en",
+  "slug": "why-eur-usd-fell-2026-interest-rates-yields",
+  "title": "EUR/USD fell 9.4% in a year when interest rates moved the euro's way",
+  "summary": "The ECB raised rates by more than the Fed, yet the euro lost ground to the dollar. The US 2-year yield shows part of the story that overnight rates leave out.",
+  "answer_box": "EUR/USD fell 9.4%, from 1.1786 on December 23, 2025 to 1.0678 on December 23, 2026. Over the same year the gap between US and euro area rates moved 0.25 percentage points in the euro's favor. The US 2-year yield, though, climbed 1.38 percentage points, a sign that markets swung from expecting Fed cuts to expecting hikes.",
+  "focus": "EUR/USD interest rates",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Rates favored the euro, the exchange rate did not",
+      "text": "The effective federal funds rate stood at 4.14% on December 23, according to the New York Fed, up 0.50 percentage points on the year. The European Central Bank went further: its deposit rate reached 2.75% after rising 0.75 percentage points.\n\nThat trimmed the [gap between US and euro area rates](/en/finance/us-euro-rate-gap) from 1.64% to 1.39%. The usual rule says the euro should gain. Instead [EUR/USD](/en/finance/eur-usd) peaked at 1.1974 on January 28, 2026 and ended the period at 1.0678.\n\n::indicator {\"slug\": \"eur-usd\"}"
+    },
+    {
+      "layer": "data",
+      "heading": "What the US 2-year yield was signaling",
+      "text": "The federal funds rate is the price of money for one night. A 2-year yield also carries what investors expect over the months ahead, which is why it tends to move before the Fed does.\n\nOn December 23, 2025 the 2-year yield was 3.48%, or 0.16 percentage points below the funds rate. Markets were leaning toward further cuts. A year later it was 4.86%, or 0.72 percentage points above. That suggests the expected direction had flipped.\n\nLonger bonds moved too, with the 10-year yield up 0.85 percentage points. Holding US government debt now pays far better than it did a year ago, whatever the maturity.\n\n::indicator {\"slug\": \"us-2-year-yield\"}\n\n::note-caution Two things happening together does not make one the cause of the other. This site does not yet carry a 2-year yield for the euro area, so only the US half of that comparison is visible here."
+    },
+    {
+      "layer": "data",
+      "heading": "How often interest rates get EUR/USD right",
+      "text": "We tested the rule on figures from 2000 to 2026. Across 12-month stretches, EUR/USD moved the way the rate gap pointed 56% of the time. That is not clearly better than a coin toss.\n\nSo the past year was not a freak result. Anyone reading EUR/USD off the Fed and ECB rates alone should expect to be surprised often."
+    },
+    {
+      "layer": "model",
+      "heading": "Where Radar AI sees EUR/USD in late January",
+      "text": "Radar AI gives an 86% chance that EUR/USD is above 1.05 on January 29, 2027, and a 13% chance that it is above 1.09. Those numbers were locked when the question opened and will be scored in public once that day's rate is out.\n\nThe rate gap plays no part in the forecast, because our test found no sign that it helps. The probabilities describe how far the rate could travel, not which way it will go."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why did EUR/USD fall while the rate gap narrowed?",
+      "a": "No single cause can be proven. What the figures do show is a 1.38 percentage point rise in the US 2-year yield over the same period, a sign that markets expect higher US rates."
+    },
+    {
+      "q": "Do interest rates predict EUR/USD?",
+      "a": "Only weakly. From 2000 to 2026, across 12-month stretches, the rate gap pointed the right way 56% of the time."
+    },
+    {
+      "q": "What is the EUR/USD rate now?",
+      "a": "The ECB reference rate on December 23, 2026 was 1.0678 dollars per euro. Our indicator page updates every business day."
+    }
+  ],
+  "facts": [
+    "eur-usd@2025-12-23",
+    "eur-usd@2026-12-23",
+    "eur-usd@2025-12-23..2026-12-23",
+    "eur-usd@high:2025-12-23..2026-12-23",
+    "fed-funds-rate@2026-12-23",
+    "fed-funds-rate@2025-12-23..2026-12-23",
+    "ecb-deposit-rate@2026-12-23",
+    "ecb-deposit-rate@2025-12-23..2026-12-23",
+    "us-euro-rate-gap@2025-12-23",
+    "us-euro-rate-gap@2026-12-23",
+    "us-euro-rate-gap@2025-12-23..2026-12-23",
+    "us-2-year-yield@2025-12-23",
+    "us-2-year-yield@2026-12-23",
+    "us-2-year-yield@2025-12-23..2026-12-23",
+    "us-2-year-yield~fed-funds-rate@2025-12-23",
+    "us-2-year-yield~fed-funds-rate@2026-12-23",
+    "us-10-year-yield@2025-12-23..2026-12-23",
+    "measure:rate-gap",
+    "radar:eur-usd-2027-01-29:1.05",
+    "radar:eur-usd-2027-01-29:1.09"
+  ],
+  "sources": "European Central Bank | https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html\nFederal Reserve Bank of New York | https://www.newyorkfed.org/markets/reference-rates/effr\nU.S. Department of the Treasury | https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+  "seo_title": "Why EUR/USD fell 9.4% as interest rates favored it",
+  "seo_description": "EUR/USD fell 9.4% in a year even though the ECB raised interest rates by more than the Fed. The US 2-year yield and a test back to 2000 help explain why."
+}

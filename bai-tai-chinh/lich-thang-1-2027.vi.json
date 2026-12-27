@@ -1,0 +1,69 @@
+{
+  "kind": "finance",
+  "topic": "lich-thang-1-2027",
+  "lang": "vi",
+  "slug": "lam-phat-my-fed-hop-thang-1-2027",
+  "title": "Đầu năm 2027: số lạm phát Mỹ ra trước, Fed họp sau hai tuần",
+  "summary": "Lạm phát Mỹ công bố ngày 13/01/2027, Fed họp ngày 27/01/2027. Thị trường đang chờ lãi suất cao hơn, còn Radar AI vẫn nghiêng về khả năng Fed giữ nguyên.",
+  "answer_box": "Lạm phát Mỹ tháng 12/2026 được công bố ngày 13/01/2027, Fed quyết định lãi suất ngày 27/01/2027. Radar AI cho 68% khả năng Fed giữ nguyên và 32% khả năng tăng. Lợi suất 6 tháng đang cao hơn lãi suất quỹ liên bang 0,52 điểm phần trăm, dấu hiệu thị trường chờ lãi suất đi lên.",
+  "focus": "lạm phát Mỹ Fed họp tháng 1",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Lạm phát Mỹ đứng yên ở mức cao, phần lõi nhích lên",
+      "text": "Theo số liệu của Cục Thống kê Lao động Mỹ, [lạm phát Mỹ](/vi/tai-chinh/lam-phat-my) tháng 11/2026 là 3,7%, đã rời đỉnh 4,2% của tháng 5/2026. Nhìn riêng con số này, tình hình có vẻ dịu đi.\n\nLạm phát lõi, tức phần đã bỏ thực phẩm và năng lượng, lại lên 2,9%, cao hơn tháng 9/2026 0,3 điểm phần trăm. Đây là phần Fed theo dõi kỹ, vì nó ít nhảy theo giá xăng.\n\nThị trường việc làm không cho Fed lý do để nới tay: tỉ lệ thất nghiệp là 4,0%, giảm 0,5 điểm phần trăm sau một năm.\n\n::indicator {\"slug\": \"us-inflation\"}"
+    },
+    {
+      "layer": "data",
+      "heading": "Lãi suất Fed đã tăng, lãi suất thực vẫn gần bằng không",
+      "text": "[Lãi suất quỹ liên bang](/vi/tai-chinh/lai-suat-fed) đi từ 3,88% ngày 24/11/2026 lên 4,14% ngày 23/12/2026. Trừ đi lạm phát, lãi suất thực của tháng 11/2026 chỉ là 0,2%: tiền gửi ngắn hạn gần như chỉ vừa đủ bù giá tăng.\n\nLợi suất trái phiếu Mỹ 6 tháng ngày 23/12/2026 là 4,66%, cao hơn lãi suất quỹ liên bang 0,52 điểm phần trăm. Người mua trái phiếu chấp nhận con số đó khi họ nghĩ lãi suất nửa năm tới sẽ cao hơn bây giờ.\n\n::indicator {\"slug\": \"us-6-month-yield\"}"
+    },
+    {
+      "layer": "model",
+      "heading": "Radar AI đặt bao nhiêu phần trăm cho từng ngả",
+      "text": "Với số lạm phát tháng 12/2026, Radar AI cho 45% khả năng tăng và 40% khả năng giảm so với kỳ trước. Hai ngả gần như ngang nhau, nên một con số lệch nhẹ về bên nào cũng không phải điều bất ngờ.\n\nVới cuộc họp của Fed, Radar AI cho 68% khả năng giữ nguyên, 32% khả năng tăng, và dưới 1% khả năng giảm. Khả năng tăng không nhỏ: cứ ba lần gặp tình huống tương tự thì gần một lần Fed tăng.\n\n::note-how Các con số này đã khoá trước sự kiện và không được sửa. Số lạm phát ngày 13/01/2027 có thể làm thị trường đổi ý về Fed, nhưng con số Radar AI đem chấm vẫn là con số đã khoá."
+    },
+    {
+      "layer": "data",
+      "heading": "Ba điều nên nhìn khi số lạm phát ra",
+      "text": "- **Phần lõi.** Lạm phát lõi vượt 2,9% đáng chú ý hơn việc lạm phát chung lệch khỏi 3,7%.\n- **Lợi suất 6 tháng.** Nếu khoảng cách 0,52 điểm phần trăm so với lãi suất quỹ liên bang nới rộng, thị trường đang tin hơn vào việc Fed tăng.\n- **Tỉ giá.** [EUR/USD](/vi/tai-chinh/ti-gia-eur-usd) có câu hỏi chốt ngày 29/01/2027, ngay sau cuộc họp. Radar AI cho 48% khả năng tỉ giá cao hơn 1,07 hôm đó."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Khi nào có số lạm phát Mỹ tháng 12/2026?",
+      "a": "Ngày 13/01/2027, theo lịch của Cục Thống kê Lao động Mỹ. Cơ quan này có thể dời ngày."
+    },
+    {
+      "q": "Fed có tăng lãi suất ở cuộc họp ngày 27/01/2027 không?",
+      "a": "Radar AI cho 32% khả năng tăng, 68% khả năng giữ nguyên."
+    },
+    {
+      "q": "Lãi suất thực của Mỹ đang là bao nhiêu?",
+      "a": "Khoảng 0,2% trong tháng 11/2026, tính bằng lãi suất quỹ liên bang trung bình của tháng trừ lạm phát."
+    }
+  ],
+  "facts": [
+    "release:us-inflation:2026-12",
+    "us-inflation@2026-11-01",
+    "us-inflation@high:2025-12-01..2026-11-01",
+    "us-core-inflation@2026-11-01",
+    "us-core-inflation@2026-09-01..2026-11-01",
+    "us-real-interest-rate@2026-11-01",
+    "us-unemployment-rate@2026-11-01",
+    "us-unemployment-rate@2025-11-01..2026-11-01",
+    "fed-funds-rate@2026-11-24",
+    "fed-funds-rate@2026-12-23",
+    "us-6-month-yield@2026-12-23",
+    "us-6-month-yield~fed-funds-rate@2026-12-23",
+    "radar:us-inflation-2026-12:up",
+    "radar:us-inflation-2026-12:down",
+    "radar:fed-2027-01-27:cut",
+    "radar:fed-2027-01-27:hold",
+    "radar:fed-2027-01-27:hike",
+    "radar:eur-usd-2027-01-29:1.07"
+  ],
+  "sources": "U.S. Bureau of Labor Statistics | https://www.bls.gov/cpi/\nFederal Reserve Board | https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm\nFederal Reserve Bank of New York | https://www.newyorkfed.org/markets/reference-rates/effr\nU.S. Department of the Treasury | https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+  "seo_title": "Lạm phát Mỹ và Fed họp tháng 1/2027: chờ gì?",
+  "seo_description": "Lạm phát Mỹ ra ngày 13/01/2027, Fed họp ngày 27/01/2027. Radar AI cho 68% khả năng giữ nguyên lãi suất, trong khi lợi suất 6 tháng nghiêng về tăng."
+}

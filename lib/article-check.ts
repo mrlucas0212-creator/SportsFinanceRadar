@@ -102,6 +102,8 @@ function extractMoments(text: string): { rest: string; moments: string[] } {
   const { rest, spots } = momentSpots(text.normalize("NFC"));
   return { rest, moments: spots.map((s) => s.form) };
 }
+/** Các ngày có ghi đủ năm trong một chuỗi, dạng ISO. */
+export const fullDates = (text: string): string[] => extractMoments(text).moments.flatMap((f) => { const m = f.match(/^(\d+)\/(\d+)\/(\d{4})$/); return m ? [`${m[3]}-${m[2]!.padStart(2, "0")}-${m[1]!.padStart(2, "0")}`] : []; });
 type Spot = { from: number; to: number; form: string };
 /** Ngày giờ kèm vị trí. Chỗ đã tách thay bằng khoảng trắng cùng độ dài, nên vị trí của phần còn lại không đổi. */
 function momentSpots(text: string): { rest: string; spots: Spot[] } {
