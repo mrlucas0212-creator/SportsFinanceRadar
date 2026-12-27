@@ -4,8 +4,10 @@ import type { ReactNode } from "react";
 import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { FedCard, FedSection } from "@/components/FedMeeting";
+import { InflationCard, InflationSection } from "@/components/InflationQuestion";
 import { ThresholdCard, ThresholdSection } from "@/components/Threshold";
 import { FED_INDICATOR } from "@/lib/fed-view";
+import { INFLATION_INDICATOR } from "@/lib/inflation-question";
 import { THRESHOLD_INDICATORS } from "@/lib/threshold-view";
 import { LineChart } from "@/components/LineChart";
 import { datasetLd } from "@/lib/schema";
@@ -140,7 +142,7 @@ export async function FinanceList({ locale }: { locale: Locale }) {
       <p className="mt-2 mb-8 text-neutral-700">{text.intro}</p>
       {items.length === 0 && <p className="py-12 text-neutral-600">{text.empty}</p>}
       {items[0] && <Notice mode={items[0].mode} locale={locale} />}
-      <IndicatorCards items={items} locale={locale} extra={items.length > 0 && <>{THRESHOLD_INDICATORS.map((i) => <li key={i.slug_en} className="empty:hidden sm:col-span-2"><ThresholdCard indicator={i} locale={locale} /></li>)}<li className="empty:hidden sm:col-span-2 lg:col-span-3"><FedCard locale={locale} /></li></>} />
+      <IndicatorCards items={items} locale={locale} extra={items.length > 0 && <>{THRESHOLD_INDICATORS.map((i) => <li key={i.slug_en} className="empty:hidden sm:col-span-2"><ThresholdCard indicator={i} locale={locale} /></li>)}<li className="empty:hidden sm:col-span-2 lg:col-span-3"><FedCard locale={locale} /></li><li className="empty:hidden sm:col-span-2 lg:col-span-3"><InflationCard locale={locale} /></li></>} />
     </>
   );
 }
@@ -192,6 +194,7 @@ export async function IndicatorView({ locale, slug }: { locale: Locale; slug: st
       </div>
       <ThresholdSection data={{ indicator: i, points }} locale={locale} />
       {i.slug_en === FED_INDICATOR.slug_en && <FedSection locale={locale} />}
+      {i.slug_en === INFLATION_INDICATOR.slug_en && <InflationSection locale={locale} />}
       {level && <NextInflation level={level} locale={locale} />}
       {releases.length > 0 && (
         <section aria-labelledby="lich-cong-bo" className="mt-8">

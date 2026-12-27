@@ -66,15 +66,18 @@ function append(header: string, byId: Map<string, string>, previous: string | nu
 export type ThresholdLedgerRow = { id: number; question: string; threshold: number; model_version_id: number; probability: number; baseline: number | null; data_period: string; recorded_at: string; closes_at: string };
 export const THRESHOLD_HEADER = "id,question,level,model_version_id,p_above,p_baseline,data_period,recorded_at,closes_at";
 
+/** Câu hỏi lạm phát: cùng các cột, nhưng xác suất là "từ mốc trở lên". */
+export const INFLATION_HEADER = THRESHOLD_HEADER.replace("p_above", "p_at_least");
+
 /** Sổ của câu hỏi tài chính. `p_baseline` chỉ có ở lần khoá đầu, cũng là lần đem chấm. Dòng ghi sau ngày chốt là lỗi. */
-export function buildThresholdLedger(rows: ThresholdLedgerRow[], previous: string | null): string {
+export function buildThresholdLedger(rows: ThresholdLedgerRow[], previous: string | null, header = THRESHOLD_HEADER): string {
   const byId = new Map<string, string>();
   for (const r of [...rows].sort((a, b) => a.id - b.id)) {
     const [recorded, closes] = [stamp(r.recorded_at), stamp(r.closes_at)];
     if (recorded >= closes) throw new Error(`Xác suất ${r.id}: ghi sau giờ chốt`);
     byId.set(String(r.id), [r.id, r.question, r.threshold, r.model_version_id, p6(r.probability), r.baseline === null ? "" : p6(r.baseline), r.data_period, recorded, closes].join(","));
   }
-  return append(THRESHOLD_HEADER, byId, previous, "xác suất");
+  return append(header, byId, previous, "xác suất");
 }
 
 /** Một xác suất của câu hỏi cuộc họp Fed: -1 giảm, 0 giữ, 1 tăng. */
@@ -127,6 +130,8 @@ Tệp \`cau-hoi-tai-chinh.csv\` ghi mọi xác suất của các câu hỏi như
 - \`data_period\`: ngày của tỉ giá mới nhất lúc ghi · date of the latest rate when it was recorded.
 
 Tệp \`cau-hoi-fed.csv\` ghi xác suất Fed giảm (\`cut\`), giữ (\`hold\`) hay tăng (\`hike\`) lãi suất ở từng cuộc họp định kỳ. Mỗi cuộc khoá một lần, \`p_baseline\` là mốc so sánh. \`cau-hoi-fed.csv\` lists the probability that the Fed cuts, holds or hikes at each scheduled meeting. Each meeting is locked once; \`p_baseline\` is the baseline.
+
+Tệp \`cau-hoi-lam-phat.csv\` ghi xác suất lạm phát Mỹ của tháng được hỏi đạt từ \`level\` phần trăm trở lên (\`p_at_least\`). Mỗi tháng khoá một lần, trước giờ công bố. \`cau-hoi-lam-phat.csv\` lists the probability that US inflation for the month in question comes in at \`level\` percent or higher (\`p_at_least\`). Each month is locked once, before the release.
 
 Không phải lời khuyên đặt cược hay đầu tư · Not betting or investment advice.
 `;

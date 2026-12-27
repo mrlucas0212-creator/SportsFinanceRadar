@@ -73,10 +73,13 @@ export const OFFICIAL_SOURCES: Record<OfficialSource, Reader> = {
    * ngày rất thấp và hay hết sẵn ở máy dùng chung địa chỉ mạng, như GitHub Actions.
    */
   bls: {
-    url: (key, { blsKey }) =>
-      blsKey
-        ? `https://api.bls.gov/publicAPI/v2/timeseries/data/${key}?registrationkey=${encodeURIComponent(blsKey)}`
-        : `https://api.bls.gov/publicAPI/v1/timeseries/data/${key}`,
+    // Không nêu năm thì BLS trả ba năm gần nhất; cần xa hơn thì xin theo năm, mỗi lần tối đa hai mươi năm.
+    url: (key, { blsKey, since }) => {
+      if (!blsKey) return `https://api.bls.gov/publicAPI/v1/timeseries/data/${key}`;
+      const from = since ? Number(since.slice(0, 4)) : null, now = new Date().getUTCFullYear();
+      const years = from !== null && from < now - 2 ? `&startyear=${from}&endyear=${Math.min(from + 19, now)}` : "";
+      return `https://api.bls.gov/publicAPI/v2/timeseries/data/${key}?registrationkey=${encodeURIComponent(blsKey)}${years}`;
+    },
     parse: (body, key) => {
       const root = JSON.parse(body) as Obj;
       if (root.status !== "REQUEST_SUCCEEDED") throw new Error(`BLS từ chối: ${JSON.stringify(root.message)}`);

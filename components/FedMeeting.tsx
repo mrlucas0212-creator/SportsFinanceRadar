@@ -1,39 +1,19 @@
 import Link from "@/components/Link";
 import { LocalTime } from "@/components/LocalTime";
-import { Bar, Kicker } from "@/components/Threshold";
+import { ChanceTable } from "@/components/ChanceTable";
+import { Kicker } from "@/components/Threshold";
 import { getFedQuestions } from "@/lib/fed-questions";
 import { BILL_INDICATOR, FED_ANCHOR, FED_INDICATOR, FED_TEXT, type Chance } from "@/lib/fed-view";
 import type { Locale } from "@/lib/i18n";
 import { getIndicators } from "@/lib/indicators";
 import { financePath, formatValue } from "@/lib/indicator-view";
 import { methodPath } from "@/lib/method-text";
-import { percent, QUESTION_TEXT } from "@/lib/question-view";
+import { QUESTION_TEXT } from "@/lib/question-view";
 import { FED_LEDGER_URL } from "@/lib/site";
 
-/** Ba khả năng, Radar AI cạnh tần suất quá khứ. Mốc so luôn đi cùng con số, ở thẻ cũng như ở trang. */
-function Chances({ chances, locale }: { chances: Chance[]; locale: Locale }) {
-  const text = FED_TEXT[locale];
-  return (
-    <table className="mt-3 w-full tabular-nums">
-      <thead>
-        <tr className="text-left text-sm text-neutral-600">
-          <th scope="col" className="pb-1 font-normal">{text.what}</th>
-          <th scope="col" className="w-20 pb-1 text-right font-normal">{text.own}</th>
-          <th scope="col" className="w-28 pb-1 pl-3 text-right font-normal text-balance">{text.base}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {chances.map((c) => (
-          <tr key={c.move} className="border-t border-neutral-200">
-            <th scope="row" className="py-2.5 text-left font-normal">{text.move[`${c.move}`]}<span className="mt-1.5 block"><Bar p={c.p} /></span></th>
-            <td className="py-2.5 text-right align-top font-bold">{percent(c.p)}</td>
-            <td className="py-2.5 pl-3 text-right align-top text-neutral-600">{percent(c.base)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
+const Chances = ({ chances, locale }: { chances: Chance[]; locale: Locale }) => (
+  <ChanceTable rows={chances.map((c) => ({ key: `${c.move}`, name: FED_TEXT[locale].move[`${c.move}`], p: c.p, base: c.base }))} head={FED_TEXT[locale]} />
+);
 
 /** Khối trên trang lãi suất Fed. */
 export async function FedSection({ locale }: { locale: Locale }) {

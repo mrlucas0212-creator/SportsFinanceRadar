@@ -39,7 +39,7 @@ const FRESH_DAYS = { daily: 5, monthly: 75, yearly: 600 } as const;
  * Chuỗi cần cả lịch sử, kèm kỳ đầu tiên nguồn có. Mốc so khi chấm câu hỏi ngưỡng tính từ toàn bộ quá khứ; chỉ hai năm thì mốc quá dễ vượt.
  * Kho chưa có tới kỳ này thì lần chạy đó xin lại từ đầu; có đủ rồi thì trở về nhịp 30 ngày.
  */
-const HISTORY_FROM: Record<string, string> = { "ecb:D.USD.EUR.SP00.A": "1999-01-04" };
+const HISTORY_FROM: Record<string, string> = { "ecb:D.USD.EUR.SP00.A": "1999-01-04", "bls:CUUR0000SA0": "2005-01-01" };
 const RETRY_WAITS = [30_000, 120_000];
 
 const dateOf = (ms: number) => new Date(ms).toISOString().slice(0, 10);
@@ -84,7 +84,9 @@ export async function ingestFinance(deps: FinanceDeps): Promise<{ saved: number;
       // Lùi 30 ngày để bắt các số được nguồn sửa lại; lần đầu lấy hai năm.
       const from = HISTORY_FROM[name];
       const first = from === undefined ? null : await store.firstPeriod(indicator.id);
-      const since = from !== undefined && (first === null || first > from) ? from : dateOf(last ? Date.parse(last) - 30 * DAY : now() - 730 * DAY);
+      // BLS chỉ trả lịch sử dài khi có khoá; không có thì giữ nhịp thường.
+      const filling = from !== undefined && (first === null || first > from) && (source !== "bls" || Boolean(deps.blsKey));
+      const since = filling ? from : dateOf(last ? Date.parse(last) - 30 * DAY : now() - 730 * DAY);
       const { url, raw, data } = await read(source, indicator.provider_key, since);
       if (data.length === 0) throw new Error("Nguồn không trả giá trị nào");
       records = await store.ingest(source, indicator.provider_key, data.map(({ period, value }) => ({ period, value })));
@@ -98,7 +100,9 @@ export async function ingestFinance(deps: FinanceDeps): Promise<{ saved: number;
           job_run_id: job,
         });
       }
-      const newest = data.at(-1)!.period;
+      // Lượt lấy lại lịch sử có thể chỉ trả phần cũ; kho đã có số mới hơn thì xét theo số đó.
+      const got = data.at(-1)!.period;
+      const newest = filling && last !== null && last > got ? last : got;
       last = newest;
       const age = daysOld(newest);
       if (age > STALE_DAYS[indicator.frequency]) throw new Error(`Số mới nhất là ${newest}, đã ${age} ngày không có số mới`);

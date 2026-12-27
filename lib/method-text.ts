@@ -90,11 +90,12 @@ const TEXT: Record<Locale, Text> = {
       },
       {
         id: "tai-chinh",
-        title: "Câu hỏi về tỉ giá và lãi suất",
+        title: "Câu hỏi về tỉ giá, lãi suất và lạm phát",
         body: [
           "Mỗi tháng Radar AI trả lời một câu: tỉ giá EUR/USD ngày chốt có cao hơn từng mốc không. Con số dựa trên mức dao động gần đây của tỉ giá do Ngân hàng Trung ương châu Âu công bố, nên chỉ nói tỉ giá có thể đi xa tới đâu, không nói sẽ lên hay xuống.",
           "Xác suất được khoá ngay khi mở câu hỏi, và chính con số đó đem chấm bằng điểm Brier. Vì mỗi mốc chỉ có hai khả năng, điểm ở đây tính trung bình qua các mốc và chạy từ 0 tới 1, không so trực tiếp với điểm của trận bóng.",
           "Trước mỗi cuộc họp định kỳ của Fed, Radar AI cho biết khả năng Fed giảm, giữ hay tăng lãi suất. Con số dựa vào các quyết định trước đây của Fed; từ câu cho cuộc họp tháng 3/2027 còn tính tới lợi suất trái phiếu Kho bạc Mỹ ngắn hạn, nơi thể hiện kỳ vọng của thị trường. Radar AI không đọc phát biểu của Fed và vẫn yếu nhất vào lúc Fed đổi hướng. Mỗi câu khoá một lần, đặt cạnh tần suất quá khứ, và chốt bằng số của Fed New York.",
+          "Mỗi tháng, Radar AI cho biết khả năng lạm phát Mỹ ở lần công bố tới tăng, giữ hay giảm. Mười một trên mười hai tháng của phép so đã biết, nên phần phải đoán chỉ là giá đổi bao nhiêu trong một tháng, dựa vào nhịp theo mùa và đà gần đây. Con số khoá một lần trước giờ công bố và chốt bằng số của Cục Thống kê Lao động Mỹ.",
         ],
       },
       {
@@ -189,11 +190,12 @@ const TEXT: Record<Locale, Text> = {
       },
       {
         id: "finance",
-        title: "Exchange-rate and interest-rate questions",
+        title: "Questions on exchange rates, interest rates and inflation",
         body: [
           "Each month Radar AI answers one question: will EUR/USD be above each of several levels on the closing day? The numbers rest on how much the European Central Bank's published rate has moved recently, so they say how far it could travel, not whether it will rise or fall.",
           "The probabilities are locked the moment the question opens, and those are the numbers that get a Brier score. Each level has only two outcomes, so the score here is averaged across levels and runs from 0 to 1. It cannot be compared directly with match scores.",
           "Before each scheduled Fed meeting, Radar AI gives the chance of a cut, a hold or a rise. It looks at the Fed's past decisions and, from the March 2027 meeting on, at short-term US Treasury yields, where market expectations show up. It does not read Fed speeches and is still weakest when the Fed changes direction. Each question is locked once, shown next to past frequencies, and settled on New York Fed figures.",
+          "Each month Radar AI gives the chance that US inflation rises, holds or falls at the next release. Eleven of the twelve months in the comparison are already known, so the only thing to estimate is one month of price changes, from seasonal patterns and the recent pace. The numbers are locked once, before the release, and settled on U.S. Bureau of Labor Statistics figures.",
         ],
       },
       {

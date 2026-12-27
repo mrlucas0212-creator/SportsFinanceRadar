@@ -1,4 +1,5 @@
 import type { FedStore } from "./fed-questions.ts";
+import type { InflationStore } from "./inflation-questions.ts";
 import type { Finding, ScoredAt } from "../../lib/data-checks.ts";
 import type { ExpectStore } from "./expectations.ts";
 import { createClient } from "@supabase/supabase-js";
@@ -396,6 +397,29 @@ export function createPredictStore(url: string, serviceKey: string): PredictStor
       // Ba cột cuối do trigger ghi đè; gửi giá trị giữ chỗ vì cột không cho rỗng.
       const { error } = await db.from("predictions").insert(rows.map((r) => ({ ...r, kickoff_at: "epoch", locked_at: "epoch", content_hash: "-" })));
       check("khoá dự đoán", error);
+    },
+  };
+}
+
+export function createInflationStore(url: string, serviceKey: string): InflationStore {
+  const db = connect(url, serviceKey);
+  const { primaryModel, indicatorId, observed } = createThresholdStore(url, serviceKey);
+  return {
+    primaryModel, indicatorId, observed,
+    async settle() {
+      const { data, error } = await db.rpc("settle_inflation_questions");
+      check("chốt câu hỏi lạm phát", error);
+      return Number(data);
+    },
+    async openTarget() {
+      const { data, error } = await db.from("questions").select("target_period").eq("kind", "inflation").eq("status", "open").order("target_period").limit(1).maybeSingle();
+      check("đọc câu hỏi lạm phát", error);
+      return data ? String(data.target_period) : null;
+    },
+    async open(question) {
+      const { data, error } = await db.rpc("open_inflation_question", { p: question });
+      check("mở câu hỏi lạm phát", error);
+      return data === null ? null : Number(data);
     },
   };
 }

@@ -14,8 +14,8 @@ export const RELEASES: Release[] = [
   cpi("2027-08", "2027-09-14"), cpi("2027-09", "2027-10-14"), cpi("2027-10", "2027-11-10"), cpi("2027-11", "2027-12-10"),
 ];
 export const RELEASE_SOURCES: Record<string, { name: string; url: string }> = { "us-inflation": { name: "U.S. Bureau of Labor Statistics", url: CPI_SOURCE } };
-/** Chỉ số tự tính đổi theo chỉ số gốc nào. */
-const FOLLOWS: Record<string, string> = { "us-real-interest-rate": "us-inflation" };
+/** Chỉ số đổi cùng lúc với chỉ số nào: số tự tính từ nó, hoặc số nằm trong cùng bản công bố. */
+const FOLLOWS: Record<string, string> = { "us-real-interest-rate": "us-inflation", "us-core-inflation": "us-inflation" };
 
 /** Giờ địa phương của nơi công bố → thời điểm UTC. Thử các độ lệch có thể có rồi giữ cái cho đúng giờ địa phương. */
 export function releaseInstant(r: Release): string {
