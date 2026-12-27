@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { realRate } from "../packages/engine/finance/derived.ts";
 import { yearOnYear, type Indicator, type Point } from "./indicator-view.ts";
+import { GAP_INDICATOR, rateGap } from "./rate-gap.ts";
 
 /**
  * Đọc chỉ số từ cơ sở dữ liệu và dựng các chuỗi hiển thị. Tách khỏi `indicators.ts` để việc vẽ thẻ ảnh lúc dựng trang
@@ -39,8 +40,28 @@ export async function fromDb(client: SupabaseClient): Promise<Raw[]> {
   );
 }
 
-/** Chỉ số tự tính. Chỉ có khi cả hai chuỗi gốc đều có mặt; không lưu vào cơ sở dữ liệu vì dựng lại được bất cứ lúc nào. */
-function derivedIndicators(items: IndicatorData[]): IndicatorData[] {
+/** Chênh lệch lãi suất chính sách Mỹ và khu vực đồng euro, theo ngày. */
+function gapIndicator(items: IndicatorData[]): IndicatorData[] {
+  const us = items.find((x) => x.indicator.slug_en === "fed-funds-rate");
+  const euro = items.find((x) => x.indicator.slug_en === "ecb-deposit-rate");
+  if (!us || !euro) return [];
+  return [{
+    indicator: {
+      ...GAP_INDICATOR, name_vi: "Chênh lệch lãi suất Mỹ và euro", name_en: "US–euro area rate gap",
+      description_vi: "Lãi suất quỹ liên bang Mỹ trừ lãi suất tiền gửi của Ngân hàng Trung ương châu Âu, tính bằng điểm phần trăm. Số dương nghĩa là lãi suất ngắn hạn ở Mỹ cao hơn ở khu vực đồng euro.",
+      description_en: "The US federal funds rate minus the European Central Bank's deposit rate, in percentage points. A positive figure means short-term rates are higher in the US than in the euro area.",
+      unit: "%", decimals: 2, frequency: "daily", transform: "none",
+      source: { name: "Sports Finance Radar", terms_url: us.indicator.source.terms_url, attribution: null },
+    },
+    points: rateGap(us.points, euro.points),
+    fetched_at: [us.fetched_at, euro.fetched_at].sort().at(-1) ?? "",
+    mode: us.mode,
+    derived: { sources: [us.indicator.source, euro.indicator.source] },
+  }];
+}
+
+/** Lãi suất thực. Chỉ có khi cả hai chuỗi gốc đều có mặt; không lưu vào cơ sở dữ liệu vì dựng lại được bất cứ lúc nào. */
+function realRateIndicator(items: IndicatorData[]): IndicatorData[] {
   const rate = items.find((x) => x.indicator.slug_en === "fed-funds-rate");
   const inflation = items.find((x) => x.indicator.slug_en === "us-inflation");
   if (!rate || !inflation) return [];
@@ -62,5 +83,5 @@ function derivedIndicators(items: IndicatorData[]): IndicatorData[] {
 /** Từ chuỗi thô ra chuỗi hiển thị: đổi sang so với cùng kỳ nếu chỉ số khai báo vậy, thêm chỉ số tự tính, bỏ chuỗi quá ngắn. */
 export function buildIndicators(raw: Raw[], mode: IndicatorData["mode"]): IndicatorData[] {
   const direct = raw.map((x) => ({ ...x, mode, points: x.indicator.transform === "yoy" ? yearOnYear(x.points) : x.points, ...(x.indicator.transform === "yoy" ? { level: x.points } : {}) }) as IndicatorData);
-  return [...direct, ...derivedIndicators(direct)].filter((x) => x.points.length >= 2);
+  return [...direct, ...realRateIndicator(direct), ...gapIndicator(direct)].filter((x) => x.points.length >= 2);
 }
