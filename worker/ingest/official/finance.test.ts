@@ -33,3 +33,18 @@ test("BLS: có khoá đăng ký thì dùng bản có hạn mức riêng", () => 
   assert.equal(OFFICIAL_SOURCES.bls.url("S", {}), "https://api.bls.gov/publicAPI/v1/timeseries/data/S");
   assert.equal(OFFICIAL_SOURCES.bls.url("S", { blsKey: "a b" }), "https://api.bls.gov/publicAPI/v2/timeseries/data/S?registrationkey=a%20b");
 });
+
+test("Kho bạc Mỹ: đọc đúng cột, bỏ ô trống, cắt phần cũ trước khi lưu", async () => {
+  // Số giả.
+  const csv = 'Date,"6 Mo","2 Yr"\n01/04/2027,1.50,\n12/31/2026,1.25,2.00\n11/02/2026,1.00,1.75';
+  const send = (since?: string) => fetchOfficial("ustreasury", "6 Mo", { acquire: async () => {}, ...(since && { since }), fetch: async () => new Response(csv) });
+  assert.deepEqual((await send("2026-12-01")).data.map((d) => [d.period, d.value]), [["2026-12-31", 1.25], ["2027-01-04", 1.5]]);
+  assert.ok(!(await send("2026-12-01")).raw.includes("11/02/2026"));
+  assert.equal((await send()).data.length, 3);
+  assert.deepEqual(OFFICIAL_SOURCES.ustreasury.parse(csv, "2 Yr").map((d) => d.period), ["2026-12-31", "2026-11-02"]);
+  assert.throws(() => OFFICIAL_SOURCES.ustreasury.parse(csv, "5 Yr"), /thiếu cột/);
+});
+test("ECB: khoá kèm bộ dữ liệu thì không thêm EXR", () => {
+  assert.match(OFFICIAL_SOURCES.ecb.url("FM/D.X", {}), /data\/FM\/D\.X\?/);
+  assert.match(OFFICIAL_SOURCES.ecb.url("D.USD.EUR.SP00.A", {}), /data\/EXR\/D\.USD/);
+});

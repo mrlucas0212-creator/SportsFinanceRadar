@@ -3,15 +3,15 @@ import { test } from "node:test";
 import { movesOf, pastShare, runFedMeetings, settled, type FedMeeting, type FedStore, type NewFedQuestion } from "./fed-questions.ts";
 
 // Lịch họp, mức lãi suất và tham số đều là giả.
-const past = (n: number): FedMeeting[] => Array.from({ length: n }, (_, i) => ({ meeting: new Date(Date.UTC(2020, i, 5)).toISOString().slice(0, 10), upper: 2 + (i % 4 === 0 ? 0.25 : 0), question_id: null }));
-const ahead = (...days: string[]): FedMeeting[] => days.map((meeting) => ({ meeting, upper: null, question_id: null }));
+const past = (n: number): FedMeeting[] => Array.from({ length: n }, (_, i) => ({ meeting: new Date(Date.UTC(2020, i, 5)).toISOString().slice(0, 10), upper: 2 + (i % 4 === 0 ? 0.25 : 0), question_id: null, bill_yield: 2.1 + 0.1 * Math.sin(i) }));
+const ahead = (...days: string[]): FedMeeting[] => days.map((meeting) => ({ meeting, upper: null, question_id: null, bill_yield: null }));
 const NOW = Date.parse("2030-01-10T17:00:00Z");
 
 function setup(over: Partial<FedStore> & { list?: FedMeeting[] } = {}) {
   const list = over.list ?? [...past(40), ...ahead("2030-02-01", "2030-03-20", "2030-05-01")];
   const opened: NewFedQuestion[] = [], lines: string[] = [];
   const store: FedStore = {
-    primaryModel: async () => ({ id: 9, params: { decay: 0.5, ridge: 3 } }), settle: async () => 0, meetings: async () => list,
+    primaryModel: async () => ({ id: 9, params: { decay: 0.5, ridge: 3 } }), settle: async () => 0, recordYields: async () => 0, meetings: async () => list,
     latestTarget: async () => ({ period: "2030-01-09", value: 2 }), open: async (q) => { opened.push(q); return 5; }, ...over,
   };
   return { opened, lines, run: (now = NOW) => runFedMeetings({ store, now: () => now, log: (l) => lines.push(l) }) };
@@ -44,7 +44,7 @@ test("mở câu cho cuộc họp kế tiếp, kèm mốc so sánh", async () => 
 });
 
 test("không mở khi đã có câu, đã tới ngày họp, chưa có engine, hay Fed vừa đổi ngoài lịch", async () => {
-  const taken = setup({ list: [...past(40), { meeting: "2030-02-01", upper: null, question_id: 3 }, ...ahead("2030-03-20", "2030-05-01")] });
+  const taken = setup({ list: [...past(40), { meeting: "2030-02-01", upper: null, question_id: 3, bill_yield: null }, ...ahead("2030-03-20", "2030-05-01")] });
   await taken.run();
   const late = setup();
   await late.run(Date.parse("2030-02-01T00:00:00Z"));
@@ -61,4 +61,19 @@ test("lịch sắp hết thì nhắc; tham số thiếu thì dừng với lỗi"
   await s.run();
   assert.ok(s.lines.some((l) => l.includes("chỉ còn 1 cuộc")) && s.opened.length === 1);
   await assert.rejects(setup({ primaryModel: async () => ({ id: 9, params: {} }) }).run(), /thiếu cấu hình/);
+});
+
+test("phiên bản có lợi suất: dùng số sau cuộc họp gần nhất, thiếu thì chờ", async () => {
+  const primaryModel = async () => ({ id: 9, params: { decay: 0.5, ridge: 3, yield: "6m" } });
+  const last = (bill_yield: number | null) => past(40).map((m, i) => (i === 39 ? { ...m, bill_yield } : m));
+  const run = async (y: number | null) => { const s = setup({ primaryModel, list: [...last(y), ...ahead("2030-02-01", "2030-03-20", "2030-05-01")] }); await s.run(); return s; };
+  const [low, high, none] = [await run(1.5), await run(3), await run(null)];
+  assert.ok(low.opened[0]!.uses_yield && low.opened[0]!.rows.length === 3);
+  assert.notDeepEqual(low.opened[0]!.rows.map((r) => r.p), high.opened[0]!.rows.map((r) => r.p));
+  assert.equal(none.opened.length, 0);
+  assert.ok(none.lines.some((l) => l.includes("chưa có lợi suất")));
+  const plain = setup();
+  await plain.run();
+  assert.equal(plain.opened[0]!.uses_yield, false);
+  await assert.rejects(setup({ primaryModel: async () => ({ id: 9, params: { decay: 0.5, ridge: 3, yield: "2y" } }) }).run(), /lợi suất lạ/);
 });
