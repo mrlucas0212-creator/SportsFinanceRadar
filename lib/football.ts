@@ -10,7 +10,7 @@ import { TIEBREAKERS, type Tiebreaker } from "../packages/engine/rules/league";
 import type { SharedIndex } from "./index-view";
 import { DEFAULT_LEAGUE, LEAGUES, type LeagueKey } from "./leagues";
 import { remember } from "./remember";
-import type { Expectation, Total } from "./scoreboard-view";
+import type { Expectation, ScoreGroup, Total } from "./scoreboard-view";
 import { lockInForce } from "./lock-in-force";
 import { favourites, type Favourite } from "./scoreboard-view";
 import type { Stake } from "./stakes-view";
@@ -529,6 +529,17 @@ export const getScoreTotals = cache(async (): Promise<Total[]> => {
     fail("bảng điểm dự đoán", error.message);
   }
   return data.map((r) => ({ source: String(r.source), scored: Number(r.scored), brier: Number(r.brier), hit_rate: Number(r.hit_rate) }));
+});
+
+/** Điểm của dự đoán đã khoá theo nguồn, giải và tuần (migration 0064). Rỗng khi cơ sở dữ liệu chưa có khung nhìn này. */
+export const getScoreGroups = cache(async (): Promise<ScoreGroup[]> => {
+  if (!db) return [];
+  const { data, error } = await db.from("prediction_score_groups").select("source,league,week,scored,brier_sum,hits").limit(5000);
+  if (error) {
+    if (missing(error.code)) return [];
+    fail("bảng điểm theo giải", error.message);
+  }
+  return data.map((r) => ({ source: String(r.source), league: String(r.league), week: String(r.week), scored: Number(r.scored), brier_sum: Number(r.brier_sum), hits: Number(r.hits) }));
 });
 
 /**

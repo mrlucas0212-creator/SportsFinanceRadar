@@ -2,14 +2,14 @@ import { pageMeta } from "@/lib/social";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { LocalTime } from "@/components/LocalTime";
-import { getExpectations, getLeagues, getScoreTotals } from "@/lib/football";
-import { leagueInfo } from "@/lib/leagues";
+import { getExpectations, getLeagues, getScoreGroups, getScoreTotals } from "@/lib/football";
+import { LEAGUES, leagueInfo } from "@/lib/leagues";
 import { teamPath } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
 import { matchPath } from "@/lib/match-view";
 import { glossaryPath, termById } from "@/lib/glossary";
 import { methodPath } from "@/lib/method-text";
-import { HIT_RATE_MIN, luckTable, modelHealth, retroScore, scoreboardAlternates, scoreboardText, upsets, scoreboardPath } from "@/lib/scoreboard-view";
+import { CELL_MIN, EVEN_BRIER, breakdown, HIT_RATE_MIN, luckTable, modelHealth, retroScore, scoreboardAlternates, scoreboardText, upsets, scoreboardPath } from "@/lib/scoreboard-view";
 import { LEDGER_URL } from "@/lib/site";
 import { stakePercent } from "@/lib/stakes-view";
 import { summaryText } from "@/lib/summary-view";
@@ -18,6 +18,7 @@ import { SEARCH_TEXT } from "@/lib/search";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { jsonLd } from "@/lib/text";
 import { correctionsPath, correctionsText } from "@/lib/corrections-view";
+import { CUP_NAME } from "@/lib/cup-view";
 import { CalibrationChart } from "@/components/CalibrationChart";
 
 export function scoreboardMetadata(locale: Locale): Metadata {
@@ -32,7 +33,10 @@ export async function ScoreboardView({ locale }: { locale: Locale }) {
   const text = scoreboardText(locale);
   // Kiểm lại, hiệu chuẩn và kết quả bất ngờ tính gộp mọi giải; điểm kỳ vọng thì theo từng giải.
   const leagues = await getLeagues();
-  const [totals, perLeague] = await Promise.all([getScoreTotals(), Promise.all(leagues.map((l) => getExpectations(l.season_id)))]);
+  const [totals, groups, perLeague] = await Promise.all([getScoreTotals(), getScoreGroups(), Promise.all(leagues.map((l) => getExpectations(l.season_id)))]);
+  const split = breakdown(groups, "model");
+  const leagueName = (key: string) => LEAGUES.find((l) => l.key === key)?.name[locale] ?? (key === "champions-league" ? CUP_NAME : key);
+  const weekOf = (day: string) => new Intl.DateTimeFormat(locale === "vi" ? "vi-VN" : "en-GB", { timeZone: "UTC", day: "numeric", month: locale === "vi" ? "numeric" : "short" }).format(new Date(day));
   const matches = leagues.flatMap((l) => l.matches);
   const expectations = perLeague.flat();
   const retro = retroScore(matches, expectations);
@@ -80,6 +84,40 @@ export async function ScoreboardView({ locale }: { locale: Locale }) {
           </table>
         )}
         {shown.length > 0 && scored < HIT_RATE_MIN && <p className="mt-3 max-w-3xl font-semibold">{text.few(scored, HIT_RATE_MIN)}</p>}
+        {split && ([["theo-giai", text.byLeague, text.leagueCol, split.leagues, leagueName], ["theo-tuan", text.byWeek, text.weekCol, split.weeks, weekOf]] as const).map(([id, title, first, rows, name]) => (
+          <div key={id} className="mt-8 max-w-3xl">
+            <h3 id={id} className="font-bold">{title}</h3>
+            <table aria-labelledby={id} className="mt-2 w-full text-left tabular-nums">
+              <thead className="border-b border-neutral-300 text-sm text-neutral-600">
+                <tr>
+                  <th scope="col" className="py-2 pr-2 font-semibold">{first}</th>
+                  <th scope="col" className="px-2 py-2 text-right font-semibold">{text.matchesCol}</th>
+                  <th scope="col" className="px-2 py-2 text-right font-semibold">Brier</th>
+                  <th scope="col" className="hidden px-2 py-2 text-right font-semibold sm:table-cell">{text.hitRate}</th>
+                  <th scope="col" className="py-2 pl-2 text-right font-semibold">{text.vsEven}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((c) => (
+                  <tr key={c.key} className="border-b border-neutral-200">
+                    <th scope="row" className="py-2 font-semibold">{name(c.key)}</th>
+                    <td className="px-2 py-2 text-right">{c.scored}</td>
+                    {c.brier === null || c.hit_rate === null ? (
+                      <td colSpan={3} className="py-2 text-right text-sm text-neutral-600">{text.notEnough(CELL_MIN)}</td>
+                    ) : (
+                      <>
+                        <td className="px-2 py-2 text-right">{fixed(c.brier, 3, locale)}</td>
+                        <td className="hidden px-2 py-2 text-right sm:table-cell">{stakePercent(c.hit_rate)}</td>
+                        <td className={`py-2 text-right font-semibold ${c.brier < EVEN_BRIER ? "text-accent" : "text-neutral-600"}`}>{c.brier < EVEN_BRIER ? "−" : "+"}{fixed(Math.abs(c.brier - EVEN_BRIER), 3, locale)}</td>
+                      </>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ))}
+        {split && <p className="mt-3 max-w-3xl text-sm text-neutral-600">{text.breakdownNote}</p>}
         <p className="mt-3 max-w-3xl text-sm text-neutral-600">
           <Link href={glossaryPath(locale, termById("brier"))} className="underline">{text.brier}</Link>: {text.brierHelp}{" "}
           <a href={LEDGER_URL} rel="noreferrer" className="underline">{text.ledger}</a>

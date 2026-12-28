@@ -210,7 +210,7 @@ for (const table of PRIVATE) {
 
 {
   const { error } = await db.rpc("article_machine_recap_submit", { p: {} });
-  report(error?.code === "42501", `0064 bài sau trận do máy soạn: ${error?.code === "PGRST202" ? "CHƯA chạy" : error?.code === "42501" ? "đã có, khách không gọi được" : (error?.message ?? "KHÁCH GỌI ĐƯỢC, phải thu hồi quyền")}`);
+  report(error?.code === "42501", `0065 bài sau trận do máy soạn: ${error?.code === "PGRST202" ? "CHƯA chạy" : error?.code === "42501" ? "đã có, khách không gọi được" : (error?.message ?? "KHÁCH GỌI ĐƯỢC, phải thu hồi quyền")}`);
 }
 
 {
@@ -253,6 +253,10 @@ for (const table of PRIVATE) {
 {
   const { error } = await db.from("prediction_scores_current").select("prediction_id").limit(1);
   report(!error, `0063 chấm lại khi nguồn sửa tỉ số: ${error ? (error.code === "PGRST205" || error.code === "42P01" ? "CHƯA chạy" : error.message) : "đã có"}`);
+}
+{
+  const { error } = await db.from("prediction_score_groups").select("league").limit(1);
+  report(!error, `0064 bảng điểm theo giải và tuần: ${error ? (error.code === "PGRST205" || error.code === "42P01" ? "CHƯA chạy" : error.message) : "đã có"}`);
 }
 console.log(failed === 0 ? "Tất cả đạt" : `${failed} mục lỗi`);
 if (failed > 0) process.exitCode = 1;

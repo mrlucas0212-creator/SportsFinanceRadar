@@ -24,7 +24,7 @@ export type Incoming = {
 
 /** Còn dưới chừng này giờ thì không nhận nữa: bài phải kịp có người đọc lại và lên web trước trận. */
 export const LEAD_HOURS = 6;
-/** Bài sau trận chỉ nhận trong chừng này ngày kể từ giờ bóng lăn: chuyện cũ hơn thì không còn là tin. Hàm 0064 chặn cùng mốc. */
+/** Bài sau trận chỉ nhận trong chừng này ngày kể từ giờ bóng lăn: chuyện cũ hơn thì không còn là tin. Hàm 0065 chặn cùng mốc. */
 export const RECAP_DAYS = 4;
 /**
  * Nguồn dữ liệu của trang chỉ có tỉ số, không có diễn biến. Bài sau trận nhắc tới những thứ này là tự nghĩ ra, dù câu không có con số nào để bộ kiểm bắt.

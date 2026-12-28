@@ -155,8 +155,8 @@ if (command === "queue") {
       for (const w of r.warnings ?? []) console.log(`  (nên xem) ${w.where}: ${w.message}`);
       if (command === "check") { console.log(`${file}: QUA CỔNG (${r.draft!.facts.length} dữ kiện khớp trang)`); continue; }
       const { data, error } = await db.rpc(r.article!.kind === "recap" ? "article_machine_recap_submit" : "article_machine_submit", { p: machinePayload(r.draft!, r.report!) });
-      // Cơ sở dữ liệu chưa có hàm (0050, 0064): nói rõ một lần rồi thôi, không báo đỏ.
-      if (error?.code === "PGRST202") { console.log(`::warning::Chưa chạy migration ${r.article!.kind === "recap" ? "0064 nên chưa đăng được bài sau trận" : "0050 nên chưa nhập được bài máy soạn"}.`); break; }
+      // Cơ sở dữ liệu chưa có hàm (0050, 0065): nói rõ một lần rồi thôi, không báo đỏ.
+      if (error?.code === "PGRST202") { console.log(`::warning::Chưa chạy migration ${r.article!.kind === "recap" ? "0065 nên chưa đăng được bài sau trận" : "0050 nên chưa nhập được bài máy soạn"}.`); break; }
       if (error) { bad++; console.log(`::warning::${file}: cơ sở dữ liệu từ chối: ${error.message}`); continue; }
       console.log(data === null ? `${file}: trận đã có ${NAMES[r.article!.kind ?? "preview"]} ${r.article!.lang}, bỏ qua` : `${file}: đã đăng, bài số ${data}`);
     } catch (e) {
