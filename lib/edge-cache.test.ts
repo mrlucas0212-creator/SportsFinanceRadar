@@ -3,6 +3,7 @@ import { globSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { LIVE_PATH, LIVE_TTL } from "./live.ts";
 import { cleanUrl, isJunk, serve, STATE, ttlOf, type Deps, type Store } from "./edge-cache.ts";
+import { PAGE_PARAM } from "./news-view.ts";
 
 const H = "https://vi-du.test";
 function setup(answer: (r: Request, n: number) => Response | Promise<Response>) {
@@ -133,10 +134,12 @@ test("tham số bịa không ép được máy chủ dựng lại trang; quản 
 
 test("tệp nào ở máy chủ đọc tham số thì phải có trong danh sách của lớp đệm", () => {
   const readers = globSync("app/**/*.{ts,tsx}").filter((f) => /searchParams/.test(readFileSync(f, "utf8"))).sort();
-  assert.deepEqual(readers, ["app/[locale]/news/page.tsx", "app/[locale]/tin-tuc/page.tsx", "app/goi-y-du-kien/route.ts"]);
+  assert.deepEqual(readers, ["app/[locale]/authors/[slug]/page.tsx", "app/[locale]/news/page.tsx", "app/[locale]/tac-gia/[slug]/page.tsx", "app/[locale]/tin-tuc/page.tsx", "app/goi-y-du-kien/route.ts"]);
   const names = /FILTER_PARAM[^=]*= \{ vi: "(\w+)", en: "(\w+)" \}/.exec(readFileSync("components/Articles.tsx", "utf8"))!;
   assert.equal(cleanUrl(`${H}/vi/tin-tuc?${names[1]}=a`).search, `?${names[1]}=a`);
   assert.equal(cleanUrl(`${H}/en/news?${names[2]}=a`).search, `?${names[2]}=a`);
+  for (const path of ["/vi/tin-tuc", "/vi/tac-gia/ban-bien-tap"]) assert.equal(cleanUrl(`${H}${path}?${PAGE_PARAM.vi}=2&x=1`).search, `?${PAGE_PARAM.vi}=2`);
+  for (const path of ["/en/news", "/en/authors/ban-bien-tap"]) assert.equal(cleanUrl(`${H}${path}?${PAGE_PARAM.en}=2&x=1`).search, `?${PAGE_PARAM.en}=2`);
 });
 
 test("đường dẫn máy quét: trả 404 ngay, không chạm Next; đường dẫn thật thì không", async () => {

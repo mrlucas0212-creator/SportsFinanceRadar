@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { modelPick, parsePicks, record, setPick, settle } from "./picks.ts";
+import { modelPick, packAnswer, parsePicks, record, setPick, settle, settleAll, threeWay } from "./picks.ts";
 
 const KICK = Date.UTC(2026, 11, 26, 15);
 
@@ -35,4 +35,15 @@ test("lựa chọn của Radar AI: xác suất cao nhất; hoà nhau thì không
   assert.equal(modelPick({ p_home: 0.5, p_draw: 0.3, p_away: 0.2 }), "home");
   assert.equal(modelPick({ p_home: 0.4, p_draw: 0.2, p_away: 0.4 }), null);
   assert.equal(modelPick(null), null);
+});
+
+test("chốt nhiều trận một lần từ bảng kết quả trong trang; so ba bên chỉ trên trận cả ba cùng có lựa chọn", () => {
+  const p = [1, 2, 3, 4, 5].reduce((all, id) => setPick(all, id, "home", id, KICK), {});
+  const answers = { 1: packAnswer("home", "home", "away"), 2: packAnswer("draw", "home", "draw"), 3: packAnswer("home", null, "home"), 4: "x??", 9: packAnswer("away", "away", "away") };
+  assert.equal(answers[3], "h-h");
+  const done = settleAll(p, answers);
+  assert.deepEqual(record(done), { settled: 3, right: 2, with_model: 2, model_right: 1, mine_with_model: 1 });
+  assert.equal(settleAll(done, answers), done, "không có gì mới thì không ghi lại");
+  assert.deepEqual(threeWay(done, answers), { n: 2, mine: 1, model: 1, mystic: 1 });
+  assert.deepEqual(threeWay({}, answers), { n: 0, mine: 0, model: 0, mystic: 0 });
 });

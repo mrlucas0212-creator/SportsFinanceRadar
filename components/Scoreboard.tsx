@@ -2,7 +2,7 @@ import { pageMeta } from "@/lib/social";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { LocalTime } from "@/components/LocalTime";
-import { getExpectations, getLeagues, getLockedCalibration, getScoreGroups, getScoreTotals } from "@/lib/football";
+import { getAnswers, getExpectations, getLeagues, getLockedCalibration, getScoreGroups, getScoreTotals } from "@/lib/football";
 import { LEAGUES, leagueInfo } from "@/lib/leagues";
 import { teamPath } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
@@ -19,6 +19,7 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { jsonLd } from "@/lib/text";
 import { correctionsPath, correctionsText } from "@/lib/corrections-view";
 import { CUP_NAME } from "@/lib/cup-view";
+import { PicksBoard } from "@/components/PicksBoard";
 import { CalibrationChart } from "@/components/CalibrationChart";
 
 export function scoreboardMetadata(locale: Locale): Metadata {
@@ -62,7 +63,7 @@ export async function ScoreboardView({ locale }: { locale: Locale }) {
   const text = scoreboardText(locale);
   // Kiểm lại, hiệu chuẩn và kết quả bất ngờ tính gộp mọi giải; điểm kỳ vọng thì theo từng giải.
   const leagues = await getLeagues();
-  const [totals, groups, locked, perLeague] = await Promise.all([getScoreTotals(), getScoreGroups(), getLockedCalibration(), Promise.all(leagues.map((l) => getExpectations(l.season_id)))]);
+  const [answers, totals, groups, locked, perLeague] = await Promise.all([getAnswers(), getScoreTotals(), getScoreGroups(), getLockedCalibration(), Promise.all(leagues.map((l) => getExpectations(l.season_id)))]);
   const split = breakdown(groups, "model");
   const lockedCalibration = lockedBins(locked.bins, "model");
   const duel = duelVerdict(locked.duel);
@@ -169,6 +170,8 @@ export async function ScoreboardView({ locale }: { locale: Locale }) {
           <Link href={methodPath(locale)} className="underline">{summaryText(locale).method}</Link>
         </p>
       </section>
+
+      <PicksBoard answers={answers} locale={locale} />
 
       <section aria-labelledby="kiem-lai" className="mt-12">
         <h2 id="kiem-lai" className="text-xl font-bold">

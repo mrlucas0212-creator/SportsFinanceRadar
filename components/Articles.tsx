@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ARTICLE_TEXT, articleAlternates, articleLd, articlePath, figuresAsOf, authorAlternates, authorPath, formatDay, listAlternates, type Article, type NewsItem } from "@/lib/article-view";
-import { getArticle, getArticles, getAuthor, getArticlesAbout, getMovedSlug } from "@/lib/articles";
+import { getArticle, getArticleIndex, getArticlePage, getArticles, getAuthor, getArticlesAbout, getMovedSlug } from "@/lib/articles";
 import { getIndicators } from "@/lib/indicators";
 import { getMatchFaces } from "@/lib/match-faces";
-import { arrangeNews, byFilter, newsFilters, nextReads, NEWS_TEXT } from "@/lib/news-view";
+import { arrangeNews, byFilter, newsFilters, nextReads, NEWS_TEXT, pageHref, pageOf, pagesOf } from "@/lib/news-view";
 import { LeadCard, NewsGrid } from "@/components/News";
 import { ZoneNote } from "@/components/LocalTime";
 import { scoreboardPath } from "@/lib/scoreboard-view";
@@ -44,18 +44,42 @@ const crumbs = (locale: Locale, last: string, middle = true) => {
   );
 };
 
-export function articlesMetadata(locale: Locale): Metadata {
-  const text = ARTICLE_TEXT[locale];
-  return pageMeta(locale, text.title, text.description, listAlternates(locale));
+type RawPage = string | string[] | undefined;
+/** Trang thứ mấy, đọc từ đường dẫn; viết sai dạng thì 404. */
+const pageFrom = (raw: RawPage): number => pageOf(raw) ?? notFound();
+
+/** Từ trang 2: tên và địa chỉ riêng. Hai ngôn ngữ có số bài khác nhau nên không khai bản kia. */
+const pagedMeta = (locale: Locale, title: string, description: string, base: ReturnType<typeof listAlternates>, page: number): Metadata =>
+  page === 1 ? pageMeta(locale, title, description, base) : pageMeta(locale, NEWS_TEXT[locale].titled(title, page), description, { canonical: pageHref(base.canonical, locale, page) });
+
+/** Danh sách đã lọc là một góc nhìn của danh sách đủ: từ trang 2 không đưa vào máy tìm kiếm, máy vẫn theo liên kết. */
+export function articlesMetadata(locale: Locale, page: RawPage, filter: RawPage): Metadata {
+  const text = ARTICLE_TEXT[locale], n = pageFrom(page);
+  return { ...pagedMeta(locale, text.title, text.description, listAlternates(locale), n), ...(n > 1 && filter !== undefined && { robots: { index: false, follow: true } }) };
+}
+
+function Pager({ locale, page, pages, href }: { locale: Locale; page: number; pages: number; href: (n: number) => string }) {
+  if (pages < 2) return null;
+  const words = NEWS_TEXT[locale];
+  const link = "inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-4 font-semibold hover:border-neutral-900";
+  return (
+    <nav aria-label={words.pages} className="mt-10 grid grid-cols-[1fr_auto_1fr] items-center gap-3 border-t border-neutral-200 pt-5 text-sm">
+      <span>{page > 1 && <Link href={href(page - 1)} rel="prev" className={link}>← {words.newer}</Link>}</span>
+      <span className="text-neutral-600 tabular-nums">{words.page(page, pages)}</span>
+      <span className="text-right">{page < pages && <Link href={href(page + 1)} rel="next" className={link}>{words.older} →</Link>}</span>
+    </nav>
+  );
 }
 
 /** Trang Tin tức. Dựng theo từng lượt xem nên bài vừa đăng hiện ngay. Lọc bằng đường dẫn (`?muc=`), không cần JavaScript. */
-export async function ArticlesIndex({ locale, filter }: { locale: Locale; filter: string | null }) {
-  const text = ARTICLE_TEXT[locale], words = NEWS_TEXT[locale];
-  const all = await getArticles(locale, 60);
+export async function ArticlesIndex({ locale, filter, page: raw }: { locale: Locale; filter: string | null; page: RawPage }) {
+  const text = ARTICLE_TEXT[locale], words = NEWS_TEXT[locale], page = pageFrom(raw);
+  const all = await getArticleIndex(locale);
   const filters = newsFilters(locale, all);
   const active = filters.some((f) => f.key === filter) ? filter : null;
-  const items = byFilter(all, active);
+  const pages = pagesOf(byFilter(all, active).length);
+  if (page > pages) notFound();
+  const items = await getArticlePage(locale, page, { filter: active });
   const { faces, attribution } = await getMatchFaces(items.map((a) => a.match_id));
   const { lead, upcoming, checked, more } = arrangeNews(items, faces, requestTime());
   const leadFace = lead?.match_id ? faces.get(lead.match_id) : undefined;
@@ -76,10 +100,10 @@ export async function ArticlesIndex({ locale, filter }: { locale: Locale; filter
   return (
     <div>
       {crumbs(locale, text.title, false)}
-      <h1 className="mt-2 font-display text-3xl font-semibold">{text.title}</h1>
+      <h1 className="mt-2 font-display text-3xl font-semibold">{page > 1 ? words.titled(text.title, page) : text.title}</h1>
       <p className="mt-2 max-w-prose text-neutral-700">{text.description}</p>
       {filters.length > 0 && <nav aria-label={words.filter} className="-mx-4 mt-5 overflow-x-auto px-4 [scrollbar-width:none]"><ul className="flex gap-2">{chip(null, words.every, all.length)}{filters.map((f) => chip(f.key, f.label, f.count))}</ul></nav>}
-      {lead ? <div className="mt-6"><LeadCard item={lead} faces={faces} locale={locale} label={leadFace && outcomeOf(leadFace.match) === null ? words.lead : words.newest} /></div> : (
+      {page > 1 ? <div className="mt-6"><NewsGrid items={items} faces={faces} locale={locale} /></div> : lead ? <div className="mt-6"><LeadCard item={lead} faces={faces} locale={locale} label={leadFace && outcomeOf(leadFace.match) === null ? words.lead : words.newest} /></div> : (
         <div className="mt-6 rounded-2xl border border-neutral-200 p-6">
           <p className="text-neutral-700">{words.empty}</p>
           <p className="mt-3 flex flex-wrap gap-3">
@@ -87,9 +111,12 @@ export async function ArticlesIndex({ locale, filter }: { locale: Locale; filter
           </p>
         </div>
       )}
-      {group("sap-da", words.upcoming, upcoming)}
-      {group("da-da", words.checked, checked)}
-      {group("khac", words.more, more)}
+      {page === 1 && <>
+        {group("sap-da", words.upcoming, upcoming)}
+        {group("da-da", words.checked, checked)}
+        {group("khac", words.more, more)}
+      </>}
+      <Pager locale={locale} page={page} pages={pages} href={(n) => pageHref(articlePath(locale), locale, n, active ? { param: FILTER_PARAM[locale], key: active } : null)} />
       {attribution && <p className="mt-8 text-xs text-neutral-600"><ZoneNote locale={locale} /> {attribution}</p>}
     </div>
   );
@@ -250,9 +277,9 @@ export async function findArticle(locale: Locale, slug: string): Promise<Article
   notFound();
 }
 
-export async function authorMetadata(locale: Locale, slug: string): Promise<Metadata> {
+export async function authorMetadata(locale: Locale, slug: string, page: RawPage): Promise<Metadata> {
   const author = (await getAuthor(slug)) ?? notFound();
-  return pageMeta(locale, author.name, ARTICLE_TEXT[locale].authorDescription(author.name), authorAlternates(locale, slug));
+  return pagedMeta(locale, author.name, ARTICLE_TEXT[locale].authorDescription(author.name), authorAlternates(locale, slug), pageFrom(page));
 }
 
 async function NextReads({ article: a }: { article: Article }) {
@@ -267,10 +294,12 @@ async function NextReads({ article: a }: { article: Article }) {
   );
 }
 
-export async function AuthorView({ locale, slug }: { locale: Locale; slug: string }) {
-  const text = ARTICLE_TEXT[locale];
+export async function AuthorView({ locale, slug, page: raw }: { locale: Locale; slug: string; page: RawPage }) {
+  const text = ARTICLE_TEXT[locale], page = pageFrom(raw);
   const author = (await getAuthor(slug)) ?? notFound();
-  const articles = await getArticles(locale, 60, slug);
+  const pages = pagesOf((await getArticleIndex(locale, slug)).length);
+  if (page > pages) notFound();
+  const articles = await getArticlePage(locale, page, { author: slug });
   const bio = locale === "vi" ? author.bio_vi : author.bio_en;
   const ld = { "@context": "https://schema.org", "@type": "ProfilePage", mainEntity: { "@type": slug === "ban-bien-tap" ? "Organization" : "Person", name: author.name, description: bio || undefined, url: `${SITE_URL}${authorPath(locale, slug)}` } };
   return (
@@ -281,6 +310,7 @@ export async function AuthorView({ locale, slug }: { locale: Locale; slug: strin
       {bio && <p className="mt-3 max-w-prose text-lg text-neutral-700">{bio}</p>}
       <h2 className="mt-8 font-display text-xl font-semibold">{text.articlesBy(author.name)}</h2>
       <div className="mt-4">{articles.length > 0 ? <NewsGrid items={articles} locale={locale} columns="sm:grid-cols-2" /> : <p className="text-neutral-600">{text.empty}</p>}</div>
+      <Pager locale={locale} page={page} pages={pages} href={(n) => pageHref(authorPath(locale, slug), locale, n)} />
     </div>
   );
 }
