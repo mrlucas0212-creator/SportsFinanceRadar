@@ -125,11 +125,39 @@ export function luckTable(matches: Match[], expectations: Expectation[]): LuckRo
 export const HIT_RATE_MIN = 30;
 export type Total = { source: string; scored: number; brier: number; hit_rate: number };
 
+/** Điểm của dự đoán đã khoá gộp theo nguồn, giải và tuần (migration 0064). `week` là ngày thứ Hai, giờ UTC. */
+export type ScoreGroup = { source: string; league: string; week: string; scored: number; brier_sum: number; hits: number };
+/** Chưa đủ từng này trận đã chấm thì chưa tách theo giải và theo tuần: ít hơn thì con số chỉ là nhiễu. */
+export const BREAKDOWN_MIN = 50;
+/** Một giải hay một tuần cần từng này trận mới hiện Brier. */
+export const CELL_MIN = 20;
+/** Brier của người đoán đều ba kết quả. */
+export const EVEN_BRIER = 2 / 3;
+export type ScoreCell = { key: string; scored: number; brier: number | null; hit_rate: number | null };
+const cells = (groups: readonly ScoreGroup[], by: (g: ScoreGroup) => string): ScoreCell[] => {
+  const sum = new Map<string, { scored: number; brier: number; hits: number }>();
+  for (const g of groups) {
+    const c = sum.get(by(g)) ?? { scored: 0, brier: 0, hits: 0 };
+    sum.set(by(g), { scored: c.scored + g.scored, brier: c.brier + g.brier_sum, hits: c.hits + g.hits });
+  }
+  return [...sum].map(([key, c]) => ({ key, scored: c.scored, brier: c.scored >= CELL_MIN ? c.brier / c.scored : null, hit_rate: c.scored >= CELL_MIN ? c.hits / c.scored : null }));
+};
+/** Thành tích của một nguồn theo giải (nhiều trận trước) và theo tuần (mới trước, tối đa `weeks` tuần). Rỗng khi chưa đủ `BREAKDOWN_MIN` trận. */
+export function breakdown(groups: readonly ScoreGroup[], source: string, weeks = 8): { leagues: ScoreCell[]; weeks: ScoreCell[] } | null {
+  const mine = groups.filter((g) => g.source === source && g.scored > 0);
+  if (mine.reduce((n, g) => n + g.scored, 0) < BREAKDOWN_MIN) return null;
+  return {
+    leagues: cells(mine, (g) => g.league).sort((x, y) => y.scored - x.scored || x.key.localeCompare(y.key)),
+    weeks: cells(mine, (g) => g.week).sort((x, y) => y.key.localeCompare(x.key)).slice(0, weeks),
+  };
+}
+
 type Words = {
   title: string;
   description: string;
   intro: string;
   officialTitle: string;
+  byLeague: string; byWeek: string; leagueCol: string; weekCol: string; matchesCol: string; vsEven: string; notEnough: (min: number) => string; breakdownNote: string;
   officialIntro: string;
   officialEmpty: string;
   sources: Record<"model" | "mystic", string>;
@@ -163,6 +191,9 @@ const WORDS: Record<Locale, Words> = {
     description: "Sports Finance Radar chấm công khai dự đoán của chính mình: Radar AI đúng tới đâu, bài đọc huyền học đúng tới đâu, kết quả nào bất ngờ nhất.",
     intro: "Mọi dự đoán trên Sports Finance Radar đều được chấm với kết quả thật. Trang này đăng cả khi con số không đẹp.",
     officialTitle: "Dự đoán đã khoá",
+    byLeague: "Radar AI theo giải", byWeek: "Radar AI theo tuần", leagueCol: "Giải", weekCol: "Tuần từ", matchesCol: "Trận", vsEven: "So với đoán đều",
+    notEnough: (min) => `chưa đủ ${min} trận`,
+    breakdownNote: "Số âm ở cột cuối nghĩa là tốt hơn người đoán đều ba kết quả. Một giải hay một tuần ít trận thì con số dao động mạnh; đừng kết luận từ một dòng.",
     officialIntro: "Chỉ tính những dự đoán được khoá trước giờ bóng lăn, có mã băm và nằm trong sổ cái công khai. Radar AI và bài đọc ngày được chấm riêng, bằng cùng một thước đo.",
     officialEmpty: "Chưa có dự đoán đã khoá nào được chấm. Dự đoán được khoá 96 giờ trước giờ bóng lăn và chấm ngay khi trận kết thúc; bảng này sẽ tự có số sau vòng đấu tới.",
     sources: { model: "Radar AI", mystic: "Bài đọc ngày (huyền học)" },
@@ -194,6 +225,9 @@ const WORDS: Record<Locale, Words> = {
     description: "Sports Finance Radar scores its own forecasts in public: how well Radar AI does, how well the mystic reading does, and which results were the biggest surprises.",
     intro: "Every forecast on Sports Finance Radar is scored against the real result. This page is published even when the numbers are unflattering.",
     officialTitle: "Locked forecasts",
+    byLeague: "Radar AI by league", byWeek: "Radar AI by week", leagueCol: "League", weekCol: "Week of", matchesCol: "Matches", vsEven: "Against an even guess",
+    notEnough: (min) => `fewer than ${min} matches`,
+    breakdownNote: "A negative number in the last column means better than guessing all three results evenly. A league or week with few matches swings a lot; do not read much into a single row.",
     officialIntro: "Only forecasts locked before kick-off, hashed and written to the public ledger count here. Radar AI and the day reading are scored separately, by the same measure.",
     officialEmpty: "No locked forecast has been scored yet. Forecasts are locked 96 hours before kick-off and scored as soon as the match ends; this table will fill in after the next round.",
     sources: { model: "Radar AI", mystic: "Day reading (mystic)" },

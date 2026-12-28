@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Match } from "./football-view.ts";
-import { favourites, luckTable, modelHealth, retroScore, scoreboardPath, trackRecord, upsets } from "./scoreboard-view.ts";
+import { BREAKDOWN_MIN, CELL_MIN, breakdown, type ScoreGroup, favourites, luckTable, modelHealth, retroScore, scoreboardPath, trackRecord, upsets } from "./scoreboard-view.ts";
 
 // Trận và xác suất là giả.
 const m = (id: number, home: number, away: number, hs: number, as: number): Match => ({ id, round: "1", kickoff_at: new Date(Date.UTC(2026, 8, 1) + id * 86_400_000).toISOString(), kickoff_confirmed: true, status: "finished", home_team_id: home, away_team_id: away, home_score: hs, away_score: as, slug_vi: `t${id}`, slug_en: `t${id}` });
@@ -68,4 +68,15 @@ test("độ khớp gần đây: ít trận thì không kết luận; đoán đú
   // Kém mốc một chút trên vài chục trận chưa đủ để báo: mốc là tần suất, mô hình chỉ lệch nhẹ.
   const near = games.map((g) => e(g.id, 0.62, 0.02));
   assert.equal(modelHealth(games, near, now, 42).state, "ok");
+});
+
+test("tách theo giải và tuần chỉ khi đủ trận; ô ít trận không hiện Brier", () => {
+  const g = (league: string, week: string, scored: number, brier_sum: number, hits: number, source = "model"): ScoreGroup => ({ source, league, week, scored, brier_sum, hits });
+  assert.equal(breakdown([g("premier-league", "2026-12-21", BREAKDOWN_MIN - 1, 30, 20)], "model"), null);
+  const out = breakdown([g("premier-league", "2026-12-21", 20, 12, 11), g("premier-league", "2026-12-28", 10, 7, 4), g("la-liga", "2026-12-28", 25, 15, 13), g("la-liga", "2026-12-28", 99, 1, 99, "mystic")], "model")!;
+  assert.deepEqual(out.leagues.map((c) => [c.key, c.scored]), [["premier-league", 30], ["la-liga", 25]]);
+  assert.equal(out.leagues[0]!.brier!.toFixed(4), (19 / 30).toFixed(4));
+  assert.deepEqual(out.weeks.map((c) => [c.key, c.scored, c.brier === null]), [["2026-12-28", 35, false], ["2026-12-21", 20, false]]);
+  const thin = breakdown([g("premier-league", "2026-12-21", 45, 27, 25), g("ligue-1", "2026-12-21", CELL_MIN - 1, 9, 9)], "model")!;
+  assert.deepEqual(thin.leagues[1], { key: "ligue-1", scored: CELL_MIN - 1, brier: null, hit_rate: null });
 });
