@@ -32,7 +32,7 @@ export function deps(env: Env) {
 
 export function detailDeps(env: Env & { HIGHLIGHTLY_KEY: string }): DetailDeps {
   const rest = restOf(env), rpc = (name: string, body: object) => rest(`rpc/${name}`, { method: "POST", body: JSON.stringify({ p_key: env.LIVE_KEY, ...body }) });
-  // Hàng chờ của bộ giới hạn chỉ cách nhau nửa giây: một lượt có ba việc, hạn thật nằm ở cơ sở dữ liệu.
+  // Hàng chờ của bộ giới hạn chỉ cách nhau một phần tư giây: một lượt có tám việc, hạn thật nằm ở cơ sở dữ liệu.
   const source = createHighlightly({ api_key: env.HIGHLIGHTLY_KEY, acquire: createRateLimiter(HIGHLIGHTLY_LIMITS), fetch: (...a) => fetch(...a) });
   return { source, next: async () => (await rpc("detail_next", {})) as Job | null, save: async (p_kind, p_match_id, p) => Number(await rpc("detail_save", { p_kind, p_match_id, p })) };
 }
