@@ -7,7 +7,7 @@ export type Author = { slug: string; name: string; bio_vi: string; bio_en: strin
 export type ArticleSummary = { lang: Locale; kind: Kind; slug: string; title: string; summary: string; published_at: string; updated_at: string; noindex: boolean; author: Author };
 /** Bài gắn với giải, đội, trận nào (để dẫn về trang của chúng). */
 export type ArticleLinks = { competition: { slug_en: string; name_vi: string; name_en: string } | null; team: { id?: number; slug_en: string; name_en: string } | null; match: { id: number; slug_vi: string; slug_en: string; home: string; away: string } | null };
-export type Article = ArticleSummary & { links: ArticleLinks } & { body: ArticleBody; sources: { name: string; url: string }[]; seo_title: string; seo_description: string; /** Đường dẫn của bản viết bằng ngôn ngữ kia, nếu đã đăng. */ twin_slug: string | null; /** Đính chính công khai, mới nhất trước. */ corrections: Correction[] };
+export type Article = ArticleSummary & { links: ArticleLinks } & { body: ArticleBody; sources: { name: string; url: string }[]; seo_title: string; seo_description: string; /** Đường dẫn của bản viết bằng ngôn ngữ kia, nếu đã đăng. */ twin_slug: string | null; /** Đính chính công khai, mới nhất trước. */ corrections: Correction[]; /** Câu ghi nguồn của các số tự cập nhật trong bài. */ notices?: string[] };
 export type Correction = { note: string; made_at: string };
 /** Bài trong danh sách tin: kèm trận và giải đã gắn. */
 export type NewsItem = ArticleSummary & { match_id: number | null; league: string | null; /** Ảnh bìa, đã kiểm dạng. */ cover: ImageFigure | null };
@@ -48,6 +48,8 @@ export const ARTICLE_TEXT = {
     corrections: "Đính chính",
     answer: "Trả lời ngắn",
     facts: "Số liệu chính",
+    live: ["Một số con số trong bài tự cập nhật khi nguồn có số mới.", "Xem ngày của từng số"],
+    liveRow: "Tự cập nhật. Số của",
     fact: "Dữ kiện",
     value: "Giá trị",
     faq: "Hỏi đáp",
@@ -76,6 +78,8 @@ export const ARTICLE_TEXT = {
     corrections: "Corrections",
     answer: "Short answer",
     facts: "Key figures",
+    live: ["Some figures here update when the source publishes new ones.", "See the date of each figure"],
+    liveRow: "Updates automatically. Figure for",
     fact: "Fact",
     value: "Value",
     faq: "Questions and answers",

@@ -3,7 +3,7 @@ import { chartRows, imageUrl, inlineText, isNumberCell, parseInline, RIGHTS, run
 import type { Locale } from "@/lib/i18n";
 
 /** Vẽ thân bài có định dạng (`lib/rich.ts`) thành phần tử React. Không có HTML tự do: chỉ những dạng dưới đây mới ra được trang. */
-export type FactRow = { label: string; value: string };
+export type FactRow = { label: string; value: string; live?: unknown };
 const LINK = "font-semibold text-accent underline decoration-1 underline-offset-4 hover:decoration-2";
 
 export function Inline({ runs, facts }: { runs: Run[]; facts: readonly FactRow[] }) {

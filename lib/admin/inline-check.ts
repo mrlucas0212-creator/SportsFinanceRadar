@@ -7,8 +7,11 @@ import { canTie, type TableFigure } from "../rich.ts";
  * `text`: chữ của một đoạn; con số đã gắn với bảng dữ kiện thay bằng một ký tự giữ chỗ nên không bao giờ bị bắt.
  */
 export type Flag = { from: number; to: number; kind: "number" | "banned" | "cliche" | "name"; message: string };
-export function flagsOf(text: string, facts: readonly { label?: string; value: string }[], lang: Lang): Flag[] {
-  const out: Flag[] = strayNumbers(text, facts.map((f) => f.value), facts.flatMap((f) => (f.label && f.value.trim() ? [f.label] : []))).map((s) => ({ ...s, kind: "number", message: "Số này chưa có trong bảng dữ kiện." }));
+export function flagsOf(text: string, facts: readonly { label?: string; value: string; live?: unknown }[], lang: Lang): Flag[] {
+  const labels = facts.flatMap((f) => (f.label && f.value.trim() ? [f.label] : [])), stray = (rows: typeof facts) => strayNumbers(text, rows.map((f) => f.value), labels);
+  const unknown = new Set(stray(facts).map((s) => s.from));
+  // Số chỉ có ở dòng tự cập nhật mà gõ tay thì mai kia sẽ cũ.
+  const out: Flag[] = stray(facts.filter((f) => !f.live)).map((s) => ({ ...s, kind: "number", message: unknown.has(s.from) ? "Số này chưa có trong bảng dữ kiện." : "Số này tự cập nhật ở bảng dữ kiện, gõ tay thì sẽ cũ. Gắn nó với bảng." }));
   const find = (phrases: readonly string[], kind: Flag["kind"], message: string) => {
     for (const p of phrases) for (const m of text.matchAll(new RegExp(`(?<![\\p{L}\\p{N}])${p}(?![\\p{L}\\p{N}])`, "giu"))) out.push({ from: m.index, to: m.index + m[0].length, kind, message });
   };

@@ -91,10 +91,10 @@ export function recapFacts(locale: Locale, score: Score, home: { before: SideFac
 }
 
 /** Thêm gợi ý vào bảng đang có: dòng trùng nhãn thì cập nhật số, dòng người viết tự gõ thì giữ nguyên. */
-export function mergeFacts(current: readonly Fact[], suggested: readonly Fact[]): Fact[] {
+export function mergeFacts<T extends Fact>(current: readonly T[], suggested: readonly Fact[]): (T | Fact)[] {
   const kept = current.filter((f) => f.label.trim() || f.value.trim());
   const fresh = new Map(suggested.map((f) => [f.label, f.value]));
-  const updated = kept.map((f) => (fresh.has(f.label) ? { label: f.label, value: fresh.get(f.label)! } : f));
+  const updated = kept.map((f) => (fresh.has(f.label) ? { ...f, value: fresh.get(f.label)! } : f));
   const have = new Set(kept.map((f) => f.label));
   return [...updated, ...suggested.filter((f) => !have.has(f.label))];
 }

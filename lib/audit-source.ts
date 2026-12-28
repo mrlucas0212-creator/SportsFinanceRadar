@@ -4,9 +4,11 @@ import { allowedNames } from "./admin/names";
 import { matchMoments, matchNumbers, teamMoments, type ArticleAudit, type Audited, type AuditFile, type AuditIssue } from "./article-audit";
 import { db, fail } from "./db";
 import { getExtras, getForecast, siteAfter, siteBefore, siteTeam } from "./fact-source";
-import { factStates, type SiteView } from "./fact-suggest";
+import { factStates, type FactState, type SiteView } from "./fact-suggest";
 import { financeEvents, financeStates } from "./finance-facts";
 import { getFinanceSite } from "./finance-source";
+import { canLive, freshRows, liveFact, liveNeeds, liveRefs } from "./live-facts";
+import { getLiveSite } from "./live-source";
 import { getChampionsLeague, getLeagues, type League } from "./football";
 
 type Live = Row & Audited & { updated_at: string; published_at: string };
@@ -53,7 +55,11 @@ async function viewsOf(a: Live, leagues: readonly League[], now: Date): Promise<
 
 async function audit(a: Live, leagues: readonly League[], names: string[], now: Date, finance: () => ReturnType<typeof getFinanceSite>): Promise<ArticleAudit> {
   const draft = fromRow(a), { views, issues } = await viewsOf(a, leagues, now);
-  const states = a.kind === "finance" ? financeStates(draft.facts, a.lang, await finance()) : factStates(draft.facts, views, a.lang);
+  const refs = canLive(a.kind) ? liveRefs(draft.facts) : [], site = refs.length > 0 ? await getLiveSite(liveNeeds(refs)) : null;
+  // Bài có số sống được kiểm với đúng những con số người đọc đang thấy hôm nay.
+  if (site) draft.facts = freshRows(draft.facts, a.lang, site);
+  const base = a.kind === "finance" ? financeStates(draft.facts, a.lang, await finance()) : factStates(draft.facts, views, a.lang);
+  const states = base.map((s, i): FactState => { const tag = site && draft.facts[i]!.live; return !tag ? s : liveFact(tag.ref, a.lang, site) ? { state: "match" } : { state: "off", why: `trang không còn số này, bài đang hiện số cũ của ${tag.as_of}` }; });
   return {
     id: Number(a.id), slug: a.slug, lang: a.lang, updated_at: a.updated_at,
     matched: states.filter((s) => s.state === "match" || s.state === "part").length, manual: states.filter((s) => s.state === "manual").length,
