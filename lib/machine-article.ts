@@ -3,6 +3,7 @@ import { GOOD, pointsOf, scoreFor } from "./admin/score.ts";
 import type { Layer } from "./article-check.ts";
 import { factStates, type SiteView } from "./fact-suggest.ts";
 import { buildFinanceFacts, type FinanceSite } from "./finance-facts.ts";
+import { backwardRanks, expiringClaims, wornSentences } from "./machine-words.ts";
 
 /**
  * Cổng cho bài do máy soạn. Máy (mẫu câu, mô hình ngôn ngữ, hay một phiên làm việc tự động) chỉ nộp được bài nhận định của trận chưa đá và bài sau trận của trận vừa xong,
@@ -117,17 +118,23 @@ export function gate(draft: Draft, g: GateInput): Verdict {
     if (!facts.some((f) => /^(tỉ số|score)(?!.*radar)/i.test(f.label))) problems.push("bảng dữ kiện của bài sau trận phải có dòng tỉ số");
     // Bài sau trận tồn tại để đối chiếu với con số đã khoá; không có con số đó thì trang trận đã đủ.
     if (!g.locked) problems.push("trận không có dự đoán khoá để đối chiếu");
-    const text = [draft.title, draft.summary, draft.answer_box, draft.seo_title, draft.seo_description, ...draft.sections.flatMap((s) => [s.heading, s.text]), ...draft.faq.flatMap((f) => [f.q, f.a])].join("\n");
-    const unseen = [...new Set([...text.matchAll(UNSEEN[draft.lang])].map((m) => m[0].toLowerCase()))];
+    const unseen = [...new Set([...wordsOf(draft).matchAll(UNSEEN[draft.lang])].map((m) => m[0].toLowerCase()))];
     if (unseen.length > 0) problems.push(`nguồn của trang không có diễn biến trận, bỏ: ${unseen.join(", ")}`);
   }
   if (g.locked && !facts.some((f) => /radar (ai|index)/i.test(f.label))) problems.push("trận đã có dự đoán khoá mà bảng dữ kiện không có dòng Radar AI nào");
   if (!recap && !g.locked && draft.sections.some((s) => s.layer === "model")) problems.push("trận chưa có dự đoán khoá: bài chưa được có phần lớp mô hình");
-  return finish(draft, report, problems, g.pair, g.now);
+  return finish(draft, report, problems, g.pair, g.now, g.published);
 }
 
+/** Mọi chữ người đọc thấy, trừ bảng dữ kiện. */
+const wordsOf = (d: Draft) => [d.title, d.summary, d.answer_box, d.seo_title, d.seo_description, ...d.sections.flatMap((s) => [s.heading, s.text]), ...d.faq.flatMap((f) => [f.q, f.a])].join("\n");
+
 /** Bài máy soạn lên web không qua người duyệt, nên phải đạt chuẩn chứ không chỉ "không lỗi". Chung cho mọi loại bài. */
-function finish(draft: Draft, report: Report, problems: string[], pair: readonly [string, string] | null, now: number): Verdict {
+function finish(draft: Draft, report: Report, problems: string[], pair: readonly [string, string] | null, now: number, published: readonly string[]): Verdict {
+  const text = wordsOf(draft);
+  for (const s of backwardRanks(text, draft.facts, draft.lang)) problems.push(`"${s}": bảng đếm hạng từ đội tốt nhất, câu này đọc thành chiều ngược lại; viết "xếp thứ …" hoặc đếm từ đầu kia`);
+  for (const s of expiringClaims(text, draft.lang)) problems.push(`"${s}": câu này sai đi khi trang có thêm số, mà bài thì không tự sửa; bỏ`);
+  for (const s of wornSentences(text, published)) problems.push(`Câu mẫu đã lặp nguyên văn ở nhiều bài đang đăng, bỏ hoặc viết lại cho đúng trận này: "${s}"`);
   if (draft.faq.filter((f) => f.q.trim() && f.a.trim()).length < MIN_FAQ) problems.push(`cần ít nhất ${MIN_FAQ} câu hỏi đáp`);
   for (const w of report.warnings) if (w.where === "Giọng văn" || w.where === "Cách gọi") problems.push(`${w.where}: ${w.message}`);
   const score = scoreFor(draft, report, { pair, author: "Ban biên tập", clash: null });
@@ -147,7 +154,7 @@ export function gateFinance(a: IncomingFinance, site: FinanceSite, names: string
   // Điều khoản của nguồn đòi ghi tên ở mọi nơi hiện số; trang bài dựa vào danh sách này để in câu ghi nguồn bắt buộc.
   const cited = draft.sources.split("\n").map((l) => l.split("|")[0]!.trim());
   for (const s of new Set(facts.flatMap((f) => f.sources))) if (!cited.includes(s)) problems.push(`thiếu nguồn "${s}" trong danh sách nguồn`);
-  return { ...finish(draft, report, problems, null, site.now), draft };
+  return { ...finish(draft, report, problems, null, site.now, published), draft };
 }
 
 /** Tham số cho hàm `article_machine_submit` và `article_machine_recap_submit`. Cơ sở dữ liệu tự gắn tác giả, giải, cặp ngôn ngữ và dấu máy soạn. */
