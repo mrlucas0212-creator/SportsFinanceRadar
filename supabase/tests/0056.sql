@@ -5,7 +5,7 @@ declare v bigint; tm bigint; h text := encode(sha256(convert_to('khoa-thu', 'UTF
 begin
   assert not has_function_privilege('anon', 'public.set_web_key(text)', 'EXECUTE') and not has_function_privilege('authenticated', 'public.set_web_key(text)', 'EXECUTE'), 'khách đổi được khoá';
   assert not has_table_privilege('anon', 'public.web_key', 'SELECT') and not has_table_privilege('service_role', 'public.web_key', 'SELECT'), 'xem được mã băm';
-  assert (select count(*) from pg_policies where schemaname = 'public' and qual like '%may_read_engine%') = 6, 'thiếu bảng được canh';
+  assert (select count(*) from pg_policies where schemaname = 'public' and qual like '%may_read_engine%') = 7, 'thiếu bảng được canh';
   perform set_config('request.headers', '', true);
   assert public.may_read_engine(), 'chưa bật khoá mà đã chặn';
   perform public.set_web_key(h);
