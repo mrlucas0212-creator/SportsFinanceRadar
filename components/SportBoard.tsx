@@ -71,7 +71,7 @@ function Card({ g, tag, locale, zone, showLeague }: { g: Game; tag: LeagueTag; l
         <span className={g.st === "live" ? "sp-live" : ""}>{g.st === "live" && <i aria-hidden="true" className="pulse-dot" />}{g.st === "scheduled" ? <time dateTime={g.at} className="tabular-nums">{day} · {time}</time> : <>{text.status[g.st]}{g.n?.ot && ` ${text.ot}`}{g.n?.pen && `, ${text.pen}`}{g.st === "finished" && <time dateTime={g.at} className="tabular-nums"> · {day}</time>}</>}</span>
       </span>
       {side(0)}{side(2)}
-      {g.q && <span className="sp-radar"><span className="sp-radar-head"><span>{text.radar} <em>{text.locked}</em></span>{called !== null && <strong data-hit={called}>{called ? `✓ ${text.right}` : `✕ ${text.wrong}`}</strong>}</span><ChanceBar q={g.q} locale={locale} names={[g.h[0], g.a[0]]} /></span>}
+      {g.q && <span className="sp-radar"><span className="sp-radar-head"><span>{text.radar} <em>· {text.locked}</em></span>{called !== null && <strong data-hit={called}>{called ? `✓ ${text.right}` : `✕ ${text.wrong}`}</strong>}</span><ChanceBar q={g.q} locale={locale} names={[g.h[0], g.a[0]]} /></span>}
     </>
   );
   const style = { "--sp-d": hue[0], "--sp-l": hue[1] } as CSSProperties;

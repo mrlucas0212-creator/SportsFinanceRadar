@@ -166,7 +166,7 @@ function PowerChart({ d, locale }: { d: LeagueData; locale: Locale }) {
     return (
       <li key={p.t} style={{ "--i": Math.min(i, 14) } as CSSProperties}><span className="sp-pos tabular-nums">{i + 1}</span><Shield team={team} size={26} /><span className="sp-name">{team[0]}</span>
         <span aria-hidden="true" className="sp-power-bar"><i data-up={p.v >= 0} style={{ left: `${Math.min(50, at(p.v))}%`, width: `${Math.abs(at(p.v) - 50)}%` }} /><u style={{ left: `${at(p.v - p.sd)}%`, width: `${at(p.v + p.sd) - at(p.v - p.sd)}%` }} /></span>
-        <b className="tabular-nums">{p.v > 0 ? "+" : p.v < 0 ? "−" : ""}{num(locale, Math.abs(p.v))}</b></li>
+        <b className="tabular-nums">{Math.abs(p.v) < 0.05 ? "" : p.v > 0 ? "+" : "−"}{num(locale, Math.abs(p.v))}</b></li>
     );
   };
   return (
