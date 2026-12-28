@@ -7,8 +7,8 @@ import { canTie, type TableFigure } from "../rich.ts";
  * `text`: chữ của một đoạn; con số đã gắn với bảng dữ kiện thay bằng một ký tự giữ chỗ nên không bao giờ bị bắt.
  */
 export type Flag = { from: number; to: number; kind: "number" | "banned" | "cliche" | "name"; message: string };
-export function flagsOf(text: string, facts: readonly { value: string }[], lang: Lang): Flag[] {
-  const out: Flag[] = strayNumbers(text, facts.map((f) => f.value)).map((s) => ({ ...s, kind: "number", message: "Số này chưa có trong bảng dữ kiện." }));
+export function flagsOf(text: string, facts: readonly { label?: string; value: string }[], lang: Lang): Flag[] {
+  const out: Flag[] = strayNumbers(text, facts.map((f) => f.value), facts.flatMap((f) => (f.label && f.value.trim() ? [f.label] : []))).map((s) => ({ ...s, kind: "number", message: "Số này chưa có trong bảng dữ kiện." }));
   const find = (phrases: readonly string[], kind: Flag["kind"], message: string) => {
     for (const p of phrases) for (const m of text.matchAll(new RegExp(`(?<![\\p{L}\\p{N}])${p}(?![\\p{L}\\p{N}])`, "giu"))) out.push({ from: m.index, to: m.index + m[0].length, kind, message });
   };

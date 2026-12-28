@@ -119,11 +119,37 @@ function momentSpots(text: string): { rest: string; spots: Spot[] } {
   return { rest, spots };
 }
 
+/**
+ * Con số chỉ phạm vi của một dòng dữ kiện, nằm trong nhãn chứ không trong giá trị: "5 trận gần nhất", "6 lần gặp nhau gần đây", "top 4", tỉ số "2–0" của dòng "Tỉ số dễ xảy ra nhất".
+ * Câu trong bài được nhắc lại đúng cụm đó. Chỉ nhận trọn cụm: nhãn có "5 trận gần nhất" không làm "thắng 5 trận" hay "5 bàn" thành hợp lệ.
+ */
+const SCOPES: [RegExp, (g: string[]) => string][] = [
+  [/(?<![\d.,])(\d+) trận (?:gần nhất|gần đây|vừa qua)/giu, ([n]) => `matches:${Number(n)}`],
+  [/(?<![\d.,])(\d+) lần(?: gặp nhau| đối đầu)? gần (?:nhất|đây)/giu, ([n]) => `meetings:${Number(n)}`],
+  [/\b(?:last|past|previous|most recent) (\d+) (?:league )?(?:matches|games)\b/gi, ([n]) => `matches:${Number(n)}`],
+  [/\b(?:last|past|previous|most recent) (\d+) (?:league )?meetings\b/gi, ([n]) => `meetings:${Number(n)}`],
+  [/\btop[- ](\d+)(?![\d.,]\d|\d)/gi, ([n]) => `top:${Number(n)}`],
+  [/(?<![\d.,–-])(\d+)\s?[–-]\s?(\d+)(?![\d–-]|[.,]\d)/g, ([a, b]) => `score:${Number(a)}-${Number(b)}`],
+];
+function scopesOf(labels: readonly string[]): Set<string> {
+  const out = new Set<string>();
+  for (const label of labels) {
+    const { rest } = momentSpots(label.normalize("NFC"));
+    for (const [re, form] of SCOPES) for (const m of rest.matchAll(re)) out.add(form(m.slice(1)));
+  }
+  return out;
+}
+/** Bỏ các cụm phạm vi mà nhãn đã ghi, thay bằng khoảng trắng cùng độ dài để vị trí phần còn lại không đổi. */
+function dropScopes(text: string, known: ReadonlySet<string>): string {
+  if (known.size === 0) return text;
+  return SCOPES.reduce((t, [re, form]) => t.replace(re, (...args) => (known.has(form(args.slice(1, 3) as string[])) ? " ".repeat(String(args[0]).length) : String(args[0]))), text);
+}
+
 /** Các con số trong câu mà bảng dữ kiện không có, kèm vị trí để ô soạn gạch chân. Cùng luật với bộ kiểm chặn đăng. */
-export function strayNumbers(text: string, values: readonly string[]): { from: number; to: number }[] {
+export function strayNumbers(text: string, values: readonly string[], labels: readonly string[] = []): { from: number; to: number }[] {
   if (text !== text.normalize("NFC")) return []; // vị trí sẽ lệch; bộ kiểm chính vẫn bắt được
   const allowed = new Set(values.flatMap((v) => leafForms(v, ["facts"]))), { rest, spots } = momentSpots(text);
-  const numbers = [...rest.matchAll(NUMBER)].map((m): Spot => ({ from: m.index, to: m.index + m[0].length, form: numberTokens(m[0])[0]! }));
+  const numbers = [...dropScopes(rest, scopesOf(labels)).matchAll(NUMBER)].map((m): Spot => ({ from: m.index, to: m.index + m[0].length, form: numberTokens(m[0])[0]! }));
   return [...spots, ...numbers].filter((s) => !allowed.has(s.form)).map(({ from, to }) => ({ from, to })).sort((a, b) => a.from - b.from);
 }
 
@@ -274,10 +300,11 @@ export function checkArticle(input: CheckInput): Rejection[] {
     leafForms(leaf, path).forEach((form) => target.add(form));
     if (typeof leaf === "string" && !isIso(leaf)) names.push(leaf);
   });
+  const scopes = scopesOf(body.key_numbers.filter((k) => k.value.trim()).map((k) => k.label));
   const isKnownName = nameChecker(names, [...COMMON_NAMES[lang], ...glossary]);
   for (const { where, text, layer } of blocks) {
     const { rest, moments } = extractMoments(text);
-    for (const n of [...moments, ...numberTokens(rest)]) {
+    for (const n of [...moments, ...numberTokens(dropScopes(rest, scopes))]) {
       if (!allowed.has(n) && !(layer === "mystic" && allowedMystic.has(n))) reject("number", where, n);
     }
     for (const { run, starts } of capitalisedRuns(text)) {

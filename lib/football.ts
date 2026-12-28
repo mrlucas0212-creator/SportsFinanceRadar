@@ -387,6 +387,32 @@ export const getMatchStakes = cache(async (matchIds: readonly number[]): Promise
   return { stakes: out, iterations: first ? first.n_home + first.n_draw + first.n_away : null };
 });
 
+export type StakeRun = { as_of: string; rows: Stake[] };
+/** Các lần mô phỏng gần nhất có tính trận này, mới nhất trước (khoảng 100 lần, hơn mười ngày). Bảng chỉ-thêm, nên bài viết từ mấy hôm trước vẫn so được với đúng lần mô phỏng lúc đó. */
+export async function getStakeRuns(matchId: number): Promise<StakeRun[]> {
+  if (!db) return [];
+  const { data, error } = await db
+    .from("match_stakes")
+    .select("simulation_run_id,match_id,team_id,kind,p_if_home,p_if_draw,p_if_away,n_home,n_draw,n_away,run:simulation_runs!inner(as_of)")
+    .eq("match_id", matchId)
+    .order("simulation_run_id", { ascending: false })
+    .limit(600)
+    .overrideTypes<(Stake & { simulation_run_id: number; run: { as_of: string } })[], { merge: false }>();
+  if (error) {
+    if (missing(error.code)) return [];
+    fail("các lần mô phỏng của trận", error.message);
+  }
+  const runs = new Map<number, StakeRun>();
+  for (const { simulation_run_id, run, ...row } of data) {
+    const entry = runs.get(simulation_run_id) ?? { as_of: run.as_of, rows: [] };
+    entry.rows.push(row);
+    runs.set(simulation_run_id, entry);
+  }
+  // Chạm giới hạn thì lần cũ nhất có thể thiếu dòng.
+  const list = [...runs.values()];
+  return data.length === 600 ? list.slice(0, -1) : list;
+}
+
 export type TrendPoint = { team_id: number; as_of: string; probability: number; backfilled: boolean };
 
 /** Xác suất theo thời gian của vài đội cho một câu hỏi của mùa. Điểm ghi muộn hơn mốc của nó quá một ngày là điểm tính lại sau. */
@@ -518,11 +544,11 @@ export const getFavourites = remember(600_000, async (): Promise<Favourite[]> =>
     .order("start_date", { ascending: false }).limit(1000).overrideTypes<{ id: number; competitions: { slug_en: string } }[], { merge: false }>();
   if (seasons.error) fail("mùa giải", seasons.error.message);
   const current = models.flatMap((key) => seasons.data.find((s) => s.competitions.slug_en === key)?.id ?? []);
-  type Row = Expectation & { match: Pick<Match, "status" | "home_score" | "away_score"> };
+  type Row = Expectation & { match: Pick<Match, "status" | "home_score" | "away_score" | "kickoff_at"> };
   const PAGE = 1000; // PostgREST trả tối đa 1.000 dòng mỗi lượt.
   const rows: Row[] = [];
   for (let from = 0; ; from += PAGE) {
-    const { data, error } = await client.from("match_expectations").select("match_id,p_home,p_draw,p_away,match:matches!inner(season_id,status,home_score,away_score)")
+    const { data, error } = await client.from("match_expectations").select("match_id,p_home,p_draw,p_away,match:matches!inner(season_id,status,home_score,away_score,kickoff_at)")
       .in("match.season_id", current).order("match_id").range(from, from + PAGE - 1).overrideTypes<Row[], { merge: false }>();
     if (error) {
       if (missing(error.code)) return [];

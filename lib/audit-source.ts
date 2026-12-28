@@ -3,7 +3,7 @@ import { checkDraft, fromRow, type Row } from "./admin/article";
 import { allowedNames } from "./admin/names";
 import { matchMoments, matchNumbers, teamMoments, type ArticleAudit, type Audited, type AuditFile, type AuditIssue } from "./article-audit";
 import { db, fail } from "./db";
-import { getForecast, siteAfter, siteBefore, siteTeam } from "./fact-source";
+import { getExtras, getForecast, siteAfter, siteBefore, siteTeam } from "./fact-source";
 import { factStates, type SiteView } from "./fact-suggest";
 import { getChampionsLeague, getLeagues, type League } from "./football";
 
@@ -36,8 +36,9 @@ async function viewsOf(a: Live, leagues: readonly League[], now: Date): Promise<
     const forecast = await getForecast(id);
     // Trận cúp: chỉ so giờ đá và dự đoán đã khoá.
     if (!league) return { views: [{ facts: [], numbers: matchNumbers(cup!, [], match, forecast, false) }], issues };
+    const extras = await getExtras(league, match, forecast);
     const after = a.kind === "preview" ? null : await siteAfter(a.lang, league, match, forecast);
-    const views = await Promise.all(matchMoments(league.matches, match, a, now.getTime()).map((m) => siteBefore(a.lang, league, match, m.prior, forecast, m.at)));
+    const views = await Promise.all(matchMoments(league.matches, match, a, now.getTime()).map((m) => siteBefore(a.lang, league, match, m.prior, forecast, extras, m.at)));
     return { views: after ? [after, ...views] : views, issues };
   }
   if (a.team_id != null) {

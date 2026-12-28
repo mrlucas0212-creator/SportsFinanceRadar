@@ -59,7 +59,7 @@ test("giờ đá: so theo múi giờ ghi trong nhãn, không ghi múi giờ thì
 test("không chắc nhãn nói về số nào thì không kết luận", () => {
   for (const [label, value] of [
     ["Everton trên bảng xếp hạng", "thứ 4, 1 điểm sau 2 trận"], ["Hai lần gặp nhau gần đây", "Brentford thắng 1–0 và 4–3"], ["Brentford trong 9 trận gần nhất: thắng, hoà, thua", "1; 1; 0"],
-    ["Ipswich trên sân nhà trong 5 trận gần nhất: thắng, hoà, thua", "1; 1; 0"], ["Leeds United vào top 4 nếu thắng, hoà, thua", "23%; 15%; 8%"], ["Bàn kỳ vọng: Brentford", "2,2"], ["Tỉ số dễ xảy ra nhất: 5–5", "0%"],
+    ["Ipswich trên sân nhà trong 5 trận gần nhất: thắng, hoà, thua", "1; 1; 0"], ["Bàn kỳ vọng: Brentford", "2,2"], ["Tỉ số dễ xảy ra nhất: 5–5", "0%"],
   ] as const) assert.equal(read(label, value), null, label);
   assert.equal(readFact({ label: "Xác suất theo Radar AI: Ipswich, hoà, Brentford", value: "16%; 20%; 64%" }, { ...numbers, forecast: null }, "vi"), null);
   assert.equal(readFact({ label: "Brentford trên bảng xếp hạng", value: "thứ 1" }, { ...numbers, table: false }, "vi"), null, "trận cúp không có bảng xếp hạng");
@@ -155,4 +155,52 @@ test("nhãn ghi đơn vị (%) thì giá trị có hay không có dấu % đều
   const views = [{ facts: [{ label: "Tỉ lệ trận sạch lưới của Ipswich (%)", value: "6" }] }];
   assert.deepEqual(factStates([{ label: "Tỉ lệ trận sạch lưới của Ipswich (%)", value: "6%" }], views, "vi"), [{ state: "match" }]);
   assert.deepEqual(factStates([{ label: "Tỉ lệ trận sạch lưới của Ipswich (%)", value: "7%" }], views, "vi"), [{ state: "drift", now: "6" }]);
+});
+
+test("vào top 4 theo kết quả trận: nhận các lần mô phỏng được phép, không trộn hai lần", () => {
+  const cell = (win: string, draw: string, lose: string) => ({ iterations: 10_000, cells: [{ side: 1 as const, kind: "top4" as const, win, draw, lose }, { side: 0 as const, kind: "relegation" as const, win: "41%", draw: "52%", lose: "<1%" }] });
+  const n = { ...numbers, stakes: [cell("24%", "15%", "9%"), cell("23%", "15%", "8%")] };
+  const at = (label: string, value: string, lang: "vi" | "en" = "vi") => readFact({ label, value }, n, lang);
+  assert.deepEqual(at("Brentford vào top 4 nếu thắng, hoà, thua", "24%; 15%; 9%"), { state: "match" });
+  assert.deepEqual(at("Brentford vào top 4 nếu thắng, hoà, thua", "23%; 15%; 8% (10.000 lần mô phỏng)"), { state: "match" });
+  assert.deepEqual(at("Brentford vào top 4 nếu thắng, hoà, thua", "24%; 15%; 8%"), { state: "drift", now: "24%; 15%; 9%" }, "ghép số của hai lần khác nhau");
+  assert.deepEqual(at("Brentford vào top 4 nếu thắng, hoà, thua", "23%; 15%; 8% (5.000 lần mô phỏng)")?.state, "drift");
+  assert.deepEqual(at("Khả năng Ipswich xuống hạng nếu hoà", "52%"), { state: "match" });
+  assert.deepEqual(at("Ipswich relegation chance with a win, a draw", "41%; 52%", "en"), { state: "match" });
+  assert.equal(at("Ipswich vô địch nếu thắng", "3%"), null, "trang không có dòng này");
+  assert.equal(at("Brentford vào top 4", "24%"), null, "không ghi nếu kết quả nào thì không đoán");
+});
+
+test("độ chuẩn: khớp thì xác nhận, không khớp thì để người đối chiếu", () => {
+  const n = { ...numbers, track: [{ hit: 51, count: 223 }, { hit: 50, count: 222 }] };
+  assert.deepEqual(readFact({ label: "Kết quả được đánh giá cao nhất ở mức này đã xảy ra", value: "50% trong 222 trận kiểm lại" }, n, "vi"), { state: "match" });
+  assert.equal(readFact({ label: "Kết quả được đánh giá cao nhất ở mức này đã xảy ra", value: "51% trong 222 trận kiểm lại" }, n, "vi"), null);
+  assert.deepEqual(readFact({ label: "Top outcome at this level has happened", value: "50% in 222 back-checked matches" }, n, "en"), { state: "match" });
+});
+
+test("dòng gộp nhiều trận: đúng giờ, đúng số trận, đúng nhóm đã khoá", () => {
+  const peer = (top: string, gap: number, kickoff_at = big.kickoff_at, mine = false) => ({ mine, kickoff_at, top: [top], gap });
+  const n = { ...numbers, peers: [peer("51", 55, "2026-12-26T12:30:00Z"), peer("52", 66), peer("64", 236, big.kickoff_at, true), peer("43", 300)] };
+  const at = (label: string, value: string) => readFact({ label, value }, n, "vi");
+  assert.deepEqual(at("Kết quả được đánh giá cao nhất ở ba trận 22:00", "64%; 52%; 43%"), { state: "match" }, "thứ tự nào cũng được");
+  assert.deepEqual(at("Kết quả được đánh giá cao nhất ở ba trận 22:00", "64%; 52%; 47%"), { state: "drift", now: "64%; 52%; 43%" });
+  assert.equal(at("Kết quả được đánh giá cao nhất ở bốn trận 22:00", "64%; 52%; 43%; 51%"), null);
+  assert.equal(at("Kết quả được đánh giá cao nhất ở ba trận 19:30", "64%; 52%; 43%"), null);
+  assert.deepEqual(at("Chênh lệch Radar Index", "236, lớn nhất trong ba trận đã khoá của vòng"), { state: "match" }, "trận thứ tư khoá sau lúc viết");
+  assert.equal(at("Chênh lệch Radar Index", "236, lớn nhất trong 4 trận đã khoá của vòng")?.state, "off");
+  assert.deepEqual(at("Chênh lệch Radar Index", "235, lớn nhất trong ba trận đã khoá của vòng"), { state: "drift", now: "236, lớn nhất trong ba trận đã khoá của vòng" });
+});
+
+test("chênh lệch hai đội; lần gặp gần nhất là đúng một lần; trận trong ngoặc thuộc cả dãy", () => {
+  ok("Chênh lệch thứ hạng; chênh lệch bàn thua", "3 bậc; 2 bàn");
+  now("Chênh lệch thứ hạng; chênh lệch bàn thua", "3 bậc; 5 bàn", "3 bậc; 2 bàn");
+  ok("Chênh lệch điểm giữa hai đội", "3");
+  const past = [{ season_year: 2025, played_on: "2026-05-10", home_team_id: 1, away_team_id: 2, home_score: 0, away_score: 1 }, { season_year: 2025, played_on: "2025-10-26", home_team_id: 2, away_team_id: 1, home_score: 4, away_score: 3 }];
+  const n = matchNumbers(table, played, big, forecast, true, past);
+  assert.deepEqual(readFact({ label: "Lần gặp nhau gần nhất", value: "Brentford thắng 1–0" }, n, "vi"), { state: "match" });
+  assert.equal(readFact({ label: "Lần gặp nhau gần nhất", value: "Brentford thắng 4–3" }, n, "vi")?.state, "off", "4–3 có thật nhưng là lần trước nữa");
+  assert.deepEqual(readFact({ label: "Most recent meeting", value: "Brentford won 1–0" }, n, "en"), { state: "match" });
+  assert.equal(readFact({ label: "Last meeting", value: "Brentford won 4–3" }, n, "en")?.state, "off");
+  ok("Brentford trong hai trận gần nhất", "thắng 1, hoà 1 (có trận 3–1)");
+  assert.equal(read("Brentford trong hai trận gần nhất", "thắng 1, hoà 1 (có trận 1–3)")?.state, "off");
 });

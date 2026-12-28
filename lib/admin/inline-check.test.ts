@@ -13,6 +13,17 @@ test("gạch chân đúng con số chưa có trong bảng, đúng vị trí", ()
   assert.deepEqual(found("Có \uFFFC điểm"), []);
 });
 
+test("số trong nhãn dùng được khi nhắc lại đúng cụm của nhãn, không thành số tự do", () => {
+  const rows = [{ label: "Điểm của Everton trong 5 trận gần nhất", value: "1" }, { label: "Tỉ số dễ xảy ra nhất: Everton thắng 2–0", value: "10%" }, { label: "Everton vào top 4 nếu thắng", value: "23%" }, { label: "Điểm trong 7 trận gần nhất", value: "" }];
+  const bad = (text: string, lang: "vi" | "en" = "vi", facts = rows) => flagsOf(text, facts, lang).map((f) => text.slice(f.from, f.to));
+  assert.deepEqual(bad("Lấy 1 điểm trong 5 trận gần nhất; thắng 2–0 ở mức 10%; vào top 4 là 23%."), []);
+  assert.deepEqual(bad("Thắng 5 trận, ghi 5 bàn, 5 lần gặp nhau gần nhất"), ["5", "5", "5"]);
+  assert.deepEqual(bad("Thua 0–2, thắng 2–0"), ["0", "2"]);
+  assert.deepEqual(bad("Đứng thứ 4 sau 6 trận gần nhất"), ["4", "6"]);
+  assert.deepEqual(bad("Trong 7 trận gần nhất"), ["7"], "dòng chưa có giá trị thì nhãn chưa dùng được");
+  assert.deepEqual(bad("1 point from the last 5 matches, not 5 wins", "en", [{ label: "Everton points from the last 5 matches", value: "1" }]), ["5"]);
+});
+
 test("cụm cấm, văn mẫu và cách gọi", () => {
   assert.deepEqual(found("Mô hình cho thấy kèo thơm, hứa hẹn sẽ hay."), ["name:Mô hình", "banned:kèo thơm", "cliche:hứa hẹn sẽ"]);
 });
@@ -33,4 +44,10 @@ test("bảng so sánh: mỗi hàng một cặp nhãn, ô số gắn với bảng
     assert.match(t.rows[1]![1]!, /^\{\{.*Everton.*\}\}$/);
   }
   assert.equal(compareTable(facts.map((f) => ({ ...f, label: "x" })), ["A", "B"], "vi"), null);
+});
+
+test("bộ kiểm chặn đăng nhận cùng các cụm trong nhãn như ô soạn", () => {
+  const row = { label: "Điểm của Everton trong 5 trận gần nhất", value: "1" }, numbers = (text: string) => checkArticle({ title: "", body: { answer_box: "", sections: [{ layer: "data", heading: "", paragraphs: [text] }], key_numbers: [{ ...row, fact_path: "facts.0" }], faq: [] }, facts: { facts: [row.value] }, lang: "vi", glossary: [], published: [], min_words: 0, max_overlap: 1 }).filter((r) => r.rule === "number").map((r) => r.detail);
+  assert.deepEqual(numbers("1 điểm trong 5 trận gần nhất"), []);
+  assert.deepEqual(numbers("thắng 5 trận"), ["5"]);
 });
