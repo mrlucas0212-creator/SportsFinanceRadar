@@ -16,6 +16,7 @@ import type { PastStore } from "./ingest-past.ts";
 import type { SharedStore } from "./shared-index.ts";
 import type { ThresholdStore } from "./threshold-questions.ts";
 import type { StorageReport } from "./storage.ts";
+import type { SurpriseRow } from "./surprises.ts";
 
 function check(what: string, error: { message: string } | null): void {
   if (error) throw new Error(`Supabase: ${what}: ${error.message}`);
@@ -189,7 +190,7 @@ export function createFootballStore(url: string, serviceKey: string): FootballSt
   };
 }
 
-export function createPredictStore(url: string, serviceKey: string): PredictStore & ForecastStore & ResolveStore & ExpectStore & SharedStore & VenueStore & ScorerStore & PastStore & { scorePredictions(): Promise<number>; maintainStorage(): Promise<StorageReport | null>; shadowReport(): Promise<{ shadow_version: string; matches: number; brier_primary: number; brier_shadow: number; shadow_better_by: number; standard_error: number | null }[] | null>; scoredAt(seasonId: number): Promise<ScoredAt[]>; recordIssues(seasonId: number, findings: Finding[]): Promise<{ opened: number; closed: number } | null> } {
+export function createPredictStore(url: string, serviceKey: string): PredictStore & ForecastStore & ResolveStore & ExpectStore & SharedStore & VenueStore & ScorerStore & PastStore & { scorePredictions(): Promise<number>; maintainStorage(): Promise<StorageReport | null>; surprises(): Promise<SurpriseRow[] | null>; shadowReport(): Promise<{ shadow_version: string; matches: number; brier_primary: number; brier_shadow: number; shadow_better_by: number; standard_error: number | null }[] | null>; scoredAt(seasonId: number): Promise<ScoredAt[]>; recordIssues(seasonId: number, findings: Finding[]): Promise<{ opened: number; closed: number } | null> } {
   const db = connect(url, serviceKey);
   return {
     ...jobStore(db),
@@ -245,6 +246,12 @@ export function createPredictStore(url: string, serviceKey: string): PredictStor
       if (error && (error.code === "PGRST205" || error.code === "42P01")) return null;
       check("đọc bảng so bản bóng", error);
       return (data ?? []).map((r) => ({ shadow_version: String(r.shadow_version), matches: Number(r.matches), brier_primary: Number(r.brier_primary), brier_shadow: Number(r.brier_shadow), shadow_better_by: Number(r.shadow_better_by), standard_error: r.standard_error === null ? null : Number(r.standard_error) }));
+    },
+    async surprises(): Promise<SurpriseRow[] | null> {
+      const { data, error } = await db.from("prediction_surprises").select("*");
+      if (error && (error.code === "PGRST205" || error.code === "42P01")) return null;
+      check("đọc sổ sai số", error);
+      return (data ?? []).map((r) => ({ source: String(r.source), matches: Number(r.matches), calls: Number(r.calls), expected: Number(r.expected), variance: Number(r.variance), happened: Number(r.happened) }));
     },
     async shadowModels(engine) {
       const { data, error } = await db.from("model_versions").select("id,version,params").eq("engine", engine).eq("status", "shadow").order("id");

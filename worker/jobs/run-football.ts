@@ -14,6 +14,7 @@ import { ingestScorers } from "./ingest-scorers.ts";
 import { ingestPast } from "./ingest-past.ts";
 import { describeStorage } from "./storage.ts";
 import { createFootballStore, createPredictStore } from "./store.ts";
+import { surpriseLine } from "./surprises.ts";
 
 const url = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -68,6 +69,12 @@ try {
   }
 } catch (error) {
   warnings.push(`shadow: ${error instanceof Error ? error.message : String(error)}`);
+}
+// Sổ sai số, bước đếm: kết quả đã nói là khó xảy ra có xảy ra nhiều hơn hẳn không. Không công khai, không ảnh hưởng trang.
+try {
+  for (const r of (await store.surprises()) ?? []) console.log(surpriseLine(r));
+} catch (error) {
+  warnings.push(`surprises: ${error instanceof Error ? error.message : String(error)}`);
 }
 // Radar Index chung giữa các giải, mỗi ngày một lần chụp. Lỗi chỉ là cảnh báo.
 warnings.push(...(await recordSharedIndex({ store, provider, cups })).warnings);
