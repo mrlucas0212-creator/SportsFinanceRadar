@@ -125,7 +125,7 @@ export function luckTable(matches: Match[], expectations: Expectation[]): LuckRo
 export const HIT_RATE_MIN = 30;
 export type Total = { source: string; scored: number; brier: number; hit_rate: number };
 
-/** Một khoảng 20 điểm phần trăm của các xác suất đã khoá (migration 0065). `bin` từ 0 tới 4. */
+/** Một khoảng 20 điểm phần trăm của các xác suất đã khoá (migration 0066). `bin` từ 0 tới 4. */
 export type LockedBin = { source: string; bin: number; calls: number; said_sum: number; happened: number };
 /** Chưa đủ từng này trận đã chấm thì chưa vẽ độ khớp trên dự đoán đã khoá. */
 export const LOCKED_CALIBRATION_MIN = 150;
@@ -137,7 +137,7 @@ export function lockedBins(rows: readonly LockedBin[], source: string): Bin[] {
     .map((r) => ({ from: r.bin / 5, to: (r.bin + 1) / 5, count: r.calls, predicted: r.said_sum / r.calls, happened: r.happened / r.calls }));
 }
 
-/** Radar AI so với bài đọc ngày trên cùng trận (migration 0065). `model_better_by` dương là Radar AI tốt hơn. */
+/** Radar AI so với bài đọc ngày trên cùng trận (migration 0066). `model_better_by` dương là Radar AI tốt hơn. */
 export type Duel = { matches: number; brier_model: number; brier_mystic: number; model_better_by: number; standard_error: number | null };
 export const DUEL_MIN = 100;
 /** `clear`: khoảng tin cậy 95% của chênh lệch không chứa 0. Rỗng khi chưa đủ trận ghép cặp. */

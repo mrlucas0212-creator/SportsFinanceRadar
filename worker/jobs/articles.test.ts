@@ -15,7 +15,7 @@ const article = (match_id: number, lang: string) => ({
   sections: [{ layer: "data", heading: "Hai đội đang ở đâu", text }], facts: [{ label: "Hạng của Đội thử", value: "18" }],
   faq: [{ q: "Hỏi một?", a: "Đáp một." }], sources: "Nguồn thử | https://example.com", seo_title: "Nhận định thử", seo_description: text,
 });
-type Row = { match_id: number; lang: string; status: string };
+type Row = { kind?: string; match_id: number; lang: string; status: string };
 
 async function runImport(files: Record<string, unknown>, rows: Row[]) {
   const dir = mkdtempSync(join(tmpdir(), "bai-cho-")), asked: string[] = [];
@@ -24,9 +24,9 @@ async function runImport(files: Record<string, unknown>, rows: Row[]) {
     const url = new URL(req.url!, "http://x"), q = url.searchParams, path = url.pathname;
     asked.push(path);
     const send = (body: unknown) => { res.setHeader("content-type", "application/json"); res.end(JSON.stringify(body)); };
-    if (path === "/rest/v1/articles" && q.get("kind") === "eq.preview") {
+    if (path === "/rest/v1/articles" && q.get("kind") === "in.(preview,recap)") {
       const ids = q.get("match_id")!.replace(/^in\.\(|\)$/g, "").split(",").map(Number), status = q.get("status");
-      return send(rows.filter((r) => ids.includes(r.match_id) && (!status || status === `eq.${r.status}`)));
+      return send(rows.filter((r) => ids.includes(r.match_id) && (!status || status === `eq.${r.status}`)).map((r) => ({ kind: "preview", ...r })));
     }
     // Bài đang đăng để so trùng: đúng bài trong tệp, như thật.
     if (path === "/rest/v1/articles") return send(rows.filter((r) => r.status === "published").map((r) => ({ lang: r.lang, title: article(r.match_id, r.lang).title, body: { answer_box: text, sections: [{ layer: "data", heading: "Hai đội đang ở đâu", paragraphs: [text] }], key_numbers: [], faq: [] } })));
@@ -58,4 +58,12 @@ test("nhập bài: bài mới không qua cổng vẫn cảnh báo, kể cả khi
   assert.match(out, /^::warning::hong\.json: KHÔNG QUA\n {2}- không đọc được JSON/m);
   assert.equal(out.match(/::warning::/g)!.length, 2);
   assert.ok(!asked.some((p) => p.includes("/rpc/")), "bài không qua cổng thì không gửi lên");
+});
+
+test("nhập bài sau trận: bài nhận định của cùng trận không chặn nó; đã có bài sau trận, kể cả đã gỡ, thì bỏ qua", async () => {
+  const { out, asked } = await runImport({ "1-vi.json": { ...article(1, "vi"), kind: "recap" }, "2-vi.json": { ...article(2, "vi"), kind: "recap" } }, [{ match_id: 1, lang: "vi", status: "published" }, { kind: "recap", match_id: 2, lang: "vi", status: "withdrawn" }]);
+  assert.match(out, /^2-vi\.json: trận 2 đã có bài sau trận vi \(đã gỡ\), bỏ qua$/m);
+  // Trận 1 trong máy chủ giả chưa đá: cổng của bài sau trận chặn đúng lý do.
+  assert.match(out, /^::warning::1-vi\.json: KHÔNG QUA\n {2}- trận ở trạng thái scheduled, chưa viết được bài sau trận/m);
+  assert.ok(!asked.some((p) => p.includes("/rpc/")));
 });

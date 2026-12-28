@@ -531,7 +531,7 @@ export const getScoreTotals = cache(async (): Promise<Total[]> => {
   return data.map((r) => ({ source: String(r.source), scored: Number(r.scored), brier: Number(r.brier), hit_rate: Number(r.hit_rate) }));
 });
 
-/** Độ khớp và so cặp trên dự đoán đã khoá (migration 0065). Rỗng khi cơ sở dữ liệu chưa có hai khung nhìn này. */
+/** Độ khớp và so cặp trên dự đoán đã khoá (migration 0066). Rỗng khi cơ sở dữ liệu chưa có hai khung nhìn này. */
 export const getLockedCalibration = cache(async (): Promise<{ bins: LockedBin[]; duel: Duel | null }> => {
   if (!db) return { bins: [], duel: null };
   const [bins, duel] = await Promise.all([

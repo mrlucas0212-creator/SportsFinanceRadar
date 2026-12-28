@@ -209,6 +209,11 @@ for (const table of PRIVATE) {
 }
 
 {
+  const { error } = await db.rpc("article_machine_recap_submit", { p: {} });
+  report(error?.code === "42501", `0065 bài sau trận do máy soạn: ${error?.code === "PGRST202" ? "CHƯA chạy" : error?.code === "42501" ? "đã có, khách không gọi được" : (error?.message ?? "KHÁCH GỌI ĐƯỢC, phải thu hồi quyền")}`);
+}
+
+{
   // Khách không được gọi: có hàm thì bị từ chối quyền (42501), chưa có thì PostgREST trả PGRST202.
   const { error } = await db.rpc("article_machine_submit", { p: {} });
   report(error?.code === "42501", `0050 bài máy soạn vào hàng chờ duyệt: ${error?.code === "PGRST202" ? "CHƯA chạy" : error?.code === "42501" ? "đã có, khách không gọi được" : (error?.message ?? "KHÁCH GỌI ĐƯỢC, phải thu hồi quyền")}`);
@@ -255,7 +260,7 @@ for (const table of PRIVATE) {
 }
 {
   const { error } = await db.from("prediction_duel").select("matches").limit(1);
-  report(!error, `0065 độ khớp và so cặp trên dự đoán đã khoá: ${error ? (error.code === "PGRST205" || error.code === "42P01" ? "CHƯA chạy" : error.message) : "đã có"}`);
+  report(!error, `0066 độ khớp và so cặp trên dự đoán đã khoá: ${error ? (error.code === "PGRST205" || error.code === "42P01" ? "CHƯA chạy" : error.message) : "đã có"}`);
 }
 console.log(failed === 0 ? "Tất cả đạt" : `${failed} mục lỗi`);
 if (failed > 0) process.exitCode = 1;

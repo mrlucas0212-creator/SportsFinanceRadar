@@ -5,12 +5,14 @@ import { factStates, type SiteView } from "./fact-suggest.ts";
 import { buildFinanceFacts, type FinanceSite } from "./finance-facts.ts";
 
 /**
- * Cổng cho bài do máy soạn. Máy (mẫu câu, mô hình ngôn ngữ, hay một phiên làm việc tự động) chỉ nộp được bài nhận định của trận chưa đá,
+ * Cổng cho bài do máy soạn. Máy (mẫu câu, mô hình ngôn ngữ, hay một phiên làm việc tự động) chỉ nộp được bài nhận định của trận chưa đá và bài sau trận của trận vừa xong,
  * và mọi dòng trong bảng dữ kiện phải khớp số trên trang: người viết được để "tự đối chiếu", máy thì không.
  * Qua cổng thì bài lên web ngay, không có người duyệt (0051, anh Lucas quyết 26/12/2026): cổng này là lớp bảo vệ duy nhất trước khi đăng,
  * sau đó lượt kiểm bài đang đăng (`lib/audit-source.ts`) so lại số sau mỗi lượt nạp. Hàm thuần.
  */
 export type Incoming = {
+  /** Không ghi thì là bài nhận định trước trận; `recap`: bài sau trận. */
+  kind?: "recap";
   match_id: number; lang: "vi" | "en"; slug: string; title: string; summary: string; answer_box: string;
   sections: { layer: Layer; heading: string; text: string }[];
   facts: { label: string; value: string }[];
@@ -22,6 +24,16 @@ export type Incoming = {
 
 /** Còn dưới chừng này giờ thì không nhận nữa: bài phải kịp có người đọc lại và lên web trước trận. */
 export const LEAD_HOURS = 6;
+/** Bài sau trận chỉ nhận trong chừng này ngày kể từ giờ bóng lăn: chuyện cũ hơn thì không còn là tin. Hàm 0065 chặn cùng mốc. */
+export const RECAP_DAYS = 4;
+/**
+ * Nguồn dữ liệu của trang chỉ có tỉ số, không có diễn biến. Bài sau trận nhắc tới những thứ này là tự nghĩ ra, dù câu không có con số nào để bộ kiểm bắt.
+ * Muốn nói "trang không có dữ liệu này" thì dùng chữ khác (thẻ phạt, người ghi bàn, đội hình).
+ */
+const UNSEEN: Record<"vi" | "en", RegExp> = {
+  vi: /(?<![\p{L}])(thẻ đỏ|thẻ vàng|phạt đền|penalty|kiến tạo|cú đúp|hat-trick|phản lưới|đánh đầu|cú sút|dứt điểm|xà ngang|cột dọc|kiểm soát bóng|trọng tài|var|hiệp (một|hai|1|2|đầu)|phút bù giờ|những phút cuối|mở tỉ số|gỡ hoà|lội ngược dòng)(?![\p{L}])/giu,
+  en: /\b(red cards?|yellow cards?|sent off|penalt(y|ies)|assist(s|ed)?|brace|hat-trick|own goals?|headers?|shots?|crossbar|woodwork|possession|referee|var|(first|second)[ -]half|half-time|stoppage time|injury time|late (goal|winner|equaliser)|equalis(ed|er)|opened the scoring|came from behind|comeback)\b/gi,
+};
 const MIN_FACTS = 8;
 const MIN_FAQ = 2;
 
@@ -29,7 +41,7 @@ const text = (v: unknown): v is string => typeof v === "string";
 const rows = <T>(v: unknown, ok: (x: Record<string, unknown>) => boolean): v is T[] => Array.isArray(v) && v.every((x) => x !== null && typeof x === "object" && ok(x as Record<string, unknown>));
 
 /** Bài tài chính: không gắn trận; `facts` là các mã (`lib/finance-facts.ts`), máy tự điền số. `topic` ghép hai ngôn ngữ thành một cặp và chặn đăng lại. */
-export type IncomingFinance = Omit<Incoming, "match_id" | "facts"> & { kind: "finance"; topic: string; facts: string[] };
+export type IncomingFinance = Omit<Incoming, "kind" | "match_id" | "facts"> & { kind: "finance"; topic: string; facts: string[] };
 
 const WORDS = ["slug", "title", "summary", "answer_box", "sources", "seo_title", "seo_description"] as const;
 /** Phần chung của mọi tệp bài; trả câu báo lỗi, hoặc null khi đúng dạng. */
@@ -41,7 +53,7 @@ function shapeError(r: Record<string, unknown>): string | null {
   if (!rows<Incoming["faq"][number]>(r.faq, (f) => text(f.q) && text(f.a))) return "faq sai dạng";
   return null;
 }
-const pick = ({ lang, slug, title, summary, answer_box, sections, faq, sources, seo_title, seo_description, focus }: Omit<Incoming, "match_id" | "facts">) =>
+const pick = ({ lang, slug, title, summary, answer_box, sections, faq, sources, seo_title, seo_description, focus }: Omit<Incoming, "kind" | "match_id" | "facts">) =>
   ({ lang, slug, title, summary, answer_box, sections: sections.map((s) => ({ layer: s.layer, heading: s.heading, text: s.text })), faq: faq.map((f) => ({ q: f.q, a: f.a })), sources, seo_title, seo_description, ...(focus && { focus }) });
 const isObject = (raw: unknown): raw is Record<string, unknown> => raw !== null && typeof raw === "object" && !Array.isArray(raw);
 
@@ -59,15 +71,16 @@ export function parseFinance(raw: unknown): { article: IncomingFinance } | { err
 export function parseIncoming(raw: unknown): { article: Incoming } | { error: string } {
   if (!isObject(raw)) return { error: "tệp không phải một đối tượng JSON" };
   if (!Number.isInteger(raw.match_id) || (raw.match_id as number) <= 0) return { error: "thiếu match_id" };
+  if (raw.kind !== undefined && raw.kind !== "recap" && raw.kind !== "preview") return { error: "kind phải là preview hoặc recap" };
   const wrong = shapeError(raw);
   if (wrong) return { error: wrong };
   if (!rows<Incoming["facts"][number]>(raw.facts, (f) => text(f.label) && text(f.value))) return { error: "facts sai dạng" };
   const a = raw as unknown as Incoming;
-  return { article: { match_id: a.match_id, facts: a.facts.map((f) => ({ label: f.label, value: f.value })), ...pick(a) } };
+  return { article: { ...(raw.kind === "recap" && { kind: "recap" as const }), match_id: a.match_id, facts: a.facts.map((f) => ({ label: f.label, value: f.value })), ...pick(a) } };
 }
 
 export const toDraft = (a: Incoming, author_id: number, competition_id: number | null): Draft => ({
-  id: null, translation_group: null, lang: a.lang, kind: "preview", slug: a.slug, title: a.title, summary: a.summary, answer_box: a.answer_box, cover: null, sections: a.sections, facts: a.facts, faq: a.faq,
+  id: null, translation_group: null, lang: a.lang, kind: a.kind ?? "preview", slug: a.slug, title: a.title, summary: a.summary, answer_box: a.answer_box, cover: null, sections: a.sections, facts: a.facts, faq: a.faq,
   sources: a.sources, seo_title: a.seo_title, seo_description: a.seo_description, focus: a.focus ?? "", noindex: false, author_id, competition_id, team_id: null, match_id: a.match_id, origin: "machine",
 });
 
@@ -84,8 +97,11 @@ export type GateInput = {
 export type Verdict = { ok: boolean; problems: string[]; report: Report };
 
 export function gate(draft: Draft, g: GateInput): Verdict {
-  const problems: string[] = [];
-  if (g.status !== "scheduled") problems.push(`trận ở trạng thái ${g.status}, không còn nhận bài nhận định`);
+  const problems: string[] = [], recap = draft.kind === "recap";
+  if (recap) {
+    if (g.status !== "finished") problems.push(`trận ở trạng thái ${g.status}, chưa viết được bài sau trận`);
+    else if (g.now - Date.parse(g.kickoff_at) > RECAP_DAYS * 86_400_000) problems.push(`trận đã đá quá ${RECAP_DAYS} ngày, không còn nhận bài sau trận`);
+  } else if (g.status !== "scheduled") problems.push(`trận ở trạng thái ${g.status}, không còn nhận bài nhận định`);
   else if (Date.parse(g.kickoff_at) - g.now < LEAD_HOURS * 3_600_000) problems.push(`còn dưới ${LEAD_HOURS} giờ tới giờ bóng lăn`);
   const report = checkDraft(draft, g.names, g.published);
   for (const e of report.errors) problems.push(`${e.where}: ${e.message}`);
@@ -97,8 +113,16 @@ export function gate(draft: Draft, g: GateInput): Verdict {
     else if (s.state === "off") problems.push(`${line}: ${s.why}`);
     else if (s.state !== "match") problems.push(`${line}: máy không đối chiếu được trọn dòng này với trang; viết lại theo nhãn trang hiểu hoặc bỏ`);
   });
+  if (recap) {
+    if (!facts.some((f) => /^(tỉ số|score)(?!.*radar)/i.test(f.label))) problems.push("bảng dữ kiện của bài sau trận phải có dòng tỉ số");
+    // Bài sau trận tồn tại để đối chiếu với con số đã khoá; không có con số đó thì trang trận đã đủ.
+    if (!g.locked) problems.push("trận không có dự đoán khoá để đối chiếu");
+    const text = [draft.title, draft.summary, draft.answer_box, draft.seo_title, draft.seo_description, ...draft.sections.flatMap((s) => [s.heading, s.text]), ...draft.faq.flatMap((f) => [f.q, f.a])].join("\n");
+    const unseen = [...new Set([...text.matchAll(UNSEEN[draft.lang])].map((m) => m[0].toLowerCase()))];
+    if (unseen.length > 0) problems.push(`nguồn của trang không có diễn biến trận, bỏ: ${unseen.join(", ")}`);
+  }
   if (g.locked && !facts.some((f) => /radar (ai|index)/i.test(f.label))) problems.push("trận đã có dự đoán khoá mà bảng dữ kiện không có dòng Radar AI nào");
-  if (!g.locked && draft.sections.some((s) => s.layer === "model")) problems.push("trận chưa có dự đoán khoá: bài chưa được có phần lớp mô hình");
+  if (!recap && !g.locked && draft.sections.some((s) => s.layer === "model")) problems.push("trận chưa có dự đoán khoá: bài chưa được có phần lớp mô hình");
   return finish(draft, report, problems, g.pair, g.now);
 }
 
@@ -114,7 +138,7 @@ function finish(draft: Draft, report: Report, problems: string[], pair: readonly
 /** Cổng cho bài tài chính: bảng dữ kiện do máy dựng từ mã nên luôn khớp trang; cổng soát số trong câu chữ, độ mới của số và nguồn phải dẫn. */
 export function gateFinance(a: IncomingFinance, site: FinanceSite, names: string[], published: string[]): Verdict & { draft: Draft } {
   const { facts, problems } = buildFinanceFacts(a.facts, a.lang, site);
-  const draft: Draft = { ...toDraft({ ...a, match_id: 0, facts: facts.map(({ label, value }) => ({ label, value })) }, 1, null), kind: "finance", match_id: null };
+  const draft: Draft = { ...toDraft({ ...a, kind: undefined, match_id: 0, facts: facts.map(({ label, value }) => ({ label, value })) }, 1, null), kind: "finance", match_id: null };
   const report = checkDraft(draft, names, published);
   for (const e of report.errors) problems.push(`${e.where}: ${e.message}`);
   if (facts.length < MIN_FACTS) problems.push(`bảng dữ kiện mới có ${facts.length} dòng, cần ít nhất ${MIN_FACTS}`);
@@ -126,6 +150,6 @@ export function gateFinance(a: IncomingFinance, site: FinanceSite, names: string
   return { ...finish(draft, report, problems, null, site.now), draft };
 }
 
-/** Tham số cho hàm `article_machine_submit`. Cơ sở dữ liệu tự gắn tác giả, giải, cặp ngôn ngữ và dấu máy soạn. */
+/** Tham số cho hàm `article_machine_submit` và `article_machine_recap_submit`. Cơ sở dữ liệu tự gắn tác giả, giải, cặp ngôn ngữ và dấu máy soạn. */
 export const machinePayload = (draft: Draft, report: Report) => toPayload(draft, report);
 export const financePayload = (topic: string, draft: Draft, report: Report) => ({ ...toPayload(draft, report), topic });
