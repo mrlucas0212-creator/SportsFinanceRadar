@@ -19,7 +19,7 @@ test("mã tham chiếu: chỉ nhận đúng ba dạng", () => {
   assert.deepEqual(readRef("indicator:eur-usd"), { on: "indicator", slug: "eur-usd" });
   assert.deepEqual(readRef("team:arsenal:points"), { on: "team", slug: "arsenal", what: "points" });
   for (const bad of ["", null, 3, "eur-usd", "indicator:eur-usd:x", "team:arsenal", "team:arsenal:cuoc", "radar:khac", "team:a/../b:points", "radar:scored:x"]) assert.equal(readRef(bad), null, String(bad));
-  assert.deepEqual(liveNeeds(["team:a:points", "team:a:rank", "team:b:rank", "team:c:rank", "team:d:rank", "rác"]), { indicators: false, teams: ["a", "b", "c"], radar: false });
+  assert.deepEqual(liveNeeds(["team:a:points", "team:a:rank", "team:b:rank", "team:c:rank", "team:d:rank", "rác"]), { indicators: false, teams: ["a", "b"], radar: false });
 });
 
 test("số hiện tại kèm ngày và nguồn, viết theo ngôn ngữ của bài", () => {
@@ -76,13 +76,13 @@ test("bài gắn đúng thì qua; gõ tay số sống ở bất kỳ ô nào th�
   assert.deepEqual(errors(draft({ summary: typed, facts: [...draft().facts, { label: "Tỉ giá ngày bài đăng", value: "1,1512" }] })), [], "có dòng số thường thì gõ được");
 });
 
-test("số sống chỉ ở bài giải thích, nhãn không ghi ngày, tối đa ba đội", () => {
+test("số sống chỉ ở bài giải thích, nhãn không ghi ngày, tối đa hai đội", () => {
   assert.ok(canLive("explainer") && !["preview", "recap", "analysis", "finance"].some(canLive));
   assert.match(errors(draft({ kind: "finance" })).join(), /chỉ dùng cho bài giải thích/);
   const f = draft().facts[0]!;
   assert.match(errors(draft({ facts: [f, { ...f, label: "Tỉ giá ngày 23/12/2026" }] })).join(), /không ghi ngày/);
   assert.match(errors(draft({ facts: [f, { label: "X", value: "1", live: { ...f.live!, ref: "gì đó" } }] })).join(), /không đọc được/);
-  assert.match(errors(draft({ facts: [f, ...["a", "b", "c", "d"].map((t) => ({ label: `Điểm ${t}`, value: "1", live: { ...f.live!, ref: `team:${t}:points` } }))] })).join(), /tối đa 3 đội/);
+  assert.match(errors(draft({ facts: [f, ...["a", "b", "c", "d"].map((t) => ({ label: `Điểm ${t}`, value: "1", live: { ...f.live!, ref: `team:${t}:points` } }))] })).join(), /tối đa 2 đội/);
 });
 
 test("tên chỉ số có số được nhắc lại trong câu", () => {

@@ -1,6 +1,6 @@
 import { matchNumbers } from "@/lib/article-audit";
 import { getExtras, getForecast, siteAfter, siteBefore, siteTeam } from "@/lib/fact-source";
-import { getLeagues, getPastMeetings } from "@/lib/football";
+import { getLeagues, getPastMeetings, getTeamSlug } from "@/lib/football";
 import { liveChoices } from "@/lib/live-facts";
 import { getLiveSite } from "@/lib/live-source";
 import { LEAGUES } from "@/lib/leagues";
@@ -18,7 +18,8 @@ export async function GET(request: Request) {
   const matchId = id("match"), teamId = id("team");
   // Số sống cho bài giải thích: giá trị hiện tại kèm mã tham chiếu. Không cần gắn đội; có đội thì thêm số của đội đó.
   if (query.get("live") === "1") {
-    const slug = teamId === null ? undefined : (await getLeagues()).flatMap((l) => l.teams).find((t) => t.id === teamId)?.slug;
+    // Không gọi `getLeagues()` ở đây: chín giải cộng các chỉ số vượt 50 lượt hỏi mỗi yêu cầu của gói miễn phí.
+    const slug = teamId === null ? null : await getTeamSlug(teamId);
     return reply({ live: liveChoices(locale, await getLiveSite({ indicators: true, radar: true, teams: slug ? [slug] : [] })) });
   }
   if (matchId === null && teamId === null) return reply({ error: "Thiếu trận hoặc đội." }, 400);
