@@ -54,3 +54,10 @@ test("hết mùa thì chuyển sang mùa sau khi lịch đã gần", async () =>
   await ingestSports({ store, api, models: {}, now: () => NOW, log: () => {} });
   assert.ok(log.includes("save y 2026 1") && log.includes("update 2 season") && log.includes("save y 2027 1"));
 });
+
+test("chỉ hỏi nguồn cho môn đang mở", async () => {
+  const { store } = fake([league(1, "x", { sport: "cricket", api: "cricket", refreshed_at: null }), league(2, "y", { sport: "football", api: "football", refreshed_at: null })]), asked: string[] = [];
+  const api: SportsApi = { calls: () => 0, table: async () => null, games: async (a) => { asked.push(a); return []; } };
+  await ingestSports({ store, api, models: {}, now: () => NOW, log: () => {} });
+  assert.deepEqual([...new Set(asked)], ["football"]);
+});

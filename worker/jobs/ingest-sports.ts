@@ -10,6 +10,8 @@ const CHASE = 30 * HOUR;
 /** Khoá dự đoán khi còn dưới hai ngày. Đội cần đủ số trận trong mùa này hoặc có mùa trước. */
 export const LOCK_BEFORE = 48 * HOUR;
 const HISTORY = 3;
+/** Các môn đang mở (đợt 1). Môn khác đã có dòng giải trong bảng nhưng chưa nạp, nên trang cũng chưa hiện. Mở thêm môn: thêm vào đây. */
+export const OPEN_SPORTS: readonly string[] = ["football", "basketball", "volleyball"];
 /** Nguồn trộn mùa trước vào mùa này: bỏ phần nằm trước quãng nghỉ dài. */
 const MIXED = new Set(["league-one"]);
 
@@ -72,7 +74,7 @@ export function radar(games: readonly DbGame[], model: MarginLeague, now: number
 }
 
 export async function ingestSports({ store, api, models, now = Date.now, log = console.log }: { store: SportsStore; api: SportsApi; models: Readonly<Record<string, MarginLeague>>; now?: () => number; log?: (line: string) => void }): Promise<{ failures: string[]; saved: number }> {
-  const t0 = now(), iso = (t: number) => new Date(t).toISOString(), leagues = await store.leagues(), failures: string[] = [];
+  const t0 = now(), iso = (t: number) => new Date(t).toISOString(), leagues = (await store.leagues()).filter((l) => OPEN_SPORTS.includes(l.sport)), failures: string[] = [];
   const due = new Map<number, Set<string>>();
   for (const d of await store.due(iso(t0 - CHASE), iso(t0 + 10 * 60_000))) due.set(d.league_id, (due.get(d.league_id) ?? new Set()).add(d.starts_at.slice(0, 10)));
   const stale = (l: League) => !l.refreshed_at || t0 - Date.parse(l.refreshed_at) > FULL_EVERY;
