@@ -10,7 +10,8 @@ export type Table = { teams: Team[]; matches: Match[]; tiebreakers: Tiebreaker[]
 export type Audited = { kind: "preview" | "recap" | "analysis" | "explainer" | "finance"; published_at: string; updated_at: string };
 /** Kết quả kiểm một bài. `updated_at`: bản đã kiểm; bài sửa sau đó thì kết quả này hết hiệu lực. */
 export type AuditIssue = { kind: "number" | "text"; where: string; text: string };
-export type ArticleAudit = { id: number; slug: string; lang: "vi" | "en"; updated_at: string; matched: number; manual: number; issues: AuditIssue[] };
+export type ArticleAudit = { id: number; slug: string; lang: "vi" | "en"; updated_at: string; matched: number; manual: number; issues: AuditIssue[]; /** Sự kiện bài nói như chuyện sắp tới; qua giờ đó thì lời văn đã cũ. */ events?: ArticleEvent[] };
+export type ArticleEvent = { at: string; what: string };
 export type AuditFile = { built_at: string; articles: ArticleAudit[] };
 
 /** Trận coi như đã có kết quả hai giờ sau giờ bóng lăn: CSDL không ghi lúc kết quả về. */

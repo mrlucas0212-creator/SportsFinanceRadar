@@ -5,7 +5,7 @@ import { matchMoments, matchNumbers, teamMoments, type ArticleAudit, type Audite
 import { db, fail } from "./db";
 import { getExtras, getForecast, siteAfter, siteBefore, siteTeam } from "./fact-source";
 import { factStates, type SiteView } from "./fact-suggest";
-import { financeStates } from "./finance-facts";
+import { financeEvents, financeStates } from "./finance-facts";
 import { getFinanceSite } from "./finance-source";
 import { getChampionsLeague, getLeagues, type League } from "./football";
 
@@ -57,6 +57,7 @@ async function audit(a: Live, leagues: readonly League[], names: string[], now: 
   return {
     id: Number(a.id), slug: a.slug, lang: a.lang, updated_at: a.updated_at,
     matched: states.filter((s) => s.state === "match" || s.state === "part").length, manual: states.filter((s) => s.state === "manual").length,
+    ...(a.kind === "finance" ? { events: financeEvents(draft.facts, a.lang) } : {}),
     issues: [
       ...issues,
       ...states.flatMap((s, i): AuditIssue[] => (s.state === "drift" ? [{ kind: "number", where: draft.facts[i]!.label, text: `bài ghi “${draft.facts[i]!.value}”, trang là “${s.now}”.` }] : s.state === "off" ? [{ kind: "number", where: draft.facts[i]!.label, text: `bài ghi “${draft.facts[i]!.value}”: ${s.why}.` }] : [])),

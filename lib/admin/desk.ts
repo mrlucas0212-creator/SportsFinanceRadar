@@ -63,12 +63,15 @@ export function deskTasks(input: { items: readonly DeskItem[]; edits: ReadonlySe
   const clash = live.filter((x) => { const c = intentClash(x, live); return c !== null && x.id < c.other.id; });
   // Bản sửa đã soạn xong thì việc còn lại là đưa nó lên web, đã có nhóm riêng.
   const issues = (kind: AuditIssue["kind"]) => new Map(live.filter((x) => !edits.has(x.id)).flatMap((x) => { const list = audits?.get(x.id)?.issues.filter((i) => i.kind === kind).map((i) => `${i.where}: ${i.text}`) ?? []; return list.length ? [[x.id, list] as const] : []; }));
+  // Bài đã sửa sau sự kiện nào thì coi như đã viết lại cho sự kiện đó. Sửa lỗi chữ không đổi `updated_at` nên không tính.
+  const past = new Map(live.filter((x) => !edits.has(x.id)).flatMap((x) => { const list = audits?.get(x.id)?.events?.filter((e) => Date.parse(e.at) <= now && Date.parse(e.at) > Date.parse(x.updated_at)).map((e) => `${e.what}.`) ?? []; return list.length ? [[x.id, list] as const] : []; }));
   const drift = issues("number"), broken = issues("text");
   const tasks: (Omit<Task, "ids"> & { list: DeskItem[] })[] = [
     { key: "wrong", title: "Hẹn đăng sau giờ bóng lăn", why: "Trận dời giờ sớm hơn. Huỷ hẹn rồi đăng trước khi trận bắt đầu.", urgent: true, list: wrong },
     { key: "soon", title: "Nhận định chưa lên web, trận đá trong 24 giờ", why: "Qua giờ bóng lăn thì bài nhận định không đăng được nữa.", urgent: true, list: soon },
     { key: "drift", title: "Bài đang đăng có số lệch với trang", why: "Số liệu đã đổi sau khi đăng, hoặc bài ghi nhầm. Mở bài, soạn bản sửa, bấm Dùng số này rồi sửa câu có con số đó.", urgent: true, list: live.filter((x) => drift.has(x.id)), notes: drift },
     { key: "broken", title: "Bài đang đăng không qua bộ kiểm", why: "Máy chủ chạy lại bộ kiểm trên bản đang ở trên web và thấy lỗi chặn đăng.", urgent: true, list: live.filter((x) => broken.has(x.id)), notes: broken },
+    { key: "past", title: "Bài tài chính đã hết thời", why: "Điều bài nói là sắp tới đã xảy ra. Soạn bản sửa loại Bổ sung, ghi kết quả và đối chiếu với con số Radar AI đã khoá; hoặc gỡ bài.", urgent: true, list: live.filter((x) => past.has(x.id)), notes: past },
     { key: "submitted", title: "Chờ duyệt", why: "Đọc bài, đối chiếu các dữ kiện tự nhập, rồi duyệt hoặc trả lại.", urgent: false, list: lead ? pick((x) => x.status === "submitted" && rest(x)) : [] },
     { key: "edits", title: "Bản sửa chờ đưa lên web", why: "Người đọc vẫn đang thấy bản cũ.", urgent: false, list: pick((x) => edits.has(x.id)) },
     { key: "approved", title: "Đã duyệt, chưa đăng", why: "Còn một bước: đăng hoặc hẹn giờ.", urgent: false, list: lead ? pick((x) => x.status === "approved" && rest(x)) : [] },

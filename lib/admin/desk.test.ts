@@ -155,3 +155,20 @@ test("bài đang đăng lệch số: việc gấp, nêu rõ chỗ sai; bài đã
   assert.ok(!check(post, [1]).some((t) => t.key === "drift"), "bản sửa đã soạn: nằm ở nhóm chờ đưa lên web");
   assert.ok(!check(post, [], "khac", "writer").some((t) => t.key === "drift"), "người viết chỉ thấy việc của mình");
 });
+
+test("bài tài chính hết thời: nhắc khi sự kiện đã qua, thôi nhắc khi bài đã sửa sau đó hoặc bản sửa đang chờ", () => {
+  const events = [{ at: "2026-12-26T02:00:00Z", what: "Sự kiện một" }, { at: "2026-12-27T02:00:00Z", what: "Sự kiện hai" }];
+  const at = (updated_at: string, time: number, edits: number[] = []) => {
+    const x = item(1, { ...live, kind: "finance", updated_at });
+    const audits = currentAudits([{ id: 1, slug: "a", lang: "vi", updated_at, matched: 1, manual: 0, issues: [], events }], [x]);
+    const t = deskTasks({ items: [x], edits: new Set(edits), kickoffs: new Map(), now: time, me: "me", role: "owner", audits }).find((y) => y.key === "past");
+    return t ? [t.urgent, t.notes!.get(1)] : null;
+  };
+  const written = "2026-12-25T00:00:00Z", later = Date.parse("2026-12-28T00:00:00Z");
+  assert.equal(at(written, Date.parse("2026-12-26T01:59:00Z")), null);
+  assert.deepEqual(at(written, now), [true, ["Sự kiện một."]]);
+  assert.deepEqual(at(written, later), [true, ["Sự kiện một.", "Sự kiện hai."]]);
+  assert.deepEqual(at("2026-12-26T05:00:00Z", later), [true, ["Sự kiện hai."]], "đã viết lại cho sự kiện một");
+  assert.equal(at("2026-12-27T05:00:00Z", later), null);
+  assert.equal(at(written, later, [1]), null);
+});
