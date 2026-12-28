@@ -1,0 +1,150 @@
+{
+  "match_id": 171,
+  "lang": "vi",
+  "slug": "nhan-dinh-hull-city-leeds-united-30-12-2026",
+  "title": "Nhận định Hull City – Leeds United: hai đội vượt kỳ vọng nhất giải",
+  "summary": "Hull City và Leeds United là hai đội có nhiều điểm hơn mức Radar AI kỳ vọng nhất giải. Radar AI coi đây là trận cân: Hull City thắng 38%, Leeds United thắng 36%.",
+  "answer_box": "Radar AI cho Hull City thắng 38%, hoà 26%, Leeds United thắng 36%: gần như ngang nhau. Tỉ số dễ xảy ra nhất là hoà 1–1, ở mức 12%. Trận đá lúc 02:30 ngày 30/12, giờ Việt Nam.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Hai đội đang đứng cao hơn dự tính",
+      "text": "Leeds United đứng thứ 6 với 27 điểm, Hull City đứng thứ 9 với 25 điểm. Hai đội chỉ cách nhau 2 điểm sau 17 trận.\n\nĐiểm chung thú vị hơn nằm ở một con số khác. So với mức Radar AI kỳ vọng từ các trận đã đá, Hull City đang có nhiều hơn 8,1 điểm, cao nhất giải. Leeds United có nhiều hơn 6,4 điểm, cao thứ 2. Nói gọn: đây là hai đội gây bất ngờ lớn nhất mùa này theo thước đo của trang."
+    },
+    {
+      "layer": "data",
+      "heading": "Leeds United sống nhờ hàng thủ",
+      "text": "Leeds United chỉ để thua 0,82 bàn mỗi trận, ít thứ 2 giải, và giữ sạch lưới ở 41% số trận, cũng cao thứ 2. Họ đặc biệt mạnh ở sân nhà: 2,25 điểm mỗi trận sân nhà, cao thứ 3 giải. Trận này họ phải làm khách.\n\nNăm trận gần nhất của Leeds United là thắng 2, hoà 1, thua 2; trận gần nhất thua 0–2. Hull City cùng quãng đó thắng 2, hoà 2, thua 1.\n\nHai đội chưa gặp nhau lần nào trong dữ liệu giải mà trang đang có."
+    },
+    {
+      "layer": "model",
+      "heading": "Radar AI nói gì",
+      "text": "Radar AI là hệ thống dự báo của trang, khoá con số trước giờ bóng lăn và không sửa sau đó. Với trận này, Radar AI cho Hull City thắng 38%, hoà 26%, Leeds United thắng 36%.\n\nRadar Index, thước đo sức mạnh của Radar AI, là 1.513 cho Leeds United và 1.477 cho Hull City. Đội khách được đánh giá mạnh hơn một chút, nhưng lợi thế sân nhà kéo cán cân về phía Hull City. Bàn kỳ vọng của hai đội bằng nhau, cùng là 1,5.\n\nBa tỉ số được đánh giá cao nhất là hoà 1–1 ở mức 12%, Hull City thắng 2–1 ở mức 9% và Leeds United thắng 2–1 ở mức 8%. Khả năng cả hai đội cùng ghi bàn là 60%; khả năng không có bàn thắng là 6%. Khả năng Hull City không thắng là 62%. Radar AI chưa tính tới chấn thương, thẻ phạt và đội hình ra sân."
+    },
+    {
+      "layer": "data",
+      "heading": "Điều đáng theo dõi",
+      "text": "Khi một đội có nhiều điểm hơn kỳ vọng, có hai cách hiểu: đội ấy giỏi hơn con số thấy được, hoặc đội ấy đang gặp may và sẽ chững lại. Trận này đặt hai trường hợp như thế đối đầu nhau. Với xác suất sát nhau đến vậy, kết quả nào cũng không phải bất ngờ. Bài viết là góc nhìn từ số liệu, không phải lời khuyên đặt cược."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Giờ đá (giờ Việt Nam)",
+      "value": "02:30, 30/12"
+    },
+    {
+      "label": "Xác suất theo Radar AI: Hull City, hoà, Leeds United",
+      "value": "38%; 26%; 36%"
+    },
+    {
+      "label": "Khả năng Hull City không thắng",
+      "value": "62%"
+    },
+    {
+      "label": "Tỉ số dễ xảy ra nhất: hoà 1–1, Hull City thắng 2–1, Leeds United thắng 2–1",
+      "value": "12%; 9%; 8%"
+    },
+    {
+      "label": "Cả hai cùng ghi bàn; không có bàn thắng",
+      "value": "60%; 6%"
+    },
+    {
+      "label": "Bàn kỳ vọng: Hull City, Leeds United",
+      "value": "1,5; 1,5"
+    },
+    {
+      "label": "Radar Index: Hull City, Leeds United",
+      "value": "1.477; 1.513"
+    },
+    {
+      "label": "Hạng của Hull City",
+      "value": "9"
+    },
+    {
+      "label": "Điểm của Hull City",
+      "value": "25"
+    },
+    {
+      "label": "Số trận đã đá của Hull City",
+      "value": "17"
+    },
+    {
+      "label": "Điểm của Hull City so với kỳ vọng của Radar AI",
+      "value": "8,1"
+    },
+    {
+      "label": "Thứ hạng trong giải: điểm của Hull City so với kỳ vọng của Radar AI",
+      "value": "1"
+    },
+    {
+      "label": "Hạng của Leeds United",
+      "value": "6"
+    },
+    {
+      "label": "Điểm của Leeds United",
+      "value": "27"
+    },
+    {
+      "label": "Điểm của Leeds United so với kỳ vọng của Radar AI",
+      "value": "6,4"
+    },
+    {
+      "label": "Thứ hạng trong giải: điểm của Leeds United so với kỳ vọng của Radar AI",
+      "value": "2"
+    },
+    {
+      "label": "Bàn thua mỗi trận của Leeds United",
+      "value": "0,82"
+    },
+    {
+      "label": "Thứ hạng trong giải: bàn thua mỗi trận của Leeds United",
+      "value": "2"
+    },
+    {
+      "label": "Tỉ lệ trận sạch lưới của Leeds United (%)",
+      "value": "41%"
+    },
+    {
+      "label": "Thứ hạng trong giải: tỉ lệ trận sạch lưới của Leeds United (%)",
+      "value": "2"
+    },
+    {
+      "label": "Điểm mỗi trận sân nhà của Leeds United",
+      "value": "2,25"
+    },
+    {
+      "label": "Thứ hạng trong giải: điểm mỗi trận sân nhà của Leeds United",
+      "value": "3"
+    },
+    {
+      "label": "Hull City trong năm trận gần nhất",
+      "value": "thắng 2, hoà 2, thua 1"
+    },
+    {
+      "label": "Leeds United trong năm trận gần nhất",
+      "value": "thắng 2, hoà 1, thua 2"
+    },
+    {
+      "label": "Trận gần nhất của Leeds United",
+      "value": "thua 0–2"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Hull City gặp Leeds United đá lúc mấy giờ?",
+      "a": "Trận đấu bắt đầu lúc 02:30 ngày 30/12 theo giờ Việt Nam."
+    },
+    {
+      "q": "Radar AI dự đoán trận Hull City – Leeds United thế nào?",
+      "a": "Hull City thắng 38%, hoà 26%, Leeds United thắng 36%. Tỉ số dễ xảy ra nhất là hoà 1–1 với 12%."
+    },
+    {
+      "q": "Vì sao gọi đây là hai đội vượt kỳ vọng?",
+      "a": "So với mức Radar AI kỳ vọng, Hull City có nhiều hơn 8,1 điểm và Leeds United có nhiều hơn 6,4 điểm, hai mức cao nhất giải."
+    }
+  ],
+  "seo_title": "Nhận định Hull City – Leeds United 30/12, dự đoán tỉ số",
+  "seo_description": "Radar AI cho Hull City 38% thắng, hoà 26%, Leeds United 36%. Tỉ số dễ xảy ra nhất 1–1. Hai đội vượt kỳ vọng nhất giải gặp nhau.",
+  "focus": "nhận định Hull City Leeds United",
+  "sources": "football-data.org | https://www.football-data.org/\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}
