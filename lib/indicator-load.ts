@@ -18,7 +18,9 @@ function fail(what: string, message: string): never {
   throw new Error(`Supabase: không đọc được ${what}: ${message}`);
 }
 
-export async function fromDb(client: SupabaseClient): Promise<Raw[]> {
+const PAGE = 1000;
+/** `since`: đọc mọi kỳ từ ngày này thay vì chỉ các kỳ gần nhất; dùng khi kiểm bài cũ nhắc tới số đã ra khỏi khung hiển thị. */
+export async function fromDb(client: SupabaseClient, since?: string): Promise<Raw[]> {
   const { data, error } = await client
     .from("indicators")
     .select("id,slug_vi,slug_en,name_vi,name_en,description_vi,description_en,unit,decimals,frequency,transform,source:data_sources!inner(name,terms_url,attribution)")
@@ -27,13 +29,14 @@ export async function fromDb(client: SupabaseClient): Promise<Raw[]> {
   if (error) fail("chỉ số", error.message);
   return Promise.all(
     data.map(async (indicator) => {
-      const { data: rows, error: e } = await client
-        .from("current_observations")
-        .select("period,value,fetched_at")
-        .eq("indicator_id", indicator.id)
-        .order("period", { ascending: false })
-        .limit(ROWS);
-      if (e) fail(`số liệu ${indicator.slug_vi}`, e.message);
+      const read = async (from: number, size: number) => {
+        const all = client.from("current_observations").select("period,value,fetched_at").eq("indicator_id", indicator.id);
+        const { data: page, error: e } = await (since ? all.gte("period", since) : all).order("period", { ascending: false }).range(from, from + size - 1);
+        if (e) fail(`số liệu ${indicator.slug_vi}`, e.message);
+        return page;
+      };
+      const rows = await read(0, since ? PAGE : ROWS);
+      if (since) for (let last = rows.length; last === PAGE; ) { const page = await read(rows.length, PAGE); rows.push(...page); last = page.length; }
       const points = rows.map((r) => ({ period: String(r.period), value: Number(r.value) })).reverse();
       return { indicator, points, fetched_at: rows.map((r) => String(r.fetched_at)).sort().at(-1) ?? "" };
     }),

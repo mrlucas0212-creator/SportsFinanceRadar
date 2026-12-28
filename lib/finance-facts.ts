@@ -1,4 +1,4 @@
-import type { Fact } from "./fact-suggest.ts";
+import type { Fact, FactState } from "./fact-suggest.ts";
 import type { Locale } from "./i18n.ts";
 import type { IndicatorData } from "./indicator-load.ts";
 import { formatPeriod, formatValue, MAX_GAP_DAYS, withUnit, type Indicator, type Point } from "./indicator-view.ts";
@@ -57,12 +57,16 @@ function fresh(points: readonly Point[], used: string, frequency: Indicator["fre
   return frequency === "daily" ? Date.parse(last) - Date.parse(used) <= MAX_GAP_DAYS.daily * DAY : used === last;
 }
 
-export function buildFinanceFacts(refs: readonly string[], locale: Locale, site: FinanceSite): { facts: Built[]; problems: string[] } {
-  const text = TEXT[locale], problems: string[] = [], facts: Built[] = [], newest = new Map<string, string>();
+/** Chuỗi có chạy qua kỳ này nhưng nguồn không còn số cho đúng kỳ đó: khác với kỳ nằm ngoài phần đã đọc. */
+class Gone extends Error {}
+
+/** Mã → dòng dữ kiện. `published`: bài đã đăng, nên câu đã chốt hay kỳ đã công bố vẫn đối chiếu được. */
+function reader(locale: Locale, site: FinanceSite, published: boolean) {
+  const text = TEXT[locale], newest = new Map<string, string>();
   const get = (slug: string, ...days: string[]) => {
     const x = site.items.find((i) => i.indicator.slug_en === slug);
     if (!x) throw new Error(`không có chỉ số ${slug}`);
-    const values = days.map((d) => { const p = x.points.find((q) => q.period === d); if (!p) throw new Error(`${slug} không có số cho kỳ ${d}`); return p.value; });
+    const values = days.map((d) => { const p = x.points.find((q) => q.period === d); if (!p) { const why = `${slug} không có số cho kỳ ${d}`; throw x.points.length > 0 && d > x.points[0]!.period && d < x.points.at(-1)!.period ? new Gone(why) : new Error(why); } return p.value; });
     for (const d of days) if (d > (newest.get(slug) ?? "")) newest.set(slug, d);
     const i = x.indicator;
     return { i, points: x.points, values, name: locale === "vi" ? i.name_vi : i.name_en, sources: (x.derived?.sources ?? [i.source]).map((s) => s.name), on: (d: string) => when(d, i.frequency, locale) };
@@ -71,7 +75,7 @@ export function buildFinanceFacts(refs: readonly string[], locale: Locale, site:
   const locked = (question: string, outcome: string) => {
     const row = site.ledger.filter((r) => r.question === question && r.outcome === outcome).sort((a, b) => Date.parse(a.recorded_at) - Date.parse(b.recorded_at))[0];
     if (!row) throw new Error(`sổ cái không có ${question}, ${outcome}`);
-    if (Date.parse(row.closes_at) <= site.now) throw new Error(`câu ${question} đã chốt`);
+    if (!published && Date.parse(row.closes_at) <= site.now) throw new Error(`câu ${question} đã chốt`);
     return row.p;
   };
   const one = (ref: string): Built => {
@@ -96,13 +100,16 @@ export function buildFinanceFacts(refs: readonly string[], locale: Locale, site:
     if ((m = ref.match(/^release:([a-z-]+):(\d{4}-\d{2})$/))) {
       const r = RELEASES.find((x) => x.indicator === m![1] && x.reference === m![2]);
       if (!r) throw new Error("lịch công bố không có kỳ này");
-      if (Date.parse(r.date) + DAY <= site.now) throw new Error("kỳ này đã công bố");
+      if (!published && Date.parse(r.date) + DAY <= site.now) throw new Error("kỳ này đã công bố");
       return { label: text.release(formatPeriod(`${r.reference}-01`, "monthly", locale)), value: when(r.date, "daily", locale), sources: ["U.S. Bureau of Labor Statistics"] };
     }
     if ((m = ref.match(/^radar:fed-(\d{4}-\d{2}-\d{2}):(cut|hold|hike)$/))) return { label: text.onFed(text.fed[m[2] as "cut"], when(m[1]!, "daily", locale)), value: pct(locked(`fed-${m[1]}`, m[2]!), locale), sources: [], radar: true };
     if ((m = ref.match(/^radar:eur-usd-(\d{4}-\d{2}-\d{2}):(\d\.\d+)$/))) return { label: text.above(formatValue(Number(m[2]), 2, locale), when(m[1]!, "daily", locale)), value: pct(locked(`eur-usd-${m[1]}`, String(Number(m[2]))), locale), sources: [], radar: true };
     if ((m = ref.match(/^radar:us-inflation-(\d{4}-\d{2}):(up|same|down)$/))) {
-      const q = `us-inflation-${m[1]}`, latest = get("us-inflation").points.at(-1)!, base = Number(latest.value.toFixed(1));
+      // Tăng hay giảm so với kỳ ngay trước tháng được hỏi, nên số ra sau đó không làm đổi mốc.
+      const q = `us-inflation-${m[1]}`, latest = get("us-inflation").points.findLast((x) => x.period < `${m![1]}-01`);
+      if (!latest) throw new Error("không có số của kỳ trước");
+      const base = Number(latest.value.toFixed(1));
       const here = locked(q, String(base)), above = locked(q, String(Number((base + 0.1).toFixed(1)))), p = { up: above, same: here - above, down: 1 - here };
       return { label: text.onCpi(text.cpi[m[2] as "up"], formatPeriod(`${m[1]}-01`, "monthly", locale)), value: pct(p[m[2] as "up"], locale), sources: [], radar: true };
     }
@@ -113,6 +120,11 @@ export function buildFinanceFacts(refs: readonly string[], locale: Locale, site:
     }
     throw new Error("mã không đúng dạng nào");
   };
+  return { one, newest };
+}
+
+export function buildFinanceFacts(refs: readonly string[], locale: Locale, site: FinanceSite): { facts: Built[]; problems: string[] } {
+  const problems: string[] = [], facts: Built[] = [], { one, newest } = reader(locale, site, false);
   for (const ref of refs) try { facts.push(one(ref)); } catch (e) { problems.push(`Dữ kiện "${ref}": ${(e as Error).message}`); }
   for (const [slug, day] of newest) {
     const x = site.items.find((i) => i.indicator.slug_en === slug)!;
@@ -127,4 +139,68 @@ export function readLedger(csv: string): LedgerRow[] {
   const at = (...names: string[]) => { const i = head!.findIndex((h) => names.includes(h)); if (i < 0) throw new Error(`sổ cái thiếu cột ${names.join(" hoặc ")}`); return i; };
   const [q, o, p, r, c] = [at("question"), at("outcome", "level"), at("p", "p_above", "p_at_least"), at("recorded_at"), at("closes_at")];
   return lines.map((l) => ({ question: l[q]!, outcome: /^[\d.]+$/.test(l[o]!) ? String(Number(l[o])) : l[o]!, p: Number(l[p]), recorded_at: l[r]!, closes_at: l[c]! }));
+}
+
+/** Mẫu nhãn → biểu thức đọc ngược; mỗi chỗ trống thành một nhóm. Lấy từ chính `TEXT` nên sửa chữ của nhãn thì phần đọc đổi theo. */
+const reverse = (label: string) => new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replaceAll("\u0001", "(.+)")}$`);
+const _ = "\u0001";
+
+/** "23/12/2026", "tháng 11/2026", "December 23, 2026", "November 2026" → ngày đầu kỳ như trong cơ sở dữ liệu. */
+function periodOf(text: string, locale: Locale): string | null {
+  const iso = (y: string, m: number, d: string) => `${y}-${String(m).padStart(2, "0")}-${d.padStart(2, "0")}`;
+  if (locale === "vi") {
+    const day = text.match(/^(\d{2})\/(\d{2})\/(\d{4})$/), month = text.match(/^tháng (\d{1,2})\/(\d{4})$/);
+    return day ? iso(day[3]!, Number(day[2]), day[1]!) : month ? iso(month[2]!, Number(month[1]), "1") : null;
+  }
+  const m = text.match(/^([A-Z][a-z]+) (?:(\d{1,2}), )?(\d{4})$/), at = m ? MONTHS.indexOf(m[1]!) : -1;
+  return m && at >= 0 ? iso(m[3]!, at + 1, m[2] ?? "1") : null;
+}
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+type Named = { indicator: Pick<Indicator, "slug_en" | "name_vi" | "name_en"> };
+/** Nhãn của một dòng dữ kiện → các mã có thể đã sinh ra nó. Nơi gọi dựng lại nhãn từ mã và chỉ nhận mã cho đúng nhãn đó. */
+function refsOf(label: string, locale: Locale, items: readonly Named[]): string[] {
+  const text = TEXT[locale], out: string[] = [];
+  const slug = (name: string) => items.find((x) => (locale === "vi" ? x.indicator.name_vi : x.indicator.name_en) === name)?.indicator.slug_en;
+  const read = (template: string, build: (a: string, b: string, c: string) => string | null | undefined) => { const m = label.match(reverse(template)); const ref = m && build(m[1]!, m[2] ?? "", m[3] ?? ""); if (ref) out.push(ref); };
+  const range = (kind: string) => (n: string, a: string, b: string) => { const s = slug(n), [from, to] = [periodOf(a, locale), periodOf(b, locale)]; return s && from && to ? `${s}@${kind}${from}..${to}` : null; };
+  // Tên và ngày tiếng Anh đều có thể chứa dấu phẩy: cắt ở từng dấu phẩy.
+  for (let i = label.indexOf(", "); i >= 0; i = label.indexOf(", ", i + 1)) { const s = slug(label.slice(0, i)), day = periodOf(label.slice(i + 2), locale); if (s && day) out.push(`${s}@${day}`); }
+  read(text.change(_, _, _), range(""));
+  for (const side of ["low", "high"] as const) read(text[side](_, _, _), range(`${side}:`));
+  const joint = text.less("", "", "").replace(/, $/, "");
+  for (let i = label.indexOf(joint); i >= 0; i = label.indexOf(joint, i + 1)) {
+    const a = slug(label.slice(0, i)), rest = label.slice(i + joint.length);
+    for (let j = rest.indexOf(", "); j >= 0; j = rest.indexOf(", ", j + 1)) { const b = slug(rest.slice(0, j)), day = periodOf(rest.slice(j + 2), locale); if (a && b && day) out.push(`${a}~${b}@${day}`); }
+  }
+  read(text.release(_), (month) => { const p = periodOf(month, locale); return p && `release:us-inflation:${p.slice(0, 7)}`; });
+  for (const [move, what] of Object.entries(text.fed)) read(text.onFed(what, _), (on) => { const p = periodOf(on, locale); return p && `radar:fed-${p}:${move}`; });
+  for (const [way, what] of Object.entries(text.cpi)) read(text.onCpi(what, _), (month) => { const p = periodOf(month, locale); return p && `radar:us-inflation-${p.slice(0, 7)}:${way}`; });
+  read(text.above(_, _), (level, on) => { const p = periodOf(on, locale); return p && `radar:eur-usd-${p}:${level.replace(",", ".")}`; });
+  out.push(...(label === text.measure ? ["measure:rate-gap"] : label === text.yields ? ["measure:yield-gap"] : label === text.later ? ["measure:yield-gap-later"] : []));
+  return [...new Set(out)];
+}
+
+/** Các câu hỏi và kỳ sớm nhất mà bảng dữ kiện nhắc tới, để chỉ đọc đúng phần cần từ cơ sở dữ liệu. */
+export function financeNeeds(facts: readonly Fact[], locale: Locale, items: readonly Named[]): { questions: string[]; since: string | null } {
+  const refs = facts.flatMap((f) => refsOf(f.label.trim(), locale, items));
+  return { questions: [...new Set(refs.flatMap((r) => r.match(/^radar:([a-z0-9-]+):/)?.[1] ?? []))], since: refs.filter((r) => r.includes("@")).flatMap((r) => r.match(/\d{4}-\d{2}-\d{2}/g) ?? []).sort()[0] ?? null };
+}
+
+/**
+ * Đối chiếu bảng dữ kiện của bài tài chính đã đăng với số hiện có. Nhãn nào cũng ghim ngày hoặc kỳ nên bài cũ không tự thành sai:
+ * lệch nghĩa là nguồn đã sửa số của đúng kỳ đó, hoặc bài ghi sai. Nhãn lạ và số không đọc được thì để người đối chiếu, không đoán.
+ */
+export function financeStates(facts: readonly Fact[], locale: Locale, site: FinanceSite): FactState[] {
+  const { one } = reader(locale, site, true);
+  return facts.map((f) => {
+    const label = f.label.trim();
+    for (const ref of refsOf(label, locale, site.items)) {
+      try {
+        const now = one(ref);
+        if (now.label === label) return now.value === f.value.trim() ? { state: "match" } : { state: "drift", now: now.value };
+      } catch (e) { if (e instanceof Gone) return { state: "off", why: "nguồn không còn số cho đúng kỳ này" }; }
+    }
+    return { state: "manual" };
+  });
 }

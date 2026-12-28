@@ -5,6 +5,8 @@ import { matchMoments, matchNumbers, teamMoments, type ArticleAudit, type Audite
 import { db, fail } from "./db";
 import { getExtras, getForecast, siteAfter, siteBefore, siteTeam } from "./fact-source";
 import { factStates, type SiteView } from "./fact-suggest";
+import { financeStates } from "./finance-facts";
+import { getFinanceSite } from "./finance-source";
 import { getChampionsLeague, getLeagues, type League } from "./football";
 
 type Live = Row & Audited & { updated_at: string; published_at: string };
@@ -49,9 +51,9 @@ async function viewsOf(a: Live, leagues: readonly League[], now: Date): Promise<
   return { views: [], issues: [] };
 }
 
-async function audit(a: Live, leagues: readonly League[], names: string[], now: Date): Promise<ArticleAudit> {
+async function audit(a: Live, leagues: readonly League[], names: string[], now: Date, finance: () => ReturnType<typeof getFinanceSite>): Promise<ArticleAudit> {
   const draft = fromRow(a), { views, issues } = await viewsOf(a, leagues, now);
-  const states = factStates(draft.facts, views, a.lang);
+  const states = a.kind === "finance" ? financeStates(draft.facts, a.lang, await finance()) : factStates(draft.facts, views, a.lang);
   return {
     id: Number(a.id), slug: a.slug, lang: a.lang, updated_at: a.updated_at,
     matched: states.filter((s) => s.state === "match" || s.state === "part").length, manual: states.filter((s) => s.state === "manual").length,
@@ -67,9 +69,12 @@ async function audit(a: Live, leagues: readonly League[], names: string[], now: 
 export async function auditArticles(now: Date): Promise<AuditFile> {
   const [live, leagues] = await Promise.all([getLive(), getLeagues()]);
   const names = allowedNames(leagues), articles: ArticleAudit[] = [];
+  // Đọc một lần cho mọi bài tài chính. Đọc hỏng thì từng bài báo lỗi ở khối `catch` bên dưới, các bài khác vẫn được kiểm.
+  let site: ReturnType<typeof getFinanceSite> | undefined;
+  const finance = () => (site ??= getFinanceSite(live.filter((a) => a.kind === "finance").map((a) => ({ lang: a.lang, facts: fromRow(a).facts })), now));
   for (const a of live) {
     try {
-      articles.push(await audit(a, leagues, names, now));
+      articles.push(await audit(a, leagues, names, now, finance));
     } catch (e) {
       // Một bài hỏng không được chặn việc dựng và đặt cả trang.
       articles.push({ id: Number(a.id), slug: a.slug, lang: a.lang, updated_at: a.updated_at, matched: 0, manual: 0, issues: [{ kind: "text", where: "Lượt kiểm", text: `máy chưa kiểm được bài này (${e instanceof Error ? e.message : String(e)}).` }] });

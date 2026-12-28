@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checkDraft, fromRow, bodyOf } from "./admin/article.ts";
-import { buildFinanceFacts, readLedger, type FinanceSite } from "./finance-facts.ts";
+import { buildFinanceFacts, financeNeeds, financeStates, readLedger, type FinanceSite } from "./finance-facts.ts";
 import { gateFinance, parseFinance } from "./machine-article.ts";
 
 // Số giả.
@@ -67,4 +67,43 @@ test("facts gõ số tay hoặc topic lạ thì từ chối", () => {
 test("kết quả phép đo lấy từ hằng số của trang, không gõ tay", () => {
   const r = buildFinanceFacts(["measure:rate-gap", "measure:yield-gap", "measure:yield-gap-later"], "vi", { items: [], ledger: [], now: Date.parse("2030-01-01") });
   assert.deepEqual([r.problems.length, r.facts.map((f) => f.value)], [0, ["56%", "70%", "61%"]]);
+});
+
+const ALL = ["ti-gia@2030-01-10", "ti-gia@2029-01-10..2030-01-10", "ti-gia@high:2029-01-10..2030-01-10", "ti-gia@low:2029-01-10..2030-01-10", "a-2-nam~b@2030-01-10", "us-inflation@2030-01-01", "us-inflation@2029-12-01..2030-01-01", "radar:fed-2030-02-20:hike", "radar:fed-2030-02-20:cut", "radar:us-inflation-2030-02:up", "radar:us-inflation-2030-02:same", "radar:us-inflation-2030-02:down", "measure:rate-gap", "measure:yield-gap", "measure:yield-gap-later"];
+
+test("bài đã đăng: mọi dạng nhãn máy sinh ra đều đọc ngược được, sai số thì báo số đúng", () => {
+  for (const lang of ["vi", "en"] as const) {
+    const { facts } = buildFinanceFacts(ALL, lang, site);
+    assert.equal(facts.length, ALL.length);
+    assert.deepEqual(financeStates(facts, lang, site), facts.map(() => ({ state: "match" })), lang);
+    assert.deepEqual(financeStates(facts.map((f) => ({ ...f, value: `${f.value}1` })), lang, site), facts.map((f) => ({ state: "drift", now: f.value })), lang);
+  }
+  // Lịch công bố thật nằm trong mã, EUR/USD có câu hỏi riêng.
+  const radar = { ...site, now: Date.parse("2026-12-28T00:00:00Z"), ledger: [{ question: "eur-usd-2027-01-29", outcome: "1.1", p: 0.053, recorded_at: "2026-12-26T00:00:00Z", closes_at: "2027-01-29T00:00:00Z" }] };
+  for (const lang of ["vi", "en"] as const) {
+    const { facts } = buildFinanceFacts(["release:us-inflation:2026-12", "radar:eur-usd-2027-01-29:1.10"], lang, radar);
+    assert.equal(facts.length, 2);
+    assert.deepEqual(financeStates(facts, lang, { ...radar, now: Date.parse("2027-06-01T00:00:00Z") }), [{ state: "match" }, { state: "match" }], "đã công bố, đã chốt vẫn kiểm được");
+  }
+});
+
+test("bài đã đăng: có số mới không làm bài cũ thành sai; nguồn sửa hay bỏ đúng kỳ đó thì báo", () => {
+  const { facts } = buildFinanceFacts(ALL, "vi", site), states = (s: FinanceSite) => financeStates(facts, "vi", s).map((x) => x.state);
+  const points = (slug: string, change: (p: { period: string; value: number }[]) => { period: string; value: number }[]): FinanceSite => ({ ...site, now: Date.parse("2030-06-01T00:00:00Z"), items: site.items.map((x) => (x.indicator.slug_en === slug ? { ...x, points: change([...x.points]) } : x)) });
+  assert.ok(states(points("ti-gia", (p) => [...p, { period: "2030-05-31", value: 1.5 }])).every((s) => s === "match"));
+  assert.ok(states(points("us-inflation", (p) => [...p, { period: "2030-02-01", value: 3.4 }])).every((s) => s === "match"), "tăng hay giảm vẫn so với tháng 1");
+  const revised = financeStates(facts, "vi", points("ti-gia", (p) => p.map((x) => (x.period === "2030-01-10" ? { ...x, value: 1.09 } : x))));
+  assert.deepEqual(revised.slice(0, 2), [{ state: "drift", now: "1,0900 USD" }, { state: "drift", now: "−9,2%" }]);
+  assert.equal(revised[4]!.state, "match", "chỉ số khác không liên quan");
+  assert.equal(states(points("ti-gia", (p) => [...p.filter((x) => x.period !== "2030-01-10"), { period: "2030-01-11", value: 1 }]))[0], "off");
+  assert.equal(states(points("ti-gia", (p) => p.filter((x) => x.period > "2029-01-10")))[1], "manual", "kỳ nằm trước phần đã đọc thì không kết luận");
+  assert.ok(states({ ...site, ledger: [] }).slice(7, 12).every((s) => s === "manual"), "không đọc được sổ cái thì không kết luận");
+});
+
+test("nhãn lạ để người đối chiếu; biết phải đọc lùi tới đâu và câu hỏi nào", () => {
+  const states = (label: string) => financeStates([{ label, value: "1" }], "vi", site)[0]!.state;
+  for (const label of ["Tỉ giá", "Tỉ giá, hôm qua", "Giá vàng, 10/01/2030", "Tỉ giá trừ Lãi suất, 10/01/2030", "Tỉ giá, thay đổi từ 10/01/2030 tới 10/01/2029", ""]) assert.equal(states(label), "manual", label);
+  const { facts } = buildFinanceFacts(ALL, "en", site);
+  assert.deepEqual(financeNeeds(facts, "en", site.items), { questions: ["fed-2030-02-20", "us-inflation-2030-02"], since: "2029-01-10" });
+  assert.deepEqual(financeNeeds([], "en", site.items), { questions: [], since: null });
 });
