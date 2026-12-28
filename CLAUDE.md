@@ -65,6 +65,7 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 - `supabase/migrations/`: mỗi `NNNN_ten.sql` có `NNNN_ten.down.sql`, kiểm bằng `supabase/tests/run.sh`
 - Trận đã `finished` không quay lại `scheduled`/`live`/`halftime` (trigger `matches_keep_result`, 0061), trừ khi đá lại với giờ mới ở tương lai; lần bị từ chối ghi vào `match_revisions` loại `refused`. Biểu đồ xác suất cả mùa đọc qua hàm `season_trend()` (mỗi đội mỗi ngày một điểm). `/status.json` báo đỏ khi trận của giải có Radar AI còn dưới 48 giờ mà chưa có dự đoán khoá
 - Điểm chấm dự đoán: đọc `prediction_scores_current` (bản chấm mới nhất của mỗi dự đoán), không cộng thẳng `prediction_scores`. Nguồn sửa tỉ số sau lúc chấm thì `score_predictions()` thêm bản chấm mới (`revision` tăng), bản cũ giữ nguyên (0063)
+- Số migration không được trùng (`supabase/tests/run.sh` dừng nếu trùng). Hai phiên cùng làm nên trước khi mở PR có migration: `git fetch origin main` rồi xem số lớn nhất trên `origin/main`; trùng thì đổi tệp của mình sang số kế tiếp
 - Không nhờ anh Lucas dán SQL nữa (từ 27/12/2026). Migration vào `main` rồi thì việc "Tự cập nhật cơ sở dữ liệu" ở kho riêng tư tự sao lưu, chạy thử trên bản sao và chạy thật, ba giờ một lần. Vì vậy mã web phải chạy được cả khi migration chưa vào; không sửa migration đã vào `main`; tệp có lệnh xoá bảng, cột hay dòng dữ liệu thì máy dừng chờ anh duyệt
 
 ## Sổ cái và điểm chấm
