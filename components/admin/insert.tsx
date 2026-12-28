@@ -14,9 +14,9 @@ export const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/
 export const tieable = (facts: readonly FactRow[]) => facts.filter((f, i) => canTie(f.label) && f.value.trim() && facts.findIndex((g) => g.label.trim() === f.label.trim()) === i).map((f) => ({ key: f.label.trim(), text: f.label.trim(), side: f.value.trim() }));
 
 /** Danh sách chọn có ô tìm, gõ không dấu cũng được. */
-export function Pick({ title, list, empty, pick, close }: { title: string; list: { key: string; text: string; note?: string; side?: string }[]; empty: string; pick: (key: string) => void; close: () => void }) {
+export function Pick({ title, list, empty, pick, close }: { title: string; list: { key: string; text: string; /** Tên khác chỉ dùng để tìm. */ also?: string[]; note?: string; side?: string }[]; empty: string; pick: (key: string) => void; close: () => void }) {
   const [q, setQ] = useState("");
-  const shown = list.filter((x) => plain(x.text).includes(plain(q.trim()))).slice(0, 40);
+  const shown = list.filter((x) => [x.text, ...(x.also ?? [])].some((s) => plain(s).includes(plain(q.trim())))).slice(0, 40);
   return (
     <div>
       <div className="flex gap-2"><input autoFocus type="search" aria-label={`Tìm: ${title}`} placeholder={title} className={field} value={q} onChange={(e) => setQ(e.target.value)} /><button type="button" className={small} onClick={close}>Đóng</button></div>
@@ -143,7 +143,7 @@ export function VideoPanel({ start, url: given = "", done, close }: { start: Vid
 
 export function PagePanel({ targets, start, done, close }: { targets: LinkTarget[]; start: PageFigure | null; done: (f: PageFigure) => void; close: () => void }) {
   const [page, setPage] = useState<{ href: string; title: string } | null>(start), [note, setNote] = useState(start?.note ?? "");
-  if (!page) return <Pick title="Dẫn tới trang nào?" list={targets.map((t) => ({ key: t.href, text: `${t.phrases[0]} (${t.what})` }))} empty="Chưa có trang nào." pick={(href) => setPage({ href, title: targets.find((t) => t.href === href)!.phrases[0]! })} close={close} />;
+  if (!page) return <Pick title="Dẫn tới trang nào?" list={targets.map((t) => ({ key: t.href, text: `${t.phrases[0]} (${t.what})`, also: t.also }))} empty="Chưa có trang nào." pick={(href) => setPage({ href, title: targets.find((t) => t.href === href)!.phrases[0]! })} close={close} />;
   return (
     <div className="space-y-3">
       <Line name="Chữ trên thẻ" hint="Tên trang" value={page.title} set={(title) => setPage({ ...page, title })} />

@@ -22,12 +22,13 @@ export function siteLd(site: Site, o: { locale: string; description: string; log
   };
 }
 
-export function teamLd(site: Site, o: { name: string; path: string; crest?: string | null; venue?: string | null; league: Crumb; home: Crumb }) {
+export function teamLd(site: Site, o: { name: string; path: string; /** Đúng những tên đang hiện trên trang. */ aliases?: string[]; crest?: string | null; venue?: string | null; league: Crumb; home: Crumb }) {
   return {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "SportsTeam", name: o.name, sport: "Soccer", url: `${site.url}${o.path}`,
+        ...(o.aliases?.length && { alternateName: o.aliases }),
         ...(o.crest && { logo: o.crest }),
         ...(o.venue && { location: { "@type": "StadiumOrArena", name: o.venue } }),
         memberOf: { "@type": "SportsOrganization", name: o.league.name, url: `${site.url}${o.league.path}` },

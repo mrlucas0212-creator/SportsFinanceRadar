@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { crest } from "@/components/Crest";
 import { SearchBox } from "@/components/SearchBox";
+import { leagueAliases, teamAliases } from "@/lib/aliases";
 import { athletePath, athleteText } from "@/lib/athlete-text";
 import { CUP_NAME, CUP_PATH } from "@/lib/cup-view";
 import { fanPath, fanText } from "@/lib/fan-text";
@@ -33,17 +34,17 @@ export async function SearchPage({ locale }: { locale: Locale }) {
   const text = SEARCH_TEXT[locale];
   const [leagues, cup, indicators, articles, knowledge] = await Promise.all([getLeagues(), getChampionsLeague(), getIndicators(), getArticles(locale, 60), getKnowledge(locale)]);
   const items: SearchItem[] = [];
-  if (cup) items.push({ kind: "league", name: CUP_NAME, href: CUP_PATH(locale), crest: CUP_EMBLEM });
+  if (cup) items.push({ kind: "league", name: CUP_NAME, aliases: leagueAliases("champions-league"), href: CUP_PATH(locale), crest: CUP_EMBLEM });
   for (const l of leagues) {
     const info = leagueInfo(l.key);
-    items.push({ kind: "league", name: info.name[locale], alias: info.country[locale], sub: info.country[locale], href: leaguePath(locale, l.key), crest: info.emblem });
+    items.push({ kind: "league", name: info.name[locale], aliases: [info.country[locale], ...leagueAliases(l.key)], sub: info.country[locale], href: leaguePath(locale, l.key), crest: info.emblem });
   }
   const seen = new Set<string>();
   for (const l of leagues) {
     for (const team of l.teams) {
       if (seen.has(team.slug)) continue;
       seen.add(team.slug);
-      items.push({ kind: "team", name: team.name, alias: `${team.code ?? ""} ${team.short_name}`, sub: leagueInfo(l.key).name[locale], href: teamPath(locale, team.slug), crest: team.crest, code: team.code });
+      items.push({ kind: "team", name: team.name, aliases: [team.short_name, ...(team.code ? [team.code] : []), ...teamAliases(team.slug)], sub: leagueInfo(l.key).name[locale], href: teamPath(locale, team.slug), crest: team.crest, code: team.code });
     }
   }
   for (const { indicator: i } of indicators) items.push({ kind: "series", name: locale === "vi" ? i.name_vi : i.name_en, href: financePath(locale, i) });
