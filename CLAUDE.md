@@ -191,6 +191,7 @@ Chữ hiển thị cho người đọc (trang, thuật ngữ, thẻ ảnh, llms.
 ## Chi tiết trận (28/12/2026)
 
 - Người ghi bàn, thẻ, thay người, đội hình, cú sút, thống kê lấy từ Highlightly, gói Pro mọi môn 7.500 lượt mỗi ngày (bóng đá dùng tối đa 3.500, 0070). Chỉ Worker tỉ số được gọi nguồn này; việc nào được hỏi do `detail_plan` (0069) chọn và ghi sổ trước khi gọi. Không gọi từ nơi khác, không tăng `cap` khi chưa đổi gói.
+- Tỉ số lúc đang đá theo Highlightly (0072): `detail_save` ghi `live_fast`, trigger `matches_fast_score` giữ tỉ số đó trong mười hai phút để football-data.org (chậm khoảng tám phút) không kéo lùi. Kết thúc trận, tỉ số chung cuộc và việc chấm vẫn theo football-data.org. Hiệp phụ và trạng thái lạ thì nhả quyền ngay.
 - Tỉ số luôn là của nguồn chính. `matchBoard` (`lib/match-detail.ts`) khớp sự kiện với tỉ số: thừa bàn thì bỏ, thiếu thì ghi rõ là chưa có tên, không tự điền.
 - Điều khoản của nguồn: được hiển thị, không được cấp lại dữ liệu (không đưa vào API công khai, tệp tải về, tiện ích nhúng) và không dùng cho cá cược: không đặt quảng cáo nhà cái cạnh khối này. Không dùng ảnh của họ.
 - Ghép đội bằng mã đã đối chiếu tay trong 0069, không ghép theo tên. Đội mới lên hạng: thêm mã bằng migration mới.

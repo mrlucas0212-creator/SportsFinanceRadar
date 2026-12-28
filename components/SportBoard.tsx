@@ -68,7 +68,7 @@ function Card({ g, tag, locale, zone, showLeague }: { g: Game; tag: LeagueTag; l
     <>
       <span className="sp-top">
         {showLeague ? <span className="sp-tag"><SportIcon sport={tag.sport} size={16} />{tag.name}</span> : <span>{g.r && /^\d+$/.test(g.r) ? `${text.round} ${g.r}` : ""}</span>}
-        <span className={g.st === "live" ? "sp-live" : ""}>{g.st === "live" && <i aria-hidden="true" className="pulse-dot" />}{g.st === "scheduled" ? <time dateTime={g.at} className="tabular-nums">{day} · {time}</time> : <>{text.status[g.st]}{g.n?.ot && ` ${text.ot}`}{g.n?.pen && `, ${text.pen}`}{g.st === "finished" && <time dateTime={g.at} className="tabular-nums"> · {day}</time>}</>}</span>
+        <span className={g.st === "live" ? "sp-live" : ""}>{g.st === "live" && <i aria-hidden="true" className="pulse-dot" />}{g.st === "scheduled" ? <time dateTime={g.at} className="tabular-nums">{day} · {time}</time> : <>{text.status[g.st]}{g.n?.ot && ` ${g.st === "live" ? text.otNow : text.ot}`}{g.n?.pen && `, ${text.pen}`}{g.st === "finished" && <time dateTime={g.at} className="tabular-nums"> · {day}</time>}</>}</span>
       </span>
       {side(0)}{side(2)}
       {g.q && <span className="sp-radar"><span className="sp-radar-head"><span>{text.radar} <em>· {text.locked}</em></span>{called !== null && <strong data-hit={called}>{called ? `✓ ${text.right}` : `✕ ${text.wrong}`}</strong>}</span><ChanceBar q={g.q} locale={locale} names={[g.h[0], g.a[0]]} /></span>}

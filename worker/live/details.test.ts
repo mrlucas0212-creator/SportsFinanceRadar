@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createHighlightly, mapDetail, mapLineups, minute } from "../ingest/highlightly/client.ts";
+import { createHighlightly, liveOf, mapDetail, mapLineups, minute } from "../ingest/highlightly/client.ts";
 import { runDetails, type Job } from "./details.ts";
 import { detailDeps } from "./index.ts";
 
@@ -57,4 +57,11 @@ test("khoá Highlightly chỉ gửi tới nguồn, khoá tỉ số chỉ gửi t
   assert.deepEqual(calls.map((c) => new URL(c.url).pathname), ["/rest/v1/rpc/detail_next", "/football/matches", "/rest/v1/rpc/detail_save", "/rest/v1/rpc/detail_next"]);
   assert.deepEqual(JSON.parse(String(calls[2]!.init.body)).p, [{ key: "5001", home: "1", away: "2", at: "2026-12-28T18:00:00.000Z" }]);
   assert.deepEqual(calls.map((c) => { const s = c.url + JSON.stringify(c.init.headers) + String(c.init.body); return [s.includes("khoa-nguon"), s.includes("khoa-ti-so")]; }), [[false, true], [true, false], [false, true], [false, true]]);
+});
+
+test("tỉ số lúc đang đá: chỉ nhận hai hiệp chính và giờ nghỉ, chữ lạ hay thiếu tỉ số thì để nguồn chính lo", () => {
+  const of = (description: string, current: string | null = "2 - 1") => liveOf({ description, score: { current } });
+  assert.deepEqual([of("First half"), of("Half time"), of("Finished")], [{ phase: "live", score: [2, 1] }, { phase: "halftime", score: [2, 1] }, { phase: "live", score: [2, 1] }]);
+  assert.deepEqual([of("Extra time"), of("Penalties"), of("Finished after extra time"), of("Not started"), of("First half", null), of("First half", "2"), liveOf(undefined)], Array(7).fill(null));
+  assert.deepEqual(mapDetail({ ...MATCH, state: { clock: 63, description: "Second half", score: { current: "1 - 0" } } } as never).score, [1, 0]);
 });

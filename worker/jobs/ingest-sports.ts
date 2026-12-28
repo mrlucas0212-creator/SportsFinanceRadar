@@ -15,7 +15,7 @@ export const OPEN_SPORTS: readonly string[] = ["football", "basketball", "volley
 /** Nguồn trộn mùa trước vào mùa này: bỏ phần nằm trước quãng nghỉ dài. */
 const MIXED = new Set(["league-one"]);
 
-export type League = { id: number; slug: string; sport: string; api: string; api_query: string; season: number; history: number[]; refreshed_at: string | null };
+export type League = { id: number; slug: string; sport: string; api: string; api_query: string; season: number; history: number[]; refreshed_at: string | null; /** Bản Radar AI đang hiện trên trang. */ radar_version?: number | null };
 export type DbGame = { id: number; season: number; provider_key: string; home_team_id: number; away_team_id: number; starts_at: string; status: SportGame["status"]; home_score: number | null; away_score: number | null };
 export type Prediction = { game_id: number; version: number; home: number; draw: number; away: number; margin: number };
 export type Scored = Prediction & { home_score: number; away_score: number };
@@ -87,6 +87,9 @@ export async function ingestSports({ store, api, models, now = Date.now, log = c
   const t0 = now(), iso = (t: number) => new Date(t).toISOString(), leagues = (await store.leagues()).filter((l) => OPEN_SPORTS.includes(l.sport)), failures: string[] = [];
   const due = new Map<number, Set<string>>();
   for (const d of await store.due(iso(t0 - CHASE), iso(t0 + 10 * 60_000))) due.set(d.league_id, (due.get(d.league_id) ?? new Set()).add(d.starts_at.slice(0, 10)));
+  // Radar AI đổi bản: cách lọc trận có thể đã đổi, nên nạp lại cả mùa này lẫn các mùa cũ, dọn trận không còn dùng rồi mới tính lại.
+  const renewed = new Set(leagues.filter((l) => l.radar_version != null && models[l.slug] && models[l.slug]!.version !== l.radar_version).map((l) => l.id));
+  for (const l of leagues) if (renewed.has(l.id)) { l.history = []; l.refreshed_at = null; }
   const stale = (l: League) => !l.refreshed_at || t0 - Date.parse(l.refreshed_at) > FULL_EVERY;
   // Trận đang đá trước, rồi giải lâu chưa nạp; mùa cũ để khởi động Radar AI làm sau cùng.
   const jobs = [
@@ -102,7 +105,7 @@ export async function ingestSports({ store, api, models, now = Date.now, log = c
       if (kind === "past") {
         for (const y of [l.season - 1, l.season - 2, l.season - 3].filter((y) => !l.history.includes(y))) {
           const games = (await fetchSeason(y)).filter((g) => g.status === "finished").map((g) => ({ ...g, periods: [], note: null })); // mùa cũ chỉ cần kết quả
-          if (games.length) await store.save(l, y, games);
+          if (games.length) { await store.save(l, y, games); if (renewed.has(l.id)) await store.retire(l.id, y, new Set(games.map((g) => g.key))); }
           l.history.push(y); await store.update(l.id, { history: l.history }); saved += games.length; touched.add(l.id);
         }
         continue;

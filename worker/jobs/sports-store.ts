@@ -18,7 +18,7 @@ export function createSportsStore(url: string, serviceKey: string): SportsStore 
   };
   return {
     async ready() { const { error } = await db.from("sport_leagues").select("id").limit(1); if (error && /schema cache|does not exist/.test(error.message)) return false; check("đọc giải", error); return true; },
-    async leagues() { const { data, error } = await db.from("sport_leagues").select("id,slug,sport,api,api_query,season,history,refreshed_at").order("rank").order("id"); check("đọc giải", error); return data as League[]; },
+    async leagues() { const { data, error } = await db.from("sport_leagues").select("id,slug,sport,api,api_query,season,history,refreshed_at,radar_version:radar->version").order("rank").order("id"); check("đọc giải", error); return data as unknown as League[]; },
     due: (from, to) => all("trận đang chờ", (a, b) => db.from("sport_games").select("league_id,starts_at").in("status", ["scheduled", "live"]).gte("starts_at", from).lte("starts_at", to).order("id").range(a, b)),
     teamIds,
     async save(league, season, games) {
