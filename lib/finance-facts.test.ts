@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checkDraft, fromRow, bodyOf } from "./admin/article.ts";
-import { buildFinanceFacts, financeNeeds, financeStates, readLedger, type FinanceSite } from "./finance-facts.ts";
+import { buildFinanceFacts, financeEvents, financeNeeds, financeStates, readLedger, type FinanceSite } from "./finance-facts.ts";
 import { gateFinance, parseFinance } from "./machine-article.ts";
 
 // Số giả.
@@ -106,4 +106,19 @@ test("nhãn lạ để người đối chiếu; biết phải đọc lùi tới 
   const { facts } = buildFinanceFacts(ALL, "en", site);
   assert.deepEqual(financeNeeds(facts, "en", site.items), { questions: ["fed-2030-02-20", "us-inflation-2030-02"], since: "2029-01-10" });
   assert.deepEqual(financeNeeds([], "en", site.items), { questions: [], since: null });
+});
+
+test("sự kiện trong bài: đúng giờ kết quả ra, gộp dòng cùng sự kiện, hai ngôn ngữ như nhau", () => {
+  const locks = [["us-inflation-2026-12", "3"], ["us-inflation-2026-12", "3.1"], ["fed-2027-01-27", "hold"], ["eur-usd-2027-07-30", "1.1"]].map(([question, outcome]) => ({ question: question!, outcome: outcome!, p: 0.4, recorded_at: "2026-12-26T00:00:00Z", closes_at: "2027-08-01T00:00:00Z" }));
+  const s = { ...site, now: Date.parse("2026-12-28T00:00:00Z"), ledger: locks, items: site.items.map((x) => (x.indicator.slug_en === "us-inflation" ? { ...x, points: [{ period: "2026-11-01", value: 3 }] } : x)) };
+  for (const lang of ["vi", "en"] as const) {
+    const { facts, problems } = buildFinanceFacts(["release:us-inflation:2026-12", "radar:us-inflation-2026-12:up", "radar:fed-2027-01-27:hold", "radar:eur-usd-2027-07-30:1.10", "us-inflation@2026-11-01", "measure:rate-gap"], lang, s);
+    assert.deepEqual(problems, []);
+    assert.deepEqual(financeEvents(facts, lang), [
+      { at: "2027-01-13T13:30:00.000Z", what: "Lạm phát Mỹ tháng 12/2026 đã công bố ngày 13/01/2027" },
+      { at: "2027-01-27T19:00:00.000Z", what: "Fed đã họp xong ngày 27/01/2027" },
+      { at: "2027-07-30T14:00:00.000Z", what: "Câu hỏi tỉ giá EUR/USD đã tới ngày chốt 30/07/2027" },
+    ]);
+  }
+  assert.deepEqual(financeEvents([{ label: "Tỉ giá, 10/01/2030", value: "1" }], "vi"), [], "số của ngày đã qua không phải sự kiện");
 });

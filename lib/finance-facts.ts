@@ -1,9 +1,10 @@
+import type { ArticleEvent } from "./article-audit.ts";
 import type { Fact, FactState } from "./fact-suggest.ts";
 import type { Locale } from "./i18n.ts";
 import type { IndicatorData } from "./indicator-load.ts";
 import { formatPeriod, formatValue, MAX_GAP_DAYS, withUnit, type Indicator, type Point } from "./indicator-view.ts";
 import { HIT, YIELD_HIT, YIELD_LATER } from "./rate-gap.ts";
-import { RELEASES } from "./release-calendar.ts";
+import { releaseInstant, RELEASES } from "./release-calendar.ts";
 
 /**
  * Bảng dữ kiện của bài tài chính. Người (hay máy) viết bài không gõ số vào bảng mà chỉ ghi mã; máy tự điền nhãn và số từ chuỗi đang có.
@@ -203,4 +204,21 @@ export function financeStates(facts: readonly Fact[], locale: Locale, site: Fina
     }
     return { state: "manual" };
   });
+}
+
+/**
+ * Các sự kiện bài đang nói như chuyện sắp tới, đọc từ nhãn: kỳ công bố lạm phát, cuộc họp Fed, ngày chốt câu hỏi tỉ giá.
+ * Giờ tính theo lúc kết quả ra: Fed 14:00 New York, tỉ giá tham chiếu của ECB 16:00 Frankfurt. `what` viết cho ban biên tập.
+ */
+export function financeEvents(facts: readonly Fact[], locale: Locale): ArticleEvent[] {
+  const out = new Map<string, ArticleEvent>(), vi = (day: string) => formatPeriod(day, "daily", "vi");
+  const add = (date: string, time: string, zone: string, what: string) => out.set(what, { at: releaseInstant({ indicator: "", reference: "", date, time, zone }), what });
+  for (const ref of facts.flatMap((f) => refsOf(f.label.trim(), locale, []))) {
+    const month = ref.match(/^(?:release:us-inflation:|radar:us-inflation-)(\d{4}-\d{2})/)?.[1], fed = ref.match(/^radar:fed-(\d{4}-\d{2}-\d{2}):/)?.[1], pair = ref.match(/^radar:eur-usd-(\d{4}-\d{2}-\d{2}):/)?.[1];
+    const r = month && RELEASES.find((x) => x.indicator === "us-inflation" && x.reference === month);
+    if (r) add(r.date, r.time, r.zone, `Lạm phát Mỹ ${formatPeriod(`${month}-01`, "monthly", "vi")} đã công bố ngày ${vi(r.date)}`);
+    if (fed) add(fed, "14:00", "America/New_York", `Fed đã họp xong ngày ${vi(fed)}`);
+    if (pair) add(pair, "16:00", "Europe/Berlin", `Câu hỏi tỉ giá EUR/USD đã tới ngày chốt ${vi(pair)}`);
+  }
+  return [...out.values()].sort((a, b) => a.at.localeCompare(b.at));
 }
