@@ -27,6 +27,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - run: npm run -s check:build
   migration:
     runs-on: ubuntu-latest
     timeout-minutes: 10

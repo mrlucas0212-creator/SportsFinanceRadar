@@ -13,6 +13,7 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "check:db": "node --experimental-strip-types worker/jobs/check-db.ts",
+    "check:build": "node --experimental-strip-types worker/jobs/check-build.ts",
     "ingest:finance": "node --experimental-strip-types worker/jobs/run-finance.ts",
     "ingest:football": "node --experimental-strip-types worker/jobs/run-football.ts",
     "cards": "node --experimental-strip-types worker/jobs/run-cards.ts",

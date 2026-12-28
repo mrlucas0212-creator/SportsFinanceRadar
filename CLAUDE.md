@@ -45,6 +45,7 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 - `worker/ingest/official/`: nguồn tài chính chính thức, đọc không cần khoá (ECB, Fed New York, BLS, World Bank)
 - `worker/jobs/`: việc chạy theo lịch. `npm run ingest:finance` nạp số tài chính, GitHub Actions gọi mỗi ngày (`nap-so-tai-chinh.yml`), khoá nằm trong secrets của repo
 - `npm run ingest:football` nạp lịch, kết quả (mỗi 3 giờ) và đội hình (mỗi ngày) qua `nap-bong-da.yml`; cần secret `FOOTBALL_DATA_ORG_KEY`. Đội và cầu thủ mới chỉ được tạo bởi nguồn ưu tiên số một của giải (`ingest_squad()`)
+- `npm run check:build` (sau `npm run build`): ngân sách dung lượng và liên kết gãy của mọi trang dựng sẵn (`lib/built-pages.ts`). CI chặn khi vượt; lúc đặt trang với số liệu thật thì chỉ cảnh báo. Thêm mục có trang dựng theo lượt xem thì thêm vào `ON_DEMAND`. Vượt ngân sách thì tìm phần thừa trước, đừng nâng số cho qua
 - `npm run check:db`: kiểm Supabase đã chạy đủ migration và khoá quyền đúng chưa, chỉ dùng khoá công khai; thêm migration thì thêm dòng kiểm
 - `lib/article-check.ts`: bộ kiểm bài (hàm thuần, dùng chung cho trang quản trị `/vi/quan-tri` và worker). Trang quản trị gọi qua `lib/admin/article.ts`; quyền ghi do các hàm trong migration 0036 ép. Bài nào cũng phải qua trước khi tới người duyệt; sửa luật thì thêm test có lỗi cài sẵn
 - `app/[locale]/tai-chinh` và `app/[locale]/finance`: trang chỉ số, mỗi ngôn ngữ một đường dẫn, chung `components/Finance.tsx`

@@ -80,6 +80,10 @@ jobs:
           # Khoá đọc chỉ được nằm trong cấu hình bí mật của Worker, không nằm trong tệp nào của bản dựng.
           if [ -n "${RADAR_READ_KEY:-}" ] && grep -rqF "$RADAR_READ_KEY" .open-next; then echo "::error::Khoá đọc lọt vào bản dựng" >&2; exit 1; fi
       - if: steps.ready.outputs.ok == 'true'
+        name: Soát dung lượng và liên kết
+        # Đây là lần dựng duy nhất có số liệu thật. Chỉ cảnh báo: bảng dài thêm không được chặn số liệu mới lên trang.
+        run: npm run -s check:build -- --warn || echo "::warning::Không soát được bản dựng"
+      - if: steps.ready.outputs.ok == 'true'
         name: Triển khai
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
