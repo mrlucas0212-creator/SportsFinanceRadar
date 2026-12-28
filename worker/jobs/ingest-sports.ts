@@ -109,7 +109,8 @@ export async function ingestSports({ store, api, models, now = Date.now, log = c
       saved += games.length; touched.add(l.id);
       if (kind === "full" || games.some((g) => g.status === "finished")) {
         let table: SportTable | null = await api.table(l.api, l.api_query, l.season), own = false;
-        if (!table && kind === "full") { table = tableFrom(games); own = true; }
+        // Chỉ bốn giải Mỹ (nguồn không có bảng dùng được). Cúp loại trực tiếp mà xếp theo tỉ lệ thắng thì vô nghĩa.
+        if (!table && kind === "full" && l.api_query.startsWith("league=")) { table = tableFrom(games); own = true; }
         if (table) {
           const missing = table.flatMap((g) => g.rows.map((r) => r.key)).filter((k) => !ids.has(k)), more = missing.length ? await store.teamIds(l.api, missing) : new Map<string, number>();
           const standings = table.map((g) => ({ name: g.name, own, rows: g.rows.flatMap(({ key, ...r }) => { const t = ids.get(key) ?? more.get(key); return t ? [{ t, ...r }] : []; }) })).filter((g) => g.rows.length > 0);

@@ -40,7 +40,7 @@ const league = (id: number, slug: string, more: Partial<League> = {}): League =>
 const sg = (h: number, done: boolean): SportGame => ({ key: `k${h}`, home: { key: "a", name: "A", short: null }, away: { key: "b", name: "B", short: null }, at: at(h), status: done ? "finished" : "scheduled", round: null, hs: done ? 9 : null, as: done ? 1 : null, periods: [], note: null });
 
 test("giải đang có trận chỉ hỏi theo ngày; giải lâu chưa nạp thì nạp cả mùa; một giải hỏng không làm hỏng giải khác", async () => {
-  const { store, log } = fake([league(1, "x"), league(2, "y", { refreshed_at: null }), league(3, "hong", { refreshed_at: null, api: "bad" })]), asked: string[] = [];
+  const { store, log } = fake([league(1, "x"), league(2, "y", { refreshed_at: null, api_query: "league=Y" }), league(3, "hong", { refreshed_at: null, api: "bad" })]), asked: string[] = [];
   const api: SportsApi = { calls: () => asked.length, table: async () => null, games: async (a, _q, y, date) => { asked.push(`${a} ${y} ${date ?? "cả mùa"}`); if (a === "bad") throw new Error("525"); return [sg(-2, true), sg(48, false)]; } };
   const r = await ingestSports({ store, api, models: {}, now: () => NOW, log: () => {} });
   assert.deepEqual(asked, ["basketball 2026 2026-12-28", "basketball 2026 cả mùa", "bad 2026 cả mùa"]);
