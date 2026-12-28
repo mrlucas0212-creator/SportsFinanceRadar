@@ -304,7 +304,7 @@ export default function RichField({ value, onChange, label, facts, lang, disable
     // Khớp ngay đầu tên đứng trước, rồi khớp giữa tên, cuối cùng là khớp từ khoá phụ.
     ...commands.map((c) => ({ c, rank: plain(c.text).startsWith(q) ? 0 : plain(c.text).includes(q) ? 1 : c.also.includes(q) ? 2 : 3 })).filter((x) => x.rank < 3).sort((a, b) => a.rank - b.rank).map((x) => x.c),
     ...(blocks && q.length < 2 ? [] : usable.filter((f) => plain(f.text).includes(q)).slice(0, blocks ? 5 : 8)).map((f) => ({ key: `f:${f.key}`, text: f.text, also: "", hint: f.side, run: () => { e.chain().focus().insertContent({ type: "fact", attrs: { label: f.key } }).run(); } })),
-    ...(blocks && q.length >= 2 ? tools.targets.filter((t) => t.phrases.some((p) => plain(p).includes(q))).slice(0, 5) : []).map((t) => ({ key: `l:${t.href}`, text: t.phrases[0]!, also: "", hint: `Liên kết, ${t.what}`, run: () => { e.chain().focus().insertContent([{ type: "text", text: t.phrases[0]!, marks: [{ type: "link", attrs: { href: t.href } }] }]).unsetMark("link").run(); } })),
+    ...(blocks && q.length >= 2 ? tools.targets.filter((t) => [...t.phrases, ...(t.also ?? [])].some((p) => plain(p).includes(q))).slice(0, 5) : []).map((t) => ({ key: `l:${t.href}`, text: t.phrases[0]!, also: "", hint: `Liên kết, ${t.what}`, run: () => { e.chain().focus().insertContent([{ type: "text", text: t.phrases[0]!, marks: [{ type: "link", attrs: { href: t.href } }] }]).unsetMark("link").run(); } })),
   ].sort((a, b) => exact(a) - exact(b)); // gõ đúng tên thì mục đó lên đầu
   const active = slash ? Math.min(slash.i, found.length - 1) : -1;
   const choose = (c: Command) => { if (!e || !slash) return; e.chain().focus().deleteRange({ from: slash.from, to: slash.to }).run(); setSlash(null); c.run(); };
@@ -415,7 +415,7 @@ function Toolbar({ editor, blocks, panel, open, usable }: { editor: Tiptap; bloc
 function LinkPanel({ editor, targets, close }: { editor: Tiptap; targets: LinkTarget[]; close: () => void }) {
   const now = String(editor.getAttributes("link").href ?? "");
   const [url, setUrl] = useState(now);
-  const href = safeHref(url), hits = url.trim().length < 2 || href ? [] : targets.filter((t) => t.phrases.some((p) => plain(p).includes(plain(url.trim())))).slice(0, 12);
+  const href = safeHref(url), hits = url.trim().length < 2 || href ? [] : targets.filter((t) => [...t.phrases, ...(t.also ?? [])].some((p) => plain(p).includes(plain(url.trim())))).slice(0, 12);
   function apply(to: string, words: string) {
     const chain = editor.chain().focus();
     // Không bôi đen chữ nào thì chèn luôn tên của trang đích làm chữ liên kết.

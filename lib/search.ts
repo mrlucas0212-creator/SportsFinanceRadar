@@ -2,7 +2,7 @@ import { DEFAULT_LOCALE, LOCALES, type Locale } from "./i18n.ts";
 
 /** Tìm kiếm chạy trong trình duyệt trên một danh sách nhỏ dựng sẵn; không gửi từ khoá về máy chủ. Hàm thuần. */
 export type SearchKind = "league" | "team" | "term" | "series" | "article" | "knowledge";
-export type SearchItem = { kind: SearchKind; name: string; /** Tên gọi khác: mã ba chữ, tên ngắn. */ alias?: string; /** Dòng phụ: giải của đội, nhóm thuật ngữ. */ sub?: string; /** Nội dung để tìm trong: tóm tắt bài, lời giải thích thuật ngữ. Khớp ở đây xếp sau mọi kiểu khớp tên. */ text?: string; href: string; crest?: string | null; code?: string | null };
+export type SearchItem = { kind: SearchKind; name: string; /** Tên gọi khác, mỗi tên một phần tử: mã ba chữ, tên ngắn, biệt danh. */ aliases?: string[]; /** Dòng phụ: giải của đội, nhóm thuật ngữ. */ sub?: string; /** Nội dung để tìm trong: tóm tắt bài, lời giải thích thuật ngữ. Khớp ở đây xếp sau mọi kiểu khớp tên. */ text?: string; href: string; crest?: string | null; code?: string | null };
 
 const PATHS: Record<Locale, string> = { vi: "/vi/tim-kiem", en: "/en/search" };
 export const searchPath = (locale: Locale) => PATHS[locale];
@@ -23,7 +23,7 @@ const allWords = (t: string, q: string) => {
 
 /**
  * Điểm khớp: 0 là trùng hẳn, 1 bắt đầu bằng, 2 một từ bắt đầu bằng, 3 chứa hoặc đủ mọi từ; null là không khớp.
- * Tên gọi khác xếp sau tên chính một bậc. Khớp trong nội dung (`text`) là 6: luôn sau mọi kiểu khớp tên.
+ * Trùng hẳn một tên gọi khác ("mu") xếp ngay sau trùng hẳn tên chính; các kiểu khớp khác xếp sau tên chính một bậc. Khớp trong nội dung (`text`) là 6: luôn sau mọi kiểu khớp tên.
  */
 function score(item: SearchItem, q: string): number | null {
   const rank = (text: string) => {
@@ -34,8 +34,8 @@ function score(item: SearchItem, q: string): number | null {
     return t.includes(q) || allWords(t, q) ? 3 : null;
   };
   const byName = rank(item.name);
-  const byAlias = item.alias ? rank(item.alias) : null;
-  if (byName !== null || byAlias !== null) return Math.min(byName ?? 9, byAlias === null ? 9 : byAlias + 1);
+  const byAlias = (item.aliases ?? []).map(rank).filter((r) => r !== null).map((r) => (r === 0 ? 0.5 : r + 1));
+  if (byName !== null || byAlias.length > 0) return Math.min(byName ?? 9, ...byAlias);
   if (!item.text) return null;
   // Trong nội dung dài chỉ nhận cụm liền nhau, bắt đầu ở đầu một từ. Nhận các từ rời nhau thì "san nha" khớp cả đoạn có "sản xuất" và "nhà đầu tư".
   return ` ${fold(item.text).split(SPLIT).join(" ")}`.includes(` ${q.split(SPLIT).filter(Boolean).join(" ")}`) ? 6 : null;
@@ -59,7 +59,7 @@ export const SEARCH_TEXT = {
     title: "Tìm kiếm",
     description: "Tìm đội bóng, giải đấu, bài viết, chuỗi số tài chính và thuật ngữ trên Sports Finance Radar.",
     label: "Tìm đội, giải, bài viết, chuỗi số, thuật ngữ",
-    placeholder: "Ví dụ: Arsenal, sân nhà, tỉ giá",
+    placeholder: "Ví dụ: Arsenal, MU, sân nhà, tỉ giá",
     hint: "Gõ ít nhất hai chữ. Không cần gõ dấu. Việc tìm chạy ngay trên máy của bạn.",
     none: "Không tìm thấy mục nào khớp.",
     count: (n: number) => `${n} kết quả`,
@@ -72,7 +72,7 @@ export const SEARCH_TEXT = {
     title: "Search",
     description: "Find teams, competitions, articles, finance series and glossary terms on Sports Finance Radar.",
     label: "Search teams, competitions, articles, series, terms",
-    placeholder: "For example: Arsenal, home advantage, exchange rate",
+    placeholder: "For example: Arsenal, Spurs, home advantage, exchange rate",
     hint: "Type at least two letters. The search runs on your own device.",
     none: "Nothing matches.",
     count: (n: number) => `${n} result${n === 1 ? "" : "s"}`,

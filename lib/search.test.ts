@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { leagueAliases, teamAliases } from "./aliases.ts";
 import { fold, searchItems, searchPath, type SearchItem } from "./search.ts";
 
 const items: SearchItem[] = [
-  { kind: "team", name: "Arsenal FC", alias: "ARS Arsenal", href: "/a" },
-  { kind: "team", name: "Aston Villa FC", alias: "AVL Aston Villa", href: "/b" },
+  { kind: "team", name: "Arsenal FC", aliases: ["ARS", "Arsenal"], href: "/a" },
+  { kind: "team", name: "Aston Villa FC", aliases: ["AVL", "Aston Villa"], href: "/b" },
   { kind: "league", name: "Bồ Đào Nha – Primeira Liga", href: "/c" },
   { kind: "term", name: "Điểm Brier", href: "/d" },
-  { kind: "team", name: "Paris Saint-Germain FC", alias: "PSG Paris SG", href: "/e" },
+  { kind: "team", name: "Paris Saint-Germain FC", aliases: ["PSG", "Paris SG"], href: "/e" },
 ];
 
 test("bỏ dấu tiếng Việt, kể cả chữ đ", () => {
@@ -50,4 +51,23 @@ test("tìm trong nội dung và theo nhiều từ rời nhau; khớp tên luôn 
   const loose: SearchItem[] = [{ kind: "term", name: "Độ biến động", text: "Sản lượng giảm khi nhà đầu tư rút vốn. Thị trường thuê nhà sàn.", href: "/x" }];
   assert.deepEqual(searchItems(loose, "san nha"), [], "từ rời nhau trong nội dung không tính là khớp");
   assert.deepEqual(searchItems(loose, "nha dau").map((i) => i.href), ["/x"]);
+});
+
+test("biệt danh và tên tắt ra đúng đội, kể cả gõ không dấu; trùng hẳn thì đứng trên tên chỉ bắt đầu giống", () => {
+  const list: SearchItem[] = [
+    { kind: "team", name: "Mura", href: "/mura" },
+    { kind: "team", name: "FC Bayern München", aliases: ["FCB", ...teamAliases("fc-bayern-munchen")], href: "/bay" },
+    { kind: "team", name: "Manchester United", aliases: ["MUN", ...teamAliases("manchester-united")], href: "/mu" },
+    { kind: "team", name: "Arsenal", aliases: teamAliases("arsenal"), href: "/ars" },
+    { kind: "team", name: "Chelsea", aliases: teamAliases("chelsea"), href: "/che" },
+    { kind: "team", name: "Birmingham City", aliases: teamAliases("birmingham-city"), href: "/bir" },
+    { kind: "league", name: "Champions League", aliases: leagueAliases("champions-league"), href: "/c1" },
+  ];
+  const first = (q: string) => searchItems(list, q)[0]?.href;
+  assert.equal(first("mu"), "/mu");
+  assert.equal(first("quy do"), "/mu");
+  assert.equal(first("gunners"), "/ars");
+  assert.equal(first("hum xam"), "/bay");
+  assert.equal(first("cup c1"), "/c1");
+  assert.deepEqual(searchItems(list, "the blues").map((i) => i.href), ["/bir", "/che"]);
 });

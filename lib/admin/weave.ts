@@ -5,7 +5,7 @@ import type { Draft } from "./article.ts";
  * Nối bài với phần còn lại của trang: tìm chỗ đã nhắc tới một đội, thuật ngữ, bài khác mà chưa có liên kết,
  * và con số gõ tay trùng đúng một dòng của bảng dữ kiện. Người viết bấm từng gợi ý; không gì tự chèn. Hàm thuần.
  */
-export type LinkTarget = { phrases: string[]; href: string; what: string };
+export type LinkTarget = { phrases: string[]; /** Tên chỉ dùng để tìm trong ô chọn trang; không tự gợi ý gắn liên kết. */ also?: string[]; href: string; what: string };
 export type Idea = { id: string; section: number; found: string; around: string; apply: { href: string } | { fact: string }; what: string };
 
 const EDGE = "[\\p{L}\\p{N}]";

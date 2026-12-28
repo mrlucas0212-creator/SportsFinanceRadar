@@ -1,6 +1,7 @@
 import { europeBand, europeLabel, europeNote } from "@/lib/europe-places";
 import { crest } from "@/components/Crest";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { shownAliases } from "@/lib/aliases";
 import { leagueLd, teamLd } from "@/lib/schema";
 import { jsonLd } from "@/lib/text";
 import { SEARCH_TEXT } from "@/lib/search";
@@ -260,8 +261,9 @@ export async function TeamView({ locale, slug }: { locale: Locale; slug: string 
   // Điểm thật so với mức mô hình kỳ vọng: cùng cách tính với trang bảng điểm và trang trận.
   const luck = story.length > 0 ? luckLine(locale, team.short_name, luckTable(league.matches, await getExpectations(league.season_id)).find((r) => r.team_id === team.id)) : null;
   if (luck) story.push(luck);
+  const aliases = shownAliases(team.slug, locale, team.name);
   const ld = teamLd({ name: SITE_NAME, url: SITE_URL }, {
-    name: team.name, path: teamPath(locale, team.slug), crest: team.crest, venue: team.venue?.name,
+    name: team.name, path: teamPath(locale, team.slug), aliases, crest: team.crest, venue: team.venue?.name,
     league: { name: nameOf(league, locale), path: leaguePath(locale, league.key) }, home: { name: SEARCH_TEXT[locale].nav.home, path: `/${locale}` },
   });
   const jump = JUMP[locale];
@@ -274,6 +276,7 @@ export async function TeamView({ locale, slug }: { locale: Locale; slug: string 
         </Link>
       </p>
       <h1 className="mt-1 text-4xl font-bold">{team.name}</h1>
+      {aliases.length > 0 && <p className="mt-1 text-neutral-600">{text.aliases(aliases)}</p>}
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-lg">
         <p>{text.position(row.rank, row.points, row.played)}</p>
         <Form form={row.form} locale={locale} />

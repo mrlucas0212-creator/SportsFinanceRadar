@@ -33,6 +33,7 @@ type FootballText = {
   venue: (name: string, capacity: string | null) => string;
   homeGround: (team: string, name: string) => string;
   venueCredit: string;
+  aliases: (names: string[]) => string;
   founded: (year: number) => string;
   squad: string;
   age: (n: number) => string;
@@ -92,6 +93,7 @@ const TEXT: Record<Locale, FootballText> = {
     venue: (name, capacity) => `Sân nhà: ${name}${capacity ? `, sức chứa ${capacity} chỗ` : ""}`,
     homeGround: (team, name) => `Sân nhà của ${team}: ${name}`,
     venueCredit: "Tên sân, sức chứa và năm thành lập: Wikidata (CC0).",
+    aliases: (names) => `Còn gọi là ${names.join(", ")}`,
     founded: (year) => `Thành lập năm ${year}`,
     squad: "Đội hình",
     age: (n) => `${n} tuổi`,
@@ -155,6 +157,7 @@ const TEXT: Record<Locale, FootballText> = {
     venue: (name, capacity) => `Home ground: ${name}${capacity ? `, capacity ${capacity}` : ""}`,
     homeGround: (team, name) => `${team}'s home ground: ${name}`,
     venueCredit: "Stadium names, capacities and founding years: Wikidata (CC0).",
+    aliases: (names) => `Also known as ${names.join(", ")}`,
     founded: (year) => `Founded in ${year}`,
     squad: "Squad",
     age: (n) => `age ${n}`,
