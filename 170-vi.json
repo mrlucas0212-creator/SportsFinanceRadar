@@ -1,0 +1,139 @@
+{
+  "kind": "recap",
+  "match_id": 170,
+  "lang": "vi",
+  "slug": "ket-qua-crystal-palace-arsenal-28-12-2026",
+  "title": "Crystal Palace 1–1 Arsenal: đội cuối bảng giữ chân đội đầu bảng",
+  "summary": "Crystal Palace hoà Arsenal 1–1 và rời vị trí cuối bảng. Radar AI chỉ cho kết quả hoà 17%, còn Arsenal thắng tới 72%.",
+  "answer_box": "Crystal Palace và Arsenal hoà 1–1. Trước trận Radar AI cho Arsenal thắng 72%, hoà 17%, Crystal Palace thắng 11%, nên đây là một kết quả bất ngờ. Arsenal vẫn đứng thứ 1; Crystal Palace từ hạng 20 lên hạng 19.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Kết quả Crystal Palace – Arsenal thay đổi điều gì",
+      "text": "Trận đấu khép lại với tỉ số 1–1. Mỗi đội có một điểm, nhưng giá trị của điểm ấy rất khác nhau ở hai đầu bảng.\n\nCrystal Palace bước vào trận ở hạng 20, vị trí cuối cùng. Sau trận họ có 13 điểm và lên hạng 19. Vẫn là nhóm cuối, song họ vừa lấy điểm từ đội dẫn đầu, điều ít ai chờ đợi khi nhìn vào bảng xếp hạng.\n\nArsenal giữ nguyên hạng 1 với 38 điểm sau 17 trận. Họ mất cơ hội bỏ túi trọn điểm trước đối thủ đứng cuối, nhưng không mất ngôi đầu."
+    },
+    {
+      "layer": "model",
+      "heading": "Radar AI đã nói gì trước trận",
+      "text": "Radar AI là hệ thống dự báo của trang, khoá con số trước giờ bóng lăn và không sửa sau đó. Với trận này, Radar AI cho Arsenal thắng 72%, hoà 17% và Crystal Palace thắng 11%. Kết quả thật rơi vào khả năng đứng thứ hai trong ba khả năng.\n\nBàn kỳ vọng nghiêng hẳn về đội khách: 2,5 cho Arsenal, 0,9 cho Crystal Palace. Tỉ số được cho là dễ xảy ra nhất là 0–2, ở mức 11%. So với tỉ số thật, Crystal Palace ghi bàn gần đúng mức chờ đợi, còn Arsenal ghi ít hơn hẳn."
+    },
+    {
+      "layer": "model",
+      "heading": "Dự đoán này được chấm bao nhiêu",
+      "text": "Trang chấm mọi dự đoán đã khoá bằng điểm Brier: số càng thấp thì dự đoán càng sát, 0 là hoàn hảo và 2 là sai hoàn toàn. Trận này nhận 1,22, một điểm số kém, vì phần lớn xác suất đã đặt vào kết quả không xảy ra.\n\nMột trận như vậy chưa nói được Radar AI đúng hay sai. Con số 17% nghĩa là kết quả hoà ít khi đến, chứ không phải không thể đến. Muốn đánh giá phải nhìn cả sổ dự đoán qua nhiều trận, và trận này được giữ lại trong sổ như mọi trận khác."
+    },
+    {
+      "layer": "data",
+      "heading": "Hai đội đang ở đâu",
+      "text": "Arsenal nối dài chuỗi bất bại lên 12 trận. Sau 17 trận họ ghi 29 bàn và chỉ thua 15 bàn.\n\nCrystal Palace ghi 23 bàn nhưng đã để thủng lưới 39 bàn cũng sau 17 trận. Số bàn thắng không quá xa đội đầu bảng, còn số bàn thua thì cao hơn hẳn. Đặt cạnh cột bàn thua ấy, việc Arsenal chỉ ghi một bàn là chi tiết đáng chú ý nhất với họ sau trận này.\n\nBài viết chỉ dựa trên số liệu trang có. Đây là góc nhìn từ số liệu, không phải lời khuyên đặt cược."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Tỉ số Crystal Palace – Arsenal",
+      "value": "1–1"
+    },
+    {
+      "label": "Xác suất Radar AI dành cho kết quả đã xảy ra",
+      "value": "17%"
+    },
+    {
+      "label": "Xác suất Crystal Palace thắng (Radar AI)",
+      "value": "11%"
+    },
+    {
+      "label": "Xác suất hoà (Radar AI)",
+      "value": "17%"
+    },
+    {
+      "label": "Xác suất Arsenal thắng (Radar AI)",
+      "value": "72%"
+    },
+    {
+      "label": "Bàn kỳ vọng của Crystal Palace (Radar AI)",
+      "value": "0,9"
+    },
+    {
+      "label": "Bàn kỳ vọng của Arsenal (Radar AI)",
+      "value": "2,5"
+    },
+    {
+      "label": "Tỉ số Radar AI cho là dễ xảy ra nhất",
+      "value": "0–2 (11%)"
+    },
+    {
+      "label": "Điểm Brier của dự đoán đã khoá",
+      "value": "1,22"
+    },
+    {
+      "label": "Hạng của Crystal Palace trước trận",
+      "value": "20"
+    },
+    {
+      "label": "Hạng của Crystal Palace sau trận",
+      "value": "19"
+    },
+    {
+      "label": "Điểm của Crystal Palace sau trận",
+      "value": "13"
+    },
+    {
+      "label": "Số trận đã đá của Crystal Palace sau trận",
+      "value": "17"
+    },
+    {
+      "label": "Bàn thắng của Crystal Palace sau trận",
+      "value": "23"
+    },
+    {
+      "label": "Bàn thua của Crystal Palace sau trận",
+      "value": "39"
+    },
+    {
+      "label": "Hạng của Arsenal trước trận",
+      "value": "1"
+    },
+    {
+      "label": "Hạng của Arsenal sau trận",
+      "value": "1"
+    },
+    {
+      "label": "Điểm của Arsenal sau trận",
+      "value": "38"
+    },
+    {
+      "label": "Số trận đã đá của Arsenal sau trận",
+      "value": "17"
+    },
+    {
+      "label": "Bàn thắng của Arsenal sau trận",
+      "value": "29"
+    },
+    {
+      "label": "Bàn thua của Arsenal sau trận",
+      "value": "15"
+    },
+    {
+      "label": "Chuỗi bất bại của Arsenal sau trận",
+      "value": "12"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Trận Crystal Palace – Arsenal kết thúc với tỉ số nào?",
+      "a": "Hai đội hoà 1–1."
+    },
+    {
+      "q": "Radar AI dự đoán trận này đúng không?",
+      "a": "Không. Radar AI nghiêng về Arsenal thắng với 72%; kết quả hoà chỉ được 17%."
+    },
+    {
+      "q": "Sau trận Crystal Palace đứng thứ mấy?",
+      "a": "Crystal Palace lên hạng 19 với 13 điểm sau 17 trận."
+    }
+  ],
+  "seo_title": "Kết quả Crystal Palace – Arsenal 1–1: Radar AI bất ngờ",
+  "seo_description": "Crystal Palace hoà Arsenal 1–1. Radar AI cho kết quả hoà 17%, Arsenal thắng 72%. Đối chiếu dự đoán đã khoá và thứ hạng hai đội.",
+  "focus": "kết quả Crystal Palace Arsenal",
+  "sources": "football-data.org | https://www.football-data.org/\nBài nhận định trước trận | https://lucas-sport.radarss.workers.dev/vi/tin-tuc/nhan-dinh-crystal-palace-arsenal-28-12-2026\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}

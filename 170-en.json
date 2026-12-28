@@ -1,0 +1,139 @@
+{
+  "kind": "recap",
+  "match_id": 170,
+  "lang": "en",
+  "slug": "crystal-palace-arsenal-result-27-12-2026",
+  "title": "Crystal Palace 1–1 Arsenal: how far off was the forecast?",
+  "summary": "Radar AI made Arsenal 72% favourites and gave the draw 17%. The draw is what happened, and it moved Crystal Palace off the bottom.",
+  "answer_box": "It finished Crystal Palace 1–1 Arsenal. Radar AI had rated the draw a 17% chance, behind an Arsenal win at 72% and ahead of a Crystal Palace win at 11%. Arsenal stay 1st and Crystal Palace climb from 20th to 19th.",
+  "sections": [
+    {
+      "layer": "model",
+      "heading": "The forecast for Crystal Palace v Arsenal, checked",
+      "text": "Radar AI, this site's forecasting system, locks its numbers before kick-off and leaves them alone afterwards. For this match it had Arsenal at 72%, the draw at 17% and Crystal Palace at 11%.\n\nSo the favourite did not win, and the second-likeliest of the three outcomes came in. The single score rated most likely was 0–2, at 11%.\n\nThe gap was on one side. Expected goals were 0.9 for Crystal Palace and 2.5 for Arsenal. The home side landed close to its number; the visitors fell well short of theirs."
+    },
+    {
+      "layer": "model",
+      "heading": "A Brier score of 1.22",
+      "text": "Every locked forecast on this site is graded with a Brier score, where 0 is perfect and 2 is as wrong as it gets. This one scored 1.22, which is poor. That is the price of putting most of the weight on a result that did not arrive.\n\nIt is still one match. A 17% chance is unlikely, not impossible, and a forecaster that never missed at those odds would be setting them badly. The useful test is the full record over many matches, and this result stays in that record alongside the better ones."
+    },
+    {
+      "layer": "data",
+      "heading": "What the point means for Crystal Palace",
+      "text": "Crystal Palace started the match 20th and finished it 19th, on 13 points from 17 played. They remain in trouble, but a point against the leaders is one few would have counted on.\n\nLook at the season totals. They have scored 23 goals, not far behind the leaders, and conceded 39. Holding Arsenal to one goal goes against that pattern, which makes it the most encouraging part of the result."
+    },
+    {
+      "layer": "data",
+      "heading": "What it means for Arsenal",
+      "text": "Arsenal are still 1st, with 38 points from 17 matches, and their unbeaten run now stands at 12. They have scored 29 and conceded 15.\n\nTwo points were there to be won against the side at the foot of the table, and they did not take them. The lead survives, with less to show for the trip than the numbers suggested.\n\nThis report works only from the figures this site holds. It describes what the data shows and is not betting advice."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Score, Crystal Palace v Arsenal",
+      "value": "1–1"
+    },
+    {
+      "label": "Probability Radar AI gave the actual result",
+      "value": "17%"
+    },
+    {
+      "label": "Probability of a Crystal Palace win (Radar AI)",
+      "value": "11%"
+    },
+    {
+      "label": "Probability of a draw (Radar AI)",
+      "value": "17%"
+    },
+    {
+      "label": "Probability of a Arsenal win (Radar AI)",
+      "value": "72%"
+    },
+    {
+      "label": "Crystal Palace expected goals (Radar AI)",
+      "value": "0.9"
+    },
+    {
+      "label": "Arsenal expected goals (Radar AI)",
+      "value": "2.5"
+    },
+    {
+      "label": "Score Radar AI rated most likely",
+      "value": "0–2 (11%)"
+    },
+    {
+      "label": "Brier score of the locked forecast",
+      "value": "1.22"
+    },
+    {
+      "label": "Crystal Palace league position before the match",
+      "value": "20"
+    },
+    {
+      "label": "Crystal Palace league position after the match",
+      "value": "19"
+    },
+    {
+      "label": "Crystal Palace points after the match",
+      "value": "13"
+    },
+    {
+      "label": "Crystal Palace matches played after the match",
+      "value": "17"
+    },
+    {
+      "label": "Crystal Palace goals scored after the match",
+      "value": "23"
+    },
+    {
+      "label": "Crystal Palace goals conceded after the match",
+      "value": "39"
+    },
+    {
+      "label": "Arsenal league position before the match",
+      "value": "1"
+    },
+    {
+      "label": "Arsenal league position after the match",
+      "value": "1"
+    },
+    {
+      "label": "Arsenal points after the match",
+      "value": "38"
+    },
+    {
+      "label": "Arsenal matches played after the match",
+      "value": "17"
+    },
+    {
+      "label": "Arsenal goals scored after the match",
+      "value": "29"
+    },
+    {
+      "label": "Arsenal goals conceded after the match",
+      "value": "15"
+    },
+    {
+      "label": "Arsenal unbeaten run after the match",
+      "value": "12"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What was the score in Crystal Palace v Arsenal?",
+      "a": "The match ended 1–1."
+    },
+    {
+      "q": "Did Radar AI predict the draw?",
+      "a": "No. It favoured Arsenal at 72% and gave the draw 17%."
+    },
+    {
+      "q": "Are Arsenal still top after the draw?",
+      "a": "Yes. Arsenal are 1st with 38 points from 17 matches, unbeaten in 12."
+    }
+  ],
+  "seo_title": "Crystal Palace 1–1 Arsenal: result against the forecast",
+  "seo_description": "Crystal Palace 1–1 Arsenal. Radar AI gave the draw 17% and Arsenal 72%. How the locked forecast scored, and where both sides now stand.",
+  "focus": "Crystal Palace Arsenal result",
+  "sources": "football-data.org | https://www.football-data.org/\nMatch preview | https://lucas-sport.radarss.workers.dev/en/news/crystal-palace-arsenal-preview-27-12-2026\nHow Sports Finance Radar calculates | https://lucas-sport.radarss.workers.dev/en/how-it-works"
+}
