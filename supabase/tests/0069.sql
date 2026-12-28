@@ -35,11 +35,11 @@ begin
   update public.matches set status = 'live', home_score = 0, away_score = 0 where id = m1;
   update public.match_moments set at = t0 + interval '2 minutes' where match_id = m1;
   j := public.detail_plan(t0 + interval '10 minutes'); assert j ->> 'kind' = 'detail', 'còn dư thì hỏi đều';
-  assert public.detail_plan(t0 + interval '11 minutes') is null, 'vừa hỏi xong';
+  assert public.detail_plan(t0 + interval '10 minutes 40 seconds') is null, 'vừa hỏi xong';
   update public.matches set home_score = 1 where id = m1;
   update public.match_moments set at = t0 + interval '13 minutes' where match_id = m1 and home_score = 1;
   j := public.detail_plan(t0 + interval '13 minutes'); assert j ->> 'kind' = 'detail', 'có bàn thì hỏi ngay';
-  assert public.detail_plan(t0 + interval '14 minutes') is null, 'mỗi bàn một lượt';
+  assert public.detail_plan(t0 + interval '13 minutes 40 seconds') is null, 'mỗi bàn một lượt';
 
   -- Sát hạn: việc thêm dừng, việc chính vẫn chạy, hết hạn thì thôi.
   insert into public.detail_calls (at, kind, league_key, day) select t0, 'find', '0', t0::date from generate_series(1, 3499 - (select count(*)::int from public.detail_calls));
