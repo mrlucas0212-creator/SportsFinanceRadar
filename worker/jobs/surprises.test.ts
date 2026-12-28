@@ -12,9 +12,9 @@ test("xảy ra gấp đôi kỳ vọng trên mẫu đủ lớn thì báo rõ", (
   assert.match(surpriseLine({ source: "model", matches: 150, calls: 120, expected: 12, variance: 10.8, happened: 24 }), /NHIỀU HƠN RÕ/);
 });
 
-test("ít trận thì chỉ đếm, không kết luận dù số có lệch", () => {
+test("kỳ vọng còn nhỏ thì chỉ đếm, không kết luận dù số có lệch", () => {
   const line = surpriseLine({ source: "model", matches: 10, calls: 3, expected: 0.4, variance: 0.35, happened: 2 });
-  assert.match(line, /Chưa đủ 100 trận/);
+  assert.match(line, /chưa kết luận/);
   assert.doesNotMatch(line, /p =/);
 });
 

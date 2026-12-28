@@ -4,8 +4,11 @@
  */
 export type SurpriseRow = { source: string; matches: number; calls: number; expected: number; variance: number; happened: number };
 
-/** Dưới số trận này thì chưa kết luận. */
-export const SURPRISE_MIN = 100;
+/**
+ * Kỳ vọng dưới chừng này lần xảy ra thì chưa kết luận: xấp xỉ chuẩn chưa dùng được, và một hai lần lệch đã đổi kết quả.
+ * Khoảng một phần năm số trận có một kết quả bị nói dưới 15%, nên mốc này tới vào quãng 250 trận đã chấm.
+ */
+export const SURPRISE_MIN_EXPECTED = 5;
 
 /** Hàm phân phối chuẩn tích luỹ (Abramowitz–Stegun 26.2.17, sai số dưới 1e-7). */
 function normalCdf(z: number): number {
@@ -21,8 +24,8 @@ export function surpriseP(row: Pick<SurpriseRow, "expected" | "variance" | "happ
 }
 
 export function surpriseLine(row: SurpriseRow): string {
-  const head = `Sổ sai số ${row.source}: ${row.matches} trận, ${row.calls} lần nói dưới 15%, kỳ vọng ${row.expected.toFixed(1)} lần xảy ra, thực tế ${row.happened}`;
-  if (row.matches < SURPRISE_MIN) return `${head}. Chưa đủ ${SURPRISE_MIN} trận để kết luận.`;
+  const head = `Sổ sai số ${row.source}: ${row.calls} lần nói dưới 15% ở ${row.matches} trận, kỳ vọng ${row.expected.toFixed(1)} lần xảy ra, thực tế ${row.happened}`;
+  if (row.expected < SURPRISE_MIN_EXPECTED) return `${head}. Kỳ vọng chưa tới ${SURPRISE_MIN_EXPECTED} lần nên chưa kết luận.`;
   const p = surpriseP(row);
   return p < 0.05
     ? `${head}; p = ${p.toFixed(3)}. NHIỀU HƠN RÕ: mở từng trận bất ngờ ra xem và xếp loại vào model_reviews.`
