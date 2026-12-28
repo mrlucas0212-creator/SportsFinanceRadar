@@ -1,8 +1,9 @@
 import type { DetailEvent, EventType, Lineup, MatchDetail, Shot, ShotOutcome, Side, Stat } from "../../../lib/match-detail.ts";
 
-const BASE = "https://soccer.highlightly.net";
+/** Gói mọi môn: bóng đá nằm dưới tiền tố `/football`. */
+const BASE = "https://sports.highlightly.net/football";
 /** Một lượt chạy của Worker hỏi tối đa vài lần. Hạn ngày do cơ sở dữ liệu giữ (`detail_plan`, 0069), vì Worker không nhớ gì giữa hai lượt. */
-export const HIGHLIGHTLY_LIMITS = { per_minute: 120, per_day: 5 };
+export const HIGHLIGHTLY_LIMITS = { per_minute: 240, per_day: 12 };
 
 type Team = { id: number; name: string; shots?: { time?: string; outcome?: string; goalTarget?: string | null; playerName?: string | null }[] | null };
 type RawEvent = { team: { id: number }; time: string; type: string; player: string | null; playerId: number | null; assist: string | null; substituted: string | null; assistingPlayerId: number | null };

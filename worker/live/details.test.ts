@@ -30,15 +30,15 @@ test("đội hình chỉ nhận khi đủ mười một người cả hai bên",
   assert.equal(mapLineups({ homeTeam: side(11), awayTeam: side(11) })!.home.rows.flat().length, 11);
 });
 
-test("mỗi lượt tối đa ba việc; nguồn hỏng thì dừng và không ném lỗi", async () => {
+test("mỗi lượt tối đa tám việc; nguồn hỏng thì dừng và không ném lỗi", async () => {
   const job: Job = { kind: "detail", match_id: 7, key: "5001", league: "1", day: "2026-12-28", used: 9 };
   let asked = 0;
   const source = createHighlightly({ api_key: "x", acquire: async () => {}, fetch: async () => { asked++; return Response.json([MATCH]); } });
   const run = await runDetails({ next: async () => job, save: async () => 1, source });
-  assert.deepEqual([asked, run.used, run.done], [3, 9, Array(3).fill("detail 7: 1")]);
+  assert.deepEqual([asked, run.used, run.done], [8, 9, Array(8).fill("detail 7: 1")]);
   const bad = createHighlightly({ api_key: "x", acquire: async () => {}, fetch: async () => { asked++; return new Response(null, { status: 429 }); } });
   assert.deepEqual((await runDetails({ next: async () => job, save: async () => 1, source: bad })).done, ["LỖI Highlightly trả 429"]);
-  assert.equal(asked, 4);
+  assert.equal(asked, 9);
 });
 
 test("khoá Highlightly chỉ gửi tới nguồn, khoá tỉ số chỉ gửi tới cơ sở dữ liệu", async (t) => {
@@ -54,7 +54,7 @@ test("khoá Highlightly chỉ gửi tới nguồn, khoá tỉ số chỉ gửi t
   });
   const run = await runDetails(detailDeps({ SUPABASE_URL: "https://db.vi-du.test", SUPABASE_ANON_KEY: "doc", LIVE_KEY: "khoa-ti-so", FOOTBALL_DATA_ORG_KEY: "a", HIGHLIGHTLY_KEY: "khoa-nguon" }));
   assert.deepEqual(run.done, ["find 33973: 1"]);
-  assert.deepEqual(calls.map((c) => new URL(c.url).pathname), ["/rest/v1/rpc/detail_next", "/matches", "/rest/v1/rpc/detail_save", "/rest/v1/rpc/detail_next"]);
+  assert.deepEqual(calls.map((c) => new URL(c.url).pathname), ["/rest/v1/rpc/detail_next", "/football/matches", "/rest/v1/rpc/detail_save", "/rest/v1/rpc/detail_next"]);
   assert.deepEqual(JSON.parse(String(calls[2]!.init.body)).p, [{ key: "5001", home: "1", away: "2", at: "2026-12-28T18:00:00.000Z" }]);
   assert.deepEqual(calls.map((c) => { const s = c.url + JSON.stringify(c.init.headers) + String(c.init.body); return [s.includes("khoa-nguon"), s.includes("khoa-ti-so")]; }), [[false, true], [true, false], [false, true], [false, true]]);
 });

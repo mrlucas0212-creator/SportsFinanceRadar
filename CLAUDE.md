@@ -189,7 +189,7 @@ Chữ hiển thị cho người đọc (trang, thuật ngữ, thẻ ảnh, llms.
 
 ## Chi tiết trận (28/12/2026)
 
-- Người ghi bàn, thẻ, thay người, đội hình, cú sút, thống kê lấy từ Highlightly, gói miễn phí 100 lượt mỗi ngày. Chỉ Worker tỉ số được gọi nguồn này; việc nào được hỏi do `detail_plan` (0069) chọn và ghi sổ trước khi gọi. Không gọi từ nơi khác, không tăng `cap` khi chưa đổi gói.
+- Người ghi bàn, thẻ, thay người, đội hình, cú sút, thống kê lấy từ Highlightly, gói Pro mọi môn 7.500 lượt mỗi ngày (bóng đá dùng tối đa 3.500, 0070). Chỉ Worker tỉ số được gọi nguồn này; việc nào được hỏi do `detail_plan` (0069) chọn và ghi sổ trước khi gọi. Không gọi từ nơi khác, không tăng `cap` khi chưa đổi gói.
 - Tỉ số luôn là của nguồn chính. `matchBoard` (`lib/match-detail.ts`) khớp sự kiện với tỉ số: thừa bàn thì bỏ, thiếu thì ghi rõ là chưa có tên, không tự điền.
 - Điều khoản của nguồn: được hiển thị, không được cấp lại dữ liệu (không đưa vào API công khai, tệp tải về, tiện ích nhúng) và không dùng cho cá cược: không đặt quảng cáo nhà cái cạnh khối này. Không dùng ảnh của họ.
 - Ghép đội bằng mã đã đối chiếu tay trong 0069, không ghép theo tên. Đội mới lên hạng: thêm mã bằng migration mới.

@@ -5,8 +5,8 @@ export type Job = { kind: "find" | "lineups" | "detail"; match_id: number | null
 export type DetailDeps = { next(): Promise<Job | null>; save(kind: Job["kind"], matchId: number | null, p: unknown): Promise<number>; source: Highlightly };
 export type DetailRun = { used: number; done: string[] };
 
-/** Mỗi phút tối đa ba việc: đủ cho loạt trận xong cùng giờ mà vẫn trong 10 ms CPU của gói miễn phí. */
-const PER_RUN = 3;
+/** Mỗi phút tối đa tám việc: đủ cho một loạt trận cùng giờ, dưới 50 lời gọi mỗi lượt của gói Workers miễn phí. */
+const PER_RUN = 8;
 
 /** Nguồn hỏng thì dừng lượt này; cơ sở dữ liệu tự giao lại sau. Không bao giờ ném lỗi: chi tiết là phần thêm, không được làm hỏng việc cập nhật tỉ số. */
 export async function runDetails({ next, save, source }: DetailDeps): Promise<DetailRun> {
