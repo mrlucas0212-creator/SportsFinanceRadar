@@ -266,6 +266,10 @@ for (const table of PRIVATE) {
 {
   const { error } = await db.from("prediction_duel").select("matches").limit(1);
   report(!error, `0066 độ khớp và so cặp trên dự đoán đã khoá: ${error ? (error.code === "PGRST205" || error.code === "42P01" ? "CHƯA chạy" : error.message) : "đã có"}`);
+{
+  const { error } = await db.from("prediction_surprises").select("source").limit(1);
+  report(error?.code === "42501", `0068 sổ sai số: ${error?.code === "42501" ? "đã có, người đọc ẩn danh không đọc được" : error ? "CHƯA chạy" : "LỖI: người đọc ẩn danh đọc được"}`);
+}
 }
 console.log(failed === 0 ? "Tất cả đạt" : `${failed} mục lỗi`);
 if (failed > 0) process.exitCode = 1;
