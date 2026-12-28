@@ -32,7 +32,7 @@ export function searchMetadata(locale: Locale): Metadata {
 /** Trang Tìm kiếm kiêm "khám phá": ô tìm, rồi mọi giải theo quốc gia và các trang còn lại. */
 export async function SearchPage({ locale }: { locale: Locale }) {
   const text = SEARCH_TEXT[locale];
-  const [leagues, cup, indicators, articles, knowledge] = await Promise.all([getLeagues(), getChampionsLeague(), getIndicators(), getArticles(locale, 60), getKnowledge(locale)]);
+  const [leagues, cup, indicators, articles, knowledge] = await Promise.all([getLeagues(), getChampionsLeague(), getIndicators(), getArticles(locale, 300), getKnowledge(locale)]);
   const items: SearchItem[] = [];
   if (cup) items.push({ kind: "league", name: CUP_NAME, aliases: leagueAliases("champions-league"), href: CUP_PATH(locale), crest: CUP_EMBLEM });
   for (const l of leagues) {

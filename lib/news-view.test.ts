@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { NewsItem } from "./article-view.ts";
-import { arrangeNews, byFilter, modelHit, newsFilters, nextReads, type Faces, type MatchFace } from "./news-view.ts";
+import { arrangeNews, byFilter, modelHit, newsFilters, nextReads, pageHref, pageOf, pagesOf, type Faces, type MatchFace } from "./news-view.ts";
 
 const now = Date.parse("2026-12-26T12:00:00Z");
 const item = (slug: string, match_id: number | null, league: string | null = "premier-league", kind: NewsItem["kind"] = "preview"): NewsItem =>
@@ -34,4 +34,13 @@ test("Radar AI trúng hay trượt, và bài đọc tiếp ưu tiên cùng giả
   assert.equal(modelHit(face(1, "2026-12-28T15:00:00Z")[1]), null);
   assert.equal(modelHit(face(1, "2026-12-22T15:00:00Z", [0, 1], null)[1]), null);
   assert.deepEqual(nextReads([item("a", 1), item("b", 2, "la-liga"), item("c", 3)], { slug: "a", league: "premier-league" }, 2).map((a) => a.slug), ["c", "b"]);
+});
+
+test("số trang: chỉ một cách viết hợp lệ; trang 1 không mang tham số; giữ ô lọc khi sang trang", () => {
+  assert.deepEqual([undefined, "1", "12"].map(pageOf), [1, 1, 12]);
+  for (const bad of ["0", "-1", "02", "1.5", "x", "", "99999", ["2", "3"]]) assert.equal(pageOf(bad), null, String(bad));
+  assert.deepEqual([0, 1, 24, 25, 49].map(pagesOf), [1, 1, 1, 2, 3]);
+  assert.equal(pageHref("/vi/tin-tuc", "vi", 1), "/vi/tin-tuc");
+  assert.equal(pageHref("/vi/tin-tuc", "vi", 2, { param: "muc", key: "la-liga" }), "/vi/tin-tuc?muc=la-liga&trang=2");
+  assert.equal(pageHref("/en/news", "en", 1, { param: "topic", key: "finance" }), "/en/news?topic=finance");
 });

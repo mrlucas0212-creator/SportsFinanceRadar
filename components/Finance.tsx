@@ -5,7 +5,7 @@ import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { FedCard, FedSection } from "@/components/FedMeeting";
 import { NewsGrid } from "@/components/News";
-import { getArticles } from "@/lib/articles";
+import { getArticlePage } from "@/lib/articles";
 import { RateGap } from "@/components/RateGap";
 import { InflationCard, InflationSection } from "@/components/InflationQuestion";
 import { ThresholdCard, ThresholdSection } from "@/components/Threshold";
@@ -139,7 +139,7 @@ export async function indicatorMetadata(locale: Locale, slug: string): Promise<M
 
 /** Bài nhận định tài chính mới nhất; chưa có bài thì không hiện gì. */
 async function FinanceNews({ locale }: { locale: Locale }) {
-  const articles = (await getArticles(locale, 60)).filter((a) => a.kind === "finance").slice(0, 3);
+  const articles = await getArticlePage(locale, 1, { filter: "finance" }, 3);
   if (articles.length === 0) return null;
   return (
     <section aria-labelledby="nhan-dinh" className="mt-10">

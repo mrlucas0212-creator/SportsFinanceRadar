@@ -3,32 +3,11 @@
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import type { Locale } from "@/lib/i18n";
 import type { Outcome } from "@/lib/match-view";
-import { PICKS_EVENT, PICKS_KEY, parsePicks, picksText, record, setPick, settle, type Picks } from "@/lib/picks";
+import { readPicks as read, subscribePicks as subscribe, writePicks as write } from "@/components/picks-store";
+import { parsePicks, picksText, record, setPick, settle } from "@/lib/picks";
+import Link from "@/components/Link";
+import { scoreboardPath } from "@/lib/scoreboard-view";
 
-// Trình duyệt chặn bộ nhớ (chế độ riêng tư, cài đặt) thì coi như chưa chọn, không báo lỗi.
-function read(): string {
-  try {
-    return window.localStorage.getItem(PICKS_KEY) ?? "";
-  } catch {
-    return "";
-  }
-}
-function write(picks: Picks) {
-  try {
-    window.localStorage.setItem(PICKS_KEY, JSON.stringify(picks));
-  } catch {
-    return;
-  }
-  window.dispatchEvent(new Event(PICKS_EVENT));
-}
-function subscribe(notify: () => void) {
-  window.addEventListener("storage", notify);
-  window.addEventListener(PICKS_EVENT, notify);
-  return () => {
-    window.removeEventListener("storage", notify);
-    window.removeEventListener(PICKS_EVENT, notify);
-  };
-}
 const never = () => () => {};
 
 /**
@@ -80,6 +59,7 @@ export function YourPick({ matchId, kickoff, confirmed, names, outcome, model, l
         <p className="mt-2">
           {text.record(tally.right, tally.settled)}
           {tally.with_model > 0 && <> {text.versus(tally.mine_with_model, tally.model_right, tally.with_model)}</>}
+          {" "}<Link href={`${scoreboardPath(locale)}#so-tai`} className="underline">{text.myRecord}</Link>
         </p>
       )}
       <p className="mt-2 text-sm text-neutral-600">{text.note}</p>

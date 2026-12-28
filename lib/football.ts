@@ -12,7 +12,9 @@ import type { SharedIndex } from "./index-view";
 import { DEFAULT_LEAGUE, LEAGUES, type LeagueKey } from "./leagues";
 import { remember } from "./remember";
 import type { Duel, Expectation, LockedBin, ScoreGroup, Total } from "./scoreboard-view";
-import { lockInForce } from "./lock-in-force";
+import { inForce, lockInForce } from "./lock-in-force";
+import { outcomeOf, type Outcome, type Shares } from "./match-view";
+import { modelPick, packAnswer, type Answers } from "./picks";
 import { favourites, type Favourite } from "./scoreboard-view";
 import type { Stake } from "./stakes-view";
 import type { RankPoints, RatingPoint, Slot, TeamRanks } from "./summary-view";
@@ -22,7 +24,7 @@ import { ageOn, vietnamToday } from "@/packages/mystic/sports/day-reading";
 const SOURCE = "football-data-org";
 export type Position = "goalkeeper" | "defender" | "midfielder" | "forward";
 /** `born` rỗng với người chưa đủ 18 tuổi; khi đó `minor_age` là số tuổi. Cả hai rỗng khi nguồn không có ngày sinh. */
-import type { PastResult } from "./match-view.ts";
+import type { PastResult } from "./match-view";
 import type { PastSeason, ScorerRow } from "./scorers-view";
 export type SquadPlayer = { slug: string; name: string; born: string | null; minor_age: number | null; position: Position | null };
 /** `tiebreakers`: thứ tự khi bằng điểm theo điều lệ đã khai báo; null khi mùa chưa có điều lệ. */
@@ -565,6 +567,27 @@ export const getLockedCalibration = cache(async (): Promise<{ bins: LockedBin[];
     bins: (bins.data ?? []).map((r) => ({ source: String(r.source), bin: Number(r.bin), calls: Number(r.calls), said_sum: Number(r.said_sum), happened: Number(r.happened) })),
     duel: d && d.brier_model !== null ? { matches: Number(d.matches), brier_model: Number(d.brier_model), brier_mystic: Number(d.brier_mystic), model_better_by: Number(d.model_better_by), standard_error: d.standard_error === null ? null : Number(d.standard_error) } : null,
   };
+});
+
+/** Kết quả và lựa chọn đã khoá của 1.000 trận gần nhất, cho bảng so tài trên máy người đọc. */
+export const getAnswers = cache(async (): Promise<Answers> => {
+  type Row = Shares & { match_id: number; source: string; kickoff_at: string; match: Pick<Match, "status" | "home_score" | "away_score" | "kickoff_at"> };
+  const rows: Row[] = [];
+  for (let from = 0; db && from < 2000; from += 1000) {
+    const { data, error } = await db.from("predictions").select("match_id,source,p_home,p_draw,p_away,kickoff_at,match:matches!inner(status,home_score,away_score,kickoff_at)")
+      .in("source", ["model", "mystic"]).eq("match.status", "finished").order("locked_at", { ascending: false }).order("id", { ascending: false }).range(from, from + 999).overrideTypes<Row[], { merge: false }>();
+    if (error) fail("dự đoán đã có kết quả", error.message);
+    rows.push(...data);
+    if (data.length < 1000) break;
+  }
+  const picks = new Map<number, { match: Row["match"]; model?: Outcome | null; mystic?: Outcome | null }>();
+  // Xếp từ bản mới nhất: bản khoá lại sau khi dời trận đứng trước và được giữ.
+  for (const r of inForce(rows)) {
+    const entry = picks.get(r.match_id) ?? { match: r.match };
+    if (r.source === "model" || r.source === "mystic") entry[r.source] ??= modelPick({ p_home: Number(r.p_home), p_draw: Number(r.p_draw), p_away: Number(r.p_away) });
+    picks.set(r.match_id, entry);
+  }
+  return Object.fromEntries([...picks].flatMap(([id, e]) => { const o = outcomeOf(e.match); return o ? [[String(id), packAnswer(o, e.model ?? null, e.mystic ?? null)]] : []; }));
 });
 
 /** Điểm của dự đoán đã khoá theo nguồn, giải và tuần (migration 0064). Rỗng khi cơ sở dữ liệu chưa có khung nhìn này. */

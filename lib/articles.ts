@@ -6,19 +6,43 @@ import type { Locale } from "./i18n";
 import { withLiveNumbers } from "./live-source";
 import { getMatchBlock, getMatchFaces } from "./match-faces";
 import { remember } from "./remember";
+import { PAGE_SIZE } from "./news-view";
 import { readImage } from "./rich";
 import { currentUrl } from "./site";
 
 /** Bài đã đăng, đọc bằng quyền của người đọc ẩn danh: RLS chỉ trả bài đã đăng và đã tới giờ. */
 const SUMMARY = "lang,kind,slug,title,summary,published_at,updated_at,noindex,author:authors!inner(slug,name,bio_vi,bio_en)";
 
-export const getArticles = cache(async (locale: Locale, limit = 30, author?: string): Promise<NewsItem[]> => {
+type Wanted = { limit?: number; author?: string; /** Khoá giải, hoặc `finance` cho loại bài tài chính. */ filter?: string | null; /** Bỏ qua chừng này bài mới nhất. */ skip?: number };
+async function list(locale: Locale, { limit = 30, author, filter, skip = 0 }: Wanted): Promise<NewsItem[]> {
   if (!db) return [];
-  let query = db.from("articles").select(`${SUMMARY},match_id,cover:body->cover,competition:competitions(slug_en)`).eq("lang", locale).eq("status", "published").order("published_at", { ascending: false }).limit(limit);
+  const league = filter && filter !== "finance";
+  let query = db.from("articles").select(`${SUMMARY},match_id,cover:body->cover,competition:competitions${league ? "!inner" : ""}(slug_en)`).eq("lang", locale).eq("status", "published")
+    .order("published_at", { ascending: false }).order("id", { ascending: false }).range(skip, skip + limit - 1);
+  if (filter === "finance") query = query.eq("kind", "finance");
+  if (league) query = query.eq("competitions.slug_en", filter);
   if (author) query = query.eq("authors.slug", author);
   const { data, error } = await query.overrideTypes<(ArticleSummary & { match_id: number | null; cover: unknown; competition: { slug_en: string } | null })[], { merge: false }>();
   if (error) fail("danh sách bài viết", error.message);
   return data.map(({ competition, match_id, cover, ...a }) => ({ ...a, cover: readImage(cover), match_id: match_id === null ? null : Number(match_id), league: competition?.slug_en ?? null }));
+}
+export const getArticles = cache((locale: Locale, limit = 30): Promise<NewsItem[]> => list(locale, { limit }));
+/** Một trang của danh sách, đọc đúng số bài của trang đó. */
+export const getArticlePage = (locale: Locale, page: number, wanted: Pick<Wanted, "author" | "filter"> = {}, size = PAGE_SIZE): Promise<NewsItem[]> => list(locale, { ...wanted, limit: size, skip: (page - 1) * size });
+
+/** Loại và giải của mọi bài đã đăng: đủ để đếm từng ô lọc và số trang mà không đọc nội dung bài. */
+export const getArticleIndex = cache(async (locale: Locale, author?: string): Promise<Pick<NewsItem, "kind" | "league">[]> => {
+  const out: Pick<NewsItem, "kind" | "league">[] = [];
+  // Mỗi lượt Supabase trả tối đa 1.000 dòng.
+  for (let from = 0; db; from += 1000) {
+    let query = db.from("articles").select(`kind,competition:competitions(slug_en)${author ? ",author:authors!inner(slug)" : ""}`).eq("lang", locale).eq("status", "published").order("id").range(from, from + 999);
+    if (author) query = query.eq("authors.slug", author);
+    const { data, error } = await query.overrideTypes<{ kind: NewsItem["kind"]; competition: { slug_en: string } | null }[], { merge: false }>();
+    if (error) fail("số bài viết", error.message);
+    out.push(...data.map((a) => ({ kind: a.kind, league: a.competition?.slug_en ?? null })));
+    if (data.length < 1000) break;
+  }
+  return out;
 });
 
 /** Bản ngôn ngữ kia của bài, nhớ một phút: chỉ đổi khi bản đó được đăng hay gỡ, nên liên kết đổi ngôn ngữ có thể chậm tối đa một phút. */

@@ -27,8 +27,10 @@ export function ttlOf(path: string): number | null {
  * Trang đọc thêm tham số mới ở máy chủ thì phải khai báo ở đây (bài thử quét mã nguồn để nhắc). Tham số chỉ trình duyệt đọc, như `?q=` ở trang tìm kiếm, không cần.
  */
 const PARAMS: readonly [RegExp, readonly string[]][] = [
-  [/^\/vi\/tin-tuc\/?$/, ["muc"]],
-  [/^\/en\/news\/?$/, ["topic"]],
+  [/^\/vi\/tin-tuc\/?$/, ["muc", "trang"]],
+  [/^\/en\/news\/?$/, ["topic", "page"]],
+  [/^\/vi\/tac-gia\/[^/]+\/?$/, ["trang"]],
+  [/^\/en\/authors\/[^/]+\/?$/, ["page"]],
   [/^\/goi-y-du-kien$/, ["lang", "match", "team", "after", "live"]],
 ];
 /** `rsc`: lượt chuyển trang của Next kèm tham số `_rsc`, phải giữ để Next nhận ra. */
