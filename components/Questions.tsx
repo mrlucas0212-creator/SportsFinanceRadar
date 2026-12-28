@@ -14,7 +14,7 @@ import { buildRace, teamPath } from "@/lib/football-view";
 import { LOCALES, type Locale } from "@/lib/i18n";
 import { CUP_EMBLEM, leagueInfo, leaguePath } from "@/lib/leagues";
 import { methodPath } from "@/lib/method-text";
-import { daysBetween, KINDS, movers, percent, playedBetween, QUESTION_TEXT, questionPath, resultLine, signedPoints, type Line, type Mover, type Question } from "@/lib/question-view";
+import { daysBetween, KINDS, movers, MOVERS_SHOWN, percent, playedBetween, QUESTION_TEXT, questionPath, resultLine, signedPoints, splitOf, type Line, type Mover, type Question } from "@/lib/question-view";
 import { getBoard, getQuestions, type Board } from "@/lib/questions";
 import { getFedQuestions } from "@/lib/fed-questions";
 import { getInflationQuestions } from "@/lib/inflation-questions";
@@ -289,7 +289,7 @@ export async function QuestionPage({ locale, slug }: { locale: Locale; slug: str
   const name = (id: number) => team(id)?.short_name ?? "";
   const race = buildRace(await getSeasonTrend(league.season_id, question.kind, list.slice(0, 5).map((l) => l.team_id)), new Map(league.teams.map((x) => [x.id, x.short_name])));
   const played = (id: number) => (board.before ? playedBetween(league.matches, id, board.before, board.as_of).map((m) => resultLine(locale, id, m, name)) : []);
-  const moved = movers(list, 4, board.iterations);
+  const moved = movers(list, MOVERS_SHOWN, board.iterations).map((m) => ({ ...m, split: splitOf(board.moved.get(`${question.kind}:${m.team_id}`), m.change, board.before) }));
   const days = span(board);
   const leagueName = leagueInfo(league.key).name[locale];
   const crumbs = [{ name: SEARCH_TEXT[locale].nav.home, path: `/${locale}` }, { name: text.title, path: questionPath(locale) }, { name: question.title[locale], path: questionPath(locale, question) }];
@@ -336,11 +336,12 @@ export async function QuestionPage({ locale, slug }: { locale: Locale; slug: str
                     <Change change={m.change} locale={locale} days={days} />
                   </p>
                   <p className="mt-1 text-sm text-neutral-600">{text.why}: {results.length > 0 ? results.join(", ") : text.none}.</p>
+                  {m.split && <p className="mt-1 text-sm">{text.split(signedPoints(m.split.own / 100), signedPoints(m.split.others / 100))}</p>}
                 </li>
               );
             })}
           </ul>
-          <p className="mt-3 text-sm text-neutral-600">{text.whyNote}</p>
+          <p className="mt-3 text-sm text-neutral-600">{moved.some((m) => m.split) ? text.splitNote : text.whyNote}</p>
         </section>
       )}
 

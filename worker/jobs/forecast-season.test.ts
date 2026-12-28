@@ -304,3 +304,30 @@ test("cúp có nhánh đấu loại: mô phỏng tới ngôi vô địch, dùng 
   matches = [...matches, game("final", at(1), at(2), 60, [1, 0])];
   assert.equal((await run()).rows.length, 0, "đã có nhà vô địch thì không mô phỏng nữa");
 });
+
+test("giải thích thay đổi: ghi cùng lần mô phỏng, khớp con số đã ghi ở mốc cũ; bảng mô phỏng không đổi vì có giải thích", async () => {
+  const s = setup();
+  const all = s.matches.map((m) => ({ ...m }));
+  const until = (cut: string) => s.matches.forEach((m, i) => Object.assign(m, all[i], Date.parse(m.kickoff_at) + 7_200_000 <= Date.parse(cut) ? { status: "finished", home_score: m.home_team_id < m.away_team_id ? 0 : 3, away_score: 1 } : { status: "scheduled", home_score: null, away_score: null }));
+  const old = "2026-11-23T12:00:00Z";
+  until(old);
+  await s.run();
+  s.state.runs[0]!.as_of = old;
+  until("2026-12-01T12:00:00Z");
+  assert.deepEqual(await s.run(), { failures: [], warnings: [] });
+  type Cause = { mean_points?: number; moved?: { since: string; own: number; others: number } } | null;
+  const [was, is] = s.state.runs.map((r) => r.rows);
+  const moved = is!.filter((r) => (r.cause as Cause)?.moved);
+  assert.ok(moved.length > 0, "dữ liệu thử phải có đội đổi đáng kể");
+  for (const r of moved) {
+    const m = (r.cause as Cause)!.moved!;
+    assert.equal(m.since, old);
+    const change = r.probability - was!.find((x) => x.kind === r.kind && x.team_id === r.team_id)!.probability;
+    assert.ok(Math.abs(m.own + m.others - change) < 2e-4, `${m.own} + ${m.others} khác ${change}`);
+  }
+  assert.ok(is!.filter((r) => r.kind === "title").every((r) => typeof (r.cause as Cause)?.mean_points === "number"));
+  const plain = setup();
+  plain.matches.forEach((m, i) => Object.assign(m, s.matches[i]));
+  await plain.run();
+  assert.deepEqual(plain.state.runs[0]!.rows.map((r) => r.probability), is!.map((r) => r.probability));
+});

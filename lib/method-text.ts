@@ -61,6 +61,7 @@ const TEXT: Record<Locale, Text> = {
         body: [
           "Radar AI mô phỏng phần còn lại của mùa rất nhiều lần, mỗi lần xếp bảng theo đúng điều lệ của giải, rồi đếm xem mỗi đội về đích ở đâu.",
           "Xác suất vô địch của một đội là tỉ lệ số lần đội đó đứng đầu. Bảng được tính lại khi có kết quả trận mới.",
+          "Khi con số của một đội đổi nhiều trong khoảng một tuần, Radar AI tính lại cả mùa như thể trận của đội đó, rồi trận của các đội khác, chưa đá. Nhờ vậy trang câu hỏi nói được bao nhiêu phần thay đổi đến từ trận của chính đội và bao nhiêu đến từ các đội khác.",
         ],
       },
       {
@@ -161,6 +162,7 @@ const TEXT: Record<Locale, Text> = {
         body: [
           "Radar AI simulates the rest of the season many times, ranking the table by the league's own rules each time, then counts where every team finishes.",
           "A team's title chance is the share of runs it finishes top. The table is recalculated when a new result comes in.",
+          "When a team's number moves a lot in about a week, Radar AI reruns the season as if that team's matches, then everyone else's, had not been played. That lets the question page say how much of the move came from the team's own matches and how much from the others.",
         ],
       },
       {

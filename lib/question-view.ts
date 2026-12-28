@@ -43,6 +43,20 @@ export type Mover = Line & { change: number };
 export const movers = (list: Line[], limit = 3, iterations = 10_000): Mover[] =>
   list.filter((l): l is Mover => l.change !== null && Math.abs(l.change) >= Math.max(MOVE_FLOOR, 3 * noise(l.p, l.p - l.change, iterations))).sort((a, b) => Math.abs(b.change) - Math.abs(a.change) || a.team_id - b.team_id).slice(0, limit);
 
+/** Trang câu hỏi nêu tối đa chừng này đội; việc nạp tính lời giải thích cho đúng những đội đó. */
+export const MOVERS_SHOWN = 4;
+
+/** Phần thay đổi do trận của chính đội và do trận của các đội khác, tính bằng xác suất; `since` là mốc của lần mô phỏng đem so. */
+export type Moved = { since: string; own: number; others: number };
+/** Hai phần lệch con số đang hiện quá mức này thì không phải cùng một phép so, không hiện. */
+const SPLIT_SLACK = 0.015;
+/** Hai phần theo điểm phần trăm nguyên, cộng lại đúng bằng thay đổi đang hiện. Null khi chưa có, hoặc được tính cho một mốc khác. */
+export function splitOf(moved: Moved | undefined, change: number, before: string | null): { own: number; others: number } | null {
+  if (!moved || !before || Date.parse(moved.since) !== Date.parse(before) || Math.abs(moved.own + moved.others - change) > SPLIT_SLACK) return null;
+  const own = Math.round(moved.own * 100) || 0;
+  return { own, others: Math.round(change * 100) - own };
+}
+
 /** Trận đã xong của một đội, bóng lăn trong khoảng (from, to]. */
 export const playedBetween = (matches: Match[], teamId: number, from: string, to: string) =>
   matches.filter((m) => m.status === "finished" && m.home_score !== null && m.away_score !== null && (m.home_team_id === teamId || m.away_team_id === teamId)
@@ -81,6 +95,10 @@ export const QUESTION_TEXT = {
     chart: "Con số đã đổi ra sao", chartHelp: "Dùng phím mũi tên trái, phải để xem từng ngày.", tableLabel: "Bảng số", date: "Ngày",
     backfilled: (date: string) => `Các điểm trước ${date} được tính lại sau bằng đúng cách tính hiện nay, không phải con số đã công bố lúc đó.`,
     why: "Trong khoảng đó", whyNote: "Đây là các trận đã đá giữa hai lần tính, không phải lời giải thích nhân quả: kết quả của đối thủ cũng làm con số đổi.",
+    split: (own: string, others: string) => own === "0" ? "Gần như toàn bộ thay đổi đến từ trận của các đội khác."
+      : others === "0" ? "Gần như toàn bộ thay đổi đến từ trận của chính đội."
+      : `Trận của chính đội: ${own} điểm phần trăm. Trận của các đội khác: ${others}.`,
+    splitNote: "Cách tách: Radar AI tính lại cả mùa như thể trận của đội, rồi trận của các đội khác, chưa đá, và so với con số hiện tại. Phép tính chỉ biết kết quả các trận, không biết chấn thương hay chuyển nhượng.",
     none: "chưa đá trận nào", from: (p: string) => `từ ${p}`,
     table: "Mọi đội", cols: { team: "Đội", p: "Xác suất", played: "Trận trong khoảng đó" },
     record: "Radar AI này đã đúng sai thế nào", method: "Cách tính", league: (name: string) => `Trang ${name}`, others: "Câu hỏi khác của giải",
@@ -99,6 +117,10 @@ export const QUESTION_TEXT = {
     chart: "How the numbers have moved", chartHelp: "Use the left and right arrow keys to step through the days.", tableLabel: "Data table", date: "Date",
     backfilled: (date: string) => `Points before ${date} were recomputed later with today's method. They are not the numbers published at the time.`,
     why: "In that time", whyNote: "These are the matches played between the two runs, not a causal explanation: rivals' results move the numbers too.",
+    split: (own: string, others: string) => own === "0" ? "Almost all of the move comes from other teams' matches."
+      : others === "0" ? "Almost all of the move comes from the team's own matches."
+      : `The team's own matches: ${own} percentage points. Other teams' matches: ${others}.`,
+    splitNote: "How we split it: Radar AI reruns the season as if the team's matches, then everyone else's, had not been played, and compares that with today's number. It only knows results, not injuries or transfers.",
     none: "no match played", from: (p: string) => `from ${p}`,
     table: "Every team", cols: { team: "Team", p: "Probability", played: "Matches in that time" },
     record: "How Radar AI has scored so far", method: "How it works", league: (name: string) => `${name} page`, others: "Other questions for this league",

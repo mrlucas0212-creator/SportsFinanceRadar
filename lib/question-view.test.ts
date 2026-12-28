@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Match } from "./football-view.ts";
-import { baseline, daysBetween, lines, movers, percent, playedBetween, questionPath, resultLine, signedPoints } from "./question-view.ts";
+import { baseline, daysBetween, lines, movers, percent, playedBetween, questionPath, resultLine, signedPoints, splitOf } from "./question-view.ts";
 
 const run = (id: number, day: number) => ({ id, as_of: new Date(Date.UTC(2026, 11, day, 6)).toISOString(), iterations: 10000 });
 
@@ -41,4 +41,15 @@ test("cách viết số và đường dẫn", () => {
   assert.equal(daysBetween(run(0, 15).as_of, run(0, 24).as_of), 9);
   assert.equal(questionPath("vi"), "/vi/du-bao");
   assert.equal(questionPath("en", { slug: { vi: "a", en: "b" } }), "/en/forecasts/b");
+});
+
+test("tách thay đổi: hai phần cộng lại đúng con số đang hiện; khác mốc hoặc lệch xa thì không hiện", () => {
+  const since = run(0, 16).as_of;
+  const moved = { since, own: -0.104, others: -0.066 };
+  assert.deepEqual(splitOf(moved, -0.17, since.replace("Z", "+00:00")), { own: -10, others: -7 });
+  assert.deepEqual(splitOf({ since, own: -0.001, others: 0.035 }, 0.034, since), { own: 0, others: 3 });
+  assert.equal(splitOf(moved, -0.17, run(0, 15).as_of), null);
+  assert.equal(splitOf(moved, -0.13, since), null);
+  assert.equal(splitOf(undefined, -0.17, since), null);
+  assert.equal(splitOf(moved, -0.17, null), null);
 });
