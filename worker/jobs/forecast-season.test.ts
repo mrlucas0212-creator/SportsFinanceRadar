@@ -211,11 +211,11 @@ test("cúp liên giải: mô phỏng vòng phân hạng bằng Index chung, khô
   // Vòng phân hạng: bốn đội, ba trận đã đá, ba trận còn lại. Một trận đấu loại đã lên lịch không được đưa vào mô phỏng.
   const cupMatches = [game(1, "1", 1, 2, true), game(2, "1", 3, 4, true), game(3, "2", 1, 3, true), game(4, "2", 2, 4, false), game(5, "3", 4, 1, false), game(6, "3", 3, 2, false), game(7, "last-16", 1, 5, false)];
   const fresh = () => ({ runs: [] as { rows: ForecastRow[]; as_of: string | null; inputs_hash: string }[], ratings: 0, stakes: 0, summaries: [] as Summary[], calls: 0 });
-  const run = async (backtest: unknown, slots: unknown[], state = fresh(), moreDomestic = false) => {
+  const run = async (backtest: unknown, slots: unknown[], state = fresh(), moreDomestic = false, games = cupMatches) => {
     const store: ForecastStore = {
       startJob: async () => 0, finishJob: async () => {},
       seasonId: async (_s, key) => COMPETITIONS.findIndex((c) => c.key === key) + 1,
-      matches: async (id) => (COMPETITIONS[id - 1] === cup ? cupMatches : [game(id * 10, "1", 1, 2, true), ...(moreDomestic ? [game(id * 10 + 1, "2", 2, 1, true)] : [])]),
+      matches: async (id) => (COMPETITIONS[id - 1] === cup ? games : [game(id * 10, "1", 1, 2, true), ...(moreDomestic ? [game(id * 10 + 1, "2", 2, 1, true)] : [])]),
       teamKeys: async () => new Map(TEAMS.map((t) => [String(t), t])),
       primaryModel: async () => ({ id: 3, version: "thu-1", params: { index: { mean: 1000, initial_sd: 200, min_sd: 60, drift_per_day: 7, home_advantage: 111 }, per_point: 0.001, rho: -0.011 }, backtest: backtest as never }),
       rules: async () => ({ ...RULES, slots }) as never, openQuestionKinds: async () => assert.fail("chưa khai báo nhánh đấu loại thì không hỏi"),
@@ -254,6 +254,11 @@ test("cúp liên giải: mô phỏng vòng phân hạng bằng Index chung, khô
   assert.equal(on.state.runs.length, 1);
   await run({ cup: { matches: 1 } }, SLOTS, on.state, true);
   assert.equal(on.state.runs.length, 2);
+
+  // Đội 50 có trong lịch vòng phân hạng nhưng chưa đá trận nào ở mọi giải: vẫn mô phỏng, đội đó cũng có cơ hội.
+  const newcomer = await run({ cup: { matches: 1 } }, SLOTS, fresh(), false, [...cupMatches, game(8, "4", 50, 2, false)]);
+  assert.deepEqual([newcomer.out, newcomer.state.runs.length], [{ failures: [], warnings: [] }, 1]);
+  assert.deepEqual([...new Set(newcomer.state.runs[0]!.rows.map((r) => r.team_id))].sort((a, b) => a - b), [1, 2, 3, 4, 50]);
 });
 
 test("cúp có nhánh đấu loại: mô phỏng tới ngôi vô địch, dùng cặp đấu thật khi có, bỏ câu hỏi đã chốt, dừng sau chung kết", async () => {

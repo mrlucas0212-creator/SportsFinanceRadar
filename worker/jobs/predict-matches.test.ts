@@ -103,14 +103,14 @@ test("cúp liên giải: Index chung với các giải quốc nội, chỉ khoá
     id, home_team_id: home, away_team_id: away, kickoff_at: new Date(NOW + hours * HOUR).toISOString(), kickoff_confirmed: true,
     status: score ? "finished" : "scheduled", home_score: score?.[0] ?? null, away_score: score?.[1] ?? null,
   });
-  const run = async (backtest: unknown) => {
+  const run = async (backtest: unknown, away = 2) => {
     const locked: PredictionRow[] = [];
     const asked: string[] = [];
     const store: PredictStore = {
       startJob: async () => 0, finishJob: async () => {}, saveRaw: async () => {},
       seasonId: async (_s, key) => COMPETITIONS.findIndex((c) => c.key === key) + 1,
-      // Mùa này: mỗi giải quốc nội một trận đã đá; cúp có một trận đã đá và một trận sắp đá giữa đội 1 và đội 2.
-      matches: async (id) => (COMPETITIONS[id - 1] === cup ? [game(900, 1, 3, -100, [1, 0]), game(901, 1, 2, 20)] : [game(id * 10, 1, 2, -50 - id, [2, 0])]),
+      // Mùa này: mỗi giải quốc nội một trận đã đá; cúp có một trận đã đá và một trận sắp đá giữa đội 1 và đội `away`.
+      matches: async (id) => (COMPETITIONS[id - 1] === cup ? [game(900, 1, 3, -100, [1, 0]), game(901, 1, away, 20)] : [game(id * 10, 1, 2, -50 - id, [2, 0])]),
       teamKeys: async () => new Map(TEAMS.map((t) => [String(t), t])),
       locked: async () => [],
       primaryModel: async () => ({ id: 3, version: "thu-1", params: { index: { mean: 1000, initial_sd: 200, min_sd: 60, drift_per_day: 7, home_advantage: 111 }, per_point: 0.001, rho: -0.011 }, backtest: backtest as never }),
@@ -138,6 +138,13 @@ test("cúp liên giải: Index chung với các giải quốc nội, chỉ khoá
   assert.equal(reasons.history.matches, 18 * 110 + 5 + 1);
   // Đội 1 thắng mọi trận ở mọi giải nên phải mạnh hơn đội 2.
   assert.ok(reasons.home.rating > reasons.away.rating && on.locked[0]!.p_home > 0.5);
+
+  // Đội 50 chưa đá trận nào trong mọi giải trang có: vẫn khoá, ở mức trung bình và với độ bất định lúc đầu, không đoán mạnh hay yếu.
+  const newcomer = await run({ matches: 10, cup: { matches: 5 } }, 50);
+  assert.deepEqual([newcomer.out, newcomer.locked.length], [{ failures: [], warnings: [] }, 1]);
+  const away = (newcomer.locked[0]!.reasons as unknown as { away: { rating: number; sd: number }; home: { sd: number } });
+  assert.deepEqual([away.away.rating, away.away.sd], [1000, 200]);
+  assert.ok(away.home.sd < 200);
 });
 
 test("mùa hiện tại: trận có hiệp phụ được tính theo tỉ số sau 90 phút", () => {
