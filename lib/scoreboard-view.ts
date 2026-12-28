@@ -73,11 +73,11 @@ export function modelHealth(matches: Match[], expectations: Expectation[], now: 
 }
 
 /** Một trận đã đá, rút gọn: xác suất của kết quả mô hình cho là dễ xảy ra nhất, và kết quả đó có xảy ra không. */
-export type Favourite = { top: number; hit: 0 | 1 };
-export function favourites(matches: Scored[], expectations: Expectation[]): Favourite[] {
-  return pair(matches, expectations).map(({ p, outcome }) => {
+export type Favourite = { top: number; hit: 0 | 1; /** Giờ đá, để dựng lại thành tích tại một thời điểm đã qua. */ at?: string };
+export function favourites(matches: (Scored & { kickoff_at?: string })[], expectations: Expectation[]): Favourite[] {
+  return pair(matches, expectations).map(({ match, p, outcome }) => {
     const top = Math.max(p.p_home, p.p_draw, p.p_away);
-    return { top, hit: shareOf(p, outcome) >= top ? 1 : 0 };
+    return { top, hit: shareOf(p, outcome) >= top ? 1 : 0, ...(match.kickoff_at && { at: match.kickoff_at }) };
   });
 }
 

@@ -260,11 +260,11 @@ export default function RichField({ value, onChange, label, facts, lang, disable
   }, [editor, value, blocks]);
   useEffect(() => { editor?.setEditable(!disabled, false); }, [editor, disabled]);
   // Bảng dữ kiện đổi thì tìm lại lỗi: thêm dòng xong là gạch chân mất ngay.
-  const known = facts.map((f) => f.value.trim()).join("\n");
+  const known = JSON.stringify(facts.map((f) => ({ label: f.label.trim(), value: f.value.trim() })));
   useEffect(() => {
     if (!editor) return;
-    const values = known.split("\n").map((v) => ({ value: v }));
-    editor.view.dispatch(editor.state.tr.setMeta(FLAGS, (text: string) => flagsOf(text, values, lang)).setMeta("addToHistory", false));
+    const rows = JSON.parse(known) as { label: string; value: string }[];
+    editor.view.dispatch(editor.state.tr.setMeta(FLAGS, (text: string) => flagsOf(text, rows, lang)).setMeta("addToHistory", false));
   }, [editor, known, lang]);
 
   const close = () => { setPanel(null); editor?.commands.focus(); };

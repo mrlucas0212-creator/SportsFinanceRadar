@@ -1,8 +1,9 @@
 import "server-only";
 import { matchNumbers, sideFactsOf, sideNumbersOf } from "./article-audit";
-import type { SiteNumbers } from "./fact-read";
+import { extrasAt } from "./fact-extras";
+import type { Extras, SiteNumbers } from "./fact-read";
 import { matchFacts, recapFacts, sideFacts, type Fact } from "./fact-suggest";
-import { getExpectations, getPastMeetings, getPredictions, getRatings, type League } from "./football";
+import { getExpectations, getFavourites, getPastMeetings, getPredictions, getRatings, getStakeRuns, type League } from "./football";
 import { standings, type Match } from "./football-view";
 import type { Locale } from "./i18n";
 import { scenarios, scoreGrid } from "./score-grid";
@@ -32,11 +33,22 @@ export async function getForecast(matchId: number) {
 }
 type Locked = Awaited<ReturnType<typeof getForecast>>;
 
+/** Đọc một lần cho cả bài: trả hàm dựng số tại từng thời điểm. */
+export async function getExtras(league: League, match: Match, forecast: Locked): Promise<(at: string) => Extras> {
+  const round = match.round === null ? [match] : league.matches.filter((m) => m.round === match.round);
+  const [runs, favourites, predictions] = await Promise.all([getStakeRuns(match.id), forecast ? getFavourites() : [], getPredictions(round.map((m) => m.id))]);
+  const peers = round.flatMap((m) => {
+    const p = predictions.get(m.id)?.model, { home, away } = p?.reasons ?? {};
+    return p ? [{ match: m, locked_at: p.locked_at, shares: p, gap: home && away ? Math.abs(home.rating - away.rating) : null }] : [];
+  });
+  return (at) => extrasAt({ runs, favourites, peers }, match, league.matches, forecast, at);
+}
+
 /** Trước trận, với các trận đã xong trong `prior`. */
-export async function siteBefore(locale: Locale, league: League, match: Match, prior: Match[], forecast: Locked, known = match.kickoff_at): Promise<Site> {
+export async function siteBefore(locale: Locale, league: League, match: Match, prior: Match[], forecast: Locked, extras: (at: string) => Extras, known = match.kickoff_at): Promise<Site> {
   const [home, away] = await notable(locale, league, prior, [match.home_team_id, match.away_team_id], match.kickoff_at, known);
   const facts = matchFacts(locale, sideFactsOf(league, prior, match.home_team_id), sideFactsOf(league, prior, match.away_team_id), forecast);
-  return { facts: [...facts, ...home!.facts, ...away!.facts], topics: [...new Set([...home!.topics, ...away!.topics])], numbers: matchNumbers(league, prior, match, forecast, true, await getPastMeetings(match.home_team_id, match.away_team_id)) };
+  return { facts: [...facts, ...home!.facts, ...away!.facts], topics: [...new Set([...home!.topics, ...away!.topics])], numbers: { ...matchNumbers(league, prior, match, forecast, true, await getPastMeetings(match.home_team_id, match.away_team_id)), ...extras(known) } };
 }
 
 /** Sau trận. Tính tới đúng giờ đá của trận này: mở lại bài sau nhiều vòng vẫn ra cùng số. null khi trận chưa có kết quả. */

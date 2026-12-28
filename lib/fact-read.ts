@@ -20,8 +20,18 @@ export type Game = { f: number; a: number; at: string; home: boolean };
 export type Meeting = { at: string; home: 0 | 1; score: [number, number] };
 type Rated = { rating: number; sd: number };
 export type Forecast = Shares & { scoreline: { home: number; away: number; p: number }[]; expected_goals?: { home: number; away: number }; ratings?: { home: Rated; away: Rated }; /** Từ bảng tỉ số của bản đã khoá, như khối "Các kịch bản của trận". */ scenarios?: { both_score: number; goalless: number } };
+/** Khả năng một đội đạt một suất tuỳ kết quả trận, viết đúng như bảng "Trận này đáng giá bao nhiêu" trên trang trận ("23%", "<1%"). */
+export type StakeCells = { side: 0 | 1; kind: "title" | "top4" | "relegation"; win: string | null; draw: string | null; lose: string | null };
+/** Một trận cùng vòng đã khoá dự đoán, theo thứ tự lúc khoá. `top`: các cách làm tròn xác suất cao nhất; `gap`: chênh lệch Radar Index. */
+export type Peer = { mine: boolean; kickoff_at: string; top: string[]; gap: number | null };
+/** Phần chỉ có ở trận của giải, lấy từ các bảng chỉ-thêm nên dựng lại được ở mọi thời điểm. */
+export type Extras = {
+  /** Các lần mô phỏng được nhận, mới nhất trước: lần cuối trước mốc và các lần trong ngày trước đó. */ stakes?: { iterations: number; cells: StakeCells[] }[];
+  /** Thành tích của Radar AI ở mức nghiêng của trận này, tại mốc và vài thời điểm ngay trước đó. */ track?: { hit: number; count: number }[];
+  peers?: Peer[];
+};
 /** Các con số của trang tại một thời điểm. `sides`: chủ nhà rồi đội khách, hoặc một đội. Trận cúp không có bảng xếp hạng: `table` là false. */
-export type SiteNumbers = { kickoff_at: string | null; sides: SideNumbers[]; table: boolean; forecast: Forecast | null; /** Các lần gặp nhau mà trang có (mùa này và các mùa trước, chỉ ở giải), mới nhất trước. */ meetings?: Meeting[] };
+export type SiteNumbers = { kickoff_at: string | null; sides: SideNumbers[]; table: boolean; forecast: Forecast | null; /** Các lần gặp nhau mà trang có (mùa này và các mùa trước, chỉ ở giải), mới nhất trước. */ meetings?: Meeting[] } & Extras;
 
 const plain = (s: string) => s.normalize("NFC").toLowerCase();
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -56,6 +66,11 @@ function inOrder(value: string, want: (string[] | null)[]): Expected | null {
   if (list.length !== want.length) return null;
   return new Map(list.flatMap((t, i) => (want[i] ? [[t.at, want[i]!] as const] : [])));
 }
+/** Dãy số người viết xếp theo thứ tự riêng: mỗi số nhận một dòng khớp còn trống; số không khớp nhận dòng còn lại để báo số đúng. */
+function inAnyOrder(given: string[], rows: string[][]): string[][] {
+  const left = [...rows], out = given.map((g) => { const k = left.findIndex((r) => r.includes(g)); return k === -1 ? null : left.splice(k, 1)[0]!; });
+  return [...out.map((r) => r ?? left.shift() ?? []), ...left];
+}
 /** Các cụm "25 điểm", "sau 16 trận": mỗi cụm một con số. */
 function phrases(value: string, list: [RegExp, string][]): Expected | null {
   const out: Expected = new Map(), low = plain(value);
@@ -88,6 +103,24 @@ function expect(fact: Fact, n: SiteNumbers, locale: Locale): Expected | null {
     return inOrder(value, [hour, minute, pad(d.getUTCDate()), pad(d.getUTCMonth() + 1), ...(m[5] ? [[String(d.getUTCFullYear())]] : [])]);
   }
 
+  // Kết quả trận làm đổi khả năng vô địch, vào top 4, xuống hạng ra sao.
+  if (one && n.stakes?.length) {
+    const kind = /vô địch|title/.test(label) ? "title" : /top[- ]?(?:4|four)(?!\p{L})/u.test(label) ? "top4" : /xuống hạng|relegat/.test(label) ? "relegation" : null, cut = label.search(/(?<!\p{L})(?:nếu|if|with)(?!\p{L})/u);
+    if (kind && cut >= 0) {
+      const branches = [...label.slice(cut).matchAll(/(?<!\p{L})(?:(?<w>thắng|wins?|victory)|(?<d>hoà|hòa|draws?)|(?<l>thua|lose|loss|defeat))(?!\p{L})/gu)].map((m) => (m.groups!.w ? "win" : m.groups!.d ? "draw" : "lose") as "win" | "draw" | "lose");
+      const options = n.stakes.flatMap((run) => {
+        const line = run.cells.find((c) => c.side === order[0]!.i && c.kind === kind), cells = branches.map((b) => line?.[b] ?? null);
+        const out = line && cells.length > 0 && cells.every((c) => c !== null) ? inOrder(value, cells.map((c) => [c!.replace(/\D/g, "")])) : null;
+        if (!out) return [];
+        const runs = value.match(/\(([\d.,]+) (?:lần mô phỏng|simulat|runs)/);
+        if (runs) out.set(runs.index! + 1, whole(run.iterations, locale));
+        return [out];
+      });
+      const right = options.find((o) => tokensOf(value).every((t) => o.get(t.at)?.includes(t.text) ?? true));
+      return right ?? options[0] ?? null;
+    }
+  }
+
   // --- Dự đoán đã khoá ---
   if (f && n.sides.length === 2) {
     const shares = [f.p_home, f.p_draw, f.p_away], shown = percents(shares);
@@ -118,6 +151,19 @@ function expect(fact: Fact, n: SiteNumbers, locale: Locale): Expected | null {
     if (f.scenarios && /cùng ghi bàn|both (?:teams |sides )?(?:to )?scor|không có bàn thắng|goalless|no goals/.test(label)) {
       const cells = label.split(/[;,]/).map((c) => (/cùng ghi bàn|both/.test(c) ? [rounded(f.scenarios!.both_score)] : /không có bàn thắng|goalless|no goals/.test(c) ? [rounded(f.scenarios!.goalless)] : null));
       return cells.every((c) => c !== null) ? inOrder(value, cells) : null;
+    }
+    // Độ chuẩn của Radar AI ở mức nghiêng này. Số trận kiểm lại tăng theo ngày và theo số giải, nên không khớp thì để người đối chiếu chứ không báo lệch.
+    if (n.track && /đánh giá cao nhất ở mức (?:này|đó).*xảy ra|(?:top|likeliest) outcome at this level.*happened/.test(label)) {
+      const [hit, count, more] = tokensOf(value);
+      return hit && count && !more && n.track.some((t) => hit.text === String(t.hit) && whole(t.count, locale).includes(count.text)) ? new Map([[hit.at, [hit.text]], [count.at, [count.text]]]) : null;
+    }
+    // Các trận đá cùng giờ: giờ trong nhãn phải là giờ của chính trận này và số trận phải đúng.
+    const group = label.match(/đánh giá cao nhất ở (\d+|\p{L}+) trận (\d{1,2}):(\d{2})|(?:top|likeliest) outcome in the (\d+|\p{L}+) (\d{1,2}):(\d{2}) (?:matches|games|kick-offs)/u);
+    if (group && n.peers && n.kickoff_at) {
+      const clock = `${Number(group[2] ?? group[5])}:${group[3] ?? group[6]}`, own = [0, 7].map((h) => { const d = new Date(Date.parse(n.kickoff_at!) + h * 3_600_000); return `${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2, "0")}`; });
+      const same = n.peers.filter((p) => p.kickoff_at === n.peers!.find((x) => x.mine)?.kickoff_at);
+      if (!own.includes(clock) || same.length !== countOf((group[1] ?? group[4])!)) return null;
+      return inOrder(value, inAnyOrder(tokensOf(value).map((t) => t.text), same.map((p) => p.top)));
     }
     if (/^(bàn kỳ vọng|expected goals)/.test(label) && both && f.expected_goals) return inOrder(value, order.map((x) => [fixed(x.i === 0 ? f.expected_goals!.home : f.expected_goals!.away, 1, locale)]));
     if (f.ratings && /radar index/.test(label)) {
@@ -165,6 +211,15 @@ function expect(fact: Fact, n: SiteNumbers, locale: Locale): Expected | null {
     const stop = one.results.findIndex(([s, c]) => s < c);
     return inOrder(value, [[String(stop === -1 ? one.results.length : stop)]]);
   }
+  // "Chênh lệch thứ hạng; chênh lệch bàn thua": mỗi phần một phép trừ.
+  if (n.sides.length === 2 && /^(chênh lệch|gap in|difference in) /.test(label)) {
+    const [a, b] = n.sides as [SideNumbers, SideNumbers];
+    const cells = label.split(";").map((c): string[] | null => {
+      const pick = /thứ hạng|(?:league )?position|rank/.test(c) ? "rank" : /bàn thắng|goals scored/.test(c) ? "goals_for" : /bàn thua|goals conceded/.test(c) ? "goals_against" : /(?<!\p{L})điểm(?!\p{L})|points/u.test(c) ? "points" : null;
+      return pick === null || a[pick] === null || b[pick] === null ? null : [String(Math.abs(a[pick] - b[pick]))];
+    });
+    return cells.every((c) => c !== null) ? inOrder(value, cells) : null;
+  }
   if (n.sides.length === 2 && /^khoảng cách( điểm)? giữa hai đội|points gap between the (two )?(teams|sides)/.test(label)) {
     const [a, b] = n.sides as [SideNumbers, SideNumbers], gap = String(Math.abs(a.points - b.points));
     return /điểm|points/.test(label) ? inOrder(value, [[gap]]) : phrases(value, [[/(\d+) (?:điểm|points)/, gap]]);
@@ -174,6 +229,8 @@ function expect(fact: Fact, n: SiteNumbers, locale: Locale): Expected | null {
 
 const MEETINGS = /(\d+|\p{L}+) lần(?: gặp nhau| đối đầu)? gần (?:đây|nhất)|(?:last|past|previous) (\d+|\p{L}+) (?:meetings|visits|games|matches)/u;
 const sizeOf = (label: string, re: RegExp) => { const m = label.match(re); return m ? countOf((m[1] ?? m[2])!) : null; };
+/** "Lần gặp nhau gần nhất" là đúng một lần, lần cuối; không phải một lần bất kỳ. */
+const LAST_MEETING = /^lần(?: gặp nhau| đối đầu)? gần (?:đây )?nhất|(?:most recent|last|latest|previous) meeting(?!s)/;
 const HOSTS = /(?<!\p{L})tiếp(?!\p{L})|at home to|hosting|hosted/u;
 
 type Verb = "W" | "D" | "L";
@@ -186,7 +243,7 @@ const SCAN = new RegExp([
   "(?<nr>\\d+|\\p{L}+) (?:trận|games|matches) (?:gần nhất|vừa qua)|(?:last|past) (?<nr2>\\d+|\\p{L}+) (?:games|matches)", "(?<rest>trước đó|before that|prior to that)",
   "(?<now>không thắng|chưa thắng|winless|without a win)", "(?<nol>bất bại|unbeaten)",
   "(?<w>(?<!bàn )thắng|\\bwon\\b|\\bwins?\\b|\\bbeat\\b)", "(?<d>hoà|hòa|\\bdrew\\b|\\bdraws?\\b|\\bdrawn\\b)", "(?<l>(?<!bàn )thua|\\blost\\b|\\bloss(?:es)?\\b|\\bdefeats?\\b)",
-  "(?<sx>\\d+)\\s*[–-]\\s*(?<sy>\\d+)", "\\((?<dd>\\d{1,2})\\/(?<dm>\\d{1,2})\\)", "tháng (?<mm>\\d{1,2})\\/(?<my>\\d{4})",
+  "(?<any>\\((?:có (?:một )?trận|gồm|one of them|including))", "(?<sx>\\d+)\\s*[–-]\\s*(?<sy>\\d+)", "\\((?<dd>\\d{1,2})\\/(?<dm>\\d{1,2})\\)", "tháng (?<mm>\\d{1,2})\\/(?<my>\\d{4})",
 ].join("|"), "dgu");
 
 /**
@@ -196,7 +253,7 @@ const SCAN = new RegExp([
 function claims(text: string, from: number, o: { sides: SideNumbers[]; subject: number | null; verb: Verb | null; games: (side: number) => Game[]; scope: string }): Free {
   const low = plain(text), problems: string[] = [], covered = new Set<number>(), used = new Set<number>();
   const named = o.sides.flatMap((side, i) => side.names.flatMap((n) => [...low.matchAll(new RegExp(`(?<![\\p{L}\\d])${escape(plain(n))}(?![\\p{L}\\d])`, "gu"))].map((m) => ({ at: m.index, end: m.index + m[0].length, i })))).sort((a, b) => a.at - b.at);
-  let subject = o.subject, verb = o.verb, last: Game | null = null, namedEnd = -1, next = 0, scoreEnd = -1;
+  let subject = o.subject, verb = o.verb, last: Game | null = null, loose = false, namedEnd = -1, next = 0, scoreEnd = -1;
   // "hai trận gần nhất thua 0–2 và 0–3; trước đó ba trận không thắng": thu hẹp về K trận mới nhất, rồi phần còn lại.
   let lo = 0, hi = Infinity;
   const pool = () => o.games(subject ?? 0).slice(lo, hi);
@@ -228,12 +285,15 @@ function claims(text: string, from: number, o: { sides: SideNumbers[]; subject: 
         if (k !== count(verb)) problems.push(`${SAY[verb]} ${k}, trang là ${count(verb)}`);
         if (/\d/.test(after![1]!)) cover(m.index + m[0].length + after![0].length - after![1]!.length);
       }
-    } else if (g.sx) {
+    } else if (g.any) loose = true;
+    else if (g.sx) {
       const x = Number(g.sx), y = Number(g.sy), list = pool();
       // "Everton 1–3 Sunderland": tỉ số đứng ngay sau tên đội thì bàn của đội đó viết trước.
       const exact = subject !== null && namedEnd >= 0 && low.slice(namedEnd, m.index).trim() === "";
       const fits = (t: Game) => (exact ? t.f === x && t.a === y : ((t.f === x && t.a === y) || (t.f === y && t.a === x)) && (verb === null || (subject === null && verb !== "D") || outcome(t) === verb));
-      const hit = list.findIndex((t, i) => !used.has(lo + i) && fits(t));
+      let hit = list.findIndex((t, i) => !used.has(lo + i) && fits(t));
+      // "thắng 4, hoà 1 (có trận 6–0)": trận trong ngoặc là một trận bất kỳ của cả dãy, viết bàn của đội này trước.
+      if (hit === -1 && loose && subject !== null) hit = list.findIndex((t, i) => !used.has(lo + i) && t.f === x && t.a === y);
       if (hit === -1) problems.push(`không thấy trận ${!exact && verb ? `${SAY[verb]} ` : ""}${x}–${y} trong ${o.scope}`);
       else { used.add(lo + hit); last = list[hit]!; }
       cover(at("sx"), at("sy")); scoreEnd = m.index + m[0].length;
@@ -253,13 +313,22 @@ function claims(text: string, from: number, o: { sides: SideNumbers[]; subject: 
 /** Các nhãn mà giá trị là một câu kể: đối đầu, phong độ. null khi nhãn không thuộc loại này hoặc trang không đủ trận để kết luận. */
 function free(fact: Fact, n: SiteNumbers): Free | null {
   const label = plain(fact.label), order = n.sides.map((side, i) => ({ side, i, at: placeOf(label, side) })).filter((x) => x.at >= 0).sort((a, b) => a.at - b.at);
-  if (n.sides.length === 2 && n.meetings && (/gặp nhau|đối đầu|head-to-head|meetings/.test(label) || HOSTS.test(label)) && !/số trận .* thắng|wins for|won by/.test(label)) {
-    const size = sizeOf(label, MEETINGS), host = HOSTS.test(label) && order[0] ? order[0].i : null;
+  if (n.sides.length === 2 && n.meetings && (/gặp nhau|đối đầu|head-to-head|meetings?(?!\p{L})/u.test(label) || HOSTS.test(label)) && !/số trận .* thắng|wins for|won by/.test(label)) {
+    const size = LAST_MEETING.test(label) ? 1 : sizeOf(label, MEETINGS), host = HOSTS.test(label) && order[0] ? order[0].i : null;
     let list = host === null ? n.meetings : n.meetings.filter((m) => m.home === host);
     if (size) { if (list.length < size) return null; list = list.slice(0, size); }
     if (list.length === 0) return null;
     return claims(fact.value, 0, { sides: n.sides, subject: host ?? order[0]?.i ?? null, verb: null, scope: "các lần gặp nhau mà trang có",
       games: (s) => list.map((m) => ({ f: m.score[m.home === s ? 0 : 1], a: m.score[m.home === s ? 1 : 0], at: m.at, home: m.home === s })) });
+  }
+  // "236, lớn nhất trong năm trận đã khoá của vòng": so với năm trận được khoá trước tiên của vòng, vì số trận đã khoá tăng dần sau lúc viết.
+  const most = /radar index/.test(label) && /chênh lệch|gap|difference/.test(label) ? plain(fact.value).match(/^\s*\d+, (?:(lớn|nhỏ) nhất trong (\d+|\p{L}+) trận đã khoá của vòng|the (largest|smallest) of the (\d+|\p{L}+) matches locked (?:this|in the) round)\s*$/u) : null;
+  if (most && n.peers) {
+    const k = countOf((most[2] ?? most[4])!), first = k === null ? [] : n.peers.slice(0, k), mine = first.find((p) => p.mine)?.gap ?? null, gaps = first.map((p) => p.gap);
+    if (k === null || first.length < k || mine === null || gaps.some((g) => g === null)) return null;
+    const big = most[1] === "lớn" || most[3] === "largest", edge = big ? Math.max(...(gaps as number[])) : Math.min(...(gaps as number[]));
+    const digits = tokensOf(fact.value).slice(1).map((t) => t.at);
+    return { problems: mine === edge ? [] : [`ghi là ${big ? "lớn" : "nhỏ"} nhất trong ${k} trận, trang có trận chênh ${edge}`], covered: new Set(digits) };
   }
   const one = order.length === 1 ? order[0]! : null;
   if (!one?.side.games || !n.table) return null;
@@ -280,7 +349,7 @@ function free(fact: Fact, n: SiteNumbers): Free | null {
 }
 
 /** Chữ đi kèm số mà bộ đọc hiểu trọn; còn chữ nào ngoài đây thì chỉ kết luận phần số. */
-const KNOWN = /thứ|hạng|điểm|sau|trận|bàn thắng|bàn thua|ngày|points|after|from|games|matches|goals scored|goals conceded|(?<=\d)(?:st|nd|rd|th)\b/giu;
+const KNOWN = /lần mô phỏng|trong|kiểm lại|của mùa này|bậc|(?<!\p{L})(?:across|in|simulated|simulations|runs|back-checked|this season|places)(?!\p{L})|thứ|hạng|điểm|sau|trận|bàn thắng|bàn thua|ngày|points|after|from|games|matches|goals scored|goals conceded|bàn|goals|(?<=\d)(?:st|nd|rd|th)\b/giu;
 
 /** null: không hiểu nhãn. `off`: câu kể có điều sai mà máy không tự sửa được. `part`: số đã khớp nhưng dòng còn chữ hoặc số khác mà máy không kiểm được. */
 export function readFact(fact: Fact, numbers: SiteNumbers, locale: Locale): FactState | null {

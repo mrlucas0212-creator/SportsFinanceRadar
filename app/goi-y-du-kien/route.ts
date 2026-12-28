@@ -1,5 +1,5 @@
 import { matchNumbers } from "@/lib/article-audit";
-import { getForecast, siteAfter, siteBefore, siteTeam } from "@/lib/fact-source";
+import { getExtras, getForecast, siteAfter, siteBefore, siteTeam } from "@/lib/fact-source";
 import { getLeagues, getPastMeetings } from "@/lib/football";
 import { LEAGUES } from "@/lib/leagues";
 import { before } from "@/lib/match-view";
@@ -30,7 +30,7 @@ export async function GET(request: Request) {
       if (!site) return reply({ facts: [], note: "Trận chưa có kết quả trên trang nên chưa có số sau trận." });
       return reply({ facts: site.facts, numbers: [site.numbers, matchNumbers(league, prior, match, forecast, true, await getPastMeetings(match.home_team_id, match.away_team_id))], topics: ["Radar AI", "Brier"], rules: rulesOf(league.key) });
     }
-    const site = await siteBefore(locale, league, match, prior, forecast);
+    const site = await siteBefore(locale, league, match, prior, forecast, await getExtras(league, match, forecast));
     // Bài về một trận luôn liên quan tới cách đọc con số của mô hình; các chủ đề còn lại đến từ điều đáng nói của hai đội.
     return reply({ facts: site.facts, numbers: [site.numbers], topics: [...new Set([...site.topics, "Radar AI", "hoà"])], rules: rulesOf(league.key) });
   }
