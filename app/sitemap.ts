@@ -26,6 +26,8 @@ import { getKnowledge } from "@/lib/kb";
 import { kbEntryAlternates, kbPath, type KbEntry } from "@/lib/kb-view";
 import { ATHLETES, athleteSlug } from "@/packages/mystic/sports/athletes";
 import { SITE_URL } from "@/lib/site";
+import { getSportLeagues } from "@/lib/sports-data";
+import { sportPath } from "@/lib/sports";
 
 export const revalidate = 300;
 
@@ -38,6 +40,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getCategories(), getPosts({ limit: 1000 }), getIndicators(), getLeagues(), getChampionsLeague(), hasEuropeIndex(), getAuthors(), getQuestions(), ...LOCALES.map((l) => getArticles(l, 1000)),
   ]);
   const knowledge: KbEntry[][] = await Promise.all(LOCALES.map((l) => getKnowledge(l)));
+  const sports = await getSportLeagues();
   const shown = new Set((await questionSlugs("vi")).map((x) => x.slug));
   // Bài có cấu trúc: mỗi ngôn ngữ một danh sách riêng; ngôn ngữ chưa có bài thì chưa đưa trang danh sách và trang tác giả vào.
   const written = LOCALES.flatMap((l, i) => {
@@ -112,6 +115,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       })),
     ),
     ...leagues.flatMap((league) => [...(league === leagues[0] && cup ? [CUP_PATH] : []), ...(league === leagues[0] && europe ? [INDEX_PATH] : []), (l: Locale) => leaguePath(l, league.key), (l: Locale) => fixturesPath(l, league.key), ...league.teams.map((team) => (l: Locale) => teamPath(l, team.slug)), ...league.matches.map((m) => (l: Locale) => matchPath(l, m))]).flatMap((path) =>
+      LOCALES.map((l) => ({ url: `${SITE_URL}${path(l)}`, alternates: { languages: langs((x) => `${SITE_URL}${path(x)}`) } })),
+    ),
+    ...(sports.length === 0 ? [] : [(l: Locale) => sportPath(l), ...[...new Set(sports.map((x) => x.sport))].map((k) => (l: Locale) => sportPath(l, k)), ...sports.map((x) => (l: Locale) => sportPath(l, x.sport, x.slug))]).flatMap((path) =>
       LOCALES.map((l) => ({ url: `${SITE_URL}${path(l)}`, alternates: { languages: langs((x) => `${SITE_URL}${path(x)}`) } })),
     ),
     // Chuyên mục chưa có bài thì chưa đưa vào.

@@ -11,6 +11,7 @@ import { KB_TEXT, kbPath } from "@/lib/kb-view";
 import { methodPath, methodText } from "@/lib/method-text";
 import { scoreboardPath, scoreboardText } from "@/lib/scoreboard-view";
 import { getNavFacts } from "@/lib/football";
+import { getSportLeagues } from "@/lib/sports-data";
 import { social } from "@/lib/social";
 import { DEFAULT_LOCALE, isLocale, LOCALES, t } from "@/lib/i18n";
 import { getCategories, getPosts, isIndexable, isSample } from "@/lib/posts";
@@ -80,20 +81,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  */
 const frameData = remember(600_000, async (locale: string) => {
   const vi = locale === "vi";
-  const [allCategories, posts, facts, articles] = await Promise.all([vi ? getCategories() : [], vi ? getPosts() : [], getNavFacts(), vi ? [] : getArticles("en", 1)]);
-  return { allCategories, posts, facts, articles };
+  const [sports, allCategories, posts, facts, articles] = await Promise.all([getSportLeagues(), vi ? getCategories() : [], vi ? getPosts() : [], getNavFacts(), vi ? [] : getArticles("en", 1)]);
+  return { sports, allCategories, posts, facts, articles };
 });
 
 export default async function RootLayout({ children, params }: Props) {
   const locale = await resolveLocale(params);
   const text = t(locale);
   // Bài viết và chuyên mục hiện chỉ có tiếng Việt.
-  const { allCategories, posts, facts, articles } = await frameData(locale);
+  const { sports, allCategories, posts, facts, articles } = await frameData(locale);
   const hasKnowledge = (await getKnowledge(locale)).length > 0; // Nhớ một phút; trang còn trống thì chưa dẫn tới.
   // Chuyên mục chưa có bài thì chưa hiện trên menu: bấm vào chỉ thấy trang trống.
   const categories = allCategories.filter((c) => posts.some((p) => p.category.slug === c.slug));
   // Mục Tin tức luôn hiện ở bản tiếng Việt: khung trang được dựng sẵn, chờ có bài mới hiện thì bài đăng xong vài giờ sau mới có lối vào.
-  const nav = buildNav(locale, { leagues: facts.leagues, index: facts.index, news: locale === "vi" || articles.length > 0, knowledge: hasKnowledge, categories });
+  const nav = buildNav(locale, { leagues: facts.leagues, index: facts.index, news: locale === "vi" || articles.length > 0, knowledge: hasKnowledge, sports: sports.length > 0, categories });
   return (
     <html lang={locale} className={`${font.variable} ${grotesk.variable} ${barlow.variable}`} suppressHydrationWarning>
       <head>

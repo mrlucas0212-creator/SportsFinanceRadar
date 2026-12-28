@@ -25,6 +25,8 @@ export type SportsStore = {
   due(from: string, to: string): Promise<{ league_id: number; starts_at: string }[]>;
   /** Ghi đội rồi ghi trận; trả mã đội theo khoá của nguồn. */
   save(league: League, season: number, games: SportGame[]): Promise<Map<string, number>>;
+  /** Sau khi nạp cả mùa: trận nguồn không còn trả về (trùng, đổi mã, giao hữu) thì ghi là huỷ; trang không hiện trận huỷ. Không đụng trận đã khoá dự đoán. */
+  retire(league: number, season: number, keep: ReadonlySet<string>): Promise<number>;
   teamIds(api: string, keys: string[]): Promise<Map<string, number>>;
   games(league: number, seasons: number[]): Promise<DbGame[]>;
   update(league: number, change: { season?: number; history?: number[]; standings?: unknown; radar?: unknown; refreshed_at?: string }): Promise<void>;
@@ -38,6 +40,14 @@ export function currentPart(games: SportGame[], now: number): SportGame[] {
   const list = [...games].sort((a, b) => a.at.localeCompare(b.at));
   let from = 0;
   for (let i = 1; i < list.length; i++) if (Date.parse(list[i]!.at) - Date.parse(list[i - 1]!.at) > 60 * DAY && Date.parse(list[i]!.at) <= now + 30 * DAY) from = i;
+  return list.slice(from);
+}
+
+/** NBA: nguồn không ghi trận nào là giao hữu trước mùa. Lịch các mùa đều có quãng nghỉ từ ba ngày giữa hai phần, trong tháng 10: bỏ phần nằm trước quãng nghỉ cuối cùng đó. */
+export function withoutPreseason(games: SportGame[]): SportGame[] {
+  const list = [...games].sort((a, b) => a.at.localeCompare(b.at));
+  let from = 0;
+  for (let i = 1; i < list.length; i++) if (list[i]!.at.slice(5, 7) === "10" && Date.parse(list[i]!.at) - Date.parse(list[i - 1]!.at) > 2.5 * DAY) from = i;
   return list.slice(from);
 }
 
@@ -88,7 +98,7 @@ export async function ingestSports({ store, api, models, now = Date.now, log = c
   let saved = 0, broke = 0;
   for (const { l, kind } of jobs) {
     try {
-      const fetchSeason = async (y: number) => { const g = await api.games(l.api, l.api_query, y); return MIXED.has(l.slug) && y === l.season ? currentPart(g, t0) : g; };
+      const fetchSeason = async (y: number) => { const all = await api.games(l.api, l.api_query, y), g = l.slug === "nba" ? withoutPreseason(all) : all; return MIXED.has(l.slug) && y === l.season ? currentPart(g, t0) : g; };
       if (kind === "past") {
         for (const y of [l.season - 1, l.season - 2, l.season - 3].filter((y) => !l.history.includes(y))) {
           const games = (await fetchSeason(y)).filter((g) => g.status === "finished").map((g) => ({ ...g, periods: [], note: null })); // mùa cũ chỉ cần kết quả
@@ -119,6 +129,7 @@ export async function ingestSports({ store, api, models, now = Date.now, log = c
           if (standings.length) await store.update(l.id, { standings });
         }
       }
+      if (kind === "full" && games.length) await store.retire(l.id, l.season, new Set(games.map((g) => g.key)));
       if (kind === "full") { l.refreshed_at = iso(t0); await store.update(l.id, { refreshed_at: l.refreshed_at }); }
     } catch (e) {
       if (e instanceof SportsBudget) { log(`Dừng nạp: ${e.message}. Phần còn lại để lượt sau.`); break; }

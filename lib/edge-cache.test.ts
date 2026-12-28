@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { globSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { LIVE_PATH, LIVE_TTL } from "./live.ts";
+import { GAMES_TTL } from "./sports.ts";
 import { cleanUrl, isJunk, serve, STATE, ttlOf, type Deps, type Store } from "./edge-cache.ts";
 import { PAGE_PARAM } from "./news-view.ts";
 
@@ -32,6 +33,8 @@ test("thời hạn: trang số liệu một giờ, bài viết một phút, qu�
   for (const p of ["/vi/tin-tuc", "/vi/tin-tuc/a", "/en/news/a", "/vi/tac-gia/a", "/en/knowledge", "/vi/kien-thuc/a", "/rss.xml", "/rss.en.xml", "/news-sitemap.xml"]) assert.equal(ttlOf(p), 60, p);
   assert.equal(ttlOf("/goi-y-du-kien"), 60);
   assert.equal(ttlOf(LIVE_PATH), LIVE_TTL);
+  assert.equal(ttlOf("/ti-so-mon/v-league-1"), GAMES_TTL);
+  assert.equal(ttlOf("/ti-so-mon/a/b"), null);
   for (const p of ["/vi/quan-tri", "/en/quan-tri", "/status.json", "/kiem-bai.json", "/_next/image", "/", "/robots.txt", "/video"]) assert.equal(ttlOf(p), null, p);
 });
 

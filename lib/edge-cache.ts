@@ -10,6 +10,8 @@ const EDITORIAL_TTL = 60;
 const SCORES_TTL = 20;
 /** Chi tiết trận đang đá: phải bằng `DETAIL_TTL` trong lib/match-detail.ts. */
 const DETAIL_TTL = 45;
+/** Trận quanh lúc này của trang đa môn: phải bằng `GAMES_TTL` trong lib/sports.ts. */
+const GAMES_TTL = 60;
 /** Quá hạn vẫn cất thêm một ngày, chỉ để dùng khi dựng trang bị lỗi (ví dụ Supabase ngừng). */
 const SPARE = 86_400;
 
@@ -21,6 +23,7 @@ export function ttlOf(path: string): number | null {
   if (/^\/(vi|en)\/quan-tri(\/|$)/.test(path)) return null;
   if (path === "/truc-tiep.json") return SCORES_TTL;
   if (/^\/chi-tiet-tran\/\d{1,9}$/.test(path)) return DETAIL_TTL;
+  if (/^\/ti-so-mon\/[a-z0-9-]{1,60}$/.test(path)) return GAMES_TTL;
   if (path === "/goi-y-du-kien") return EDITORIAL_TTL;
   return EDITORIAL.test(path) ? EDITORIAL_TTL : PAGE.test(path) ? PAGE_TTL : null;
 }

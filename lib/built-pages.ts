@@ -28,7 +28,7 @@ const NO_JS_LIMIT = /^\/(vi|en)\/quan-tri$/;
 const ON_DEMAND = /^\/(vi\/(tran-dau|van-dong-vien|tin-tuc|kien-thuc)|en\/(matches|athletes|news|knowledge))(\/|$)/;
 /** CI dựng trang khi không có cơ sở dữ liệu: trang giải, trang đội, trang chỉ số và câu hỏi khi đó vắng mặt là đúng. Bản có số liệu thì phải có đủ. */
 const LEAGUE_PATHS = new Set(LEAGUES.flatMap((l) => [leaguePath("vi", l.key), leaguePath("en", l.key)]));
-const needsData = (path: string) => LEAGUE_PATHS.has(path) || /^\/(vi\/(doi-bong|tai-chinh|du-bao)|en\/(teams|finance|forecasts))\/./.test(path);
+const needsData = (path: string) => LEAGUE_PATHS.has(path) || /^\/(vi\/(doi-bong|tai-chinh|du-bao|the-thao)|en\/(teams|finance|forecasts|sports))\/./.test(path);
 /** "/" do `next.config.ts` chuyển sang "/vi". */
 const REDIRECTED = new Set(["/"]);
 const isFile = (path: string) => /\.[a-z]{2,5}$/.test(path);

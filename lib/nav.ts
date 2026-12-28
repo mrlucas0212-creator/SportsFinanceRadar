@@ -11,8 +11,10 @@ import { CUP_EMBLEM, isFeatured, leaguePath, LEAGUES } from "./leagues.ts";
 import { MATCHES } from "./match-view.ts";
 import { QUESTION_TEXT, questionPath } from "./question-view.ts";
 import { scoreboardPath, scoreboardText } from "./scoreboard-view.ts";
+import { SPORT_TEXT } from "./sport-text.ts";
+import { sportPath } from "./sports.ts";
 
-export type NavIcon = "ball" | "chart" | "news" | "finance" | "radar" | "athlete" | "star" | "score" | "book" | "folder" | "more" | "search";
+export type NavIcon = "ball" | "chart" | "news" | "finance" | "radar" | "athlete" | "star" | "score" | "book" | "folder" | "more" | "search" | "sports";
 export type NavEntry = { href: string; label: string; icon?: NavIcon; /** Biểu trưng giải, thay cho biểu tượng vẽ. */ emblem?: string; /** Đường dẫn khác cũng thuộc mục này. */ also?: string[] };
 
 /** Menu của cả trang, chia sáu nhóm. Bốn nhóm đầu là `main`; cột trái, cột biểu tượng và thanh đáy đều vẽ từ đây. */
@@ -24,7 +26,7 @@ export const NAV_TEXT = {
 } as const satisfies Record<Locale, Record<string, string>>;
 
 /** Mục nào chưa có dữ liệu thì không vào menu: bấm vào chỉ thấy trang trống hoặc 404. */
-export type NavFacts = { leagues: ReadonlySet<string>; index: boolean; news: boolean; knowledge: boolean; categories: readonly { slug: string; name: string }[] };
+export type NavFacts = { leagues: ReadonlySet<string>; index: boolean; news: boolean; knowledge: boolean; /** Đã có số liệu đa môn. */ sports?: boolean; categories: readonly { slug: string; name: string }[] };
 
 export function buildNav(locale: Locale, facts: NavFacts): SiteNav {
   const league = (l: (typeof LEAGUES)[number]): NavEntry => ({ href: leaguePath(locale, l.key), label: l.name[locale], emblem: l.emblem });
@@ -32,6 +34,7 @@ export function buildNav(locale: Locale, facts: NavFacts): SiteNav {
   return {
     main: [
       { href: `/${locale}`, label: NAV_TEXT[locale].matches, icon: "ball", also: [MATCHES[locale], TEAMS[locale]] },
+      ...(facts.sports ? [{ href: sportPath(locale), label: SPORT_TEXT[locale].title, icon: "sports" as const }] : []),
       ...(facts.leagues.size > 0 ? [{ href: questionPath(locale), label: QUESTION_TEXT[locale].nav, icon: "chart" as const }] : []),
       ...(facts.news ? [{ href: articlePath(locale), label: ARTICLE_TEXT[locale].title, icon: "news" as const }] : []),
       { href: financePath(locale), label: locale === "vi" ? "Tài chính" : "Finance", icon: "finance" },
