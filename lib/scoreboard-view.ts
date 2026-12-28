@@ -125,6 +125,28 @@ export function luckTable(matches: Match[], expectations: Expectation[]): LuckRo
 export const HIT_RATE_MIN = 30;
 export type Total = { source: string; scored: number; brier: number; hit_rate: number };
 
+/** Một khoảng 20 điểm phần trăm của các xác suất đã khoá (migration 0065). `bin` từ 0 tới 4. */
+export type LockedBin = { source: string; bin: number; calls: number; said_sum: number; happened: number };
+/** Chưa đủ từng này trận đã chấm thì chưa vẽ độ khớp trên dự đoán đã khoá. */
+export const LOCKED_CALIBRATION_MIN = 150;
+/** Độ khớp của một nguồn trên dự đoán đã khoá, cùng dạng với phép tính lại. Rỗng khi chưa đủ trận; khoảng dưới 20 xác suất thì bỏ. */
+export function lockedBins(rows: readonly LockedBin[], source: string): Bin[] {
+  const mine = rows.filter((r) => r.source === source);
+  if (mine.reduce((n, r) => n + r.calls, 0) < LOCKED_CALIBRATION_MIN * 3) return [];
+  return mine.filter((r) => r.calls >= MIN_BIN).sort((x, y) => x.bin - y.bin)
+    .map((r) => ({ from: r.bin / 5, to: (r.bin + 1) / 5, count: r.calls, predicted: r.said_sum / r.calls, happened: r.happened / r.calls }));
+}
+
+/** Radar AI so với bài đọc ngày trên cùng trận (migration 0065). `model_better_by` dương là Radar AI tốt hơn. */
+export type Duel = { matches: number; brier_model: number; brier_mystic: number; model_better_by: number; standard_error: number | null };
+export const DUEL_MIN = 100;
+/** `clear`: khoảng tin cậy 95% của chênh lệch không chứa 0. Rỗng khi chưa đủ trận ghép cặp. */
+export function duelVerdict(d: Duel | null): (Duel & { margin: number; clear: boolean }) | null {
+  if (!d || d.matches < DUEL_MIN || d.standard_error === null) return null;
+  const margin = 1.96 * d.standard_error;
+  return { ...d, margin, clear: Math.abs(d.model_better_by) > margin };
+}
+
 /** Điểm của dự đoán đã khoá gộp theo nguồn, giải và tuần (migration 0064). `week` là ngày thứ Hai, giờ UTC. */
 export type ScoreGroup = { source: string; league: string; week: string; scored: number; brier_sum: number; hits: number };
 /** Chưa đủ từng này trận đã chấm thì chưa tách theo giải và theo tuần: ít hơn thì con số chỉ là nhiễu. */
@@ -157,6 +179,7 @@ type Words = {
   description: string;
   intro: string;
   officialTitle: string;
+  lockedCalibration: string; lockedCalibrationIntro: string; duelTitle: string; duel: (n: number, model: string, mystic: string, gap: string, margin: string, clear: boolean, modelAhead: boolean) => string;
   byLeague: string; byWeek: string; leagueCol: string; weekCol: string; matchesCol: string; vsEven: string; notEnough: (min: number) => string; breakdownNote: string;
   officialIntro: string;
   officialEmpty: string;
@@ -191,6 +214,10 @@ const WORDS: Record<Locale, Words> = {
     description: "Sports Finance Radar chấm công khai dự đoán của chính mình: Radar AI đúng tới đâu, bài đọc huyền học đúng tới đâu, kết quả nào bất ngờ nhất.",
     intro: "Mọi dự đoán trên Sports Finance Radar đều được chấm với kết quả thật. Trang này đăng cả khi con số không đẹp.",
     officialTitle: "Dự đoán đã khoá",
+    lockedCalibration: "Độ khớp trên dự đoán đã khoá",
+    lockedCalibrationIntro: "Cùng phép so như phần kiểm lại bên dưới, nhưng chỉ trên các xác suất đã khoá trước giờ bóng lăn.",
+    duelTitle: "Radar AI so với bài đọc ngày, trên cùng trận",
+    duel: (n, model, mystic, gap, margin, clear, modelAhead) => `Trên ${n} trận cả hai cùng được chấm: Radar AI ${model}, bài đọc ngày ${mystic}. Chênh lệch ${gap} ± ${margin} (khoảng tin cậy 95%). ${clear ? (modelAhead ? "Radar AI tốt hơn rõ ràng." : "Bài đọc ngày tốt hơn rõ ràng.") : "Chưa phân biệt được hai bên: khoảng này còn chứa 0."}`,
     byLeague: "Radar AI theo giải", byWeek: "Radar AI theo tuần", leagueCol: "Giải", weekCol: "Tuần từ", matchesCol: "Trận", vsEven: "So với đoán đều",
     notEnough: (min) => `chưa đủ ${min} trận`,
     breakdownNote: "Số âm ở cột cuối nghĩa là tốt hơn người đoán đều ba kết quả. Một giải hay một tuần ít trận thì con số dao động mạnh; đừng kết luận từ một dòng.",
@@ -225,6 +252,10 @@ const WORDS: Record<Locale, Words> = {
     description: "Sports Finance Radar scores its own forecasts in public: how well Radar AI does, how well the mystic reading does, and which results were the biggest surprises.",
     intro: "Every forecast on Sports Finance Radar is scored against the real result. This page is published even when the numbers are unflattering.",
     officialTitle: "Locked forecasts",
+    lockedCalibration: "Calibration on locked forecasts",
+    lockedCalibrationIntro: "The same comparison as the retrospective check below, but only on probabilities locked before kick-off.",
+    duelTitle: "Radar AI against the day reading, on the same matches",
+    duel: (n, model, mystic, gap, margin, clear, modelAhead) => `On ${n} matches where both were scored: Radar AI ${model}, day reading ${mystic}. Difference ${gap} ± ${margin} (95% confidence interval). ${clear ? (modelAhead ? "Radar AI is clearly better." : "The day reading is clearly better.") : "The two cannot be told apart yet: the interval still includes 0."}`,
     byLeague: "Radar AI by league", byWeek: "Radar AI by week", leagueCol: "League", weekCol: "Week of", matchesCol: "Matches", vsEven: "Against an even guess",
     notEnough: (min) => `fewer than ${min} matches`,
     breakdownNote: "A negative number in the last column means better than guessing all three results evenly. A league or week with few matches swings a lot; do not read much into a single row.",

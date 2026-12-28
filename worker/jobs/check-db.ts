@@ -253,5 +253,9 @@ for (const table of PRIVATE) {
   const { error } = await db.from("prediction_score_groups").select("league").limit(1);
   report(!error, `0064 bảng điểm theo giải và tuần: ${error ? (error.code === "PGRST205" || error.code === "42P01" ? "CHƯA chạy" : error.message) : "đã có"}`);
 }
+{
+  const { error } = await db.from("prediction_duel").select("matches").limit(1);
+  report(!error, `0065 độ khớp và so cặp trên dự đoán đã khoá: ${error ? (error.code === "PGRST205" || error.code === "42P01" ? "CHƯA chạy" : error.message) : "đã có"}`);
+}
 console.log(failed === 0 ? "Tất cả đạt" : `${failed} mục lỗi`);
 if (failed > 0) process.exitCode = 1;
