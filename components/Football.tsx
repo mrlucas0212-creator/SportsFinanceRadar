@@ -37,6 +37,7 @@ import { rankHistory, strengthPoints, venueStandings } from "@/lib/table-view";
 import { RankChart, StrengthChart, type RankZone } from "@/components/TableCharts";
 import { ResultBadge, ResultList, ScorerTable, SeasonOddsRows, StandingsTabs, type StandingRow, type TeamLink } from "@/components/LeagueTables";
 import { matchPath } from "@/lib/match-view";
+import { FIXTURES_TEXT, fixturesPath, teamFixturesPath } from "@/lib/season-fixtures";
 import { parseDate } from "@/packages/mystic/sports/athletes";
 import { ageOn, vietnamToday } from "@/packages/mystic/sports/day-reading";
 import { ArticlesAbout } from "@/components/Articles";
@@ -113,6 +114,7 @@ export async function LeagueView({ locale, leagueKey }: { locale: Locale; league
         <Matches title={text.upcoming} matches={upcoming.slice(0, SHOWN)} league={league} locale={locale} />
         <Matches title={text.results} matches={results.slice(0, SHOWN)} league={league} locale={locale} />
       </div>
+      <p className="mt-4"><Link href={fixturesPath(locale, league.key)} className="inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline">{FIXTURES_TEXT[locale].more(league.matches.length)} →</Link></p>
       <TopStakes matches={open} stakes={stakes} teams={league.teams} locale={locale} />
       {forecast && <SeasonOddsTable forecast={forecast} league={league} locale={locale} />}
       <SeasonOutlook league={league} locale={locale} />
@@ -306,6 +308,7 @@ export async function TeamView({ locale, slug }: { locale: Locale; slug: string 
         <Matches title={text.upcoming} matches={upcoming.slice(0, 5)} league={league} locale={locale} teamId={team.id} />
         <Matches title={text.results} matches={results.slice(0, 5)} league={league} locale={locale} teamId={team.id} />
       </div>
+      <p className="mt-4"><Link href={teamFixturesPath(locale, league.key, team.slug)} className="inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline">{FIXTURES_TEXT[locale].moreTeam} →</Link></p>
       <div id="phong-do" className="scroll-mt-4">
         <RankSection league={league} teamId={team.id} locale={locale} />
         <Strength league={league} locale={locale} teamId={team.id} />

@@ -25,6 +25,7 @@ import { stakeLines } from "@/lib/stakes-view";
 import { compareSides, recentMatches, type CompareRow } from "@/lib/match-compare";
 import { strengthPoints, type StrengthPoint } from "@/lib/table-view";
 import { before, brier, matchPath, meetings, outcomeOf, pastSummary, percents, restDays, shareOf, sideSummary, type PastSummary, type Shares, type Side } from "@/lib/match-view";
+import { FIXTURES_TEXT, fixturesPath, roundId } from "@/lib/season-fixtures";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { breadcrumbLd } from "@/lib/schema";
 import { SEARCH_TEXT } from "@/lib/search";
@@ -349,6 +350,7 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
             })}
           </ul>
           {sameRound.some((m) => predictions.get(m.id)?.model) && <p className="mt-2 text-sm text-neutral-600">{trendText.roundNote}</p>}
+          {match.round !== null && <p className="mt-2"><Link href={`${fixturesPath(locale, league.key)}#${roundId(locale, match.round)}`} className="inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline">{FIXTURES_TEXT[locale].moreRound(match.round)} →</Link></p>}
         </section>
       )}
 
