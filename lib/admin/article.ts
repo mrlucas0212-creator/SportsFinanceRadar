@@ -1,5 +1,6 @@
-import { chartRows, inlineText, parseBlock, plainBody, readImage, runsOf, splitBlocks, type ImageFigure } from "../rich.ts";
-import { checkArticle, fullDates, type ArticleBody, type Lang, type Layer, type Rejection } from "../article-check.ts";
+import { blockText, chartRows, inlineText, mapRuns, parseBlock, plainBody, readImage, runsOf, splitBlocks, writeBlock, type ImageFigure } from "../rich.ts";
+import { canLive, fragileWord, LIVE_TEAMS_MAX, liveRefs, readRef, type LiveTag } from "../live-facts.ts";
+import { checkArticle, fullDates, strayNumbers, type ArticleBody, type Lang, type Layer, type Rejection } from "../article-check.ts";
 
 /** Trang quản trị: hình dạng bản nháp, đổi qua lại với hàng trong CSDL, và bộ kiểm chặn đăng. Hàm thuần. */
 export type Kind = "preview" | "recap" | "analysis" | "explainer" | "finance";
@@ -22,7 +23,7 @@ export type Draft = {
   /** Mỗi phần: lớp, tiêu đề, và thân bài; các đoạn cách nhau một dòng trống, định dạng theo `lib/rich.ts`. */
   sections: { layer: Layer; heading: string; text: string }[];
   /** Bảng dữ kiện: mọi con số trong bài phải có ở đây. */
-  facts: { label: string; value: string }[];
+  facts: { label: string; value: string; /** Số sống: chỉ ở bài giải thích. */ live?: LiveTag }[];
   faq: { q: string; a: string }[];
   /** Mỗi dòng một nguồn: "Tên nguồn | https://…". */
   sources: string;
@@ -64,7 +65,7 @@ export function bodyOf(d: Draft): ArticleBody {
   return {
     answer_box: d.answer_box.trim(),
     sections: d.sections.filter((s) => s.heading.trim() || s.text.trim()).map((s) => ({ layer: s.layer, heading: s.heading.trim(), paragraphs: splitBlocks(s.text) })),
-    key_numbers: filled(d.facts).map((f, i) => ({ label: f.label.trim(), value: f.value.trim(), fact_path: `facts.${i}` })),
+    key_numbers: d.facts.filter((f) => f.label.trim() || f.value.trim()).map((f, i) => ({ label: f.label.trim(), value: f.value.trim(), fact_path: `facts.${i}`, ...(f.live && { live: f.live }) })),
     faq: filled(d.faq).map((f) => ({ q: f.q.trim(), a: f.a.trim() })),
     ...(d.focus.trim() && { focus: d.focus.trim() }),
     ...(d.cover && { cover: d.cover }),
@@ -98,7 +99,7 @@ export function fromRow(r: Row): Draft {
   return {
     id: r.id, translation_group: r.translation_group, lang: r.lang, kind: r.kind, slug: r.slug, title: r.title, summary: r.summary, answer_box: r.body.answer_box ?? "", cover: readImage(r.body.cover),
     sections: (r.body.sections ?? []).map((s) => ({ layer: s.layer, heading: s.heading, text: s.paragraphs.join("\n\n") })),
-    facts: (r.body.key_numbers ?? []).map((k) => ({ label: k.label, value: k.value })), faq: r.body.faq ?? [],
+    facts: (r.body.key_numbers ?? []).map((k) => ({ label: k.label, value: k.value, ...(k.live && { live: k.live }) })), faq: r.body.faq ?? [],
     sources: (r.sources ?? []).map((s) => `${s.name} | ${s.url}`).join("\n"), seo_title: r.seo_title, seo_description: r.seo_description, focus: r.body.focus ?? "", noindex: r.noindex, author_id: r.author_id, competition_id: r.competition_id ?? null, team_id: r.team_id ?? null, match_id: r.match_id ?? null,
     ...(r.body.origin === "machine" && { origin: "machine" as const }),
   };
@@ -196,6 +197,43 @@ function richErrors(raw: ArticleBody, lang: Lang): Finding[] {
   return out;
 }
 
+/**
+ * Luật của số sống. Số chỉ đổi theo ở chỗ đã gắn với bảng; gõ tay vào tiêu đề, hỏi đáp hay câu văn thì mai kia sai mà không ai hay, nên chặn.
+ * Câu so sánh ("cao hơn", "tăng") cạnh số sống chỉ nhắc: người viết quyết định, vì có câu vẫn đúng dù số đổi.
+ */
+function liveNotes(d: Draft, raw: ArticleBody): { errors: Finding[]; warnings: Finding[] } {
+  const errors: Finding[] = [], warnings: Finding[] = [], live = raw.key_numbers.filter((k) => k.live);
+  if (live.length === 0) return { errors, warnings };
+  raw.key_numbers.forEach((k, i) => {
+    if (!k.live) return;
+    const where = `Dữ kiện ${i + 1}`;
+    if (!canLive(d.kind)) errors.push({ where, message: "Số tự cập nhật chỉ dùng cho bài giải thích. Bài loại này ghi số của lúc viết: bỏ dòng này rồi thêm lại số thường." });
+    else if (!readRef(k.live.ref)) errors.push({ where, message: "Mã của số tự cập nhật không đọc được. Bỏ dòng này rồi chọn lại." });
+    if (fullDates(k.label).length > 0) errors.push({ where, message: "Nhãn của số tự cập nhật không ghi ngày: trang tự ghi ngày của số bên dưới nhãn." });
+  });
+  const teams = new Set(liveRefs(live).flatMap((r) => { const x = readRef(r); return x?.on === "team" ? [x.slug] : []; }));
+  if (teams.size > LIVE_TEAMS_MAX) errors.push({ where: "Bảng dữ kiện", message: `Số tự cập nhật lấy của tối đa ${LIVE_TEAMS_MAX} đội trong một bài.` });
+
+  const names = new Set(live.map((k) => k.label)), fixed = raw.key_numbers.filter((k) => !k.live).map((k) => k.value), all = raw.key_numbers.map((k) => k.value), labels = raw.key_numbers.map((k) => k.label);
+  // Số thường đã gắn thì bỏ đi, số sống thay bằng một ký tự giữ chỗ: phần còn lại là chữ gõ tay.
+  const typed = (s: string) => {
+    const b = mapRuns(parseBlock(s), (runs) => runs.map((r) => (r.fact ? { text: names.has(r.fact) ? "\uE000" : " " } : r)));
+    return b.type === "broken" ? "" : blockText(writeBlock(b), []);
+  };
+  const spots: [string, string][] = [
+    ["Tiêu đề", d.title], ["Tóm tắt", d.summary], ["Tiêu đề SEO", d.seo_title], ["Mô tả SEO", d.seo_description], ["Hộp trả lời", typed(raw.answer_box)],
+    ...raw.sections.flatMap((s, i) => [s.heading, ...s.paragraphs.map(typed)].map((t): [string, string] => [`Phần ${i + 1}`, t])),
+    ...raw.faq.flatMap((f, i) => [f.q, f.a].map((t): [string, string] => [`Hỏi đáp ${i + 1}`, t])),
+  ];
+  for (const [where, original] of spots) {
+    const text = original.normalize("NFC"), known = strayNumbers(text, all, labels).map((s) => s.from);
+    for (const s of strayNumbers(text, fixed, labels)) if (!known.includes(s.from)) errors.push({ where, message: `Số "${text.slice(s.from, s.to).trim()}" tự cập nhật ở chỗ khác nhưng gõ tay ở đây nên sẽ cũ. ${/^(Hộp|Phần)/.test(where) ? "Gắn nó với bảng dữ kiện." : "Ở mục này hãy viết không kèm số, hoặc thêm một dòng số thường có ghi ngày."}` });
+    const word = fragileWord(text, d.lang);
+    if (word) warnings.push({ where, message: `Câu có số tự cập nhật đi cùng "${word}". Số đổi thì câu có thể sai: viết câu đúng với mọi giá trị, hoặc dùng số thường có ghi ngày.` });
+  }
+  return { errors, warnings };
+}
+
 /** Bộ kiểm chặn đăng: luật của `checkArticle` cộng các trường bắt buộc. `names`: tên đội, giải, thuật ngữ được phép; `published`: toàn văn bài đã đăng cùng ngôn ngữ. */
 export function checkDraft(d: Draft, names: string[], published: string[]): Report {
   const errors: Finding[] = [];
@@ -203,7 +241,9 @@ export function checkDraft(d: Draft, names: string[], published: string[]): Repo
   const need = (ok: boolean, where: string, message: string) => { if (!ok) errors.push({ where, message }); };
   // Bộ kiểm đọc đúng chữ người đọc sẽ thấy: ký hiệu định dạng đã bỏ, con số đã gắn đã thay bằng số trong bảng.
   const raw = bodyOf(d), body = plainBody(raw);
-  for (const e of richErrors(raw, d.lang)) errors.push(e);
+  const live = liveNotes(d, raw);
+  errors.push(...richErrors(raw, d.lang), ...live.errors);
+  warnings.push(...live.warnings);
   need(d.title.trim().length >= 10, "Tiêu đề", "Tiêu đề cần ít nhất 10 ký tự.");
   need(!/[:–—-]\s*$/.test(d.title), "Tiêu đề", "Tiêu đề còn dở dang: viết nốt điều bài muốn nói sau dấu cuối.");
   need(/^[a-z0-9]+(-[a-z0-9]+)*$/.test(d.slug.trim()), "Đường dẫn", "Đường dẫn chỉ gồm chữ thường không dấu, số và gạch nối.");
@@ -219,8 +259,9 @@ export function checkDraft(d: Draft, names: string[], published: string[]): Repo
   if (body.faq.length === 0) warnings.push({ where: "Hỏi đáp", message: "Nên có ít nhất hai câu hỏi đáp để công cụ tìm kiếm và trợ lý AI trích được." });
 
   const hasMystic = body.sections.some((s) => s.layer === "mystic");
+  // Nhãn của số sống cũng do mã dựng, nên "2 năm" trong tên chỉ số được nhắc lại trong câu.
   // Bài tài chính do máy soạn: nhãn do mã dựng từ chính chuỗi số liệu ("Lợi suất … 2 năm, 23/12/2026") nên ngày và kỳ hạn trong nhãn cũng là dữ kiện.
-  const labels = d.kind === "finance" && d.origin === "machine" ? body.key_numbers.map((k) => k.label) : [];
+  const labels = d.kind === "finance" && d.origin === "machine" ? body.key_numbers.map((k) => k.label) : body.key_numbers.flatMap((k) => (k.live ? [k.label] : []));
   const facts = { facts: body.key_numbers.map((k) => k.value), labels, dates: labels.length > 0 ? fullDates([...labels, ...body.key_numbers.map((k) => k.value)].join(" ; ")) : [], mystic: hasMystic ? ["khối huyền học"] : [] };
   // Người viết hay gọi tắt ("Brighton" cho "Brighton & Hove Albion"): nhận từng từ trong tên. Luật này chỉ để bắt lỗi chính tả.
   const glossary = [...new Set(names.flatMap((n) => [n, ...n.split(/[\s&]+/).filter((w) => w.length >= 3)]))];

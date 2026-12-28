@@ -17,6 +17,7 @@ import { bodyOf, checkDraft, groupFindings, STATUSES, KINDS, LAYERS, matchLabel,
 import type { Layer } from "@/lib/article-check";
 import type { SiteNumbers } from "@/lib/fact-read";
 import { factStates, mergeFacts, type Fact, type SiteView } from "@/lib/fact-suggest";
+import { canLive, type LiveFact } from "@/lib/live-facts";
 import { citation, financeTopics, KB_CONFIDENCE, KB_KIND, kbCaution, type KbAction, type KbHit } from "@/lib/kb-view";
 
 // Bộ soạn chỉ chạy ở trình duyệt: để ngoài gói của máy chủ, vì máy chủ không bao giờ vẽ nó.
@@ -143,6 +144,16 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
       </li>
     );
   };
+  // Số tự cập nhật cho bài giải thích: trang đang có những số nào, kèm mã tham chiếu.
+  const liveQuery = canLive(d.kind) ? `live=1&lang=${d.lang}${d.team_id === null ? "" : `&team=${d.team_id}`}` : null;
+  const [live, setLive] = useState<{ query: string; list: LiveFact[] } | null>(null);
+  useEffect(() => {
+    let current = true;
+    if (liveQuery === null) return;
+    fetch(`/goi-y-du-kien?${liveQuery}`).then((res) => res.json() as Promise<{ live?: LiveFact[] }>).then((data) => { if (current) setLive({ query: liveQuery, list: data.live ?? [] }); }, () => { if (current) setLive({ query: liveQuery, list: [] }); });
+    return () => { current = false; };
+  }, [liveQuery]);
+  const liveList = live !== null && live.query === liveQuery ? live.list : null;
   const [hint, setHint] = useState("");
   const [suggesting, setSuggesting] = useState(false);
   // Lấy các con số đang hiện trên trang của trận (hoặc đội) đã gắn rồi gộp vào bảng dữ kiện.
@@ -160,7 +171,7 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
   }
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setD((old) => ({ ...old, [key]: value }));
   const states = site !== null && site.target === `${target}|${d.lang}` ? factStates(d.facts, site.views, d.lang) : null;
-  const manual = states?.filter((s, i) => s.state === "manual" && d.facts[i]!.value.trim()).length ?? 0;
+  const manual = states?.filter((s, i) => s.state === "manual" && d.facts[i]!.value.trim() && !d.facts[i]!.live).length ?? 0;
   // Liên kết trong trang mà mở ra 404 thì chặn đăng: người đọc và máy tìm kiếm đều mất lối. Mỗi địa chỉ chỉ hỏi một lần.
   const [dead, setDead] = useState<Record<string, boolean>>({});
   const inside = hrefsOf(bodyOf(d)).filter((h) => h.startsWith("/")).join(" ");
@@ -354,8 +365,12 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
           {d.facts.map((f, i) => (
             <div key={i} className="mt-2 grid grid-cols-[1fr_7rem_auto] items-center gap-2 sm:grid-cols-[1fr_11rem_7.5rem_auto]">
               <input className={field} aria-label={`Nhãn dữ kiện ${i + 1}`} placeholder="Ví dụ: Điểm của Arsenal" value={f.label} onFocus={() => { held.current = f.label.trim(); }} onChange={(e) => relabel(i, e.target.value)} />
-              <input className={field} aria-label={`Giá trị dữ kiện ${i + 1}`} placeholder="42" value={f.value} onChange={(e) => rows("facts", d.facts, i, { value: e.target.value })} />
-              {states && f.value.trim() && (() => {
+              <input className={field} aria-label={`Giá trị dữ kiện ${i + 1}`} placeholder="42" value={f.value} readOnly={Boolean(f.live)} onChange={(e) => rows("facts", d.facts, i, { value: e.target.value })} />
+              {f.live && (() => {
+                const now = liveList?.find((x) => x.live.ref === f.live!.ref);
+                return <p className="text-xs text-neutral-600 max-sm:order-last max-sm:col-span-3 max-sm:-mt-1">Tự cập nhật{now ? `, trang đang là ${now.value} (${now.live.as_of})` : `, số lưu trong bài: ${f.live.as_of}`}</p>;
+              })()}
+              {states && !f.live && f.value.trim() && (() => {
                 const s = states[i]!;
                 return <p className={`text-xs max-sm:order-last max-sm:col-span-3 max-sm:-mt-1 ${s.state === "drift" || s.state === "off" ? "font-semibold text-red-700" : s.state === "match" || s.state === "part" ? "text-green-700" : "text-neutral-600"}`}>{s.state === "match" ? "✓ Khớp số trên trang" : s.state === "part" ? "✓ Số chính khớp, phần còn lại cần đọc lại" : s.state === "off" ? `Lệch: ${s.why}` : s.state === "drift" ? <>{`Lệch: trang đang là ${s.now}`} <button type="button" className="underline underline-offset-2" onClick={() => rows("facts", d.facts, i, { value: s.now })}>Dùng số này</button></> : "Tự nhập, cần đối chiếu"}</p>;
               })()}
@@ -367,6 +382,15 @@ export function Editor({ initial, leagues, teams, initialMatches, loadMatches, a
             <button type="button" className={small} onClick={() => set("facts", [...d.facts, { label: "", value: "" }])}>Thêm dữ kiện</button>
             <button type="button" className={small} disabled={suggesting || (d.match_id === null && d.team_id === null)} title={d.match_id === null && d.team_id === null ? "Gắn bài với một đội hoặc một trận trước" : undefined} onClick={() => void suggest()}>{suggesting ? "Đang lấy số…" : "Gợi ý dữ kiện từ số liệu"}</button>
           </div>
+          {liveQuery !== null && (
+            <label className="mt-3 block text-sm font-semibold">Thêm số tự cập nhật
+              <select className={field} value="" disabled={!liveList?.length} onChange={(e) => { const f = liveList?.find((x) => x.live.ref === e.target.value); if (f) addFact(f); }}>
+                <option value="">{liveList === null ? "Đang lấy số của trang…" : liveList.length === 0 ? "Chưa lấy được số nào" : "Chọn một số"}</option>
+                {liveList?.filter((f) => !d.facts.some((x) => x.live?.ref === f.live.ref || x.label.trim() === f.label)).map((f) => <option key={f.live.ref} value={f.live.ref}>{f.label}: {f.value} ({f.live.as_of})</option>)}
+              </select>
+              <span className="font-normal text-neutral-600">Chỉ có ở bài giải thích. Gắn số vào câu bằng dấu / thì câu, bảng và biểu đồ luôn hiện số mới nhất.{d.team_id === null ? " Gắn bài với một đội để có thêm số của đội." : ""}</span>
+            </label>
+          )}
           {hint && <p role="status" className="mt-2 text-sm text-neutral-600">{hint}</p>}
           </div>
         </details>

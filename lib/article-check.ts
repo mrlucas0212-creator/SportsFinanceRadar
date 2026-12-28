@@ -1,4 +1,5 @@
 import type { Json } from "../packages/engine/core/result.ts";
+import type { LiveTag } from "./live-facts.ts";
 import type { ImageFigure } from "./rich.ts";
 
 export type Lang = "vi" | "en";
@@ -8,7 +9,8 @@ export type Layer = "data" | "model" | "mystic";
 export type ArticleBody = {
   answer_box: string;
   sections: { layer: Layer; heading: string; paragraphs: string[] }[];
-  key_numbers: { label: string; value: string; fact_path: string }[];
+  /** `live`: số sống của bài giải thích, trang thay bằng số mới nhất lúc mở bài (`lib/live-facts.ts`). */
+  key_numbers: { label: string; value: string; fact_path: string; live?: LiveTag }[];
   faq: { q: string; a: string }[];
   /** Câu tìm kiếm chính bài nhắm tới. Không hiện cho người đọc; chỉ dùng để chấm bài. */
   focus?: string;

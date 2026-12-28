@@ -3,6 +3,7 @@ import { cache } from "react";
 import type { Article, ArticleLinks, ArticleSummary, Author, Correction, NewsItem } from "./article-view";
 import { db, fail } from "./db";
 import type { Locale } from "./i18n";
+import { withLiveNumbers } from "./live-source";
 import { getMatchBlock, getMatchFaces } from "./match-faces";
 import { remember } from "./remember";
 import { readImage } from "./rich";
@@ -53,10 +54,11 @@ export const getArticle = cache(async (locale: Locale, slug: string): Promise<Ar
   if (error) fail("bài viết", error.message);
   if (!data) return null;
   // Hai lượt hỏi đi cùng lúc; trận đọc qua `getMatchFaces` để khối số liệu trong bài dùng lại, không hỏi lần hai.
-  const [twin, { faces }, corrections] = await Promise.all([
+  const [twin, { faces }, corrections, now] = await Promise.all([
     twinSlug(`${data.translation_group}|${locale}`),
     getMatchFaces([data.match_id === null ? null : Number(data.match_id)]),
     getCorrections(data.id),
+    withLiveNumbers(data.kind, locale, data.body),
     // Làm nóng khối số liệu của bài ngay ở chặng này, để lúc vẽ không phải thêm một chặng hỏi nữa.
     data.match_id === null ? null : getMatchBlock(String(data.match_id)),
   ]);
@@ -64,7 +66,7 @@ export const getArticle = cache(async (locale: Locale, slug: string): Promise<Ar
   const match: ArticleLinks["match"] = face ? { id: face.match.id, slug_vi: face.match.slug_vi, slug_en: face.match.slug_en, home: face.home.short_name, away: face.away.short_name } : null;
   const { competition, team, match_id: _match, ...rest } = data;
   void _match;
-  return { ...rest, sources: rest.sources.map((s) => ({ ...s, url: currentUrl(s.url) })), links: { competition, team, match }, twin_slug: twin, corrections };
+  return { ...rest, ...now, sources: rest.sources.map((s) => ({ ...s, url: currentUrl(s.url) })), links: { competition, team, match }, twin_slug: twin, corrections };
 });
 
 export const getAuthor = cache(async (slug: string): Promise<Author | null> => {

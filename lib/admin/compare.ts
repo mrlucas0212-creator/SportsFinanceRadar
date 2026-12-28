@@ -54,7 +54,8 @@ export function diffDraft(old: Draft, next: Draft): Change[] {
     for (let j = 0; j < Math.max(x?.paragraphs.length ?? 0, y?.paragraphs.length ?? 0); j += 1) add(`Phần ${i + 1}, đoạn ${j + 1}`, legible(x?.paragraphs[j] ?? ""), legible(y?.paragraphs[j] ?? ""));
   }
   const rows = (label: string, m: string[], n: string[]) => { for (let i = 0; i < Math.max(m.length, n.length); i += 1) add(`${label} ${i + 1}`, m[i] ?? "", n[i] ?? ""); };
-  rows("Dữ kiện", a.key_numbers.map((k) => `${k.label}: ${k.value}`), b.key_numbers.map((k) => `${k.label}: ${k.value}`));
+  const fact = (k: ReturnType<typeof bodyOf>["key_numbers"][number]) => `${k.label}: ${k.value}${k.live ? " (tự cập nhật)" : ""}`;
+  rows("Dữ kiện", a.key_numbers.map(fact), b.key_numbers.map(fact));
   rows("Hỏi đáp", a.faq.map((f) => `${f.q} ${f.a}`), b.faq.map((f) => `${f.q} ${f.a}`));
   add("Nguồn", old.sources, next.sources);
   add("Tiêu đề SEO", old.seo_title, next.seo_title);

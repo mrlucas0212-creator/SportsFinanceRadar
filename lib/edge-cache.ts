@@ -29,7 +29,7 @@ export function ttlOf(path: string): number | null {
 const PARAMS: readonly [RegExp, readonly string[]][] = [
   [/^\/vi\/tin-tuc\/?$/, ["muc"]],
   [/^\/en\/news\/?$/, ["topic"]],
-  [/^\/goi-y-du-kien$/, ["lang", "match", "team", "after"]],
+  [/^\/goi-y-du-kien$/, ["lang", "match", "team", "after", "live"]],
 ];
 /** `rsc`: lượt chuyển trang của Next kèm tham số `_rsc`, phải giữ để Next nhận ra. */
 export function cleanUrl(raw: string, rsc = false): URL {

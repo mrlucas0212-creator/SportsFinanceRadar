@@ -260,10 +260,10 @@ export default function RichField({ value, onChange, label, facts, lang, disable
   }, [editor, value, blocks]);
   useEffect(() => { editor?.setEditable(!disabled, false); }, [editor, disabled]);
   // Bảng dữ kiện đổi thì tìm lại lỗi: thêm dòng xong là gạch chân mất ngay.
-  const known = JSON.stringify(facts.map((f) => ({ label: f.label.trim(), value: f.value.trim() })));
+  const known = JSON.stringify(facts.map((f) => ({ label: f.label.trim(), value: f.value.trim(), live: Boolean(f.live) })));
   useEffect(() => {
     if (!editor) return;
-    const rows = JSON.parse(known) as { label: string; value: string }[];
+    const rows = JSON.parse(known) as { label: string; value: string; live: boolean }[];
     editor.view.dispatch(editor.state.tr.setMeta(FLAGS, (text: string) => flagsOf(text, rows, lang)).setMeta("addToHistory", false));
   }, [editor, known, lang]);
 
@@ -371,13 +371,14 @@ export default function RichField({ value, onChange, label, facts, lang, disable
 
 /** Bảng nhỏ hiện khi bấm vào chỗ gạch chân: nói lỗi gì và sửa ngay tại chỗ. */
 function Fix({ flag, found, spot, facts, close, tie, swap, drop }: { flag: Flag; found: string; spot: Spot; facts: readonly FactRow[]; close: () => void; tie: (label: string, fresh?: FactRow) => void; swap: (text: string) => void; drop: () => void }) {
-  const [name, setName] = useState(""), label = name.trim(), taken = facts.find((f) => f.label.trim() === label);
+  const [name, setName] = useState(""), label = name.trim(), taken = facts.find((f) => f.label.trim() === label), live = facts.filter((f) => f.live && f.value.trim() === found.trim() && canTie(f.label));
   const add = () => { if (canTie(label) && !taken) tie(label, { label, value: found.trim() }); };
   return (
     <div role="dialog" aria-label="Sửa lỗi trong câu" style={spot} className="absolute z-20 w-80 max-w-full space-y-2 rounded-xl border border-neutral-300 bg-white p-3 text-sm shadow-lg" onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); close(); } }}>
       <p><strong>{found}</strong>: {flag.message}</p>
       {flag.kind === "number" ? (
         <>
+          {live.map((f) => <button key={f.label} type="button" className={small} onClick={() => tie(f.label.trim())}>Gắn với “{f.label.trim()}”</button>)}
           <label className="block font-semibold">Số này là gì?<input className={field} value={name} placeholder="Ví dụ: Số trận thắng của Arsenal" onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} /></label>
           {taken && <p className="text-neutral-600">Bảng đã có dòng này, giá trị {taken.value}. <button type="button" className="font-semibold underline" onClick={() => tie(label)}>Dùng {taken.value}</button></p>}
           <div className="flex flex-wrap gap-2"><button type="button" className={small} disabled={!canTie(label) || !!taken} onClick={add}>Thêm vào bảng và gắn</button><button type="button" className={small} onClick={close}>Để sau</button></div>

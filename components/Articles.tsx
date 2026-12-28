@@ -23,6 +23,7 @@ import manifest from "@/lib/cards-manifest.json";
 import { cardImage, type CardManifest } from "@/lib/cards";
 import { jsonLd } from "@/lib/text";
 import { leaguePath, teamPath } from "@/lib/football-view";
+import { canLive } from "@/lib/live-facts";
 import { LEAGUES } from "@/lib/leagues";
 import { matchPath, outcomeOf } from "@/lib/match-view";
 
@@ -131,7 +132,7 @@ export function ArticleView({ article: a, preview = false }: { article: Article;
     ...(a.links.team ? [[teamPath(locale, a.links.team.slug_en), a.links.team.name_en] as [string, string]] : []),
     ...(league ? [[leaguePath(locale, league.key), league.name[locale]] as [string, string]] : []),
   ];
-  const asOf = figuresAsOf(a);
+  const asOf = figuresAsOf(a), live = canLive(a.kind) && a.body.key_numbers.some((k) => k.live), money = a.kind === "finance" || (live && a.body.key_numbers.some((k) => k.live?.ref.startsWith("indicator:")));
   const plain = plainBody(a.body), cover = readImage(a.body.cover), base = process.env.SUPABASE_URL;
   const terms = termsIn(locale, [a.title, a.summary, plain.answer_box, ...plain.sections.flatMap((s) => [s.heading, ...s.paragraphs])]);
   return (
@@ -146,6 +147,7 @@ export function ArticleView({ article: a, preview = false }: { article: Article;
         {a.updated_at.slice(0, 10) !== a.published_at.slice(0, 10) && <>{" · "}{text.updated} <time dateTime={a.updated_at}>{formatDay(a.updated_at, locale)}</time></>}
       </p>
       {a.body.origin === "machine" && <p className="mt-1 text-sm text-neutral-600">{text.machine}</p>}
+      {live && <p className="mt-1 text-sm text-neutral-600">{text.live[0]} <a href="#facts" className="underline">{text.live[1]}</a>.</p>}
       {asOf && <p className="mt-1 text-sm text-neutral-600">{asOf}</p>}
       <p className="mt-5 text-lg font-semibold leading-relaxed">{a.summary}</p>
       {a.corrections.length > 0 && (
@@ -171,13 +173,13 @@ export function ArticleView({ article: a, preview = false }: { article: Article;
         </section>
       ))}
       {a.body.key_numbers.length > 0 && (
-        <details className="mt-10 rounded-xl border border-neutral-200 px-4">
+        <details open={live} className="mt-10 rounded-xl border border-neutral-200 px-4">
           <summary className="flex min-h-11 cursor-pointer items-center"><h2 id="facts" className="font-display text-xl font-semibold">{text.facts}</h2><span aria-hidden="true" className="ml-auto text-neutral-600">▾</span></summary>
           <table className="mt-1 mb-3 w-full text-left">
             <thead className="sr-only"><tr><th scope="col">{text.fact}</th><th scope="col">{text.value}</th></tr></thead>
             <tbody className="divide-y divide-neutral-200 border-y border-neutral-200">
               {a.body.key_numbers.map((k, i) => (
-                <tr key={i}><th scope="row" className="py-2 pr-4 font-normal text-neutral-700">{k.label}</th><td className="py-2 text-right font-semibold tabular-nums">{k.value}</td></tr>
+                <tr key={i}><th scope="row" className="py-2 pr-4 font-normal text-neutral-700">{k.label}{live && k.live && <span className="block text-sm text-neutral-600">{text.liveRow} {k.live.as_of}, {k.live.source}</span>}</th><td className={`py-2 text-right font-semibold tabular-nums ${k.live ? "whitespace-nowrap" : ""}`}>{k.value}</td></tr>
               ))}
             </tbody>
           </table>
@@ -218,8 +220,9 @@ export function ArticleView({ article: a, preview = false }: { article: Article;
         </section>
       )}
       <NextReads article={a} />
-      <p className="mt-10 border-t border-neutral-200 pt-4 text-sm text-neutral-600">{a.kind === "finance" ? text.financeDisclaimer : text.disclaimer}</p>
+      <p className="mt-10 border-t border-neutral-200 pt-4 text-sm text-neutral-600">{money ? text.financeDisclaimer : text.disclaimer}</p>
       {a.kind === "finance" && <SourceNotices sources={a.sources} />}
+      {a.notices?.map((n) => <p key={n} lang="en" className="mt-2 text-xs text-neutral-600">{n}</p>)}
     </article>
   );
 }

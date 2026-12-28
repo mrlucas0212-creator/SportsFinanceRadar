@@ -1,6 +1,8 @@
 import { matchNumbers } from "@/lib/article-audit";
 import { getExtras, getForecast, siteAfter, siteBefore, siteTeam } from "@/lib/fact-source";
 import { getLeagues, getPastMeetings } from "@/lib/football";
+import { liveChoices } from "@/lib/live-facts";
+import { getLiveSite } from "@/lib/live-source";
 import { LEAGUES } from "@/lib/leagues";
 import { before } from "@/lib/match-view";
 
@@ -14,6 +16,11 @@ export async function GET(request: Request) {
   const locale = query.get("lang") === "en" ? "en" : "vi";
   const id = (key: string) => { const v = Number(query.get(key)); return Number.isInteger(v) && v > 0 ? v : null; };
   const matchId = id("match"), teamId = id("team");
+  // Số sống cho bài giải thích: giá trị hiện tại kèm mã tham chiếu. Không cần gắn đội; có đội thì thêm số của đội đó.
+  if (query.get("live") === "1") {
+    const slug = teamId === null ? undefined : (await getLeagues()).flatMap((l) => l.teams).find((t) => t.id === teamId)?.slug;
+    return reply({ live: liveChoices(locale, await getLiveSite({ indicators: true, radar: true, teams: slug ? [slug] : [] })) });
+  }
   if (matchId === null && teamId === null) return reply({ error: "Thiếu trận hoặc đội." }, 400);
   const leagues = await getLeagues();
   // `rules`: tên giải, là thẻ riêng của mục điều lệ xếp hạng của giải đó trong kho (thẻ kho dùng tên tiếng Việt); CMS luôn đưa mục này lên đầu.
