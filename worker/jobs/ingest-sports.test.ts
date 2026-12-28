@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { MarginLeague } from "../../packages/engine/match/margin-leagues.ts";
 import type { SportGame, SportsApi } from "../ingest/highlightly/sports.ts";
-import { currentPart, ingestSports, radar, record, type DbGame, type League, type SportsStore } from "./ingest-sports.ts";
+import { currentPart, ingestSports, radar, record, type DbGame, type League, type SportsStore, withoutPreseason } from "./ingest-sports.ts";
 
 const NOW = Date.parse("2026-12-28T12:00:00Z"), H = 3_600_000;
 const MODEL: MarginLeague = { version: 1, draws: false, params: { home: 2, noise: 12, start_sd: 6, carry: 0.6, drift: 0.01, cap: 40 }, test: { games: 1, hit: 1, base_hit: 1, brier: 0, base: 0 } };
@@ -32,7 +32,7 @@ function fake(leagues: League[]) {
   const store: SportsStore = {
     leagues: async () => leagues, due: async () => [{ league_id: 1, starts_at: at(-2) }],
     save: async (l, y, games) => { log.push(`save ${l.slug} ${y} ${games.length}`); return new Map([["a", 1], ["b", 2]]); },
-    teamIds: async () => new Map(), games: async () => [], update: async (id, c) => { log.push(`update ${id} ${Object.keys(c).join()}`); }, predicted: async () => new Set(), lock: async () => {}, scored: async () => [], power: async () => {},
+    teamIds: async () => new Map(), games: async () => [], update: async (id, c) => { log.push(`update ${id} ${Object.keys(c).join()}`); }, predicted: async () => new Set(), lock: async () => {}, scored: async () => [], power: async () => {}, retire: async (id, y, keep) => { log.push(`retire ${id} ${y} ${keep.size}`); return 0; },
   };
   return { store, log };
 }
@@ -45,6 +45,7 @@ test("giải đang có trận chỉ hỏi theo ngày; giải lâu chưa nạp th
   const r = await ingestSports({ store, api, models: {}, now: () => NOW, log: () => {} });
   assert.deepEqual(asked, ["basketball 2026 2026-12-28", "basketball 2026 cả mùa", "bad 2026 cả mùa"]);
   assert.deepEqual(r.failures, ["hong: 525"]);
+  assert.deepEqual(log.filter((x) => x.startsWith("retire")), ["retire 2 2026 2"]); // chỉ sau khi nạp cả mùa
   assert.ok(log.includes("update 2 standings") && log.includes("update 2 refreshed_at") && !log.includes("update 3 refreshed_at"));
 });
 
@@ -60,4 +61,10 @@ test("chỉ hỏi nguồn cho môn đang mở", async () => {
   const api: SportsApi = { calls: () => 0, table: async () => null, games: async (a) => { asked.push(a); return []; } };
   await ingestSports({ store, api, models: {}, now: () => NOW, log: () => {} });
   assert.deepEqual([...new Set(asked)], ["football"]);
+});
+
+test("NBA: bỏ giao hữu trước mùa, giữ cả mùa khi không có quãng nghỉ trong tháng 10", () => {
+  const s = (d: string): SportGame => ({ ...sg(0, true), at: `${d}T23:00:00.000Z` });
+  assert.deepEqual(withoutPreseason([s("2026-10-04"), s("2026-10-16"), s("2026-10-20"), s("2026-10-21"), s("2027-02-13"), s("2027-02-19")]).map((g) => g.at.slice(0, 10)), ["2026-10-20", "2026-10-21", "2027-02-13", "2027-02-19"]);
+  assert.equal(withoutPreseason([s("2026-10-20"), s("2026-10-21")]).length, 2);
 });

@@ -8,6 +8,8 @@ import { isFeatured, LEAGUES, leaguePath } from "./leagues.ts";
 import { methodPath } from "./method-text.ts";
 import { scoreboardPath } from "./scoreboard-view.ts";
 import { correctionsPath, correctionsText } from "./corrections-view.ts";
+import { SPORT_TEXT } from "./sport-text.ts";
+import { sportPath } from "./sports.ts";
 import { LEDGER_URL, SITE_NAME, SITE_URL } from "./site.ts";
 
 const TEXT = {
@@ -56,13 +58,14 @@ const TEXT = {
 } as const;
 
 /** Tệp llms.txt: bản đồ ngắn của trang cho các công cụ AI, theo định dạng llmstxt.org (tiêu đề, tóm tắt, các mục liên kết kèm mô tả). */
-export function llmsText(locale: Locale): string {
+export function llmsText(locale: Locale, sports = false): string {
   const x = TEXT[locale];
   const link = (title: string, path: string, note: string) => `- [${title}](${path.startsWith("http") ? path : SITE_URL + path}): ${note}`;
   return [
     `# ${SITE_NAME}`, "", `> ${x.summary}`, "",
     `## ${x.data}`,
     ...LEAGUES.map((l) => link(l.name[locale], leaguePath(locale, l.key), (isFeatured(l.key) ? x.league : x.dataLeague)(l.name[locale], l.country[locale]))),
+    ...(sports ? [link(SPORT_TEXT[locale].title, sportPath(locale), SPORT_TEXT[locale].hubDesc)] : []),
     link(CUP_NAME, CUP_PATH(locale), x.cup),
     link("Radar Index", INDEX_PATH(locale), x.index),
     link(locale === "vi" ? "Tài chính" : "Finance", financePath(locale), x.finance), "",

@@ -13,6 +13,11 @@ test("menu đủ dữ liệu: bốn mục chính, giải có Radar AI đứng ri
   assert.deepEqual(nav.explore.map((e) => e.label), ["Radar Index", "Vận động viên", "Lá số fan", "Bảng điểm", "Kiến thức", "Bóng đá"]);
 });
 
+test("mục Thể thao chỉ có khi đã nạp số liệu đa môn, trang con vẫn sáng mục cha", () => {
+  const e = buildNav("vi", { ...full, sports: true }).main[1]!;
+  assert.deepEqual([e.label, isCurrent(e, "/vi/the-thao/bong-ro/nba")], ["Thể thao", true]);
+});
+
 test("mục chưa có dữ liệu không vào menu", () => {
   const nav = buildNav("en", none);
   assert.deepEqual(nav.main.map((e) => e.label), ["Matches", "Finance"]);

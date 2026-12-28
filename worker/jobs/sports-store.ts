@@ -29,6 +29,14 @@ export function createSportsStore(url: string, serviceKey: string): SportsStore 
       for (const part of chunks(rows, 500)) check("ghi trận", (await db.from("sport_games").upsert(part, { onConflict: "league_id,provider_key" })).error);
       return ids;
     },
+    async retire(league, season, keep) {
+      const rows = await all<{ id: number; provider_key: string; p: unknown }>("trận đã lưu", (a, b) => db.from("sport_games").select("id,provider_key,p:sport_predictions(game_id)").eq("league_id", league).eq("season", season).neq("status", "cancelled").order("id").range(a, b));
+      const gone = rows.filter((r) => !keep.has(r.provider_key) && (Array.isArray(r.p) ? r.p.length === 0 : !r.p)).map((r) => r.id);
+      // Nguồn trả thiếu nhiều thì coi là lỗi của nguồn, không đổi gì.
+      if (gone.length > rows.length * 0.3) return 0;
+      for (const part of chunks(gone, 200)) check("ghi trận huỷ", (await db.from("sport_games").update({ status: "cancelled", home_score: null, away_score: null }).in("id", part)).error);
+      return gone.length;
+    },
     games: (league, seasons) => all<DbGame>("đọc trận", (a, b) => db.from("sport_games").select("id,season,provider_key,home_team_id,away_team_id,starts_at,status,home_score,away_score").eq("league_id", league).in("season", seasons).order("id").range(a, b)),
     async update(league, change) { check("ghi giải", (await db.from("sport_leagues").update(change).eq("id", league)).error); },
     async predicted(ids) { const out = new Set<number>(); for (const part of chunks(ids, 200)) { const { data, error } = await db.from("sport_predictions").select("game_id").in("game_id", part); check("đọc dự đoán", error); for (const p of data!) out.add(Number(p.game_id)); } return out; },
