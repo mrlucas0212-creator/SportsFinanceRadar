@@ -46,3 +46,24 @@ test("máy không được để dòng nào cho người tự đối chiếu, kh
   assert.match(gate(toDraft({ ...article, facts: article.facts.slice(0, 5) }, 1, null), input()).problems.join("\n"), /cần ít nhất 8/);
   assert.match(gate(toDraft({ ...article, facts: article.facts.map((f, i) => (i === 0 ? { ...f, label: "Dòng a" } : f)) }, 1, null), input({ views: [{ facts: article.facts.map((f, i) => (i === 0 ? { ...f, label: "Dòng a" } : f)) }] })).problems.join("\n"), /không có dòng Radar AI/);
 });
+
+test("bài sau trận: chỉ nhận trận vừa xong có dự đoán khoá, phải có tỉ số, không kể diễn biến mà nguồn không có", () => {
+  const facts = [{ label: "Tỉ số Đội chủ nhà – Đội khách", value: "11%" }, ...article.facts];
+  const recap: Incoming = { ...article, kind: "recap", facts };
+  const d = toDraft(recap, 1, null), after = (over: Partial<GateInput> = {}) => input({ views: [{ facts }], status: "finished", kickoff_at: "2026-12-25T15:00:00Z", ...over });
+  assert.equal(d.kind, "recap");
+  assert.equal((parseIncoming(recap) as { article: Incoming }).article.kind, "recap");
+  assert.ok(!("kind" in (parseIncoming({ ...article, kind: "preview" }) as { article: Incoming }).article));
+  assert.match((parseIncoming({ ...article, kind: "analysis" }) as { error: string }).error, /preview hoặc recap/);
+  // Cũng như bài nhận định giả: đúng hết thì chỉ còn thiếu điểm chuẩn.
+  assert.deepEqual(gate(d, after()).problems.map((p) => p.slice(0, 14)), ["điểm chuẩn bài"]);
+  assert.match(gate(d, after({ status: "scheduled" })).problems.join("\n"), /chưa viết được bài sau trận/);
+  assert.match(gate(d, after({ kickoff_at: "2026-12-20T15:00:00Z" })).problems.join("\n"), /quá 4 ngày, không còn nhận bài/);
+  assert.match(gate(d, after({ locked: false })).problems.join("\n"), /không có dự đoán khoá/);
+  assert.match(gate(toDraft({ ...recap, facts: facts.slice(1) }, 1, null), after()).problems.join("\n"), /phải có dòng tỉ số/);
+  const told = { ...recap, answer_box: "Đội chủ nhà gỡ hoà trong hiệp hai sau một quả phạt đền." };
+  assert.match(gate(toDraft(told, 1, null), after()).problems.join("\n"), /không có diễn biến trận, bỏ: gỡ hoà, hiệp hai, phạt đền/);
+  assert.match(gate(toDraft({ ...recap, lang: "en", summary: "A late winner after a red card." }, 1, null), after()).problems.join("\n"), /bỏ: late winner, red card/);
+  // Bài nhận định không bị luật này.
+  assert.doesNotMatch(gate(toDraft({ ...article, answer_box: told.answer_box }, 1, null), input()).problems.join("\n"), /diễn biến/);
+});

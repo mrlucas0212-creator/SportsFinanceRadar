@@ -63,12 +63,15 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
-          if git fetch -q --depth 1 origin bai-cho 2>/dev/null; then
-            git worktree add -q --detach ../bai-cho FETCH_HEAD
-            npm run -s articles -- import ../bai-cho
-          else
-            echo "Chưa có nhánh bai-cho."
-          fi
+          # Bài sau trận ở nhánh riêng: lượt soạn bài nhận định dọn khỏi bai-cho mọi tệp của trận đã đá.
+          for nhanh in bai-cho bai-sau-tran; do
+            if git fetch -q --depth 1 origin "$nhanh" 2>/dev/null; then
+              git worktree add -q --detach "../$nhanh" FETCH_HEAD
+              npm run -s articles -- import "../$nhanh" || echo "::warning::Lượt nhập $nhanh hỏng, xem nhật ký ở trên."
+            else
+              echo "Chưa có nhánh $nhanh."
+            fi
+          done
   # Job riêng để chỉ nó có quyền ghi repo.
   ledger:
     needs: ingest

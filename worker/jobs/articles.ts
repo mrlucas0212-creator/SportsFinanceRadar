@@ -1,5 +1,6 @@
 // Bài do máy soạn: xếp hàng trận cần bài, kiểm tệp bài, nhập vào hàng chờ duyệt.
 //   npm run articles -- queue [thư-mục-bài-chờ]   trận sắp đá chưa có bài nhận định (chỉ đọc, khoá công khai)
+//   npm run articles -- queue-recap [thư-mục]     trận vừa xong đáng có bài sau trận (chỉ đọc, khoá công khai)
 //   npm run articles -- check <tệp.json>…         chạy đúng cổng mà lượt nhập sẽ chạy (chỉ đọc, khoá công khai)
 //   npm run articles -- import <thư-mục-bài-chờ>  đăng các bài chưa có và qua cổng (cần SUPABASE_SERVICE_ROLE_KEY)
 //   npm run articles -- check-finance <tệp.json>…   như trên, cho bài tài chính
@@ -9,15 +10,19 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { recapIdeas, type DeskItem, type DoneMatch } from "../../lib/admin/desk.ts";
 import { fullText } from "../../lib/admin/article.ts";
 import type { ArticleBody } from "../../lib/article-check.ts";
 import type { Fact, SiteView } from "../../lib/fact-suggest.ts";
 import type { SiteNumbers } from "../../lib/fact-read.ts";
 import { readLedger, type FinanceSite } from "../../lib/finance-facts.ts";
+import { articlePath } from "../../lib/article-view.ts";
 import { TERMS } from "../../lib/glossary.ts";
-import { LEAGUES } from "../../lib/leagues.ts";
+import type { LockedForecast, Score } from "../../lib/fact-suggest.ts";
+import { isFeatured, LEAGUES } from "../../lib/leagues.ts";
+import { inForce } from "../../lib/lock-in-force.ts";
 import { buildIndicators, fromDb } from "../../lib/indicator-load.ts";
-import { financePayload, gate, gateFinance, LEAD_HOURS, machinePayload, parseFinance, parseIncoming, toDraft, type Incoming } from "../../lib/machine-article.ts";
+import { financePayload, gate, gateFinance, LEAD_HOURS, machinePayload, parseFinance, parseIncoming, RECAP_DAYS, toDraft, type Incoming } from "../../lib/machine-article.ts";
 
 const [command, ...args] = process.argv.slice(2);
 const url = process.env.SUPABASE_URL, key = command?.startsWith("import") ? process.env.SUPABASE_SERVICE_ROLE_KEY : (process.env.SUPABASE_ANON_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY);
@@ -42,8 +47,8 @@ type MatchRow = { id: number; kickoff_at: string; status: string; kickoff_confir
 const MATCH = "id,kickoff_at,status,kickoff_confirmed,home:teams!matches_home_team_id_fkey(name_en,short_name),away:teams!matches_away_team_id_fkey(name_en,short_name),season:seasons!inner(competition:competitions!inner(slug_en))";
 
 /** Số của trang cho một trận, đúng thứ mà biểu mẫu soạn bài nhận. */
-async function siteViews(matchId: number, lang: string): Promise<{ views: SiteView[]; facts: Fact[]; locked: boolean; note?: string }> {
-  const res = await fetch(`${site}/goi-y-du-kien?match=${matchId}&lang=${lang}`);
+async function siteViews(matchId: number, lang: string, after: boolean): Promise<{ views: SiteView[]; facts: Fact[]; locked: boolean; note?: string }> {
+  const res = await fetch(`${site}/goi-y-du-kien?match=${matchId}&lang=${lang}${after ? "&after=1" : ""}`);
   if (!res.ok) throw new Error(`trang trả ${res.status} cho gợi ý dữ kiện của trận ${matchId}`);
   const body = (await res.json()) as { facts: Fact[]; numbers?: SiteNumbers[]; note?: string };
   const numbers = body.numbers ?? [];
@@ -55,12 +60,13 @@ function load(file: string): { article: Incoming } | { error: string } {
   try { return parseIncoming(JSON.parse(readFileSync(file, "utf8"))); } catch (e) { return { error: `không đọc được JSON (${e instanceof Error ? e.message : String(e)})` }; }
 }
 
-const keyOf = (a: { match_id: number; lang: string }) => `${a.match_id}:${a.lang}`;
-/** Bài nhận định đã có của các trận này, ở mọi trạng thái (nháp, chờ duyệt, đang đăng, đã gỡ): khoá trận và ngôn ngữ → các trạng thái. */
-async function previewsOf(ids: number[]): Promise<Map<string, string[]>> {
+const NAMES = { preview: "bài nhận định", recap: "bài sau trận" } as const;
+const keyOf = (a: { kind?: string; match_id: number; lang: string }) => `${a.kind ?? "preview"}:${a.match_id}:${a.lang}`;
+/** Bài nhận định và bài sau trận đã có của các trận này, ở mọi trạng thái (nháp, chờ duyệt, đang đăng, đã gỡ): khoá loại, trận và ngôn ngữ → các trạng thái. */
+async function articlesOf(ids: number[]): Promise<Map<string, string[]>> {
   const out = new Map<string, string[]>();
   if (ids.length === 0) return out;
-  const rows = await read("bài đã có", db.from("articles").select("match_id,lang,status").eq("kind", "preview").in("match_id", ids).limit(1000).overrideTypes<{ match_id: number; lang: string; status: string }[], { merge: false }>());
+  const rows = await read("bài đã có", db.from("articles").select("kind,match_id,lang,status").in("kind", ["preview", "recap"]).in("match_id", ids).limit(1000).overrideTypes<{ kind: string; match_id: number; lang: string; status: string }[], { merge: false }>());
   for (const a of rows) out.set(keyOf(a), [...(out.get(keyOf(a)) ?? []), a.status]);
   return out;
 }
@@ -73,7 +79,7 @@ async function judge(file: string, names: string[], published: Record<string, st
   const match = (await db.from("matches").select(MATCH).eq("id", a.match_id).maybeSingle().overrideTypes<MatchRow, { merge: false }>()).data;
   if (!match) return { file, ok: false as const, problems: [`không có trận ${a.match_id}`] };
   if (!LEAGUES.some((l) => l.key === match.season.competition.slug_en)) return { file, ok: false as const, problems: ["trận không thuộc giải có trang riêng"] };
-  const s = await siteViews(a.match_id, a.lang);
+  const s = await siteViews(a.match_id, a.lang, a.kind === "recap");
   if (s.views.length === 0) return { file, ok: false as const, problems: [s.note ?? "trang chưa có số cho trận này"] };
   const draft = toDraft(a, 1, null);
   const verdict = gate(draft, { views: s.views, locked: s.locked, kickoff_at: match.kickoff_at, status: match.status, pair: [match.home.short_name ?? match.home.name_en, match.away.short_name ?? match.away.name_en], names, published: published[a.lang] ?? [], now: Date.now() });
@@ -93,15 +99,31 @@ if (command === "queue") {
   const now = Date.now(), from = new Date(now + LEAD_HOURS * 3_600_000).toISOString(), to = new Date(now + AHEAD_DAYS * 86_400_000).toISOString();
   const matches = await read("lịch đấu", db.from("matches").select(MATCH).eq("status", "scheduled").eq("kickoff_confirmed", true).gt("kickoff_at", from).lte("kickoff_at", to).in("season.competition.slug_en", LEAGUES.map((l) => l.key)).order("kickoff_at").limit(300).overrideTypes<MatchRow[], { merge: false }>());
   const ids = matches.map((m) => m.id);
-  const have = new Set((await previewsOf(ids)).keys());
+  const have = new Set((await articlesOf(ids)).keys());
   // Bài đã nằm trong thư mục chờ thì coi như đã viết, dù chưa nhập.
   for (const f of args[0] ? filesIn(args[0]) : []) { const p = load(f); if ("article" in p) have.add(keyOf(p.article)); }
   const locked = new Set((ids.length ? await read("dự đoán", db.from("predictions").select("match_id").eq("source", "model").in("match_id", ids).limit(2000).overrideTypes<{ match_id: number }[], { merge: false }>()) : []).map((p) => Number(p.match_id)));
   const queue = matches.map((m) => ({
     match_id: m.id, league: m.season.competition.slug_en, kickoff_at: m.kickoff_at, home: m.home.short_name ?? m.home.name_en, away: m.away.short_name ?? m.away.name_en, radar_ai: locked.has(m.id),
-    missing: LANGS.filter((l) => !have.has(`${m.id}:${l}`)), facts: LANGS.map((l) => `${site}/goi-y-du-kien?match=${m.id}&lang=${l}`),
+    missing: LANGS.filter((l) => !have.has(keyOf({ match_id: m.id, lang: l }))), facts: LANGS.map((l) => `${site}/goi-y-du-kien?match=${m.id}&lang=${l}`),
   })).filter((q) => q.missing.length > 0);
   console.log(JSON.stringify({ built_at: new Date(now).toISOString(), note: "radar_ai=false: dự đoán chưa khoá, bài chưa được có lớp mô hình; nên chờ tới khi khoá rồi mới viết.", queue }, null, 2));
+} else if (command === "queue-recap") {
+  // Cùng cách chọn với bàn làm việc của trang quản trị: trận đã đăng nhận định đứng trước, rồi tới kết quả bất ngờ.
+  const now = Date.now();
+  type Row = MatchRow & { home_team_id: number; away_team_id: number; home_score: number | null; away_score: number | null; ninety: Score | null };
+  const rows = (await read("trận vừa xong", db.from("matches").select(`${MATCH},home_team_id,away_team_id,home_score,away_score,ninety:extra->score_90`).eq("status", "finished").gte("kickoff_at", new Date(now - (RECAP_DAYS - 1) * 86_400_000).toISOString()).in("season.competition.slug_en", LEAGUES.filter((l) => isFeatured(l.key)).map((l) => l.key)).order("kickoff_at").limit(300).overrideTypes<Row[], { merge: false }>())).filter((m) => m.home_score !== null && m.away_score !== null);
+  const ids = rows.map((m) => m.id), have = new Set((await articlesOf(ids)).keys());
+  for (const f of args[0] ? filesIn(args[0]) : []) { const p = load(f); if ("article" in p) have.add(keyOf(p.article)); }
+  const missing = (id: number) => LANGS.filter((lang) => !have.has(keyOf({ kind: "recap", match_id: id, lang })));
+  const items = ids.length ? await read("bài nhận định", db.from("articles").select("id,translation_group,lang,kind,title,status,updated_at,published_at,match_id,slug").eq("kind", "preview").eq("status", "published").in("match_id", ids).limit(1000).overrideTypes<(DeskItem & { slug: string })[], { merge: false }>()) : [];
+  const locks = ids.length ? inForce(await read("dự đoán", db.from("predictions").select("match_id,p_home,p_draw,p_away,scoreline,kickoff_at,match:matches!inner(kickoff_at),version:model_versions!inner(status)").eq("source", "model").eq("version.status", "primary").in("match_id", ids).order("locked_at").limit(2000).overrideTypes<(LockedForecast & { match_id: number; kickoff_at: string; match: { kickoff_at: string } })[], { merge: false }>())) : [];
+  const done = rows.filter((m) => missing(m.id).length > 0).map((m): DoneMatch => ({ id: m.id, kickoff_at: m.kickoff_at, confirmed: true, status: m.status, home_team_id: m.home_team_id, away_team_id: m.away_team_id, home: m.home.short_name ?? m.home.name_en, away: m.away.short_name ?? m.away.name_en, competition_id: null, score: { home: m.home_score!, away: m.away_score! }, ninety: m.ninety }));
+  const queue = recapIdeas({ matches: done, items, forecasts: new Map(locks.map((p) => [p.match_id, p])), now }).map((x) => ({
+    match_id: x.match.id, league: rows.find((m) => m.id === x.match.id)!.season.competition.slug_en, kickoff_at: x.match.kickoff_at, home: x.match.home, away: x.match.away, result: x.reason, why: x.promised ? "đã đăng nhận định" : "kết quả bất ngờ",
+    missing: missing(x.match.id), previews: Object.fromEntries(items.filter((a) => a.match_id === x.match.id).map((a) => [a.lang, articlePath(a.lang, a.slug)])), facts: LANGS.map((l) => `${site}/goi-y-du-kien?match=${x.match.id}&lang=${l}&after=1`),
+  }));
+  console.log(JSON.stringify({ built_at: new Date(now).toISOString(), queue }, null, 2));
 } else if (command === "check" || command === "import") {
   let files = command === "import" ? filesIn(args[0] ?? "") : args;
   if (files.length === 0) { console.log(command === "import" ? "Không có bài chờ nào." : "Chưa chỉ tệp nào để kiểm."); process.exit(0); }
@@ -109,11 +131,11 @@ if (command === "queue") {
     // Trận đã có bài thì bỏ qua trước cổng: tệp cũ nằm lại trên nhánh chờ đương nhiên trùng với chính bài đã đăng.
     // Tính cả bài đã gỡ, để bài người ta rút xuống không tự lên lại; muốn sửa hay đăng lại thì làm ở trang quản trị.
     const loaded = files.map((file) => ({ file, p: load(file) }));
-    const have = await previewsOf([...new Set(loaded.flatMap(({ p }) => ("article" in p ? [p.article.match_id] : [])))]);
+    const have = await articlesOf([...new Set(loaded.flatMap(({ p }) => ("article" in p ? [p.article.match_id] : [])))]);
     files = loaded.flatMap(({ file, p }) => {
       const states = "article" in p ? have.get(keyOf(p.article)) : undefined;
       if (!states || !("article" in p)) return [file];
-      console.log(`${file}: trận ${p.article.match_id} đã có bài nhận định ${p.article.lang} (${states.map((s) => STATUS[s] ?? s).join(", ")}), bỏ qua`);
+      console.log(`${file}: trận ${p.article.match_id} đã có ${NAMES[p.article.kind ?? "preview"]} ${p.article.lang} (${states.map((s) => STATUS[s] ?? s).join(", ")}), bỏ qua`);
       return [];
     });
     if (files.length === 0) { console.log("Không có bài nào mới."); process.exit(0); }
@@ -132,11 +154,11 @@ if (command === "queue") {
       }
       for (const w of r.warnings ?? []) console.log(`  (nên xem) ${w.where}: ${w.message}`);
       if (command === "check") { console.log(`${file}: QUA CỔNG (${r.draft!.facts.length} dữ kiện khớp trang)`); continue; }
-      const { data, error } = await db.rpc("article_machine_submit", { p: machinePayload(r.draft!, r.report!) });
-      // Cơ sở dữ liệu chưa có 0050: nói rõ một lần rồi thôi, không báo đỏ.
-      if (error?.code === "PGRST202") { console.log("::warning::Chưa chạy migration 0050 nên chưa nhập được bài máy soạn."); break; }
+      const { data, error } = await db.rpc(r.article!.kind === "recap" ? "article_machine_recap_submit" : "article_machine_submit", { p: machinePayload(r.draft!, r.report!) });
+      // Cơ sở dữ liệu chưa có hàm (0050, 0065): nói rõ một lần rồi thôi, không báo đỏ.
+      if (error?.code === "PGRST202") { console.log(`::warning::Chưa chạy migration ${r.article!.kind === "recap" ? "0065 nên chưa đăng được bài sau trận" : "0050 nên chưa nhập được bài máy soạn"}.`); break; }
       if (error) { bad++; console.log(`::warning::${file}: cơ sở dữ liệu từ chối: ${error.message}`); continue; }
-      console.log(data === null ? `${file}: trận đã có bài nhận định ${r.article!.lang}, bỏ qua` : `${file}: đã đăng, bài số ${data}`);
+      console.log(data === null ? `${file}: trận đã có ${NAMES[r.article!.kind ?? "preview"]} ${r.article!.lang}, bỏ qua` : `${file}: đã đăng, bài số ${data}`);
     } catch (e) {
       bad++;
       console.log(`${command === "import" ? "::warning::" : ""}${file}: ${e instanceof Error ? e.message : String(e)}`);
@@ -165,5 +187,5 @@ if (command === "queue") {
     console.log(error ? `::warning::${file}: cơ sở dữ liệu từ chối: ${error.message}` : data === null ? `${file}: chủ đề đã có bài ${p.article.lang}, bỏ qua` : `${file}: đã đăng, bài số ${data}`);
   }
 } else {
-  throw new Error("Dùng: articles queue [thư-mục] | check <tệp…> | import <thư-mục> | check-finance <tệp…> | import-finance <thư-mục>");
+  throw new Error("Dùng: articles queue [thư-mục] | queue-recap [thư-mục] | check <tệp…> | import <thư-mục> | check-finance <tệp…> | import-finance <thư-mục>");
 }
