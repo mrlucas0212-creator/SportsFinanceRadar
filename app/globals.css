@@ -75,9 +75,38 @@
   .lift:hover { transform: translateY(-2px); }
   .pulse-dot { animation: pulse-dot 1.6s ease-in-out infinite; }
   @keyframes pulse-dot { 50% { opacity: 0.35; } }
+  /* Dòng thời gian của trận: vẽ từ trái sang, bàn thắng nảy lên đúng lúc nét vẽ chạy tới. */
+  .score-pop { animation: score-pop 0.7s cubic-bezier(0.2, 1.6, 0.4, 1); }
+  @keyframes score-pop { 0% { transform: scale(0.6); opacity: 0; } 45% { transform: scale(1.25); } }
+  .tl-draw { animation: tl-draw 1.2s cubic-bezier(0.4, 0, 0.2, 1); }
+  @keyframes tl-draw { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% -2% -10% 0); } }
+  .tl-bar { animation: grow 1.2s cubic-bezier(0.4, 0, 0.2, 1); transform-origin: left; transition: width 1s ease; }
+  .tl-goal { animation: tl-goal 0.6s var(--wait) cubic-bezier(0.2, 1.7, 0.4, 1) backwards; }
+  @keyframes tl-goal { from { transform: scale(0); opacity: 0; } }
+  .tl-goal::after { content: ""; position: absolute; inset: 0; border-radius: 999px; border: 2px solid currentColor; opacity: 0; animation: tl-ring 0.9s calc(var(--wait) + 0.2s) ease-out; }
+  .tl-goal.bg-data::after { border-color: var(--c-data); }
+  .tl-goal.bg-neutral-900::after { border-color: var(--c-ink); }
+  @keyframes tl-ring { from { opacity: 0.8; } to { transform: scale(1.9, 2.6); opacity: 0; } }
+  .tl-now::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: tl-now 1.8s ease-out infinite; }
+  @keyframes tl-now { from { opacity: 0.7; } to { transform: scale(3.6); opacity: 0; } }
+  .tl-row { animation: tl-row 0.45s var(--wait) ease-out backwards; }
+  @keyframes tl-row { from { transform: translateY(0.75rem); opacity: 0; } }
+  .tl-fresh { animation: tl-fresh 0.6s cubic-bezier(0.2, 1.4, 0.4, 1); }
+  @keyframes tl-fresh { from { transform: translateY(-1rem) scale(0.96); opacity: 0; } }
+  .tl-fresh::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.65) 50%, transparent 65%); translate: -100% 0; animation: tl-shine 1.3s 0.35s ease-out 2; }
+  @keyframes tl-shine { to { translate: 100% 0; } }
+  .tl-spin { animation: tl-spin 1.1s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @keyframes tl-spin { from { transform: translateX(-3rem) rotate(-540deg); } }
+  .tl-spark { position: absolute; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: currentColor; opacity: 0; animation: tl-spark 1s 0.3s ease-out; }
+  @keyframes tl-spark { from { opacity: 0.9; transform: rotate(var(--turn)) translateX(0.5rem); } to { opacity: 0; transform: rotate(var(--turn)) translateX(5.5rem) scale(0.3); } }
   .nav-sheet[open] { animation: rise 0.22s ease-out; }
   @keyframes rise { from { transform: translateY(2rem); opacity: 0; } }
 }
+.tl-card { background-image: radial-gradient(60% 45% at 50% 0, color-mix(in srgb, var(--c-accent) 9%, transparent), transparent); }
+.tl-track { background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--c-ink) 3%, transparent) 0 8.33%, transparent 8.33% 16.66%); border-radius: 0.75rem; }
+.tl-break { background: repeating-linear-gradient(135deg, var(--c-100) 0 6px, transparent 6px 12px); }
+.tl-fresh::after { translate: -100% 0; }
+.tl-spark { opacity: 0; }
 .lift:hover, .lift:focus-within { box-shadow: var(--glow); }
 .nav-sheet::backdrop { background: rgb(0 0 0 / 0.6); }
 

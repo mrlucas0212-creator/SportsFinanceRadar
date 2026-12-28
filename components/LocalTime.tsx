@@ -6,7 +6,7 @@ import type { Locale } from "@/lib/i18n";
 const HOME_ZONE = "Asia/Ho_Chi_Minh";
 const never = () => () => {};
 /** Máy chủ và lần vẽ đầu dùng giờ Việt Nam; sau đó đổi sang giờ của máy người xem. */
-const useZone = () => useSyncExternalStore(never, () => Intl.DateTimeFormat().resolvedOptions().timeZone || HOME_ZONE, () => HOME_ZONE);
+export const useZone = () => useSyncExternalStore(never, () => Intl.DateTimeFormat().resolvedOptions().timeZone || HOME_ZONE, () => HOME_ZONE);
 
 /**
  * `confirmed = false`: nguồn mới biết ngày dự kiến, giờ trong `iso` là giờ tạm (00:00 UTC). Chỉ hiện ngày, đọc theo UTC để

@@ -25,3 +25,9 @@ test("chỉ thay bản dựng sẵn khi trận đang đá hoặc đã có kết 
   assert.deepEqual(liveView({ id: 1, status: "halftime", score: [2, 1] }), { kind: "break", score: [2, 1] });
   assert.deepEqual(liveView({ id: 1, status: "finished", score: [2, 1] }), { kind: "done", score: [2, 1] });
 });
+
+test("mốc tỉ số đi kèm trận: mốc sai dạng thì bỏ riêng mốc đó; trận không có mốc thì giữ nguyên", () => {
+  const good = { status: "live", score: [1, 0], at: "2026-12-29T20:00:00Z" };
+  const got = parseLive({ at: "x", matches: [{ id: 1, status: "live", score: [1, 0], moments: [good, { ...good, at: "?" }] }, { id: 2, status: "live", score: [0, 0], moments: "lạ" }, { id: 3, status: "live", score: null }] })!.matches;
+  assert.deepEqual(got.map((m) => m.moments), [[good], [], undefined]);
+});

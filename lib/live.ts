@@ -1,9 +1,11 @@
+import { parseMoment, type Moment } from "./timeline.ts";
+
 /**
  * Tỉ số đang đá. Trang vẫn dựng sẵn; riêng ô tỉ số của trận đang trong giờ thì trình duyệt hỏi `/truc-tiep.json` mỗi phút.
  * Ngoài giờ có trận, hoặc khi thẻ trình duyệt bị ẩn, thì không hỏi gì. Hàm thuần, dùng chung cho máy chủ và trình duyệt.
  */
 export type LiveStatus = "scheduled" | "live" | "halftime" | "finished" | "postponed" | "cancelled";
-export type LiveMatch = { id: number; status: LiveStatus; score: [number, number] | null };
+export type LiveMatch = { id: number; status: LiveStatus; score: [number, number] | null; /** Các lần tỉ số đổi, cũ trước; trận chưa có mốc nào thì bỏ trống. */ moments?: Moment[] };
 export type LivePayload = { at: string; matches: LiveMatch[] };
 
 export const LIVE_PATH = "/truc-tiep.json";
@@ -30,7 +32,8 @@ export function parseLive(x: unknown): LivePayload | null {
   if (!p || typeof p.at !== "string" || !Array.isArray(p.matches)) return null;
   const goal = (n: unknown) => typeof n === "number" && Number.isInteger(n) && n >= 0;
   const matches = p.matches.filter((m) => m && Number.isInteger(m.id) && STATUSES.includes(m.status) && (m.score === null || (Array.isArray(m.score) && m.score.length === 2 && m.score.every(goal))));
-  return { at: p.at, matches };
+  // Mốc sai dạng thì bỏ riêng mốc đó, tỉ số vẫn dùng được.
+  return { at: p.at, matches: matches.map((m) => (m.moments === undefined ? m : { ...m, moments: Array.isArray(m.moments) ? m.moments.flatMap((x) => parseMoment(x) ?? []) : [] })) };
 }
 
 export type LiveView = { kind: "playing" | "break" | "done"; score: [number, number] | null };

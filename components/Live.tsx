@@ -51,11 +51,13 @@ function watch(w: Watch): () => void {
 }
 
 export type LiveOf = { id: number; iso: string; confirmed: boolean; /** Bản dựng sẵn đã có kết quả: không cần hỏi nữa. */ done: boolean };
-/** Trạng thái đang đá của một trận; null = dùng bản dựng sẵn. */
-export function useLive({ id, iso, confirmed, done }: LiveOf): LiveView | null {
+/** Bản mới nhất của một trận từ máy chủ; `undefined` = chưa hỏi hay không cần hỏi. */
+export function useLiveMatch({ id, iso, confirmed, done }: LiveOf): LiveMatch | undefined {
   const subscribe = useCallback((changed: () => void) => (done ? () => {} : watch({ iso, confirmed, changed })), [iso, confirmed, done]);
-  return liveView(useSyncExternalStore(subscribe, () => (done ? undefined : latest.get(id)), () => undefined));
+  return useSyncExternalStore(subscribe, () => (done ? undefined : latest.get(id)), () => undefined);
 }
+/** Trạng thái đang đá của một trận; null = dùng bản dựng sẵn. */
+export const useLive = (match: LiveOf): LiveView | null => liveView(useLiveMatch(match));
 
 const NOTHING: ReadonlyMap<number, LiveMatch> = new Map();
 /** Trạng thái mới nhất của nhiều trận cùng lúc, kể cả trận chưa hiện trên màn hình. `matches` phải là cùng một mảng giữa các lần vẽ. */
@@ -72,7 +74,8 @@ export const LiveDot = () => <span aria-hidden="true" className="pulse-dot inlin
 /** Ô tỉ số: bản dựng sẵn là `children`, đổi sang tỉ số đang đá khi có. */
 export function LiveScore({ children, ...match }: LiveOf & { children: ReactNode }) {
   const live = useLive(match);
-  return live?.score ? <>{live.score[0]}–{live.score[1]}</> : <>{children}</>;
+  // `key` theo tỉ số: tỉ số đổi thì phần tử mới, hiệu ứng nảy chạy lại.
+  return live?.score ? <span key={live.score.join("-")} className="score-pop inline-block">{live.score[0]}–{live.score[1]}</span> : <>{children}</>;
 }
 
 /** Dòng trạng thái: `children` khi chưa có gì mới. */
