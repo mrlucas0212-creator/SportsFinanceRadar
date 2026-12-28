@@ -38,12 +38,15 @@ jobs:
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           FOOTBALL_DATA_ORG_KEY: ${{ secrets.FOOTBALL_DATA_ORG_KEY }}
+          HIGHLIGHTLY_KEY: ${{ secrets.HIGHLIGHTLY_KEY }}
         run: |
           set -euo pipefail
           umask 077
           LIVE_KEY=$(openssl rand -hex 32); echo "::add-mask::$LIVE_KEY"; export LIVE_KEY
           file="$RUNNER_TEMP/live-secrets.json"; trap 'rm -f "$file"' EXIT
-          jq -n '{LIVE_KEY: env.LIVE_KEY, FOOTBALL_DATA_ORG_KEY: env.FOOTBALL_DATA_ORG_KEY}' > "$file"
+          # Chưa có khoá Highlightly thì Worker chỉ cập nhật tỉ số, không hỏi chi tiết trận.
+          [ -n "$HIGHLIGHTLY_KEY" ] || echo "::warning::Chưa có secret HIGHLIGHTLY_KEY: chưa có người ghi bàn, thẻ, đội hình."
+          jq -n '{LIVE_KEY: env.LIVE_KEY, FOOTBALL_DATA_ORG_KEY: env.FOOTBALL_DATA_ORG_KEY} + (if env.HIGHLIGHTLY_KEY != "" then {HIGHLIGHTLY_KEY: env.HIGHLIGHTLY_KEY} else {} end)' > "$file"
           npx wrangler deploy -c wrangler.live.json --secrets-file "$file" --var "SUPABASE_URL:$SUPABASE_URL" --var "SUPABASE_ANON_KEY:$SUPABASE_ANON_KEY"
           # Đặt mã băm sau cùng: nếu bước đặt Worker hỏng thì khoá cũ vẫn chạy.
           hash=$(printf %s "$LIVE_KEY" | sha256sum | cut -d' ' -f1)

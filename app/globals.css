@@ -99,9 +99,44 @@
   @keyframes tl-spin { from { transform: translateX(-3rem) rotate(-540deg); } }
   .tl-spark { position: absolute; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: currentColor; opacity: 0; animation: tl-spark 1s 0.3s ease-out; }
   @keyframes tl-spark { from { opacity: 0.9; transform: rotate(var(--turn)) translateX(0.5rem); } to { opacity: 0; transform: rotate(var(--turn)) translateX(5.5rem) scale(0.3); } }
+  /* Trung tâm trận đấu: đồ hoạ kiểu truyền hình. */
+  .mc-beam { animation: mc-beam 9s ease-in-out infinite alternate; }
+  @keyframes mc-beam { to { transform: rotate(10deg) translateX(3rem); } }
+  .mc-player { animation: mc-land 0.6s var(--wait) cubic-bezier(0.2, 1.3, 0.4, 1) backwards; }
+  @keyframes mc-land { from { transform: translateZ(9rem); opacity: 0; } }
+  .mc-pop, .mc-badge { animation: tl-goal 0.5s var(--wait, 0s) cubic-bezier(0.2, 1.7, 0.4, 1) backwards; }
+  .mc-shot { animation: tl-goal 0.5s cubic-bezier(0.2, 1.7, 0.4, 1); }
+  .mc-run { animation: grow 1.2s cubic-bezier(0.4, 0, 0.2, 1); transform-origin: left; transition: width 1s ease; }
+  .mc-head::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: tl-now 1.8s ease-out infinite; }
+  .mc-moment { animation: mc-moment 0.45s var(--wait) ease-out backwards; }
+  @keyframes mc-moment { from { transform: translateX(var(--from)); opacity: 0; } }
+  .mc-duel { animation: grow 0.9s var(--wait, 0s) cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .mc-flip { animation: mc-flip 0.6s cubic-bezier(0.2, 1.4, 0.4, 1); }
+  @keyframes mc-flip { from { transform: translateY(-0.6em) rotateX(80deg); opacity: 0; } }
+  .mc-hot { animation: mc-hot 0.6s ease-in-out 5 alternate; }
+  @keyframes mc-hot { to { transform: translateY(-0.6rem) scale(1.35); filter: drop-shadow(0 0 10px #c5f244); } }
+  .mc-cheer { animation: mc-hot 0.45s ease-in-out 6 alternate; }
+  .mc-wave { animation: mc-wave 1.4s ease-out both; }
+  @keyframes mc-wave { from { opacity: 0.9; } to { opacity: 0; } }
+  .mc-goal { animation: mc-goal 2.6s cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+  @keyframes mc-goal { 0% { clip-path: polygon(0 0, 0 0, -10% 100%, -10% 100%); } 16%, 78% { clip-path: polygon(0 0, 110% 0, 100% 100%, -10% 100%); } 100% { clip-path: polygon(110% 0, 110% 0, 100% 100%, 100% 100%); } }
+  .mc-spin { animation: tl-spin 1.1s cubic-bezier(0.2, 0.8, 0.2, 1); }
   .nav-sheet[open] { animation: rise 0.22s ease-out; }
   @keyframes rise { from { transform: translateY(2rem); opacity: 0; } }
 }
+.mc { background: radial-gradient(70% 22rem at 50% 0, #17304a, transparent), #080f19; }
+.mc-beam { position: absolute; top: -8rem; left: 8%; width: 9rem; height: 34rem; background: linear-gradient(rgb(200 230 255 / 0.13), transparent); filter: blur(14px); transform: rotate(24deg); transform-origin: top; pointer-events: none; }
+.mc-beam-2 { left: auto; right: 8%; transform: rotate(-24deg); animation-direction: alternate-reverse; }
+.mc-scene { perspective: 62rem; perspective-origin: 50% 20%; padding-inline: 0.25rem; }
+.mc-pitch { width: 100%; max-width: 34rem; aspect-ratio: 68 / 128; margin-block: -20% 1.25rem; transform: rotateX(32deg); transform-origin: 50% 100%; transform-style: preserve-3d; border-radius: 0.5rem; background: radial-gradient(60% 45% at 50% 50%, rgb(255 255 255 / 0.12), transparent), repeating-linear-gradient(#1f7a3c 0 8.333%, #1a6c34 8.333% 16.666%); box-shadow: 0 2.5rem 3rem rgb(0 0 0 / 0.55), 0 0.5rem 0 #0e3a1c; }
+.mc-players, .mc-player { transform-style: preserve-3d; }
+@media (min-width: 40rem) { .mc-pitch { aspect-ratio: 68 / 106; margin-top: -15%; } }
+/* Cầu thủ đứng thẳng trên mặt sân nghiêng. */
+.mc-stand { transform: rotateX(-32deg); transform-origin: 50% 100%; margin-top: -2.5rem; }
+.mc-shirt { filter: drop-shadow(0 4px 3px rgb(0 0 0 / 0.45)); }
+.mc-wave { background: linear-gradient(transparent, rgb(197 242 68 / 0.55)); opacity: 0; }
+.mc-spine::before { content: ""; position: absolute; inset-block: 0.5rem; left: 50%; width: 2px; translate: -50% 0; background: var(--c-200); }
+@media (prefers-reduced-motion: reduce) { .mc-goal, .mc-replay { display: none; } }
 .tl-card { background-image: radial-gradient(60% 45% at 50% 0, color-mix(in srgb, var(--c-accent) 9%, transparent), transparent); }
 .tl-track { background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--c-ink) 3%, transparent) 0 8.33%, transparent 8.33% 16.66%); border-radius: 0.75rem; }
 .tl-break { background: repeating-linear-gradient(135deg, var(--c-100) 0 6px, transparent 6px 12px); }

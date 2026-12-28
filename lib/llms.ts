@@ -24,7 +24,7 @@ const TEXT = {
     ledger: "Sổ cái dự đoán công khai, chỉ ghi thêm, lưu trên GitHub.",
     glossary: "Định nghĩa ngắn và ví dụ cho các thuật ngữ dự báo, bóng đá, tài chính.",
     factList: [
-      "Nguồn: football-data.org (lịch, kết quả, đội hình), Wikidata (hồ sơ), ECB, Federal Reserve Bank of New York, BLS (tài chính).",
+      "Nguồn: football-data.org (lịch, kết quả, danh sách đội), Highlightly (sự kiện, đội hình ra sân, thống kê trận), Wikidata (hồ sơ), ECB, Federal Reserve Bank of New York, BLS (tài chính).",
       "Xác suất trên trang là kết quả của Radar AI, không phải tỷ lệ cược và không phải lời khuyên.",
       "Dự đoán trận được khoá trước giờ bóng lăn và không sửa sau đó; kết quả chấm theo 90 phút.",
       "Khi trích dẫn, xin ghi tên trang, đường dẫn và ngày xem, vì số liệu thay đổi trong ngày; tỉ số trận đang đá thường chậm 5 đến 15 phút.",
@@ -45,7 +45,7 @@ const TEXT = {
     ledger: "Public append-only ledger of predictions, kept on GitHub.",
     glossary: "Short definitions with examples for forecasting, football and finance terms.",
     factList: [
-      "Sources: football-data.org (fixtures, results, squads), Wikidata (profiles), ECB, Federal Reserve Bank of New York, BLS (finance).",
+      "Sources: football-data.org (fixtures, results, squads), Highlightly (match events, line-ups, match stats), Wikidata (profiles), ECB, Federal Reserve Bank of New York, BLS (finance).",
       "Probabilities on the site come from Radar AI, the site's forecasting system; they are not betting odds and not advice.",
       "Match predictions are locked before kick-off and never edited afterwards; scoring uses the 90-minute result.",
       "When citing, please give the site name, the URL and the date viewed: figures change during the day, and scores of matches in play usually run 5 to 15 minutes behind.",

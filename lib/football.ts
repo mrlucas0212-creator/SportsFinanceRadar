@@ -1,3 +1,4 @@
+import { parseDetail, type MatchDetail } from "./match-detail.ts";
 import type { Moment } from "./timeline.ts";
 import "server-only";
 import { cache } from "react";
@@ -339,6 +340,17 @@ export const getMoments = cache(async (match: { id: number; kickoff_at: string }
   // Đọc hỏng thì ném lỗi để lớp đệm giữ bản cũ; trả rỗng thì trang trận bị lưu lại mà thiếu diễn biến.
   if (error && !missing(error.code)) fail("diễn biến trận", error.message);
   return (data ?? []).map(toMoment);
+});
+
+export const DETAIL = "events,stats,shots,clock,lineups,events_at";
+export type DetailRow = { events: unknown; stats: unknown; shots: unknown; clock: number | null; lineups: unknown; events_at: string | null };
+export const toDetail = (r: DetailRow): MatchDetail | null => parseDetail({ ...r, at: r.events_at });
+/** Sự kiện, thống kê, đội hình của một trận (0069). Nguồn tắt hay chưa có dòng nào thì null. */
+export const getMatchDetail = cache(async (match: { id: number; kickoff_at: string }): Promise<MatchDetail | null> => {
+  if (!db || match.kickoff_at < "2026-12-28" || Date.parse(match.kickoff_at) > Date.now() + 3_600_000) return null;
+  const { data, error } = await db.from("match_details").select(DETAIL).eq("match_id", match.id).maybeSingle().overrideTypes<DetailRow, { merge: false }>();
+  if (error && !missing(error.code)) fail("chi tiết trận", error.message);
+  return data && toDetail(data);
 });
 
 type BacktestNumbers = { competition: string; seasons: string; matches: number; accuracy: number; baseline_accuracy: number; brier: number; baseline_brier: number };

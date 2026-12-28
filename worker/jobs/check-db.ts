@@ -219,6 +219,11 @@ for (const table of PRIVATE) {
 }
 
 {
+  const { error } = await db.from("match_details").select("match_id").limit(1);
+  report(!error, `0069 chi tiết trận: ${error ? (error.code === "PGRST205" || error.code === "42P01" ? "CHƯA chạy" : error.message) : "đã có"}`);
+}
+
+{
   // Khách không được gọi: có hàm thì bị từ chối quyền (42501), chưa có thì PostgREST trả PGRST202.
   const { error } = await db.rpc("article_machine_submit", { p: {} });
   report(error?.code === "42501", `0050 bài máy soạn vào hàng chờ duyệt: ${error?.code === "PGRST202" ? "CHƯA chạy" : error?.code === "42501" ? "đã có, khách không gọi được" : (error?.message ?? "KHÁCH GỌI ĐƯỢC, phải thu hồi quyền")}`);
@@ -245,7 +250,7 @@ for (const table of PRIVATE) {
 {
   const { data } = await db.from("data_sources").select("key").eq("may_display", true).order("key");
   const shown = (data ?? []).map((s) => s.key).join(", ");
-  report(["bls", "ecb", "football-data-org", "nyfed"].every((k) => shown.split(", ").includes(k)) && shown.split(", ").every((k) => ["bls", "ecb", "football-data-org", "nyfed", "wikidata", "ustreasury"].includes(k)), `0006–0007, 0019 nguồn được hiện: ${shown || "chưa có"}`);
+  report(["bls", "ecb", "football-data-org", "nyfed"].every((k) => shown.split(", ").includes(k)) && shown.split(", ").every((k) => ["bls", "ecb", "football-data-org", "nyfed", "wikidata", "ustreasury", "worldbank", "highlightly"].includes(k)), `0006–0007, 0019 nguồn được hiện: ${shown || "chưa có"}`);
 }
 {
   const { error } = await db.rpc("season_trend", { p_season_id: 0, p_kind: "title", p_team_ids: [] });

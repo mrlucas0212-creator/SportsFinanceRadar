@@ -187,6 +187,14 @@ Trang `/vi/champions-league` và `/en/champions-league` có lớp Số liệu (b
 
 Chữ hiển thị cho người đọc (trang, thuật ngữ, thẻ ảnh, llms.txt, mục kho tri thức công khai, bài viết) chỉ nói con số **có nghĩa gì, dựa trên loại dữ liệu nào, còn yếu ở đâu và được chấm điểm ra sao**. Không nêu: tham số và hằng số (số lần mô phỏng, mức điểm gốc, mức cộng trừ), các bước tính, tên thuật toán, cách hiệu chỉnh giữa các giải, cách tính bài đọc huyền học, hay kết quả thử nghiệm nội bộ của engine. Điểm Brier và việc khoá trước trận là cam kết với người đọc nên vẫn giải thích đầy đủ.
 
+## Chi tiết trận (28/12/2026)
+
+- Người ghi bàn, thẻ, thay người, đội hình, cú sút, thống kê lấy từ Highlightly, gói miễn phí 100 lượt mỗi ngày. Chỉ Worker tỉ số được gọi nguồn này; việc nào được hỏi do `detail_plan` (0069) chọn và ghi sổ trước khi gọi. Không gọi từ nơi khác, không tăng `cap` khi chưa đổi gói.
+- Tỉ số luôn là của nguồn chính. `matchBoard` (`lib/match-detail.ts`) khớp sự kiện với tỉ số: thừa bàn thì bỏ, thiếu thì ghi rõ là chưa có tên, không tự điền.
+- Điều khoản của nguồn: được hiển thị, không được cấp lại dữ liệu (không đưa vào API công khai, tệp tải về, tiện ích nhúng) và không dùng cho cá cược: không đặt quảng cáo nhà cái cạnh khối này. Không dùng ảnh của họ.
+- Ghép đội bằng mã đã đối chiếu tay trong 0069, không ghép theo tên. Đội mới lên hạng: thêm mã bằng migration mới.
+- Giao diện: `components/MatchCentre.tsx`. Hiệu ứng `mc-*` trong `globals.css` chỉ chạy khi người dùng không tắt chuyển động.
+
 ## Engine riêng tư (25/12/2026)
 
 Nguồn gốc của engine nằm ở thư mục `engine/` của kho riêng tư; tệp `engine.lock` ghi kho và commit đang dùng. Mọi workflow chạy `scripts/lay-engine.sh` ngay sau bước checkout: có secret `ENGINE_TOKEN` (token chỉ đọc kho engine) thì lấy engine về `packages/engine`. Sửa engine: sửa ở kho riêng tư, đẩy lên, rồi đổi `commit=` trong `engine.lock` bằng một PR ở đây. Trên máy phát triển, sau khi clone chạy `ENGINE_DIR=<đường dẫn kho riêng tư>/engine bash scripts/lay-engine.sh` trước khi chạy bài thử hay build; các tệp lấy về đã nằm trong `.gitignore`. PR từ fork hoặc bot không có secret nên CI của chúng sẽ dừng ở bước lấy engine: đó là chủ ý. Không đưa lại mã engine vào kho này. Ba tệp `rules/league.ts`, `core/result.ts`, `core/slug.ts` ở lại vì trình duyệt cần (điều lệ xếp bảng là thông tin công khai).
