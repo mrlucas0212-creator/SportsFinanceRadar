@@ -28,8 +28,8 @@ export type LiveSite = {
 
 const TEAM = ["rank", "points", "played", "scored", "conceded"] as const, RADAR = ["scored", "brier", "hits"] as const;
 type Ref = { on: "indicator"; slug: string } | { on: "team"; slug: string; what: (typeof TEAM)[number] } | { on: "radar"; what: (typeof RADAR)[number] };
-/** Nhiều đội hơn thì mỗi lượt mở bài phải tải nhiều giải, quá sức của máy chủ miễn phí. */
-export const LIVE_TEAMS_MAX = 3;
+/** Gói miễn phí của Workers cho 50 lượt hỏi mỗi yêu cầu. Đo 28/12/2026: bài có số của ba đội ở ba giải, chỉ số và bảng điểm tốn 41 lượt, chưa kể trận gắn kèm. */
+export const LIVE_TEAMS_MAX = 2;
 /** Trang chỉ đổi số ở loại bài này. */
 export const canLive = (kind: string) => kind === "explainer";
 

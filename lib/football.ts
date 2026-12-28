@@ -146,6 +146,14 @@ export const getLeagueOfMatch = cache(async (locale: "vi" | "en", slug: string):
   return league?.matches.some((m) => m[column] === slug) ? league : null;
 });
 
+/** Đường dẫn của một đội theo mã; một lượt hỏi, không tải giải nào. */
+export async function getTeamSlug(id: number): Promise<string | null> {
+  if (!db) return null;
+  const { data, error } = await db.from("teams").select("slug_en").eq("id", id).maybeSingle();
+  if (error) fail("đội bóng", error.message);
+  return data ? String(data.slug_en) : null;
+}
+
 /** Giải của một đội trong mùa đang hiện, cùng cách với `getLeagueOfMatch`. Đội vừa đổi hạng có trận ở hai giải: lấy giải có đội này ở mùa đang hiện. */
 export const getLeagueOfTeam = cache(async (slug: string): Promise<League | null> => {
   if (!db) return null;
