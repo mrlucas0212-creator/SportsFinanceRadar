@@ -152,7 +152,7 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 - Engine là hàm thuần: không đọc DB, không gọi mạng, không dùng `Math.random()`; mô phỏng nhận `seed` và lưu lại.
 - Ghi trận qua `ingest_match()`, ghi chỉ số qua `ingest_observations()`; không ghi thẳng vào `matches` hay `observations`. Nguồn mới phải có dòng trong `data_sources`; chưa đọc điều khoản thì không bật `may_display`.
 - Không khuyến nghị đầu tư, không gắn huyền học với tài chính.
-- Bảng chỉ-thêm (`observations`, `raw_payloads`, `ratings`, `league_strengths`, `simulation_runs`, `predictions`, `probability_history`, `method_changelog`) không được sửa hay xoá dòng. Giờ khoá và mã băm của dự đoán do DB đóng dấu.
+- Bảng chỉ-thêm (`observations`, `raw_payloads`, `ratings`, `league_strengths`, `simulation_runs`, `predictions`, `probability_history`, `method_changelog`, `shared_ratings`, `prediction_scores`, `match_revisions`) không được sửa hay xoá dòng. Giờ khoá và mã băm của dự đoán do DB đóng dấu.
 - Mã web và lõi engine không được nhập `packages/engine/fit` hay `worker/` (ESLint chặn).
 - Mỗi ngôn ngữ viết riêng, không dịch máy.
 - Quảng cáo: hỏi `ad_allowed()`, không viết cứng luật trong code. Vị trí huyền học luôn cấm loại nhà cái.
@@ -174,7 +174,7 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 
 ## Champions League
 
-Trang `/vi/champions-league` và `/en/champions-league` chỉ có lớp Số liệu: bảng vòng phân hạng 36 đội, nhóm play-off nếu bảng dừng ở đây, lịch và kết quả theo lượt. Giải không nằm trong `LEAGUES` (không có trang trận, không dự đoán, không mô phỏng); đọc qua `getChampionsLeague()`, chỉ có khi `seasons.rules.league_phase` đã khai báo (migration 0031). `slots` của giải này để rỗng có chủ ý.
+Trang `/vi/champions-league` và `/en/champions-league` có lớp Số liệu (bảng vòng phân hạng 36 đội, nhóm play-off nếu bảng dừng ở đây, lịch và kết quả theo lượt) và, khi Radar AI đã kiểm lại cho trận liên giải, lớp Radar AI (dự đoán trận đã khoá, cơ hội tốp 8 và tốp 24, cơ hội vô địch theo nhánh đấu). Giải không nằm trong `LEAGUES`; đọc qua `getChampionsLeague()`, chỉ có khi `seasons.rules.league_phase` đã khai báo (migration 0031). `slots` của giải này để rỗng có chủ ý.
 
 ## Giữ kín cách tính (quy định của chủ dự án, 25/12/2026)
 
