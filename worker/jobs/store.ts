@@ -218,15 +218,18 @@ export function createPredictStore(url: string, serviceKey: string): PredictStor
       return (data ?? []).map((r) => ({ match_id: Number(r.match_id), source: String(r.source), model_version_id: r.model_version_id === null ? null : Number(r.model_version_id), kickoff_at: String(r.kickoff_at) }));
     },
     async scoredAt(seasonId: number): Promise<ScoredAt[]> {
-      const rows: ScoredAt[] = [];
-      for (let from = 0; ; from += 1000) {
-        const { data, error } = await db.from("prediction_scores").select("home_score,away_score,prediction:predictions!inner(match_id,match:matches!inner(season_id))")
-          .eq("prediction.match.season_id", seasonId).order("prediction_id").range(from, from + 999)
-          .overrideTypes<{ home_score: number; away_score: number; prediction: { match_id: number } }[], { merge: false }>();
+      // Một dự đoán có thể được chấm lại (0063): chỉ bản chấm mới nhất mới là điều trang đang công bố.
+      const latest = new Map<number, ScoredAt>();
+      for (let from = 0, cols = "prediction_id,revision,home_score,away_score"; ; from += 1000) {
+        const read = (c: string) => db.from("prediction_scores").select(`${c},prediction:predictions!inner(match_id,match:matches!inner(season_id))`)
+          .eq("prediction.match.season_id", seasonId).order("prediction_id").order(c.includes("revision") ? "revision" : "prediction_id").range(from, from + 999)
+          .overrideTypes<{ prediction_id: number; home_score: number; away_score: number; prediction: { match_id: number } }[], { merge: false }>();
+        let { data, error } = await read(cols);
+        if (error?.code === "42703") ({ data, error } = await read((cols = "prediction_id,home_score,away_score"))); // trước 0063 chưa có cột revision
         if (error && (error.code === "PGRST205" || error.code === "42P01")) return [];
         check("đọc tỉ số lúc chấm", error);
-        rows.push(...(data ?? []).map((r) => ({ match_id: Number(r.prediction.match_id), home_score: Number(r.home_score), away_score: Number(r.away_score) })));
-        if ((data ?? []).length < 1000) return rows;
+        for (const r of data ?? []) latest.set(Number(r.prediction_id), { match_id: Number(r.prediction.match_id), home_score: Number(r.home_score), away_score: Number(r.away_score) });
+        if ((data ?? []).length < 1000) return [...latest.values()];
       }
     },
     /** Đối chiếu kết quả kiểm với sổ vấn đề; `null` khi cơ sở dữ liệu chưa có migration 0041. */
