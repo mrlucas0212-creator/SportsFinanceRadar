@@ -15,8 +15,9 @@ export type BuiltPage = {
 };
 
 /**
- * Ngân sách theo KB (1.000 byte). Số đo 28/12/2026 với số liệu thật: HTML nặng nhất 475 KB (La Liga), sau nén 55 KB (trang tài chính), JS 171 KB (trang chủ),
- * trong đó React và Next đã chiếm khoảng 120 KB. Vượt thì tìm phần thừa trước; chỉ nâng số ở đây khi biết rõ phần tăng dùng để làm gì.
+ * Ngân sách theo KB (1.000 byte). Đo 28/12/2026 với đủ số liệu: HTML nặng nhất 413 KB (La Liga), sau nén 55 KB (trang tài chính), JS 174 KB (trang chủ),
+ * trong đó React và Next đã chiếm khoảng 120 KB. Vượt thì tìm phần thừa trước; chỉ nâng số ở đây khi biết rõ phần tăng dùng để làm gì. Phần còn trống để cho biểu đồ cả mùa dài dần tới tháng 5.
+ * Chỗ hay thừa nhất: bảng nhiều dòng viết ở máy chủ, vì Next chép lại cả thẻ lẫn kiểu dáng vào trang (xem `components/LeagueTables.tsx`).
  */
 export const BUDGET = { html: 520, html_gz: 65, js_gz: 180 } as const;
 /** Trang quản trị mang theo trình soạn thảo và chỉ ban biên tập mở. */

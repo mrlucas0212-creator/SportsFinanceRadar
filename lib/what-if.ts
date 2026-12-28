@@ -1,5 +1,5 @@
 import type { Tiebreaker } from "../packages/engine/rules/league.ts";
-import { standings, type Match, type Team } from "./football-view.ts";
+import { inTable, standings, type Match, type Team } from "./football-view.ts";
 import type { Locale } from "./i18n.ts";
 
 /**
@@ -20,6 +20,14 @@ export function nextRound(matches: Match[], now: number): Match[] {
   if (!first) return [];
   return (first.round === null ? ahead : ahead.filter((m) => m.round === first.round)).slice(0, MAX_FIXTURES);
 }
+
+/** Trận đã có tỉ số, gọn còn bốn con số: đội nhà, đội khách, bàn đội nhà, bàn đội khách. Cả mùa 380 trận thì mỗi trường thừa thêm chừng chục KB vào trang. */
+export type PlayedRow = readonly [home: number, away: number, home_score: number, away_score: number];
+export const packPlayed = (matches: Match[]): PlayedRow[] =>
+  matches.flatMap((m) => (m.status === "finished" && m.home_score !== null && m.away_score !== null && inTable(m) ? [[m.home_team_id, m.away_team_id, m.home_score, m.away_score] as const] : []));
+/** Dựng lại trận từ bản gọn, đủ cho phép xếp hạng. Mã trận âm để không trùng trận nào thật. */
+export const unpackPlayed = (rows: readonly PlayedRow[]): Match[] =>
+  rows.map(([home_team_id, away_team_id, home_score, away_score], i) => ({ id: -1 - i, round: null, kickoff_at: "", kickoff_confirmed: true, status: "finished", home_team_id, away_team_id, home_score, away_score, slug_vi: "", slug_en: "" }));
 
 export type WhatIfRow = { team_id: number; rank: number; was: number; points: number; was_points: number; played: number };
 

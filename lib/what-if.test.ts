@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Match, Team } from "./football-view.ts";
-import { nextRound, whatIf } from "./what-if.ts";
+import { nextRound, packPlayed, unpackPlayed, whatIf } from "./what-if.ts";
 
 const team = (id: number): Team => ({ id, slug: `t${id}`, name: `T${id}`, short_name: `T${id}` });
 const teams = [1, 2, 3, 4].map(team);
@@ -38,4 +38,18 @@ test("bảng giả định: cộng điểm theo lựa chọn, giữ hạng và �
 test("lựa chọn cho trận đã có kết quả thật thì bỏ qua", () => {
   const done = match(1, 2);
   assert.deepEqual(whatIf(teams, [done], null, { [done.id]: "away" }), whatIf(teams, [done], null, {}));
+});
+
+test("bản gọn các trận đã đá cho đúng bảng như bản đầy đủ, và bỏ trận không tính vào bảng", () => {
+  const a = soon(2, 1);
+  const played = [match(1, 2, { home_score: 2, away_score: 2 }), match(3, 4, { away_score: 3 }), match(4, 1, { home_score: 0 }), match(2, 3, { home_score: 4 })];
+  const noise = [match(1, 3, { round: "Play-off" }), soon(3, 4, { status: "postponed" }), match(1, 4, { status: "live" })];
+  const packed = packPlayed([...played, ...noise, a]);
+  assert.equal(packed.length, 4);
+  for (const order of [null, ["head_to_head_points", "head_to_head_goal_diff", "goal_diff", "away_goals"] as const]) {
+    for (const guess of [{}, { [a.id]: "home" }] as const) {
+      const rules = order && [...order];
+      assert.deepEqual(whatIf(teams, [...unpackPlayed(packed), a], rules, guess), whatIf(teams, [...played, ...noise, a], rules, guess));
+    }
+  }
 });

@@ -4,22 +4,22 @@ import { useMemo, useState } from "react";
 import type { Tiebreaker } from "@/packages/engine/rules/league";
 import type { Match, Team } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
-import { whatIf, whatIfText, type Guess } from "@/lib/what-if";
+import { unpackPlayed, whatIf, whatIfText, type Guess, type PlayedRow } from "@/lib/what-if";
 
 /**
  * Người đọc chọn kết quả vòng tới, bảng xếp lại ngay trên máy. Không lưu, không gửi, không dùng mô hình.
- * `matches`: mọi trận của mùa (bản rút gọn); `fixtures`: các trận được chọn, đã lọc ở máy chủ lúc dựng trang.
+ * `played`: mọi trận đã đá của mùa (bản gọn); `fixtures`: các trận được chọn, đã lọc ở máy chủ lúc dựng trang.
  */
-export function WhatIf({ teams, matches, fixtures, tiebreakers, dates, locale }: {
-  teams: Team[]; matches: Match[]; fixtures: number[]; tiebreakers: Tiebreaker[] | null; dates: Record<number, string>; locale: Locale;
+export function WhatIf({ teams, played, fixtures, tiebreakers, dates, locale }: {
+  teams: Team[]; played: PlayedRow[]; fixtures: Match[]; tiebreakers: Tiebreaker[] | null; dates: Record<number, string>; locale: Locale;
 }) {
   const text = whatIfText(locale);
   const [guesses, setGuesses] = useState<Record<number, Guess | undefined>>({});
+  const matches = useMemo(() => [...unpackPlayed(played), ...fixtures], [played, fixtures]);
   const rows = useMemo(() => whatIf(teams, matches, tiebreakers, guesses), [teams, matches, tiebreakers, guesses]);
   const byId = useMemo(() => new Map(teams.map((t) => [t.id, t])), [teams]);
   const picked = Object.values(guesses).filter(Boolean).length;
   const moved = rows.filter((r) => r.rank !== r.was).length;
-  const list = fixtures.flatMap((id) => matches.find((m) => m.id === id) ?? []);
   const options: Guess[] = ["home", "draw", "away"];
   const summary = text.summary(picked, moved, byId.get(rows[0]!.team_id)!.name, rows[0]!.points);
 
@@ -27,14 +27,14 @@ export function WhatIf({ teams, matches, fixtures, tiebreakers, dates, locale }:
     <section aria-labelledby="gia-su" className="mt-12">
       <h2 id="gia-su" className="scroll-mt-16 text-xl font-bold">{text.title}</h2>
       <p className="mt-1 max-w-3xl">{text.lead}</p>
-      {list.length === 0 ? (
+      {fixtures.length === 0 ? (
         <p className="mt-3 text-neutral-600">{text.empty}</p>
       ) : (
         <div className="mt-4 grid gap-8 lg:grid-cols-2">
           <div>
             <h3 className="font-bold">{text.fixtures}</h3>
             <ul className="mt-2">
-              {list.map((m) => {
+              {fixtures.map((m) => {
                 const home = byId.get(m.home_team_id)!;
                 const away = byId.get(m.away_team_id)!;
                 const label = (o: Guess) => (o === "draw" ? text.draw : o === "home" ? home.short_name : away.short_name);
