@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { crest } from "@/components/Crest";
+import { IndexTable } from "@/components/IndexTable";
 import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { getChampionsLeague, getLeagues, getMatchModel, getSharedIndex } from "@/lib/football";
@@ -124,43 +125,15 @@ export async function EuropeIndexView({ locale }: { locale: Locale }) {
       <section aria-labelledby="bang-index" className="mt-12">
         <h2 id="bang-index" className="text-xl font-bold">{text.table}</h2>
         <p className="mt-2 max-w-3xl text-sm text-neutral-600">{text.reading}</p>
-        <table aria-labelledby="bang-index" className="mt-3 w-full border-collapse text-left tabular-nums">
-          <thead>
-            <tr className="border-b border-neutral-300 text-sm text-neutral-600">
-              <th scope="col" className="w-10 py-2 pr-2 font-semibold">{text.cols.rank}</th>
-              <th scope="col" className="py-2 pr-2 font-semibold">{text.cols.team}</th>
-              <th scope="col" className="hidden px-2 py-2 font-semibold md:table-cell">{text.cols.league}</th>
-              <th scope="col" className="px-2 py-2 text-right font-semibold">{text.cols.index}</th>
-              {days !== null && <th scope="col" className="px-2 py-2 text-right font-semibold">{text.cols.change(days)}</th>}
-              <th scope="col" className="py-2 pl-2 font-semibold sm:w-2/5">{text.cols.range}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r, k) => (
-              <tr key={r.team_id} className="border-b border-neutral-200">
-                <td className="py-2 pr-2">{k + 1}</td>
-                <th scope="row" className="py-2 pr-2 font-semibold">
-                  <span className="sm:hidden">{club(r.team_id, true)}</span>
-                  <span className="hidden sm:inline">{club(r.team_id)}</span>
-                  <span className="block text-sm font-normal text-neutral-600 md:hidden">{leagueName(r.league, true)}</span>
-                  {r.estimate && <abbr title={text.estimateLong} className="ml-0 block text-sm font-normal text-neutral-600 no-underline sm:ml-2 sm:inline">({text.estimate})</abbr>}
-                </th>
-                <td className="hidden px-2 py-2 text-neutral-600 md:table-cell">{leagueName(r.league, true)}</td>
-                <td className="px-2 py-2 text-right font-bold">{Math.round(r.rating)}</td>
-                {days !== null && <td className="px-2 py-2 text-right">{r.change === null ? text.noChange : signed(r.change)}</td>}
-                <td className="py-2 pl-2">
-                  <span className="whitespace-nowrap text-sm text-neutral-600">{r.low}–{r.high}</span>
-                  {/* Dải bất định trên thang chung của cả bảng; con số đã có ngay bên cạnh nên hình này chỉ để so bằng mắt. */}
-                  <svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true" className="mt-1 hidden h-2 w-full sm:block">
-                    <line x1="0" x2="100" y1="3" y2="3" stroke="var(--c-200)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-                    <line x1={at(r.low)} x2={at(r.high)} y1="3" y2="3" stroke="var(--c-500)" strokeWidth="3" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-                    <line x1={at(r.rating)} x2={at(r.rating)} y1="0" y2="6" stroke="var(--c-ink)" strokeWidth="3" vectorEffect="non-scaling-stroke" />
-                  </svg>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <IndexTable labelledBy="bang-index" estimate={text.estimate} estimateLong={text.estimateLong}
+          head={{ rank: text.cols.rank, team: text.cols.team, league: text.cols.league, index: text.cols.index, change: days === null ? null : text.cols.change(days), range: text.cols.range }}
+          rows={rows.map((r) => {
+            const t = teams.get(r.team_id)!;
+            return {
+              id: r.team_id, name: t.name, short: t.short_name, href: r.league ? teamPath(locale, t.slug) : null, crest: t.crest, code: t.crest ? undefined : t.code, league: leagueName(r.league, true),
+              rating: Math.round(r.rating), low: r.low, high: r.high, estimate: r.estimate, change: r.change === null ? text.noChange : signed(r.change), at: [at(r.low), at(r.rating), at(r.high)],
+            };
+          })} />
       </section>
 
       <footer className="mt-12 max-w-3xl border-t border-neutral-200 pt-4 text-sm text-neutral-600">

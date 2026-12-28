@@ -1,4 +1,5 @@
 import Link from "@/components/Link";
+import { RankHeat } from "@/components/LeagueTables";
 import { LineChart } from "@/components/LineChart";
 import { getRatings, ratingsSince, getSeasonForecast, getSeasonSummary, type League } from "@/lib/football";
 import { standings, teamPath } from "@/lib/football-view";
@@ -9,7 +10,6 @@ import { movers, rankRows, ratingSeries, signed, summaryText, thresholds, type M
 
 const number = (n: number, locale: Locale) => n.toLocaleString(locale === "vi" ? "vi-VN" : "en-GB");
 const day = (iso: string, locale: Locale) => new Intl.DateTimeFormat(locale === "vi" ? "vi-VN" : "en-GB", { timeZone: "UTC", day: "numeric", month: locale === "vi" ? "numeric" : "short" }).format(new Date(iso));
-const pct = (p: number) => (p < 0.01 ? "" : `${Math.round(p * 100)}`);
 
 /** Ba khối tự tính của trang giải: mốc điểm cuối mùa, phân bố thứ hạng, và đội nào đang lên hay xuống theo Radar Index. */
 export async function SeasonOutlook({ league, locale }: { league: League; locale: Locale }) {
@@ -53,39 +53,11 @@ export async function SeasonOutlook({ league, locale }: { league: League; locale
           </h2>
           <p className="mt-2 max-w-3xl">{text.ranksIntro}</p>
           <div className="mt-4 overflow-x-auto">
-            <table className="min-w-[46rem] border-separate border-spacing-0.5 text-center text-xs tabular-nums">
-              <thead>
-                <tr>
-                  <th scope="col" className="sticky left-0 bg-page py-1 pr-2 text-left text-sm">{text.team}</th>
-                  <th scope="col" className="px-1 text-sm font-normal text-neutral-600">{text.span}</th>
-                  {rows.map((_, k) => (
-                    // Nhãn đầy đủ nằm ở aria-label: một span ẩn kiểu sr-only sẽ thoát khỏi khung cuộn và làm tràn trang.
-                    <th key={k} scope="col" aria-label={text.rankHead(k + 1)} className="w-9 font-normal text-neutral-600">
-                      {k + 1}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => (
-                  <tr key={r.team_id}>
-                    <th scope="row" className="sticky left-0 bg-page py-1 pr-2 text-left text-sm font-semibold whitespace-nowrap">
-                      <Link href={teamPath(locale, team(r.team_id)!.slug)} className="hover:underline">
-                        {team(r.team_id)!.short_name ?? team(r.team_id)!.name}
-                      </Link>
-                    </th>
-                    <td className="px-1 text-sm whitespace-nowrap text-neutral-600">{text.spanValue(r.low, r.high)}</td>
-                    {r.ranks.map((p, k) => (
-                      // Một sắc độ, nhạt tới đậm theo xác suất; chữ đổi sang trắng khi nền đủ đậm.
-                      <td key={k} title={text.cell(team(r.team_id)!.name, k + 1, p < 0.01 ? "<1%" : `${Math.round(p * 100)}%`)}
-                        className={p >= 0.45 ? "text-white" : "text-neutral-900"} style={{ backgroundColor: p < 0.01 ? "var(--c-100)" : `color-mix(in srgb, var(--c-ink) ${Math.round(100 * (0.08 + 0.92 * Math.min(1, p / 0.8)))}%, transparent)` }}>
-                        {pct(p)}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <RankHeat heads={rows.map((_, k) => text.rankHead(k + 1))} cells={rows.map((_, k) => text.cell("{t}", k + 1, "{p}"))} head={{ team: text.team, span: text.span }}
+              rows={rows.map((r) => ({
+                name: team(r.team_id)!.short_name ?? team(r.team_id)!.name, full: team(r.team_id)!.name, href: teamPath(locale, team(r.team_id)!.slug), span: text.spanValue(r.low, r.high),
+                ranks: r.ranks.map((p) => (p < 0.01 ? 0 : p)), // dưới 1% bảng chỉ ghi "<1%", không cần gửi con số
+              }))} />
           </div>
         </section>
       )}

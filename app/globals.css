@@ -150,3 +150,7 @@ body:has(.admin-root) main { max-width: 82rem; padding-block: 1rem; }
 .rich [data-flag="cliche"], .rich [data-flag="name"] { text-decoration-color: var(--color-amber-800, #92400e); }
 .rich[data-empty]::before { content: attr(data-hint); position: absolute; pointer-events: none; opacity: 0.6; }
 .rich ::selection { background: Highlight; color: HighlightText; }
+
+/* Bảng phân bố thứ hạng: một sắc độ, nhạt tới đậm theo xác suất. Ô dưới 1% không có `--p` nên lấy nền nhạt nhất. */
+.heat td + td { background: var(--c-100); }
+.heat td + td[style] { background: color-mix(in srgb, var(--c-ink) var(--p), transparent); }
