@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Match } from "./football-view.ts";
-import { BREAKDOWN_MIN, CELL_MIN, breakdown, type ScoreGroup, favourites, luckTable, modelHealth, retroScore, scoreboardPath, trackRecord, upsets } from "./scoreboard-view.ts";
+import { duelVerdict, lockedBins, type LockedBin, BREAKDOWN_MIN, CELL_MIN, breakdown, type ScoreGroup, favourites, luckTable, modelHealth, retroScore, scoreboardPath, trackRecord, upsets } from "./scoreboard-view.ts";
 
 // Trận và xác suất là giả.
 const m = (id: number, home: number, away: number, hs: number, as: number): Match => ({ id, round: "1", kickoff_at: new Date(Date.UTC(2026, 8, 1) + id * 86_400_000).toISOString(), kickoff_confirmed: true, status: "finished", home_team_id: home, away_team_id: away, home_score: hs, away_score: as, slug_vi: `t${id}`, slug_en: `t${id}` });
@@ -79,4 +79,17 @@ test("tách theo giải và tuần chỉ khi đủ trận; ô ít trận không 
   assert.deepEqual(out.weeks.map((c) => [c.key, c.scored, c.brier === null]), [["2026-12-28", 35, false], ["2026-12-21", 20, false]]);
   const thin = breakdown([g("premier-league", "2026-12-21", 45, 27, 25), g("ligue-1", "2026-12-21", CELL_MIN - 1, 9, 9)], "model")!;
   assert.deepEqual(thin.leagues[1], { key: "ligue-1", scored: CELL_MIN - 1, brier: null, hit_rate: null });
+});
+
+test("độ khớp và so cặp trên dự đoán đã khoá chỉ hiện khi đủ trận", () => {
+  const bin = (b: number, calls: number, said: number, happened: number, source = "model"): LockedBin => ({ source, bin: b, calls, said_sum: said * calls, happened });
+  assert.deepEqual(lockedBins([bin(0, 100, 0.12, 11), bin(1, 200, 0.3, 62)], "model"), [], "dưới 150 trận (450 xác suất) thì chưa vẽ");
+  const bins = lockedBins([bin(2, 150, 0.48, 75), bin(0, 120, 0.12, 12), bin(1, 200, 0.3, 62), bin(4, 5, 0.85, 5), bin(1, 999, 0.3, 300, "mystic")], "model");
+  assert.deepEqual(bins.map((b) => [b.from, b.to, b.count]), [[0, 0.2, 120], [0.2, 0.4, 200], [0.4, 0.6, 150]]);
+  assert.equal(bins[0]!.happened, 0.1);
+  const d = { matches: 120, brier_model: 0.62, brier_mystic: 0.7, model_better_by: 0.08, standard_error: 0.03 };
+  assert.equal(duelVerdict({ ...d, matches: 99 }), null);
+  assert.equal(duelVerdict(d)!.clear, true);
+  assert.equal(duelVerdict({ ...d, model_better_by: 0.05 })!.clear, false);
+  assert.equal(duelVerdict({ ...d, standard_error: null }), null);
 });

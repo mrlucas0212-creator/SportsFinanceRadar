@@ -10,7 +10,7 @@ import { TIEBREAKERS, type Tiebreaker } from "../packages/engine/rules/league";
 import type { SharedIndex } from "./index-view";
 import { DEFAULT_LEAGUE, LEAGUES, type LeagueKey } from "./leagues";
 import { remember } from "./remember";
-import type { Expectation, ScoreGroup, Total } from "./scoreboard-view";
+import type { Duel, Expectation, LockedBin, ScoreGroup, Total } from "./scoreboard-view";
 import { lockInForce } from "./lock-in-force";
 import { favourites, type Favourite } from "./scoreboard-view";
 import type { Stake } from "./stakes-view";
@@ -529,6 +529,21 @@ export const getScoreTotals = cache(async (): Promise<Total[]> => {
     fail("bảng điểm dự đoán", error.message);
   }
   return data.map((r) => ({ source: String(r.source), scored: Number(r.scored), brier: Number(r.brier), hit_rate: Number(r.hit_rate) }));
+});
+
+/** Độ khớp và so cặp trên dự đoán đã khoá (migration 0066). Rỗng khi cơ sở dữ liệu chưa có hai khung nhìn này. */
+export const getLockedCalibration = cache(async (): Promise<{ bins: LockedBin[]; duel: Duel | null }> => {
+  if (!db) return { bins: [], duel: null };
+  const [bins, duel] = await Promise.all([
+    db.from("prediction_calibration").select("source,bin,calls,said_sum,happened"),
+    db.from("prediction_duel").select("matches,brier_model,brier_mystic,model_better_by,standard_error").maybeSingle(),
+  ]);
+  for (const e of [bins.error, duel.error]) if (e) { if (missing(e.code)) return { bins: [], duel: null }; fail("độ khớp dự đoán đã khoá", e.message); }
+  const d = duel.data;
+  return {
+    bins: (bins.data ?? []).map((r) => ({ source: String(r.source), bin: Number(r.bin), calls: Number(r.calls), said_sum: Number(r.said_sum), happened: Number(r.happened) })),
+    duel: d && d.brier_model !== null ? { matches: Number(d.matches), brier_model: Number(d.brier_model), brier_mystic: Number(d.brier_mystic), model_better_by: Number(d.model_better_by), standard_error: d.standard_error === null ? null : Number(d.standard_error) } : null,
+  };
 });
 
 /** Điểm của dự đoán đã khoá theo nguồn, giải và tuần (migration 0064). Rỗng khi cơ sở dữ liệu chưa có khung nhìn này. */

@@ -2,14 +2,14 @@ import { pageMeta } from "@/lib/social";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { LocalTime } from "@/components/LocalTime";
-import { getExpectations, getLeagues, getScoreGroups, getScoreTotals } from "@/lib/football";
+import { getExpectations, getLeagues, getLockedCalibration, getScoreGroups, getScoreTotals } from "@/lib/football";
 import { LEAGUES, leagueInfo } from "@/lib/leagues";
 import { teamPath } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
 import { matchPath } from "@/lib/match-view";
 import { glossaryPath, termById } from "@/lib/glossary";
 import { methodPath } from "@/lib/method-text";
-import { CELL_MIN, EVEN_BRIER, breakdown, HIT_RATE_MIN, luckTable, modelHealth, retroScore, scoreboardAlternates, scoreboardText, upsets, scoreboardPath } from "@/lib/scoreboard-view";
+import { CELL_MIN, EVEN_BRIER, breakdown, duelVerdict, lockedBins, type Bin, HIT_RATE_MIN, luckTable, modelHealth, retroScore, scoreboardAlternates, scoreboardText, upsets, scoreboardPath } from "@/lib/scoreboard-view";
 import { LEDGER_URL } from "@/lib/site";
 import { stakePercent } from "@/lib/stakes-view";
 import { summaryText } from "@/lib/summary-view";
@@ -29,12 +29,43 @@ export function scoreboardMetadata(locale: Locale): Metadata {
 const fixed = (x: number, digits: number, locale: Locale) => x.toLocaleString(locale === "vi" ? "vi-VN" : "en-GB", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 const gap = (x: number, locale: Locale) => `${x > 0.05 ? "+" : x < -0.05 ? "−" : ""}${fixed(Math.abs(x), 1, locale)}`;
 
+function Calibration({ bins, locale }: { bins: Bin[]; locale: Locale }) {
+  const text = scoreboardText(locale);
+  return (
+    <>
+                {bins.length >= 2 && <CalibrationChart bins={bins} labels={{ said: text.said, happened: text.happened, perfect: text.perfect, point: text.point }} />}
+                <table className="mt-3 w-full max-w-xl text-left tabular-nums">
+                  <thead className="border-b-2 border-neutral-900 text-sm">
+                    <tr>
+                      <td />
+                      <th scope="col" className="py-2 text-right">{text.said}</th>
+                      <th scope="col" className="py-2 text-right">{text.happened}</th>
+                      <th scope="col" className="py-2 text-right">{text.calls}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {bins.map((b) => (
+                      <tr key={b.from} className="border-b border-neutral-200">
+                        <th scope="row" className="py-2 text-sm font-normal text-neutral-600">{text.binRange(Math.round(b.from * 100), Math.round(b.to * 100))}</th>
+                        <td className="py-2 text-right">{Math.round(b.predicted * 100)}%</td>
+                        <td className="py-2 text-right font-semibold">{Math.round(b.happened * 100)}%</td>
+                        <td className="py-2 text-right text-neutral-600">{b.count}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+    </>
+  );
+}
+
 export async function ScoreboardView({ locale }: { locale: Locale }) {
   const text = scoreboardText(locale);
   // Kiểm lại, hiệu chuẩn và kết quả bất ngờ tính gộp mọi giải; điểm kỳ vọng thì theo từng giải.
   const leagues = await getLeagues();
-  const [totals, groups, perLeague] = await Promise.all([getScoreTotals(), getScoreGroups(), Promise.all(leagues.map((l) => getExpectations(l.season_id)))]);
+  const [totals, groups, locked, perLeague] = await Promise.all([getScoreTotals(), getScoreGroups(), getLockedCalibration(), Promise.all(leagues.map((l) => getExpectations(l.season_id)))]);
   const split = breakdown(groups, "model");
+  const lockedCalibration = lockedBins(locked.bins, "model");
+  const duel = duelVerdict(locked.duel);
   const leagueName = (key: string) => LEAGUES.find((l) => l.key === key)?.name[locale] ?? (key === "champions-league" ? CUP_NAME : key);
   const weekOf = (day: string) => new Intl.DateTimeFormat(locale === "vi" ? "vi-VN" : "en-GB", { timeZone: "UTC", day: "numeric", month: locale === "vi" ? "numeric" : "short" }).format(new Date(day));
   const matches = leagues.flatMap((l) => l.matches);
@@ -84,6 +115,19 @@ export async function ScoreboardView({ locale }: { locale: Locale }) {
           </table>
         )}
         {shown.length > 0 && scored < HIT_RATE_MIN && <p className="mt-3 max-w-3xl font-semibold">{text.few(scored, HIT_RATE_MIN)}</p>}
+        {duel && (
+          <div className="mt-8 max-w-3xl">
+            <h3 className="font-bold">{text.duelTitle}</h3>
+            <p className="mt-1">{text.duel(duel.matches, fixed(duel.brier_model, 3, locale), fixed(duel.brier_mystic, 3, locale), fixed(Math.abs(duel.model_better_by), 3, locale), fixed(duel.margin, 3, locale), duel.clear, duel.model_better_by > 0)}</p>
+          </div>
+        )}
+        {lockedCalibration.length > 0 && (
+          <div className="mt-8">
+            <h3 className="font-bold">{text.lockedCalibration}</h3>
+            <p className="mt-1 max-w-3xl text-sm text-neutral-600">{text.lockedCalibrationIntro}</p>
+            <Calibration bins={lockedCalibration} locale={locale} />
+          </div>
+        )}
         {split && ([["theo-giai", text.byLeague, text.leagueCol, split.leagues, leagueName], ["theo-tuan", text.byWeek, text.weekCol, split.weeks, weekOf]] as const).map(([id, title, first, rows, name]) => (
           <div key={id} className="mt-8 max-w-3xl">
             <h3 id={id} className="font-bold">{title}</h3>
@@ -167,27 +211,7 @@ export async function ScoreboardView({ locale }: { locale: Locale }) {
               <>
                 <h3 className="mt-6 font-bold">{text.calibrationTitle}</h3>
                 <p className="mt-1 max-w-3xl text-sm text-neutral-600">{text.calibrationIntro}</p>
-                {retro.bins.length >= 2 && <CalibrationChart bins={retro.bins} labels={{ said: text.said, happened: text.happened, perfect: text.perfect, point: text.point }} />}
-                <table className="mt-3 w-full max-w-xl text-left tabular-nums">
-                  <thead className="border-b-2 border-neutral-900 text-sm">
-                    <tr>
-                      <td />
-                      <th scope="col" className="py-2 text-right">{text.said}</th>
-                      <th scope="col" className="py-2 text-right">{text.happened}</th>
-                      <th scope="col" className="py-2 text-right">{text.calls}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {retro.bins.map((b) => (
-                      <tr key={b.from} className="border-b border-neutral-200">
-                        <th scope="row" className="py-2 text-sm font-normal text-neutral-600">{text.binRange(Math.round(b.from * 100), Math.round(b.to * 100))}</th>
-                        <td className="py-2 text-right">{Math.round(b.predicted * 100)}%</td>
-                        <td className="py-2 text-right font-semibold">{Math.round(b.happened * 100)}%</td>
-                        <td className="py-2 text-right text-neutral-600">{b.count}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                <Calibration bins={retro.bins} locale={locale} />
               </>
             )}
           </>
