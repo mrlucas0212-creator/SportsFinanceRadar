@@ -16,6 +16,7 @@
     "check:build": "node --experimental-strip-types worker/jobs/check-build.ts",
     "ingest:finance": "node --experimental-strip-types worker/jobs/run-finance.ts",
     "ingest:football": "node --experimental-strip-types worker/jobs/run-football.ts",
+    "ingest:sports": "node --experimental-strip-types worker/jobs/run-sports.ts",
     "cards": "node --experimental-strip-types worker/jobs/run-cards.ts",
     "articles": "node --experimental-strip-types worker/jobs/articles.ts",
     "export:ledger": "node --experimental-strip-types worker/jobs/run-ledger.ts",

@@ -1,0 +1,37 @@
+name: Nạp đa môn
+on:
+  schedule:
+    # Nửa giờ một lần. GitHub hay chạy lịch trễ, nên đừng trông vào phút chính xác.
+    - cron: "11,41 * * * *"
+  workflow_dispatch:
+    inputs:
+      budget:
+        description: Số lượt gọi tối đa (nạp lần đầu cần khoảng 1500)
+        default: "60"
+permissions:
+  contents: read
+concurrency:
+  group: nap-da-mon
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Lấy engine từ kho riêng tư
+        run: bash scripts/lay-engine.sh
+        env:
+          ENGINE_TOKEN: ${{ secrets.ENGINE_TOKEN }}
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run ingest:sports
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          HIGHLIGHTLY_KEY: ${{ secrets.HIGHLIGHTLY_KEY }}
+          BUDGET: ${{ inputs.budget || '60' }}
