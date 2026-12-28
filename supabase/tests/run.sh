@@ -5,6 +5,10 @@ cd "$(dirname "$0")/.."
 run() { psql -X -q -v ON_ERROR_STOP=1 "$@"; }
 up=()
 for f in migrations/*.sql; do [[ $f == *.down.sql ]] || up+=("$f"); done
+# Hai phiên làm việc song song từng lấy trùng số. Trùng số thì thứ tự chạy phụ thuộc tên tệp, và tệp thử NNNN.sql đè lên nhau.
+# 0051 trùng từ trước (hai tệp độc lập nhau), giữ nguyên vì migration đã chạy thật thì không đổi tên.
+dup=$(printf '%s\n' "${up[@]}" | sed -E 's#migrations/([0-9]+)_.*#\1#' | sort | uniq -d | grep -vx 0051 || true)
+[[ -z $dup ]] || { echo "Trùng số migration: $dup. Đổi tệp mới hơn sang số kế tiếp." >&2; exit 1; }
 
 run -c "create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;"
 # Supabase mặc định cấp mọi quyền trên bảng mới; giả lập để migration phải tự thu hồi.
