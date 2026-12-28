@@ -68,3 +68,12 @@ test("NBA: bỏ giao hữu trước mùa, giữ cả mùa khi không có quãng 
   assert.deepEqual(withoutPreseason([s("2026-10-04"), s("2026-10-16"), s("2026-10-20"), s("2026-10-21"), s("2027-02-13"), s("2027-02-19")]).map((g) => g.at.slice(0, 10)), ["2026-10-20", "2026-10-21", "2027-02-13", "2027-02-19"]);
   assert.equal(withoutPreseason([s("2026-10-20"), s("2026-10-21")]).length, 2);
 });
+
+test("Radar AI đổi bản: nạp lại cả mùa này và ba mùa cũ, dọn trận không còn dùng; bản không đổi thì thôi", async () => {
+  const full = { history: [2025, 2024, 2023] }, model = { ...MODEL, version: 2 };
+  const { store, log } = fake([league(2, "y", { ...full, radar_version: model.version - 1 }), league(3, "z", { ...full, radar_version: model.version })]), asked: number[] = [];
+  const api: SportsApi = { calls: () => 0, table: async () => null, games: async (_a, _q, y) => { asked.push(y); return [sg(-2, true), sg(48, false)]; } };
+  await ingestSports({ store, api, models: { y: model, z: model }, now: () => NOW, log: () => {} });
+  assert.deepEqual(asked, [2026, 2025, 2024, 2023]);
+  assert.deepEqual(log.filter((x) => x.startsWith("retire")), ["retire 2 2026 2", "retire 2 2025 1", "retire 2 2024 1", "retire 2 2023 1"]);
+});
