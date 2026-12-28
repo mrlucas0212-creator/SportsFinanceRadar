@@ -333,7 +333,9 @@ export const toMoment = (m: MomentRow): Moment => ({ status: m.status, score: [m
 /** Các lần tỉ số đổi của một trận (0067). Trận đá trước ngày có bảng thì khỏi hỏi; chưa có bảng thì coi như chưa có mốc. */
 export const getMoments = cache(async (match: { id: number; kickoff_at: string }): Promise<Moment[]> => {
   if (!db || match.kickoff_at < "2026-12-28" || Date.parse(match.kickoff_at) > Date.now()) return [];
-  const { data } = await db.from("match_moments").select(MOMENT).eq("match_id", match.id).order("id").limit(200).overrideTypes<MomentRow[], { merge: false }>();
+  const { data, error } = await db.from("match_moments").select(MOMENT).eq("match_id", match.id).order("id").limit(200).overrideTypes<MomentRow[], { merge: false }>();
+  // Đọc hỏng thì ném lỗi để lớp đệm giữ bản cũ; trả rỗng thì trang trận bị lưu lại mà thiếu diễn biến.
+  if (error && !missing(error.code)) fail("diễn biến trận", error.message);
   return (data ?? []).map(toMoment);
 });
 
