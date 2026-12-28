@@ -2,7 +2,7 @@
 export type Status = {
   /** Lúc trang được dựng. Trang dựng lại sau mỗi lượt nạp, nên con số này cũ nghĩa là việc nạp hoặc việc triển khai đã dừng. */
   built_at: string;
-  football: { league: string; matches: number; finished: number; last_result_at: string | null; next_kickoff_at: string | null; /** Trận đã chốt giờ, quá giờ bóng lăn hơn 6 tiếng mà chưa có kết quả. */ overdue: number; /** Trận đã chốt giờ, đá trong 48 giờ tới mà Radar AI chưa khoá dự đoán. Chỉ có ở giải Radar AI chạy. */ unlocked?: number }[];
+  football: { league: string; matches: number; finished: number; last_result_at: string | null; next_kickoff_at: string | null; /** Trận đã chốt giờ, quá giờ bóng lăn hơn 6 tiếng mà chưa có kết quả. */ overdue: number; /** Trận đã chốt giờ, đá trong 48 giờ tới mà Radar AI chưa khoá dự đoán. Chỉ có ở giải Radar AI chạy. */ unlocked?: number; /** Lúc tính dự báo cả mùa gần nhất. Chỉ có ở giải có dự báo cả mùa. */ forecast_as_of?: string }[];
   /** Độ khớp của mô hình trận trong sáu tuần gần nhất: gộp mọi giải và từng giải. Trang dựng trước khi có mục này thì không có. */
   model?: { all: ModelHealth; leagues: (ModelHealth & { league: string })[] };
   /** Kết quả kiểm chất lượng dữ liệu trận, theo giải; giải không có gì thì không có trong danh sách. Trang dựng trước khi có mục này thì không có. */
@@ -33,6 +33,8 @@ type MatchLike = { kickoff_at: string; kickoff_confirmed: boolean; status: strin
 
 /** Dự đoán khoá từ 96 giờ trước giờ bóng lăn, nên trận đã chốt giờ còn dưới 48 giờ mà chưa có bản khoá nghĩa là việc khoá đang hỏng. */
 export const LOCK_DUE_HOURS = 48;
+/** Từ giờ bóng lăn của trận đã xong gần nhất: hai tiếng trận đấu cộng ba lượt nạp cách nhau ba tiếng. */
+export const FORECAST_DUE_HOURS = 12;
 export const lockDue = <M extends MatchLike>(matches: readonly M[], now: Date): M[] =>
   matches.filter((m) => m.status === "scheduled" && m.kickoff_confirmed && Date.parse(m.kickoff_at) > now.getTime() && Date.parse(m.kickoff_at) - now.getTime() <= LOCK_DUE_HOURS * HOUR);
 
@@ -61,6 +63,9 @@ export function judge(status: Status, now: Date, maxBuildAgeHours = 9): string[]
   for (const f of status.football) {
     if (f.matches === 0) problems.push(`${f.league}: không có trận nào.`);
     if (f.overdue > 0) problems.push(`${f.league}: ${f.overdue} trận đã quá giờ bóng lăn hơn 6 tiếng mà chưa có kết quả.`);
+    // Dự báo cả mùa tính lại sau mỗi lượt nạp. Trận gần nhất đã xong hơn nửa ngày mà dự báo vẫn có từ trước trận đó thì việc tính đã dừng.
+    if (f.forecast_as_of && f.last_result_at && Date.parse(f.forecast_as_of) < Date.parse(f.last_result_at) && now.getTime() - Date.parse(f.last_result_at) > FORECAST_DUE_HOURS * HOUR)
+      problems.push(`${f.league}: dự báo cả mùa tính lần cuối ${f.forecast_as_of.slice(0, 16)}Z, trước trận đã xong gần nhất (${f.last_result_at.slice(0, 16)}Z). Việc tính lại sau lượt nạp có thể đã dừng.`);
     if ((f.unlocked ?? 0) > 0) problems.push(`${f.league}: ${f.unlocked} trận đá trong ${LOCK_DUE_HOURS} giờ tới mà Radar AI chưa khoá dự đoán. Qua giờ bóng lăn là mất hẳn, không khoá bù được.`);
   }
   for (const c of status.checks ?? []) for (const f of c.found) if (f.severity === "error") problems.push(`${c.league}: dữ liệu trận sai (${f.check}, ${f.count} chỗ; trận ${f.match_ids.join(", ")}): ${f.detail}.`);

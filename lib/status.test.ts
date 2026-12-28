@@ -74,3 +74,12 @@ test("trận sắp đá mà chưa có dự đoán khoá thì báo; trận chưa 
   assert.deepEqual(judge(status(0), now), []);
   assert.match(judge(status(2), now).join(), /premier-league: 2 trận đá trong 48 giờ tới mà Radar AI chưa khoá/);
 });
+
+test("dự báo cả mùa cũ hơn trận đã xong gần nhất thì báo, nhưng chỉ sau khi đã đủ thời gian tính lại", () => {
+  const at = new Date("2026-12-28T12:00:00Z");
+  const status = (forecast_as_of: string | undefined, last_result_at: string | null): Status => ({ built_at: at.toISOString(), finance: [{ slug: "x", frequency: "daily", latest_period: "2026-12-24", fetched_at: at.toISOString(), mode: "live" }], football: [{ league: "la-liga", matches: 380, finished: 170, last_result_at, next_kickoff_at: null, overdue: 0, ...(forecast_as_of && { forecast_as_of }) }] });
+  assert.deepEqual(judge(status("2026-12-27T22:00:00.000Z", "2026-12-27T19:00:00+00:00"), at), [], "tính sau trận cuối");
+  assert.deepEqual(judge(status("2026-12-28T01:00:00.000Z", "2026-12-28T03:00:00+00:00"), at), [], "trận mới xong, chưa tới hạn");
+  assert.match(judge(status("2026-12-27T10:00:00.000Z", "2026-12-27T19:00:00+00:00"), at).join(), /la-liga: dự báo cả mùa tính lần cuối 2026-12-27T10:00Z/);
+  assert.deepEqual(judge(status(undefined, "2026-12-27T19:00:00+00:00"), at), [], "giải không có dự báo cả mùa");
+});
