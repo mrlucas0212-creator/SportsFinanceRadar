@@ -94,7 +94,7 @@ export async function EuropeIndexView({ locale }: { locale: Locale }) {
 
       <section aria-labelledby="suc-manh-giai" className="mt-10 max-w-3xl">
         <h2 id="suc-manh-giai" className="text-xl font-bold">{text.leagues}</h2>
-        <table className="mt-3 w-full border-collapse text-left tabular-nums">
+        <table aria-labelledby="suc-manh-giai" className="mt-3 w-full border-collapse text-left tabular-nums">
           <thead>
             <tr className="border-b border-neutral-300 text-sm text-neutral-600">
               <th scope="col" className="py-2 pr-2 font-semibold">{text.leagueCols.league}</th>
@@ -124,7 +124,7 @@ export async function EuropeIndexView({ locale }: { locale: Locale }) {
       <section aria-labelledby="bang-index" className="mt-12">
         <h2 id="bang-index" className="text-xl font-bold">{text.table}</h2>
         <p className="mt-2 max-w-3xl text-sm text-neutral-600">{text.reading}</p>
-        <table className="mt-3 w-full border-collapse text-left tabular-nums">
+        <table aria-labelledby="bang-index" className="mt-3 w-full border-collapse text-left tabular-nums">
           <thead>
             <tr className="border-b border-neutral-300 text-sm text-neutral-600">
               <th scope="col" className="w-10 py-2 pr-2 font-semibold">{text.cols.rank}</th>

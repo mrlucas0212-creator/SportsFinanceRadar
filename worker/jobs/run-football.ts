@@ -76,8 +76,11 @@ warnings.push(...(await ingestScorers({ store, provider, competitions })).warnin
 // Kết quả các mùa trước cho lịch sử đối đầu, mỗi giải 30 ngày một lần. Lỗi chỉ là cảnh báo.
 warnings.push(...(await ingestPast({ store, provider, competitions })).warnings);
 // Sân nhà từ Wikidata, mỗi tuần một lần. Lỗi chỉ là cảnh báo.
-warnings.push(...(await ingestVenues({ store, force: process.env.VENUES_FORCE === "true" })).warnings);
-warnings.push(...(await ingestFounded({ store, force: process.env.VENUES_FORCE === "true" })).warnings);
+// Wikidata không đòi khoá, nhưng mọi nguồn đều đi qua bộ giới hạn: tối đa 5 lượt mỗi phút, 20 lượt mỗi ngày.
+const wikidataTurn = createRateLimiter({ per_minute: 5, per_day: 20 });
+const wikidata: typeof fetch = async (...args) => { await wikidataTurn(); return fetch(...args); };
+warnings.push(...(await ingestVenues({ store, fetch: wikidata, force: process.env.VENUES_FORCE === "true" })).warnings);
+warnings.push(...(await ingestFounded({ store, fetch: wikidata, force: process.env.VENUES_FORCE === "true" })).warnings);
 // Dọn bản thô cũ và báo dung lượng: gói Supabase miễn phí có trần 500 MB.
 try {
   const report = await store.maintainStorage();

@@ -103,7 +103,7 @@ export async function ChampionsLeagueView({ locale }: { locale: Locale }) {
   const shown = [...(next?.matches ?? []), ...(last?.matches ?? [])];
   const predictions = tested ? await getPredictions(shown.map((m) => m.id)) : new Map();
   // Cơ hội đi tiếp: chỉ khi mô hình đã được kiểm trên trận cúp, đã có lần mô phỏng và vòng phân hạng còn trận.
-  const left = phaseMatches.filter((m) => m.status !== "finished").length;
+  const left = phaseMatches.filter((m) => m.status !== "finished" && m.status !== "cancelled").length;
   const crowned = cup.matches.some((m) => m.round === "final" && m.status === "finished");
   const forecast = tested && !crowned ? await getSeasonForecast(cup.season_id) : null;
   // Ngôi vô địch và các chặng đấu loại: chặng nào đã chốt thì lần mô phỏng mới không còn cột đó.
@@ -148,7 +148,7 @@ export async function ChampionsLeagueView({ locale }: { locale: Locale }) {
   // Điện thoại: ba chặng cuối; màn rộng thêm vòng 1/8 và tứ kết.
   const wide = (s: (typeof stages)[number]) => (s === "last16" || s === "quarter" ? "hidden sm:table-cell" : "");
   const raceTable = (rows: typeof race, offset: number) => (
-    <table className="w-full border-collapse text-left tabular-nums">
+    <table aria-labelledby="vo-dich-c1" className="w-full border-collapse text-left tabular-nums">
       <thead>
         <tr className="border-b border-neutral-300 text-sm text-neutral-600">
           <th scope="col" className="py-2 pr-2 font-semibold">{text.cols.team}</th>
@@ -174,7 +174,7 @@ export async function ChampionsLeagueView({ locale }: { locale: Locale }) {
   const label = (id: number) => team(id).short_name;
   return (
     <>
-      <p className="text-sm font-bold uppercase text-neutral-600">{text.layer}</p>
+      <p className="text-sm font-bold uppercase text-neutral-600">{tested ? `${text.layer} · ${text.model}` : text.layer}</p>
       <h1 className="mt-1 text-4xl font-bold">{CUP_NAME}</h1>
       <p className="mt-3 max-w-3xl text-lg">{text.intro(cup.season, cup.phase.matches_each, cup.phase.direct_to_rank, cup.phase.playoff_to_rank, cup.phase.teams)}</p>
       <p className="mt-2 max-w-3xl">{text.progress(phaseMatches.filter((m) => m.status === "finished").length, phaseMatches.length, complete.length, days.length)}</p>
@@ -198,7 +198,7 @@ export async function ChampionsLeagueView({ locale }: { locale: Locale }) {
       <section aria-labelledby="bang-c1" className="mt-10">
         <h2 id="bang-c1" className="text-xl font-bold">{text.table}</h2>
         {/* Điện thoại: chỉ giữ hạng, đội, số trận, hiệu số, điểm để không phải cuộn ngang; màn rộng hiện đủ cột. Vùng của bảng là dòng tiêu đề, không phải cột. */}
-        <table className="mt-3 w-full border-collapse text-left tabular-nums">
+        <table aria-labelledby="bang-c1" className="mt-3 w-full border-collapse text-left tabular-nums">
           <thead>
             <tr className="border-b border-neutral-300 text-sm text-neutral-600">
               <th scope="col" className="w-10 py-2 pr-2 font-semibold">{text.cols.rank}</th>
@@ -264,7 +264,7 @@ export async function ChampionsLeagueView({ locale }: { locale: Locale }) {
         <section aria-labelledby="co-hoi-c1" className="mt-12 max-w-3xl">
           <p className="text-sm font-bold uppercase text-neutral-600">{text.model}</p>
           <h2 id="co-hoi-c1" className="mt-1 text-xl font-bold">{text.odds}</h2>
-          <table className="mt-3 w-full border-collapse text-left tabular-nums">
+          <table aria-labelledby="co-hoi-c1" className="mt-3 w-full border-collapse text-left tabular-nums">
             <thead>
               <tr className="border-b border-neutral-300 text-sm text-neutral-600">
                 <th scope="col" className="py-2 pr-2 font-semibold">{text.cols.team}</th>
