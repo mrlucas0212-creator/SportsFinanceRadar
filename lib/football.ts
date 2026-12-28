@@ -1,3 +1,4 @@
+import type { Moment } from "./timeline.ts";
 import "server-only";
 import { cache } from "react";
 import { db, fail } from "./db";
@@ -316,6 +317,16 @@ export const getPredictions = cache(async (ids: readonly number[]): Promise<Map<
     out.set(row.match_id, entry);
   }
   return out;
+});
+
+export const MOMENT = "match_id,status,home_score,away_score,at";
+export type MomentRow = { match_id: number; status: Moment["status"]; home_score: number; away_score: number; at: string };
+export const toMoment = (m: MomentRow): Moment => ({ status: m.status, score: [m.home_score, m.away_score], at: m.at });
+/** Các lần tỉ số đổi của một trận (0067). Trận đá trước ngày có bảng thì khỏi hỏi; chưa có bảng thì coi như chưa có mốc. */
+export const getMoments = cache(async (match: { id: number; kickoff_at: string }): Promise<Moment[]> => {
+  if (!db || match.kickoff_at < "2026-12-28" || Date.parse(match.kickoff_at) > Date.now()) return [];
+  const { data } = await db.from("match_moments").select(MOMENT).eq("match_id", match.id).order("id").limit(200).overrideTypes<MomentRow[], { merge: false }>();
+  return (data ?? []).map(toMoment);
 });
 
 type BacktestNumbers = { competition: string; seasons: string; matches: number; accuracy: number; baseline_accuracy: number; brier: number; baseline_brier: number };

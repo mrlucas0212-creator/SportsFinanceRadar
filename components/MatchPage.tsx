@@ -14,7 +14,7 @@ import { ByKickoff, LocalTime } from "@/components/LocalTime";
 import { MatchStakes } from "@/components/Stakes";
 import { athletePath, athleteText } from "@/lib/athlete-text";
 import { leagueInfo, isFeatured } from "@/lib/leagues";
-import { getLeagueOfMatch, getLeagues, getMatchModel, getMatchStakes, getPastMeetings, getExpectations, getPredictions, getRatings, type ModelPrediction, type MysticPrediction, getFavourites } from "@/lib/football";
+import { getLeagueOfMatch, getLeagues, getMatchModel, getMatchStakes, getPastMeetings, getExpectations, getMoments, getPredictions, getRatings, type ModelPrediction, type MysticPrediction, getFavourites } from "@/lib/football";
 import { footballText } from "@/lib/football-text";
 import { alternatesOf, leaguePath, schedule, teamPath, type Match, type Team } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
@@ -29,6 +29,9 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { breadcrumbLd } from "@/lib/schema";
 import { SEARCH_TEXT } from "@/lib/search";
 import { social } from "@/lib/social";
+import { crest } from "@/components/Crest";
+import { Timeline } from "@/components/Timeline";
+import { buildTimeline, TIMELINE_TEXT } from "@/lib/timeline";
 import { LiveAnnounce, LiveScore, LiveStatus } from "@/components/Live";
 import { ShareButton } from "@/components/ShareButton";
 import { YourPick } from "@/components/YourPick";
@@ -77,10 +80,10 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
   // Các trận khác cùng vòng: người đọc xong trận này có chỗ đi tiếp, kèm lựa chọn hàng đầu của mô hình.
   const sameRound = match.round === null ? [] : league.matches.filter((m) => m.round === match.round && m.id !== match.id).toSorted((a, b) => a.kickoff_at.localeCompare(b.kickoff_at));
   const seasonStart = league.matches.map((m) => m.kickoff_at).sort()[0];
-  const [predictions, model, worth, pastRows, ratingRows, expectations] = await Promise.all([
+  const [predictions, model, worth, pastRows, ratingRows, expectations, moments] = await Promise.all([
     getPredictions([match.id, ...sameRound.map((m) => m.id)]), getMatchModel(), getMatchStakes([match.id]), getPastMeetings(home.id, away.id),
     getRatings([home.id, away.id], seasonStart && new Date(Date.parse(seasonStart) - 14 * 86_400_000).toISOString()),
-    getExpectations(league.season_id),
+    getExpectations(league.season_id), getMoments(match),
   ]);
   const trend = { home: trendSeries(ratingRows, home.id), away: trendSeries(ratingRows, away.id) };
   const trendText = TREND_TEXT[locale];
@@ -176,7 +179,10 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
         <ShareButton locale={locale} title={text.title({ home: home.name, away: away.name })} />
       </p>
 
+      <Timeline {...live} locale={locale} saved={moments} home={{ name: home.short_name, crest: crest(home, "sm") }} away={{ name: away.short_name, crest: crest(away, "sm") }} />
+
       <PageJump label={text.jump.label} items={[
+              [buildTimeline(match.kickoff_at, moments, null) !== null, "dien-bien", TIMELINE_TEXT[locale].jump],
               [story.length > 0, "tom-tat", preview.length > 0 ? previewWords(locale).jump : text.jump.summary],
               [true, "so-lieu", text.layers.data],
               [compared.length > 0, "so-sanh", text.jump.compare],
