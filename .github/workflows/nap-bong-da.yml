@@ -47,7 +47,8 @@ jobs:
           cache: npm
       - if: steps.ready.outputs.ok == 'true'
         run: npm ci
-      - if: steps.ready.outputs.ok == 'true'
+      - id: nap
+        if: steps.ready.outputs.ok == 'true'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
@@ -56,8 +57,9 @@ jobs:
         run: npm run ingest:football
       # Bài máy soạn nằm ở nhánh bai-cho dưới dạng tệp JSON. Tệp chỉ được đọc như dữ liệu, qua cổng kiểm rồi vào hàng chờ duyệt;
       # mã chạy cổng lấy từ nhánh chính. Lỗi ở bước này không làm hỏng lượt nạp.
+      # Một giải nạp hỏng (nguồn lỗi tạm thời) vẫn đăng bài: cổng tự so mọi con số với trang trước khi cho qua.
       - name: Nhập bài máy soạn vào hàng chờ duyệt
-        if: steps.ready.outputs.ok == 'true'
+        if: ${{ !cancelled() && (steps.nap.outcome == 'success' || steps.nap.outcome == 'failure') }}
         continue-on-error: true
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}

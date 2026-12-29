@@ -25,6 +25,8 @@ export type FootballDataOrgOptions = {
 /** Quá hạn mức (429): chờ rồi gọi lại, nhiều nhất chừng này lần trong một lượt chạy. Hạn mức tính theo phút nên chờ một phút là đủ. */
 export const MAX_RATE_WAITS = 3;
 const RATE_WAIT_MS = 61_000;
+/** Nguồn báo lỗi máy chủ thì đợi chừng này rồi hỏi lại một lần. */
+const RETRY_MS = 5_000;
 
 /**
  * Trong một lượt chạy, mỗi (giải, mùa) chỉ hỏi nguồn một lần: ba việc (khoá dự đoán, dự báo mùa, xác suất tính lại)
@@ -63,6 +65,13 @@ export function createFootballDataOrg({ api_key, acquire, fetch: doFetch = fetch
       rateWaits += 1;
       const hinted = Number(res.headers.get("retry-after"));
       await sleep(Number.isFinite(hinted) && hinted > 0 ? Math.min(hinted * 1000 + 1000, RATE_WAIT_MS) : RATE_WAIT_MS);
+      if (blocked) throw blocked;
+      res = await ask();
+    }
+    // Máy chủ của nguồn lỗi thoáng qua: hỏi lại đúng một lần, vẫn tính vào hạn mức. Worker tỉ số (rate_waits = 0) thì đợi phút sau.
+    if (res.status >= 500 && rate_waits > 0) {
+      await sleep(RETRY_MS);
+      await acquire();
       if (blocked) throw blocked;
       res = await ask();
     }
