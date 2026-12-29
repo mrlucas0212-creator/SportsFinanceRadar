@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Match, Team } from "./football-view.ts";
-import { before, brier, matchPath, meetings, outcomeOf, percents, restDays, shareOf, sideSummary } from "./match-view.ts";
+import { before, brier, matchPath, meetings, outcomeOf, percents, rangeRows, restDays, shareOf, sideSummary } from "./match-view.ts";
 
 // Đội và tỉ số giả.
 const teams: Team[] = [1, 2, 3].map((id) => ({ id, slug: `d${id}`, name: `Đội ${id}`, short_name: `D${id}` }));
@@ -9,6 +9,15 @@ let id = 0;
 const game = (home: number, away: number, day: number, score?: [number, number]): Match => ({
   id: ++id, round: "1", kickoff_at: `2027-01-${String(day).padStart(2, "0")}T15:00:00Z`, kickoff_confirmed: true, status: score ? "finished" : "scheduled", home_team_id: home, away_team_id: away,
   home_score: score?.[0] ?? null, away_score: score?.[1] ?? null, slug_vi: `a-b-${day}`, slug_en: `a-vs-b-${day}`,
+});
+
+test("khoảng 90%: ôm lấy con số đang hiện; bản khoá cũ không có thì không hiện", () => {
+  const p = { p_home: 0.185, p_draw: 0.2185, p_away: 0.5965 };
+  assert.equal(rangeRows({ ...p, reasons: {} }), null);
+  // 60% là số đã làm tròn; khoảng 0,52–0,594 làm tròn thành 52–59 vẫn phải chứa 60.
+  assert.deepEqual(rangeRows({ ...p, reasons: { range: { home: [0.121, 0.268], draw: [0.19, 0.243], away: [0.52, 0.594] } } }), [
+    { key: "home", p: 18, low: 12, high: 27 }, { key: "draw", p: 22, low: 19, high: 24 }, { key: "away", p: 60, low: 52, high: 60 },
+  ]);
 });
 
 test("phần trăm luôn cộng đúng 100", () => {

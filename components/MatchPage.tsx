@@ -24,7 +24,7 @@ import { matchText, oneDecimal } from "@/lib/match-text";
 import { stakeLines } from "@/lib/stakes-view";
 import { compareSides, recentMatches, type CompareRow } from "@/lib/match-compare";
 import { strengthPoints, type StrengthPoint } from "@/lib/table-view";
-import { before, brier, matchPath, meetings, outcomeOf, pastSummary, percents, restDays, shareOf, sideSummary, type PastSummary, type Shares, type Side } from "@/lib/match-view";
+import { before, brier, matchPath, meetings, outcomeOf, pastSummary, percents, rangeRows, restDays, shareOf, sideSummary, type PastSummary, type Shares, type Side } from "@/lib/match-view";
 import { FIXTURES_TEXT, fixturesPath, roundId } from "@/lib/season-fixtures";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { breadcrumbLd } from "@/lib/schema";
@@ -566,6 +566,31 @@ function Locked({ at, hash, locale }: { at: string; hash: string; locale: Locale
   return <p className="mt-4 text-sm text-neutral-600">{matchText(locale).locked(<LocalTime iso={at} locale={locale} />, hash.slice(0, 12))}</p>;
 }
 
+/** Khoảng 90% của từng xác suất. Dự đoán khoá trước khi có phần này, và trận cúp liên giải, thì không có gì để hiện. */
+function ModelRange({ forecast, names, locale }: { forecast: ModelPrediction; names: Names; locale: Locale }) {
+  const rows = rangeRows(forecast), text = matchText(locale).range;
+  if (!rows) return null;
+  const label = { home: names.home, draw: matchText(locale).draw, away: names.away };
+  return (
+    <div className="mt-6 max-w-2xl">
+      <h3 className="font-bold">{text.title}</h3>
+      <ul className="mt-2 space-y-2 text-sm">
+        {rows.map((r) => (
+          <li key={r.key} className="grid grid-cols-[minmax(0,8rem)_1fr_4.5rem] items-center gap-3">
+            <span className="truncate text-neutral-600">{label[r.key]}</span>
+            <span className="relative h-3 rounded bg-neutral-100" aria-hidden>
+              <span className="absolute inset-y-0 rounded bg-accent opacity-30" style={{ left: `${r.low}%`, width: `${r.high - r.low}%` }} />
+              <span className="absolute -inset-y-0.5 w-0.5 -translate-x-1/2 bg-neutral-900" style={{ left: `${r.p}%` }} />
+            </span>
+            <span className="text-right font-semibold tabular-nums">{r.low}–{r.high}%</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 text-sm text-neutral-600">{text.note}</p>
+    </div>
+  );
+}
+
 function Model({ forecast, names, locale, trust, track }: { forecast: ModelPrediction; names: Names; locale: Locale; trust: string | null; track: Track | null }) {
   const text = matchText(locale);
   const r = forecast.reasons;
@@ -575,6 +600,7 @@ function Model({ forecast, names, locale, trust, track }: { forecast: ModelPredi
       <div className="mt-4 max-w-2xl">
         <ProbabilityBar p={forecast} names={names} locale={locale} />
       </div>
+      <ModelRange forecast={forecast} names={names} locale={locale} />
       <h3 className="mt-8 font-bold">{text.why}</h3>
       <ul className="mt-2 max-w-3xl list-disc space-y-1 pl-5">
         <li>{text.reasonIndex(names, r.home, r.away)}</li>
@@ -637,7 +663,7 @@ function ScoreGridView({ forecast, names, locale }: { forecast: ModelPrediction;
                   return (
                     <td key={a} title={text.cell(names.home, h, names.away, a, `${pct(v)}%`)}
                       className={`h-10 w-11 rounded-sm text-sm sm:h-11 sm:w-14 ${strength >= 0.6 ? "text-white" : "text-neutral-900"} ${best ? "font-bold outline outline-2 outline-offset-1 outline-neutral-900" : ""}`}
-                      style={{ backgroundColor: `rgba(23, 23, 23, ${(strength >= 0.6 ? 0.6 + 0.36 * strength : 0.04 + 0.65 * strength).toFixed(3)})` }}>
+                      style={{ backgroundColor: `color-mix(in srgb, var(--color-neutral-900) ${((strength >= 0.6 ? 0.6 + 0.36 * strength : 0.04 + 0.65 * strength) * 100).toFixed(1)}%, transparent)` }}>
                       {pct(v)}
                     </td>
                   );

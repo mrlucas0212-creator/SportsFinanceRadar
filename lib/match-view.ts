@@ -24,6 +24,15 @@ export function percents(parts: number[]): number[] {
   return out;
 }
 
+export type RangeRow = { key: Outcome; p: number; low: number; high: number };
+/** Khoảng 90% của ba xác suất, đã làm tròn ra phần trăm và luôn ôm lấy con số đang hiện trên thanh. Bản khoá không ghi khoảng thì null. */
+export function rangeRows(forecast: Shares & { reasons: { range?: { home: [number, number]; draw: [number, number]; away: [number, number] } } }): RangeRow[] | null {
+  const { range } = forecast.reasons;
+  if (!range) return null;
+  const shown = percents([forecast.p_home, forecast.p_draw, forecast.p_away]);
+  return (["home", "draw", "away"] as const).map((key, i) => ({ key, p: shown[i]!, low: Math.min(shown[i]!, Math.round(range[key][0] * 100)), high: Math.max(shown[i]!, Math.round(range[key][1] * 100)) }));
+}
+
 /** Điểm Brier ba kết quả: 0 là đoán chắc và đúng, 2 là đoán chắc và sai. Thấp hơn là tốt hơn. */
 export function brier(p: Shares, outcome: Outcome): number {
   const hit = (o: Outcome) => (o === outcome ? 1 : 0);
