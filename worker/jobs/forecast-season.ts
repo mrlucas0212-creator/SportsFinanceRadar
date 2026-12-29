@@ -129,6 +129,18 @@ export async function forecastSeasons(deps: ForecastDeps): Promise<{ failures: s
     // Index của cúp nằm trên thang chung (bảng `shared_ratings`), không ghi vào `ratings`.
     const rated = new Set(cup ? [] : (await store.ratingDates(model.id, team_ids)).map((t) => Date.parse(t)));
 
+    // Nguồn hỏng một lượt thì chỉ cảnh báo, lần chạy sau làm lại; lỗi khác là lỗi của mình. Nhưng dự báo đang hiện trên trang đã cũ quá một ngày
+    // mà vẫn không tính lại được thì báo đỏ: người đọc có thể đang thấy con số không còn khớp kết quả mới.
+    const report = (error: unknown, current: boolean): string => {
+      const failure = error instanceof Error ? error.message : String(error);
+      const source = error instanceof ProviderBlocked || /football-data\.org trả/.test(failure);
+      const last = Math.max(...earlier.map((r) => Date.parse(r.as_of)));
+      const stale = current && Number.isFinite(last) && now.getTime() - last > STALE_AFTER;
+      if (source && stale) failures.push(`forecast:${c.code}: dự báo cả mùa đứng từ ${new Date(last).toISOString().slice(0, 16).replace("T", " ")} UTC, quá 24 giờ chưa tính lại được (${failure})`);
+      else (source ? warnings : failures).push(`forecast:${c.code}: ${failure}`);
+      return failure;
+    };
+
     // Mỗi mốc là một cách nhìn mùa giải: trận đá từ mốc trở đi coi như chưa đá.
     // `simulated` = mốc này đã có lần mô phỏng; khi đó chỉ còn việc bù Radar Index nếu thiếu.
     const views: { as_of: string | null; matches: DbMatch[]; simulated: boolean }[] = [];
@@ -149,7 +161,7 @@ export async function forecastSeasons(deps: ForecastDeps): Promise<{ failures: s
       try {
         shared = await loadShared(store, provider, c, everything);
       } catch (error) {
-        failures.push(`forecast:${c.code}: ${error instanceof Error ? error.message : String(error)}`);
+        report(error, true);
         continue;
       }
     }
@@ -302,14 +314,7 @@ export async function forecastSeasons(deps: ForecastDeps): Promise<{ failures: s
         }
         if (!unchanged) log(`Dự báo mùa ${c.code}${view.as_of ? ` (tính lại cho ${view.as_of.slice(0, 10)})` : ""}: ${iterations} lần mô phỏng, còn ${left.length} trận`);
       } catch (error) {
-        failure = error instanceof Error ? error.message : String(error);
-        // Nguồn trục trặc thì lần chạy sau làm lại; lỗi khác là lỗi của mình.
-        const source = error instanceof ProviderBlocked || /football-data\.org trả/.test(failure);
-        // Nguồn hỏng một lượt thì chỉ cảnh báo. Nhưng dự báo đang hiện trên trang đã cũ quá một ngày mà vẫn không tính lại được thì báo đỏ:
-        // người đọc đang thấy con số không còn khớp kết quả mới.
-        const staleSince = view.as_of === null && latest && now.getTime() - Date.parse(latest.as_of) > STALE_AFTER ? latest.as_of.slice(0, 16).replace("T", " ") : null;
-        if (source && staleSince) failures.push(`forecast:${c.code}: dự báo cả mùa đứng từ ${staleSince} UTC, quá 24 giờ chưa tính lại được (${failure})`);
-        else (source ? warnings : failures).push(`forecast:${c.code}: ${failure}`);
+        failure = report(error, view.as_of === null);
       }
       await store.finishJob(job, { records, error: failure });
       if (failure) break;
