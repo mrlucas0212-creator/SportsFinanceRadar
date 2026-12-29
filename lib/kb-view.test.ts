@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { kbEntryAlternates, readingFor, citation, financeTopics, internalOnly, kbCaution, kbGaps, kbPath, relatedEntries, rulesEntry, sportReading } from "./kb-view.ts";
+import { kbEntryAlternates, readingFor, citation, financeTopics, internalOnly, isRanking, kbCaution, kbGaps, kbPath, relatedEntries, rulesEntry, sportReading } from "./kb-view.ts";
 
 test("dòng dẫn nguồn: đủ phần nào ghi phần đó", () => {
   assert.equal(citation({ source_title: "The Numbers Game", source_authors: "Anderson & Sally", source_year: 2013, locator: "tr. 45" }), "The Numbers Game (Anderson & Sally, 2013), tr. 45");
@@ -70,6 +70,13 @@ test("rulesEntry: tìm đúng mục điều lệ của giải, không nhầm m�
   assert.equal(rulesEntry(list, "Ligue 1"), null);
   assert.equal(rulesEntry([{ slug: "e", kind: "rule" as const, tags: ["rules", "standings", "Premier League"] }], "Premier League", "en")?.slug, "e");
   assert.equal(rulesEntry(list, "La Liga", "en"), null);
+  // Giải chỉ có mục thể thức thì dẫn tới mục đó; có mục điều lệ thì điều lệ thắng, dù đứng sau.
+  const format = { slug: "f", kind: "rule" as const, tags: ["thể thức", "Championship"] };
+  assert.equal(rulesEntry([format], "Championship")?.slug, "f");
+  assert.equal(isRanking(format, "vi"), false);
+  assert.equal(isRanking({ tags: ["Điều lệ"] }, "vi"), true);
+  assert.equal(rulesEntry([format, { slug: "g", kind: "rule" as const, tags: ["điều lệ", "Championship"] }], "Championship")?.slug, "g");
+  assert.equal(rulesEntry([{ slug: "h", kind: "rule" as const, tags: ["format", "Championship"] }], "Championship", "en")?.slug, "h");
 });
 
 test("sportReading: mục của giải lên trước, mục chung của môn theo sau, không lẫn giải khác hay môn khác", () => {
@@ -82,6 +89,8 @@ test("sportReading: mục của giải lên trước, mục chung của môn the
   assert.deepEqual(got("KBL"), ["chung"]);
   assert.deepEqual(got(null), ["chung", "wnba", "ca-hai", "nba"]);
   assert.deepEqual(got("NBA", 1), ["nba"]);
+  // Trang môn: luật chung lên trước cả khi điều lệ của giải được nạp sau và đứng đầu danh sách.
+  assert.deepEqual(sportReading(list.toReversed(), "Bóng rổ", null, ["NBA", "WNBA"], 2).map((e) => e.slug), ["chung", "nba"]);
 });
 
 test("sportReading: NBA có bộ luật riêng nên không dẫn sang mục chỉ nói luật FIBA; giải khác thì vẫn dẫn", () => {

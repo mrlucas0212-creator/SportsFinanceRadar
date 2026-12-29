@@ -150,12 +150,16 @@ const FIBA_ONLY = new Set(["luat fiba", "fiba rules"]);
 export function sportReading<T extends Pick<KbEntry, "tags">>(entries: readonly T[], sport: string, league: string | null, names: readonly string[], limit = 6): T[] {
   const want = foldTag(sport), mine = league === null ? null : foldTag(league), all = new Set(names.map(foldTag));
   const scored = entries.map((e) => ({ e, tags: e.tags.map(foldTag) })).filter(({ tags }) => tags.includes(want) && (mine === null || tags.includes(mine) || !tags.some((t) => all.has(t) || (OWN_RULES.has(mine) && FIBA_ONLY.has(t)))));
-  const weight = (tags: string[]) => (mine === null || !tags.includes(mine) ? 0 : tags.includes("dieu le") || tags.includes("rules") ? 2 : 1);
+  // Trang môn (không xem riêng giải nào): luật chung đứng trước, điều lệ của từng giải đã có ở trang giải.
+  const weight = (tags: string[]) => (mine === null ? (tags.some((t) => all.has(t)) ? 0 : 1) : !tags.includes(mine) ? 0 : tags.includes("dieu le") || tags.includes("rules") ? 2 : 1);
   return scored.toSorted((a, b) => weight(b.tags) - weight(a.tags)).slice(0, limit).map((x) => x.e);
 }
 
-/** Mục điều lệ xếp hạng của một giải trong các mục đã đăng: loại "rule", có thẻ "điều lệ" (hoặc "rules") và thẻ là tên giải ở ngôn ngữ đó. */
+/** Mục có thẻ "điều lệ" (hoặc "rules"), khác với mục chỉ nói thể thức. */
+export const isRanking = (e: Pick<KbEntry, "tags">, locale: "vi" | "en"): boolean => e.tags.some((t) => foldTag(t) === foldTag(topicIn("điều lệ", locale)));
+
+/** Mục điều lệ xếp hạng của một giải trong các mục đã đăng: loại "rule", có thẻ "điều lệ" (hoặc "rules") và thẻ là tên giải ở ngôn ngữ đó. Giải chưa có mục điều lệ thì lấy mục "thể thức" của giải. */
 export function rulesEntry<T extends Pick<KbEntry, "kind" | "tags">>(entries: readonly T[], leagueName: string, locale: "vi" | "en" = "vi"): T | null {
-  const want = foldTag(leagueName), rules = foldTag(topicIn("điều lệ", locale));
-  return entries.find((e) => e.kind === "rule" && e.tags.some((t) => foldTag(t) === rules) && e.tags.some((t) => foldTag(t) === want)) ?? null;
+  const want = foldTag(leagueName), mine = entries.filter((e) => e.kind === "rule" && e.tags.some((t) => foldTag(t) === want));
+  return mine.find((e) => isRanking(e, locale)) ?? mine.find((e) => e.tags.some((t) => foldTag(t) === foldTag(topicIn("thể thức", locale)))) ?? null;
 }
