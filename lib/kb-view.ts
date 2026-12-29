@@ -53,7 +53,7 @@ export const KB_TEXT = {
     kind: { insight: "Rút ra từ số liệu", method: "Phương pháp", rule: "Điều lệ", history: "Lịch sử", glossary: "Thuật ngữ" },
     confidence: { high: "Độ tin cao", medium: "Độ tin trung bình", low: "Độ tin thấp" },
     confidenceNote: { high: "Cỡ mẫu lớn hoặc nguồn chính thức; kết luận khó đổi.", medium: "Có bằng chứng nhưng cỡ mẫu còn vừa phải; có thể đổi khi có thêm số liệu.", low: "Mới là dấu hiệu ban đầu; cần thêm nguồn trước khi tin." },
-    source: "Nguồn", own: "Số liệu và phép đo của Sports Finance Radar", updated: "Cập nhật", valid: "Áp dụng", from: "từ", to: "tới", topics: "Chủ đề", related: "Cùng chủ đề", reading: "Đọc thêm để hiểu con số",
+    source: "Nguồn", own: "Số liệu và phép đo của Sports Finance Radar", updated: "Cập nhật", valid: "Áp dụng", from: "từ", to: "tới", topics: "Chủ đề", related: "Cùng chủ đề", reading: "Đọc thêm để hiểu con số", sport: "Luật và thể thức",
   },
   en: {
     title: "Knowledge", description: "What Sports Finance Radar has learned from data and from named sources, each entry with its source and a confidence level.",
@@ -62,7 +62,7 @@ export const KB_TEXT = {
     kind: { insight: "From the data", method: "Method", rule: "Rules", history: "History", glossary: "Glossary" },
     confidence: { high: "High confidence", medium: "Medium confidence", low: "Low confidence" },
     confidenceNote: { high: "Large sample or official source; unlikely to change.", medium: "Supported by evidence but on a moderate sample; may change with more data.", low: "An early signal only; needs another source before relying on it." },
-    source: "Source", own: "Sports Finance Radar's own data and measurements", updated: "Updated", valid: "Applies", from: "from", to: "to", topics: "Topics", related: "Same topic", reading: "Background to these numbers",
+    source: "Source", own: "Sports Finance Radar's own data and measurements", updated: "Updated", valid: "Applies", from: "from", to: "to", topics: "Topics", related: "Same topic", reading: "Background to these numbers", sport: "Rules and formats",
   },
 } as const;
 
@@ -135,9 +135,21 @@ export const TOPIC_EN: Record<string, string> = {
   "sân nhà": "home advantage", "ngày nghỉ": "rest days", "lịch thi đấu": "fixtures", "may rủi": "luck", "Radar AI": "Radar AI", "phòng ngự": "defence", "tấn công": "attack",
   "phong độ": "form", "hoà": "draws", "hiệu chuẩn": "calibration", "Brier": "Brier", "giới hạn": "limits", "dữ liệu": "data", "lãi suất": "interest rates", "lạm phát": "inflation",
   "tỉ giá": "exchange rates", "ECB": "ECB", "Fed": "Fed", "SOFR": "SOFR", "điều lệ": "rules", "xếp hạng": "standings", "sân trung lập": "neutral venue",
+  "thể thức": "format", "luật thi đấu": "laws of the game", "bóng đá": "football", "bóng rổ": "basketball", "bóng chuyền": "volleyball", "số liệu": "statistics", "thay người": "substitutions", "hiệp phụ": "extra time",
 };
 /** Chủ đề (thẻ tiếng Việt) ở ngôn ngữ của mục kho cần tìm. Thẻ chưa có bản dịch thì giữ nguyên. */
 export const topicIn = (topic: string, locale: string): string => (locale === "en" ? TOPIC_EN[topic] ?? topic : topic);
+
+/**
+ * Mục kho cho trang môn và trang giải ở mục Thể thao: mục điều lệ của giải đứng đầu, rồi mục khác mang tên giải, rồi mục chung của môn.
+ * Mục mang tên giải khác thì bỏ, để trang NBA không dẫn sang điều lệ của giải khác. `names` là tên mọi giải của môn, kể cả giải đang xem.
+ */
+export function sportReading<T extends Pick<KbEntry, "tags">>(entries: readonly T[], sport: string, league: string | null, names: readonly string[], limit = 6): T[] {
+  const want = foldTag(sport), mine = league === null ? null : foldTag(league), all = new Set(names.map(foldTag));
+  const scored = entries.map((e) => ({ e, tags: e.tags.map(foldTag) })).filter(({ tags }) => tags.includes(want) && (mine === null || tags.includes(mine) || !tags.some((t) => all.has(t))));
+  const weight = (tags: string[]) => (mine === null || !tags.includes(mine) ? 0 : tags.includes("dieu le") || tags.includes("rules") ? 2 : 1);
+  return scored.toSorted((a, b) => weight(b.tags) - weight(a.tags)).slice(0, limit).map((x) => x.e);
+}
 
 /** Mục điều lệ xếp hạng của một giải trong các mục đã đăng: loại "rule", có thẻ "điều lệ" (hoặc "rules") và thẻ là tên giải ở ngôn ngữ đó. */
 export function rulesEntry<T extends Pick<KbEntry, "kind" | "tags">>(entries: readonly T[], leagueName: string, locale: "vi" | "en" = "vi"): T | null {

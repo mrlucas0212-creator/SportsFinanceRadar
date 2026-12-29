@@ -7,6 +7,8 @@ import { SportField, SportIcon } from "@/components/SportField";
 import { CUP_NAME, CUP_PATH } from "@/lib/cup-view";
 import { alternatesOf } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
+import { getKnowledge } from "@/lib/kb";
+import { KB_TEXT, kbPath, sportReading } from "@/lib/kb-view";
 import { LEAGUES, leaguePath } from "@/lib/leagues";
 import { breadcrumbLd } from "@/lib/schema";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
@@ -65,6 +67,16 @@ function LeagueCards({ leagues, locale }: { leagues: LeagueRow[]; locale: Locale
   const text = SPORT_TEXT[locale];
   return <ul className="sp-leagues">{leagues.map((l) => <li key={l.id}><Link href={sportPath(locale, l.sport, l.slug)} className="lift" style={hueOf(l.sport)}><SportIcon sport={l.sport} /><span className="min-w-0 flex-1"><b>{nameOf(locale, l)}</b>{l.radar && <small>{text.withRadar}</small>}</span><span aria-hidden="true">→</span></Link></li>)}</ul>;
 }
+/** Luật và thể thức từ kho tri thức. Chưa có mục nào được đăng thì không hiện gì. */
+async function Reading({ sport, league, leagues, locale }: { sport: SportKey; league: LeagueRow | null; leagues: LeagueRow[]; locale: Locale }) {
+  const list = sportReading(await getKnowledge(locale), sportInfo(sport)!.name[locale], league && nameOf(locale, league), leagues.map((l) => nameOf(locale, l)));
+  if (list.length === 0) return null;
+  return (
+    <section aria-labelledby="luat" className="mt-10"><h2 id="luat" className="text-2xl font-bold">{KB_TEXT[locale].sport}</h2>
+      <ul className="sp-leagues">{list.map((e) => <li key={e.slug}><Link href={kbPath(locale, e.slug)} className="lift h-full" style={hueOf(sport)}><span className="min-w-0 flex-1"><b>{e.title}</b><small>{KB_TEXT[locale].kind[e.kind]}</small></span><span aria-hidden="true">→</span></Link></li>)}</ul>
+    </section>
+  );
+}
 const TEN = (locale: Locale) => [{ key: "champions-league", name: CUP_NAME as string, href: CUP_PATH(locale) as string }, ...LEAGUES.map((l) => ({ key: l.key as string, name: l.name[locale] as string, href: leaguePath(locale, l.key) as string }))];
 const Football = ({ locale }: { locale: Locale }) => (
   <section aria-labelledby="muoi-giai" className="mt-10"><h2 id="muoi-giai" className="text-2xl font-bold">{SPORT_TEXT[locale].football}</h2>
@@ -117,6 +129,7 @@ export async function SportPage({ locale, slug }: { locale: Locale; slug: string
       {s.key === "football" && <h2 className="mt-8 text-2xl font-bold">{text.moreFootball}</h2>}
       <LeagueCards leagues={leagues} locale={locale} />
       <SportBoard games={games} tags={leagues.map((l) => tagOf(locale, l))} locale={locale} feed={`mon-${s.key}`} title={text.board} />
+      <Reading sport={s.key} league={null} leagues={leagues} locale={locale} />
       <Foot locale={locale} />
     </div>
   );
@@ -206,6 +219,7 @@ export async function SportLeaguePage({ locale, slug, league }: { locale: Locale
       <SportBoard games={d.games} tags={[tagOf(locale, d.league)]} locale={locale} feed={league} title={text.board} />
       <div className="sp-two">{d.power.length > 1 && <PowerChart d={d} locale={locale} />}<Trust d={d} locale={locale} /></div>
       {d.standings.length > 0 && <Standings d={d} locale={locale} />}
+      <Reading sport={sport.key} league={d.league} leagues={all.filter((l) => l.sport === sport.key)} locale={locale} />
       {others.length > 0 && <section aria-labelledby="giai-khac" className="mt-10"><h2 id="giai-khac" className="text-2xl font-bold">{text.other}</h2><LeagueCards leagues={others} locale={locale} /></section>}
       <Foot locale={locale} />
     </div>
