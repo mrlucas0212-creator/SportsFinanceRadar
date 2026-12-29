@@ -18,7 +18,7 @@ export type FootballDataOrgOptions = {
   fetch?: typeof fetch;
   /** Chờ chừng ấy mili giây; kiểm thử thay bằng hàm không chờ. */
   sleep?: (ms: number) => Promise<void>;
-  /** Số lần chờ rồi gọi lại khi quá hạn mức phút. Việc chạy mỗi phút đặt 0: lượt sau tự hỏi lại. */
+  /** Số lần chờ rồi gọi lại khi quá hạn mức phút. Việc chạy mỗi phút đặt 0: lượt sau tự hỏi lại, kể cả khi nguồn trả 5xx. */
   rate_waits?: number;
 };
 
@@ -58,6 +58,12 @@ export function createFootballDataOrg({ api_key, acquire, fetch: doFetch = fetch
     if (blocked) throw blocked;
     const ask = () => doFetch(`${BASE}/${endpoint}?${new URLSearchParams(params)}`, { headers: { "X-Auth-Token": api_key }, signal: AbortSignal.timeout(30_000) });
     let res = await ask();
+    // Nguồn trục trặc thoáng qua (5xx): xếp hàng hỏi lại đúng một lần. 28–29/12/2026 bốn lượt nạp hỏng vì một lời gọi trả 500.
+    if (res.status >= 500 && rate_waits > 0) {
+      await acquire();
+      if (blocked) throw blocked;
+      res = await ask();
+    }
     // Khoá còn dùng ở nơi khác (một lượt chạy tay, một lượt nạp trùng giờ) thì hạn mức phút có thể hết dù ta đã tự giãn.
     if (res.status === 429 && rateWaits < rate_waits) {
       rateWaits += 1;

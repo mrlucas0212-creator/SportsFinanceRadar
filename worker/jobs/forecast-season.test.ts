@@ -211,7 +211,7 @@ test("cúp liên giải: mô phỏng vòng phân hạng bằng Index chung, khô
   // Vòng phân hạng: bốn đội, ba trận đã đá, ba trận còn lại. Một trận đấu loại đã lên lịch không được đưa vào mô phỏng.
   const cupMatches = [game(1, "1", 1, 2, true), game(2, "1", 3, 4, true), game(3, "2", 1, 3, true), game(4, "2", 2, 4, false), game(5, "3", 4, 1, false), game(6, "3", 3, 2, false), game(7, "last-16", 1, 5, false)];
   const fresh = () => ({ runs: [] as { rows: ForecastRow[]; as_of: string | null; inputs_hash: string }[], ratings: 0, stakes: 0, summaries: [] as Summary[], calls: 0 });
-  const run = async (backtest: unknown, slots: unknown[], state = fresh(), moreDomestic = false, games = cupMatches) => {
+  const run = async (backtest: unknown, slots: unknown[], state = fresh(), moreDomestic = false, games = cupMatches, status = 200) => {
     const store: ForecastStore = {
       startJob: async () => 0, finishJob: async () => {},
       seasonId: async (_s, key) => COMPETITIONS.findIndex((c) => c.key === key) + 1,
@@ -224,8 +224,8 @@ test("cúp liên giải: mô phỏng vòng phân hạng bằng Index chung, khô
       hasSummary: async () => state.summaries.length > 0, recordSummary: async (_s, _m, _h, summary) => void state.summaries.push(summary),
       ratingDates: async () => (state.ratings++, []), recordRatings: async () => void state.ratings++,
     };
-    const fetcher = (async (u: string) => (state.calls++, new Response(JSON.stringify(season(Number(new URL(u).searchParams.get("season"))))))) as unknown as typeof fetch;
-    const out = await forecastSeasons({ competitions: [cup], store, backfill: true, now: new Date("2026-12-01T12:00:00Z"), iterations: 300, log: () => {}, provider: createFootballDataOrg({ api_key: "k", acquire: async () => {}, fetch: fetcher }) });
+    const fetcher = (async (u: string) => (state.calls++, new Response(JSON.stringify(season(Number(new URL(u).searchParams.get("season")))), { status }))) as unknown as typeof fetch;
+    const out = await forecastSeasons({ competitions: [cup], store, backfill: true, now: new Date("2026-12-01T12:00:00Z"), iterations: 300, log: () => {}, provider: createFootballDataOrg({ api_key: "k", acquire: async () => {}, fetch: fetcher, sleep: async () => {} }) });
     return { out, state };
   };
   const SLOTS = [{ label_key: "top8", from_rank: 1, to_rank: 1 }, { label_key: "top24", from_rank: 1, to_rank: 3 }];
@@ -259,6 +259,10 @@ test("cúp liên giải: mô phỏng vòng phân hạng bằng Index chung, khô
   const newcomer = await run({ cup: { matches: 1 } }, SLOTS, fresh(), false, [...cupMatches, game(8, "4", 50, 2, false)]);
   assert.deepEqual([newcomer.out, newcomer.state.runs.length], [{ failures: [], warnings: [] }, 1]);
   assert.deepEqual([...new Set(newcomer.state.runs[0]!.rows.map((r) => r.team_id))].sort((a, b) => a - b), [1, 2, 3, 4, 50]);
+
+  // Nguồn trục trặc: cùng luật với giải quốc nội, chỉ cảnh báo để lượt nạp không báo đỏ; lỗi khác vẫn là lỗi.
+  const down = await run({ cup: { matches: 1 } }, SLOTS, fresh(), false, cupMatches, 500);
+  assert.deepEqual([down.out, down.state.runs.length], [{ failures: [], warnings: ["forecast:CL: football-data.org trả 500"] }, 0]);
 });
 
 test("cúp có nhánh đấu loại: mô phỏng tới ngôi vô địch, dùng cặp đấu thật khi có, bỏ câu hỏi đã chốt, dừng sau chung kết", async () => {
