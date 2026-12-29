@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { kbEntryAlternates, readingFor, citation, financeTopics, internalOnly, kbCaution, kbGaps, kbPath, relatedEntries, rulesEntry } from "./kb-view.ts";
+import { kbEntryAlternates, readingFor, citation, financeTopics, internalOnly, kbCaution, kbGaps, kbPath, relatedEntries, rulesEntry, sportReading } from "./kb-view.ts";
 
 test("dòng dẫn nguồn: đủ phần nào ghi phần đó", () => {
   assert.equal(citation({ source_title: "The Numbers Game", source_authors: "Anderson & Sally", source_year: 2013, locator: "tr. 45" }), "The Numbers Game (Anderson & Sally, 2013), tr. 45");
@@ -70,6 +70,18 @@ test("rulesEntry: tìm đúng mục điều lệ của giải, không nhầm m�
   assert.equal(rulesEntry(list, "Ligue 1"), null);
   assert.equal(rulesEntry([{ slug: "e", kind: "rule" as const, tags: ["rules", "standings", "Premier League"] }], "Premier League", "en")?.slug, "e");
   assert.equal(rulesEntry(list, "La Liga", "en"), null);
+});
+
+test("sportReading: mục của giải lên trước, mục chung của môn theo sau, không lẫn giải khác hay môn khác", () => {
+  const list = [
+    { slug: "chung", tags: ["luật thi đấu", "Bóng rổ"] }, { slug: "wnba", tags: ["bóng rổ", "WNBA"] }, { slug: "ca-hai", tags: ["bóng rổ", "NBA", "WNBA"] },
+    { slug: "nba", tags: ["điều lệ", "NBA", "bóng rổ"] }, { slug: "bong-chuyen", tags: ["bóng chuyền", "luật thi đấu"] },
+  ];
+  const got = (league: string | null, limit?: number) => sportReading(list, "Bóng rổ", league, ["NBA", "WNBA", "KBL"], limit).map((e) => e.slug);
+  assert.deepEqual(got("NBA"), ["nba", "ca-hai", "chung"]);
+  assert.deepEqual(got("KBL"), ["chung"]);
+  assert.deepEqual(got(null), ["chung", "wnba", "ca-hai", "nba"]);
+  assert.deepEqual(got("NBA", 1), ["nba"]);
 });
 
 test("bản ngôn ngữ kia của một mục chỉ được khai khi đang đăng", () => {
