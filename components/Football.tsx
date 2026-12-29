@@ -10,7 +10,7 @@ import type { Metadata } from "next";
 import { PageJump } from "@/components/PageJump";
 import Link from "@/components/Link";
 import { getKnowledge } from "@/lib/kb";
-import { kbPath, rulesEntry } from "@/lib/kb-view";
+import { isRanking, kbPath, rulesEntry } from "@/lib/kb-view";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { methodPath, methodText } from "@/lib/method-text";
@@ -126,7 +126,7 @@ export async function LeagueView({ locale, leagueKey }: { locale: Locale; league
         <StandingsTabs label={text.views.label} labels={[text.views.all, text.views.home, text.views.away]} teams={Object.fromEntries(league.teams.map((t) => [t.id, linkOf(locale, t)]))}
           tables={[table, venueStandings(league.teams, league.matches, "home"), venueStandings(league.teams, league.matches, "away")].map((rows) => rows.map(packStanding))}
           form={Object.fromEntries(table.map((r) => [r.team_id, r.form]))} head={text.columns} results={text.result} />
-        <p className="mt-3 text-sm text-neutral-600">{text.tableNote((league.tiebreakers ?? DEFAULT_ORDER).map((t) => text.tiebreakers[t]).join(locale === "vi" ? ", rồi " : ", then "), league.teams.flatMap((t) => (t.deducted ? [{ name: t.short_name, points: t.deducted }] : [])))} {text.views.venueNote}{rules && <> <Link href={kbPath(locale, rules.slug)} className="font-semibold underline">{text.rulesLink}</Link></>}</p>
+        <p className="mt-3 text-sm text-neutral-600">{text.tableNote((league.tiebreakers ?? DEFAULT_ORDER).map((t) => text.tiebreakers[t]).join(locale === "vi" ? ", rồi " : ", then "), league.teams.flatMap((t) => (t.deducted ? [{ name: t.short_name, points: t.deducted }] : [])))} {text.views.venueNote}{rules && <> <Link href={kbPath(locale, rules.slug)} className="font-semibold underline">{isRanking(rules, locale) ? text.rulesLink : text.formatLink}</Link></>}</p>
       </section>
       <WhatIfSection league={league} now={now} locale={locale} />
       <Strength league={league} locale={locale} />
