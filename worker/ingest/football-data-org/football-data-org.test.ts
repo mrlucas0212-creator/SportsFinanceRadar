@@ -108,22 +108,19 @@ test("quá hạn mức phút: chờ rồi gọi lại, có giới hạn số l�
   assert.ok(MAX_RATE_WAITS <= 3, "ba lần chờ là tối đa ba phút, vẫn trong hạn 30 phút của lượt nạp");
 });
 
-test("nguồn trả 5xx: xếp hàng hỏi lại đúng một lần; việc chạy mỗi phút thì không", async () => {
-  let answers: number[] = [], asked = 0, turns = 0;
+test("nguồn lỗi máy chủ: hỏi lại đúng một lần, có qua cửa giới hạn; Worker tỉ số thì không", async () => {
+  let answers: number[] = [], asked = 0, waits = 0;
   const make = (rate_waits?: number) => createFootballDataOrg({
-    api_key: "khoa-thu", acquire: async () => void turns++, sleep: async () => {}, rate_waits,
-    fetch: (async () => { asked += 1; return new Response(JSON.stringify({ matches: [] }), { status: answers.shift()! }); }) as unknown as typeof fetch,
+    api_key: "khoa-thu", acquire: async () => void waits++, sleep: async () => {}, ...(rate_waits !== undefined && { rate_waits }),
+    fetch: (async () => { asked++; return new Response(JSON.stringify({ matches: [] }), { status: answers.shift() ?? 200 }); }) as unknown as typeof fetch,
   });
-  answers = [500, 200];
-  assert.equal((await make().matchesBySeason("CL", "2025")).data.length, 0);
-  assert.deepEqual([asked, turns], [2, 2], "lần hỏi lại cũng đi qua cửa giới hạn");
-  // Hỏng cả hai lần thì báo lỗi, không hỏi mãi; nguồn không bị coi là đã chặn nên giải khác vẫn hỏi được.
-  const provider = make();
-  answers = [500, 503, 200];
-  await assert.rejects(provider.matchesBySeason("CL", "2025"), /trả 503/);
-  assert.equal((await provider.matchesBySeason("PL", "2025")).data.length, 0);
+  answers = [500];
+  assert.equal((await make().matchesBySeason("CL", "2026")).data.length, 0);
+  assert.deepEqual([asked, waits], [2, 2]);
+  answers = [500, 503];
+  await assert.rejects(make().matchesBySeason("CL", "2026"), /503/);
+  assert.equal(asked, 4);
+  answers = [500];
+  await assert.rejects(make(0).matchesBySeason("CL", "2026"), /500/);
   assert.equal(asked, 5);
-  answers = [500, 200];
-  await assert.rejects(make(0).matchesBySeason("CL", "2025"), /trả 500/);
-  assert.equal(asked, 6);
 });

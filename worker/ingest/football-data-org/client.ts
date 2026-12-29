@@ -18,13 +18,15 @@ export type FootballDataOrgOptions = {
   fetch?: typeof fetch;
   /** Chờ chừng ấy mili giây; kiểm thử thay bằng hàm không chờ. */
   sleep?: (ms: number) => Promise<void>;
-  /** Số lần chờ rồi gọi lại khi quá hạn mức phút. Việc chạy mỗi phút đặt 0: lượt sau tự hỏi lại, kể cả khi nguồn trả 5xx. */
+  /** Số lần chờ rồi gọi lại khi quá hạn mức phút. Việc chạy mỗi phút đặt 0: lượt sau tự hỏi lại. */
   rate_waits?: number;
 };
 
 /** Quá hạn mức (429): chờ rồi gọi lại, nhiều nhất chừng này lần trong một lượt chạy. Hạn mức tính theo phút nên chờ một phút là đủ. */
 export const MAX_RATE_WAITS = 3;
 const RATE_WAIT_MS = 61_000;
+/** Nguồn báo lỗi máy chủ thì đợi chừng này rồi hỏi lại một lần. */
+const RETRY_MS = 5_000;
 
 /**
  * Trong một lượt chạy, mỗi (giải, mùa) chỉ hỏi nguồn một lần: ba việc (khoá dự đoán, dự báo mùa, xác suất tính lại)
@@ -58,17 +60,18 @@ export function createFootballDataOrg({ api_key, acquire, fetch: doFetch = fetch
     if (blocked) throw blocked;
     const ask = () => doFetch(`${BASE}/${endpoint}?${new URLSearchParams(params)}`, { headers: { "X-Auth-Token": api_key }, signal: AbortSignal.timeout(30_000) });
     let res = await ask();
-    // Nguồn trục trặc thoáng qua (5xx): xếp hàng hỏi lại đúng một lần. 28–29/12/2026 bốn lượt nạp hỏng vì một lời gọi trả 500.
-    if (res.status >= 500 && rate_waits > 0) {
-      await acquire();
-      if (blocked) throw blocked;
-      res = await ask();
-    }
     // Khoá còn dùng ở nơi khác (một lượt chạy tay, một lượt nạp trùng giờ) thì hạn mức phút có thể hết dù ta đã tự giãn.
     if (res.status === 429 && rateWaits < rate_waits) {
       rateWaits += 1;
       const hinted = Number(res.headers.get("retry-after"));
       await sleep(Number.isFinite(hinted) && hinted > 0 ? Math.min(hinted * 1000 + 1000, RATE_WAIT_MS) : RATE_WAIT_MS);
+      if (blocked) throw blocked;
+      res = await ask();
+    }
+    // Máy chủ của nguồn lỗi thoáng qua: hỏi lại đúng một lần, vẫn tính vào hạn mức. Worker tỉ số (rate_waits = 0) thì đợi phút sau.
+    if (res.status >= 500 && rate_waits > 0) {
+      await sleep(RETRY_MS);
+      await acquire();
       if (blocked) throw blocked;
       res = await ask();
     }
