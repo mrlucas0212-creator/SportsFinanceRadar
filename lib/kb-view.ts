@@ -143,10 +143,13 @@ export const topicIn = (topic: string, locale: string): string => (locale === "e
 /**
  * Mục kho cho trang môn và trang giải ở mục Thể thao: mục điều lệ của giải đứng đầu, rồi mục khác mang tên giải, rồi mục chung của môn.
  * Mục mang tên giải khác thì bỏ, để trang NBA không dẫn sang điều lệ của giải khác. `names` là tên mọi giải của môn, kể cả giải đang xem.
+ * Giải có bộ luật riêng (NBA, WNBA) bỏ cả mục chỉ nói luật FIBA.
  */
+const OWN_RULES = new Set(["nba", "wnba"]);
+const FIBA_ONLY = new Set(["luat fiba", "fiba rules"]);
 export function sportReading<T extends Pick<KbEntry, "tags">>(entries: readonly T[], sport: string, league: string | null, names: readonly string[], limit = 6): T[] {
   const want = foldTag(sport), mine = league === null ? null : foldTag(league), all = new Set(names.map(foldTag));
-  const scored = entries.map((e) => ({ e, tags: e.tags.map(foldTag) })).filter(({ tags }) => tags.includes(want) && (mine === null || tags.includes(mine) || !tags.some((t) => all.has(t))));
+  const scored = entries.map((e) => ({ e, tags: e.tags.map(foldTag) })).filter(({ tags }) => tags.includes(want) && (mine === null || tags.includes(mine) || !tags.some((t) => all.has(t) || (OWN_RULES.has(mine) && FIBA_ONLY.has(t)))));
   const weight = (tags: string[]) => (mine === null || !tags.includes(mine) ? 0 : tags.includes("dieu le") || tags.includes("rules") ? 2 : 1);
   return scored.toSorted((a, b) => weight(b.tags) - weight(a.tags)).slice(0, limit).map((x) => x.e);
 }
