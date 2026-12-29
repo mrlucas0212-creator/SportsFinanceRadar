@@ -14,7 +14,8 @@ function read(): string | null {
     return null;
   }
 }
-function write(slug: string | null) {
+/** Ghi đội đã chọn vào bộ nhớ của trình duyệt; null là bỏ chọn. */
+export function writeFavourite(slug: string | null) {
   try {
     if (slug === null) window.localStorage.removeItem(FAVOURITE_KEY);
     else window.localStorage.setItem(FAVOURITE_KEY, slug);
@@ -45,13 +46,13 @@ export function FavouriteButton({ slug, locale }: { slug: string; locale: Locale
       {mine === undefined ? null : mine === slug ? (
         <>
           <span className="text-sm font-semibold">{text.chosen}</span>
-          <button type="button" className="text-sm underline" onClick={() => write(null)}>
+          <button type="button" className="text-sm underline" onClick={() => writeFavourite(null)}>
             {text.remove}
           </button>
         </>
       ) : (
         <>
-          <button type="button" className={BUTTON} onClick={() => write(slug)}>
+          <button type="button" className={BUTTON} onClick={() => writeFavourite(slug)}>
             {text.choose}
           </button>
           <span className="text-sm text-neutral-600">{text.hint}</span>
@@ -87,7 +88,7 @@ export function MyTeam({ cards, locale, browse }: { cards: TeamCard[]; locale: L
         <h2 id="doi-cua-ban" className="text-lg font-semibold">
           {text.title}
         </h2>
-        <button type="button" className="text-sm underline" onClick={() => write(null)}>
+        <button type="button" className="text-sm underline" onClick={() => writeFavourite(null)}>
           {text.remove}
         </button>
       </div>
