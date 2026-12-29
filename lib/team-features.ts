@@ -5,7 +5,7 @@ import type { Locale } from "./i18n.ts";
  * Một hàm duy nhất cho mọi nơi dùng (gợi ý cho người viết, trang trận, mô hình sau này), nên số ở các nơi luôn khớp.
  * Quy tắc chống rò rỉ: chỉ dùng trận đã có kết quả và có giờ bóng lăn TRƯỚC mốc `at`. Sắp theo giờ bóng lăn, không theo số lượt.
  */
-export type FeatureMatch = { id: number; kickoff_at: string; status: string; home_team_id: number; away_team_id: number; home_score: number | null; away_score: number | null };
+export type FeatureMatch = { id: number; kickoff_at: string; kickoff_confirmed?: boolean; status: string; home_team_id: number; away_team_id: number; home_score: number | null; away_score: number | null };
 export type Shares = { p_home: number; p_draw: number; p_away: number };
 export type FeatureKey = "ppg" | "form5" | "scored" | "conceded" | "clean" | "blank" | "home_ppg" | "away_ppg" | "rest_days" | "load14" | "schedule5" | "vs_model" | "index" | "rank";
 export type TeamFeatures = { team_id: number; played: number; values: Partial<Record<FeatureKey, number>> };
@@ -14,7 +14,7 @@ export type TeamFeatures = { team_id: number; played: number; values: Partial<Re
  * Sổ đăng ký: mỗi dữ kiện một dòng. `min`: số trận tối thiểu để con số có nghĩa. `better`: cao hay thấp là tốt; null là không có chiều tốt xấu.
  * Thêm dữ kiện mới thì thêm ở đây và trong `featuresBefore`, rồi tăng FEATURE_SET.
  */
-export const FEATURE_SET = 2;
+export const FEATURE_SET = 3;
 /** `quiet`: không đưa vào điều đáng nói (thứ hạng trên bảng đã có sẵn trong bảng dữ kiện của trận). */
 type Spec = { min: number; better: "high" | "low" | null; digits: number; quiet?: true; vi: (n: string) => string; en: (n: string) => string };
 export const FEATURES: Record<FeatureKey, Spec> = {
@@ -48,11 +48,25 @@ function seen(matches: readonly FeatureMatch[], teamId: number, at: string): See
       return { m, home, gf, ga, points: gf > ga ? 3 : gf === ga ? 1 : 0 };
     });
 }
+/** Giờ bóng lăn đã chắc: trận đã đá, hoặc nguồn đã chốt giờ. Chưa chắc thì không nói số ngày nghỉ. */
+export const isTimed = (m: Pick<FeatureMatch, "status" | "kickoff_confirmed">) => m.status === "finished" || m.kickoff_confirmed !== false;
+
+/**
+ * Mọi trận của đội trước mốc `at`, cả trận đã lên lịch mà chưa đá: xem trước trận ba tuần thì ngày nghỉ và mật độ vẫn đúng.
+ * Chỉ đọc giờ bóng lăn (biết trước), không đọc kết quả, nên không rò rỉ. Trận hoãn, huỷ thì không tính.
+ */
+export const outingsBefore = <M extends Pick<FeatureMatch, "kickoff_at" | "status" | "home_team_id" | "away_team_id">>(matches: readonly M[], teamId: number, at: string): M[] =>
+  matches.filter((m) => (m.home_team_id === teamId || m.away_team_id === teamId) && Date.parse(m.kickoff_at) < Date.parse(at) && m.status !== "postponed" && m.status !== "cancelled")
+    .sort((a, b) => a.kickoff_at.localeCompare(b.kickoff_at));
+
 const sum = (list: readonly Seen[], f: (s: Seen) => number) => list.reduce((t, s) => t + f(s), 0);
 const ppgOf = (list: readonly Seen[]) => sum(list, (s) => s.points) / list.length;
 
-/** `expectations`: xác suất tính lại của mô hình cho từng trận (bảng `match_expectations`); không có thì không có `vs_model`. */
-export function featuresBefore(matches: readonly FeatureMatch[], teamId: number, at: string, expectations?: ReadonlyMap<number, Shares>): TeamFeatures {
+/**
+ * `expectations`: xác suất tính lại của mô hình cho từng trận (bảng `match_expectations`); không có thì không có `vs_model`.
+ * `calendar`: lịch đầy đủ của giải, cho ngày nghỉ và mật độ trận; cần đưa vào khi `matches` đã lọc chỉ còn trận xong.
+ */
+export function featuresBefore(matches: readonly FeatureMatch[], teamId: number, at: string, expectations?: ReadonlyMap<number, Shares>, calendar: readonly FeatureMatch[] = matches): TeamFeatures {
   const list = seen(matches, teamId, at);
   const n = list.length;
   const values: TeamFeatures["values"] = {};
@@ -67,8 +81,9 @@ export function featuresBefore(matches: readonly FeatureMatch[], teamId: number,
   put("home_ppg", home.length, () => ppgOf(home));
   put("away_ppg", away.length, () => ppgOf(away));
   const time = new Date(at).getTime();
-  put("rest_days", n, () => Math.floor((time - new Date(list.at(-1)!.m.kickoff_at).getTime()) / DAY));
-  put("load14", n, () => list.filter((s) => time - new Date(s.m.kickoff_at).getTime() <= 14 * DAY).length);
+  const outings = outingsBefore(calendar, teamId, at), latest = outings.at(-1);
+  if (latest && isTimed(latest)) put("rest_days", outings.length, () => Math.floor((time - Date.parse(latest.kickoff_at)) / DAY));
+  put("load14", outings.length, () => outings.filter((m) => time - Date.parse(m.kickoff_at) <= 14 * DAY).length);
   // Độ khó lịch vừa qua: phong độ cả mùa (tới mốc) của năm đối thủ gần nhất, không tính các trận gặp chính đội này.
   put("schedule5", n, () => {
     const rivals = list.slice(-5).map((s) => seen(matches, s.home ? s.m.away_team_id : s.m.home_team_id, at).filter((r) => r.m.home_team_id !== teamId && r.m.away_team_id !== teamId));
@@ -85,6 +100,8 @@ export function featuresBefore(matches: readonly FeatureMatch[], teamId: number,
 /** Điểm Radar Index theo thời gian và vị trí trên bảng do nơi gọi đưa vào: mô-đun này không tự đọc cơ sở dữ liệu và không tự xếp bảng. */
 export type LeagueContext = {
   expectations?: ReadonlyMap<number, Shares>;
+  /** Lịch đầy đủ của giải, xem `featuresBefore`. */
+  calendar?: readonly FeatureMatch[];
   /** Các điểm Radar Index đã lưu; chỉ điểm có `as_of` TRƯỚC mốc mới được dùng. */
   ratings?: readonly { team_id: number; as_of: string; rating: number }[];
   /** Xếp bảng từ các trận đã lọc sẵn (đã xong, trước mốc). Trả về hạng của từng đội đã đá ít nhất một trận. */
@@ -105,7 +122,7 @@ export function leagueFeaturesBefore(teamIds: readonly number[], matches: readon
     if (t < time && t >= (latest.get(r.team_id)?.t ?? -Infinity)) latest.set(r.team_id, { t, rating: r.rating });
   }
   return teamIds.map((id) => {
-    const f = featuresBefore(matches, id, at, context.expectations);
+    const f = featuresBefore(matches, id, at, context.expectations, context.calendar);
     const index = latest.get(id), rank = ranks?.get(id);
     if (index) f.values.index = round(index.rating, FEATURES.index.digits);
     if (rank !== undefined && f.played >= FEATURES.rank.min) f.values.rank = rank;

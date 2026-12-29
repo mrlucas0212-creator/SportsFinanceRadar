@@ -16,7 +16,7 @@ export type Site = { facts: Fact[]; topics: string[]; numbers: SiteNumbers };
 async function notable(locale: Locale, league: League, prior: Match[], teamIds: number[], at: string, known = at) {
   const [expected, ratings] = await Promise.all([getExpectations(league.season_id), getRatings(league.teams.map((t) => t.id), new Date(Date.parse(at) - 40 * 86_400_000).toISOString(), known)]);
   const all = leagueFeaturesBefore(league.teams.map((t) => t.id), prior, at, {
-    expectations: new Map(expected.map((e) => [e.match_id, e])), ratings,
+    expectations: new Map(expected.map((e) => [e.match_id, e])), ratings, calendar: league.matches,
     rankOf: (seen) => new Map(standings(league.teams, prior.filter((m) => seen.some((p) => p.id === m.id)), league.tiebreakers).filter((r) => r.played > 0).map((r) => [r.team_id, r.rank])),
   });
   return teamIds.map((id) => {

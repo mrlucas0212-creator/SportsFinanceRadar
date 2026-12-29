@@ -161,6 +161,16 @@ export const getCupOfMatch = cache(async (locale: Locale, slug: string): Promise
   return cup?.matches.some((m) => slugIn(locale, m) === slug) ? cup : null;
 });
 
+/** Champions League, nếu đội có trận ở mùa cúp đang hiện. Hỏi một dòng trước, nên đội không dự cúp chỉ tốn một lượt hỏi. */
+export const getCupOfTeam = cache(async (teamId: number): Promise<CupLeague | null> => {
+  if (!db) return null;
+  const { data, error } = await db.from("matches").select(SEASON).eq("season.competitions.slug_en", "champions-league").or(`home_team_id.eq.${teamId},away_team_id.eq.${teamId}`).limit(1)
+    .overrideTypes<InSeason[], { merge: false }>();
+  if (error) fail("trận cúp của đội", error.message);
+  const cup = data.length > 0 ? await getChampionsLeague() : null;
+  return cup?.teams.some((t) => t.id === teamId) ? cup : null;
+});
+
 /** Giải quốc nội đang hiện của từng đội dự cúp, tối đa hai giải nên không tốn nhiều lượt hỏi. Đội ngoài các giải của trang thì vắng mặt. */
 export const getHomeLeagues = cache(async (a: number, b: number): Promise<Map<number, League>> => {
   const out = new Map<number, League>();

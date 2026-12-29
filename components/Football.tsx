@@ -5,6 +5,7 @@ import { shownAliases } from "@/lib/aliases";
 import { leagueLd, teamLd } from "@/lib/schema";
 import { jsonLd } from "@/lib/text";
 import { SEARCH_TEXT } from "@/lib/search";
+import { CUP_NAME, cupRound } from "@/lib/cup-view";
 import { calendarLinkText, calendarPath, teamCalendar } from "@/lib/calendar";
 import type { Metadata } from "next";
 import { PageJump } from "@/components/PageJump";
@@ -21,7 +22,7 @@ import { ByKickoff, LocalTime, ZoneNote } from "@/components/LocalTime";
 import { SeasonOutlook, TeamIndex, TeamProfile, teamProfile } from "@/components/Outlook";
 import { athletePath } from "@/lib/athlete-text";
 import { leagueInfo, type LeagueKey } from "@/lib/leagues";
-import { getChampionsLeague, getExpectations, getLeague, getLeagueOfTeam, getLeagues, getMatchStakes, getPredictions, getSeasonForecast, getSeasonTrend, getPastScorers, getScorers, getSquad, type SeasonForecast, type League, type SquadPlayer } from "@/lib/football";
+import { getChampionsLeague, getCupOfTeam, getExpectations, getLeague, getLeagueOfTeam, getLeagues, getMatchStakes, getPredictions, getSeasonForecast, getSeasonTrend, getPastScorers, getScorers, getSquad, type SeasonForecast, type League, type SquadPlayer } from "@/lib/football";
 import { FavouriteButton, MyTeam } from "@/components/Favourite";
 import { WhatIf } from "@/components/WhatIf";
 import { nextRound, packPlayed } from "@/lib/what-if";
@@ -166,13 +167,17 @@ export function Form({ form, locale }: { form: Result[]; locale: Locale }) {
   return <ResultList form={form} text={footballText(locale).result} />;
 }
 
-function Matches({ title, matches, league, locale, teamId }: { title: string; matches: Match[]; league: League; locale: Locale; teamId?: number }) {
+function Matches({ title, matches, league, locale, teamId, cup = null }: { title: string; matches: Match[]; league: League; locale: Locale; teamId?: number; /** Cúp châu Âu có trận nằm trong danh sách. */ cup?: Awaited<ReturnType<typeof getCupOfTeam>> }) {
   const text = footballText(locale);
-  const teamName = (id: number) => league.teams.find((t) => t.id === id)!.name;
+  const inCup = new Set(cup?.matches);
+  const teamOf = (id: number) => (league.teams.find((t) => t.id === id) ?? cup?.teams.find((t) => t.id === id))!;
+  const teamName = (id: number) => teamOf(id).name;
+  const roundOf = (m: Match) => (inCup.has(m) ? [CUP_NAME, cupRound(locale, m)].filter(Boolean).join(", ") : m.round && text.round(m.round));
   const name = (id: number, align: string): ReactNode => {
-    const team = league.teams.find((t) => t.id === id)!;
-    return id === teamId ? (
-      <span className={`inline-flex items-center gap-1.5 font-bold ${align}`}>{crest(team, "sm")}{team.short_name}</span>
+    const team = teamOf(id);
+    // Đối thủ ở cúp có thể không có trang đội: chỉ ghi tên, trang trận dẫn tiếp.
+    return id === teamId || !league.teams.includes(team) ? (
+      <span className={`inline-flex items-center gap-1.5 ${id === teamId ? "font-bold" : ""} ${align}`}>{crest(team, "sm")}{team.short_name}</span>
     ) : (
       <Link href={teamPath(locale, team.slug)} className={`inline-flex items-center gap-1.5 hover:underline ${align}`}>
         {crest(team, "sm")}{team.short_name}
@@ -190,7 +195,7 @@ function Matches({ title, matches, league, locale, teamId }: { title: string; ma
             <li key={m.id} className="border-b border-neutral-200 py-3">
               <p className="text-sm text-neutral-600">
                 <LocalTime iso={m.kickoff_at} confirmed={m.kickoff_confirmed} locale={locale} time={m.status !== "finished"} />
-                {m.round && <> · {text.round(m.round)}</>}
+                {roundOf(m) && <> · {roundOf(m)}</>}
               </p>
               <div className="mt-1 grid grid-cols-[1fr_auto_1fr_auto] items-center gap-x-3">
                 {name(m.home_team_id, "text-right")}
@@ -224,7 +229,7 @@ export async function teamSlugs(locale: Locale) {
 /** Tệp lịch thi đấu của đội; `stamp` do nơi gọi đưa vào. */
 export async function teamCalendarFile(locale: Locale, slug: string, stamp: number): Promise<string> {
   const { league, team } = await findTeam(slug);
-  return teamCalendar(locale, { team, league: nameOf(league, locale), season: league.season, teams: league.teams, matches: league.matches, origin: SITE_URL, stamp });
+  return teamCalendar(locale, { team, league: nameOf(league, locale), season: league.season, teams: league.teams, matches: league.matches, cup: await getCupOfTeam(team.id), origin: SITE_URL, stamp });
 }
 
 export async function teamMetadata(locale: Locale, slug: string): Promise<Metadata> {
@@ -240,14 +245,16 @@ export async function TeamView({ locale, slug }: { locale: Locale; slug: string 
   const { league, team } = await findTeam(slug);
   const text = footballText(locale);
   const squad = await getSquad(league.season_id, team.id);
-  const { upcoming, results } = schedule(league.matches, team.id);
+  const cup = await getCupOfTeam(team.id);
+  // Hai danh sách trận tính cả cúp; bảng, phong độ và câu "trận tới ở giải" chỉ theo giải.
+  const { upcoming, results } = schedule([...league.matches, ...(cup?.matches ?? [])], team.id);
   const table = standings(league.teams, league.matches, league.tiebreakers);
   const row = table.find((r) => r.team_id === team.id)!;
   const fit = strengthPoints(league.teams, league.matches)?.points.find((p) => p.team_id === team.id);
   const venueRank = (side: "home" | "away") => venueStandings(league.teams, league.matches, side).find((r) => r.team_id === team.id);
   const [homeRow, awayRow] = [venueRank("home"), venueRank("away")];
   const topScorer = rankScorers((await getScorers(league.season_id)).filter((r) => r.team_id === team.id), goalsByTeam(league.matches), 1)[0];
-  const next = upcoming.find((m) => m.status === "scheduled");
+  const next = schedule(league.matches, team.id).upcoming.find((m) => m.status === "scheduled");
   const rival = next && league.teams.find((t) => t.id === (next.home_team_id === team.id ? next.away_team_id : next.home_team_id));
   const story = teamStory(locale, {
     name: team.short_name, size: league.teams.length, rank: row.rank, points: row.points, played: row.played, form: row.form,
@@ -305,8 +312,8 @@ export async function TeamView({ locale, slug }: { locale: Locale; slug: string 
       <TeamProfile league={league} teamId={team.id} locale={locale} />
       <ArticlesAbout locale={locale} about={{ team_id: team.id }} name={team.name} />
       <div id="lich-dau" className="mt-10 grid scroll-mt-14 gap-12 lg:grid-cols-2">
-        <Matches title={text.upcoming} matches={upcoming.slice(0, 5)} league={league} locale={locale} teamId={team.id} />
-        <Matches title={text.results} matches={results.slice(0, 5)} league={league} locale={locale} teamId={team.id} />
+        <Matches title={text.upcoming} matches={upcoming.slice(0, 5)} league={league} cup={cup} locale={locale} teamId={team.id} />
+        <Matches title={text.results} matches={results.slice(0, 5)} league={league} cup={cup} locale={locale} teamId={team.id} />
       </div>
       <p className="mt-4"><Link href={teamFixturesPath(locale, league.key, team.slug)} className="inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline">{FIXTURES_TEXT[locale].moreTeam} →</Link></p>
       <div id="phong-do" className="scroll-mt-4">

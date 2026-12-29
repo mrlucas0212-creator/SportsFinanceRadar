@@ -12,7 +12,7 @@ export const FIXTURES_TEXT = {
     crumb: "Lịch thi đấu", round: (r: string) => `Vòng ${r}`, other: "Trận khác", next: (r: string) => `Tới vòng ${r}, vòng sắp đá`, rounds: "Các vòng",
     team: "Chỉ xem một đội", all: "Tất cả các đội", done: (n: number, of: number) => (n === of ? "đã xong" : n === 0 ? "chưa đá" : `xong ${n}/${of} trận`),
     tbc: "chưa chốt giờ", postponed: "Hoãn", cancelled: "Huỷ", waiting: "Chờ kết quả", live: "Đang đá",
-    more: (total: number) => `Xem lịch cả mùa theo vòng (${total} trận)`, moreTeam: "Xem lịch và kết quả cả mùa của đội", moreRound: (r: string) => `Xem cả vòng ${r} trong lịch mùa`,
+    more: (total: number) => `Xem lịch cả mùa theo vòng (${total} trận)`, moreTeam: "Xem cả mùa của đội ở giải", moreRound: (r: string) => `Xem cả vòng ${r} trong lịch mùa`,
   },
   en: {
     file: "fixtures", anchor: "matchday", param: "team",
@@ -22,7 +22,7 @@ export const FIXTURES_TEXT = {
     crumb: "Fixtures", round: (r: string) => `Matchday ${r}`, other: "Other matches", next: (r: string) => `Go to matchday ${r}, up next`, rounds: "Matchdays",
     team: "Show one team", all: "All teams", done: (n: number, of: number) => (n === of ? "completed" : n === 0 ? "not started" : `${n} of ${of} played`),
     tbc: "time TBC", postponed: "Postponed", cancelled: "Cancelled", waiting: "Awaiting result", live: "In play",
-    more: (total: number) => `See the full season by matchday (${total} matches)`, moreTeam: "See the team's full season", moreRound: (r: string) => `See all of matchday ${r} in the season schedule`,
+    more: (total: number) => `See the full season by matchday (${total} matches)`, moreTeam: "See the team's full league season", moreRound: (r: string) => `See all of matchday ${r} in the season schedule`,
   },
 } as const;
 

@@ -35,20 +35,20 @@ export function currentRuns(matches: readonly Played[], teamId: number, limit = 
 
 const WORDS: Record<Locale, Record<RunKind, (name: string, n: number) => string>> = {
   vi: {
-    wins: (name, n) => `${name} đang thắng ${n} trận liên tiếp.`,
-    unbeaten: (name, n) => `${name} bất bại ${n} trận gần nhất.`,
-    losses: (name, n) => `${name} đang thua ${n} trận liên tiếp.`,
-    winless: (name, n) => `${name} chưa thắng trong ${n} trận gần nhất.`,
-    clean: (name, n) => `${name} giữ sạch lưới ${n} trận liên tiếp.`,
-    blank: (name, n) => `${name} không ghi bàn trong ${n} trận liên tiếp.`,
+    wins: (name, n) => `${name} đang thắng ${n} trận liên tiếp ở giải.`,
+    unbeaten: (name, n) => `${name} bất bại ${n} trận gần nhất ở giải.`,
+    losses: (name, n) => `${name} đang thua ${n} trận liên tiếp ở giải.`,
+    winless: (name, n) => `${name} chưa thắng trong ${n} trận gần nhất ở giải.`,
+    clean: (name, n) => `${name} giữ sạch lưới ${n} trận liên tiếp ở giải.`,
+    blank: (name, n) => `${name} không ghi bàn trong ${n} trận liên tiếp ở giải.`,
   },
   en: {
-    wins: (name, n) => `${name} have won ${n} in a row.`,
-    unbeaten: (name, n) => `${name} are unbeaten in ${n}.`,
-    losses: (name, n) => `${name} have lost ${n} in a row.`,
-    winless: (name, n) => `${name} are winless in ${n}.`,
-    clean: (name, n) => `${name} have kept ${n} clean sheets in a row.`,
-    blank: (name, n) => `${name} have failed to score in ${n} straight matches.`,
+    wins: (name, n) => `${name} have won ${n} league matches in a row.`,
+    unbeaten: (name, n) => `${name} are unbeaten in ${n} league matches.`,
+    losses: (name, n) => `${name} have lost ${n} league matches in a row.`,
+    winless: (name, n) => `${name} are winless in ${n} league matches.`,
+    clean: (name, n) => `${name} have kept ${n} league clean sheets in a row.`,
+    blank: (name, n) => `${name} have failed to score in ${n} straight league matches.`,
   },
 };
 export const runText = (locale: Locale, name: string, runs: readonly Run[]): string[] => runs.map((r) => WORDS[locale][r.kind](name, r.length));

@@ -13,7 +13,7 @@ test("đủ dữ kiện: bảy câu theo thứ tự, mỗi số lấy đúng ch�
   assert.deepEqual(teamStory("vi", facts()), [
     "Đội A đứng thứ 6/20 với 28 điểm sau 16 trận.",
     "So với 5 trận trước, đội đã lên 4 bậc, từ hạng 10 lên hạng 6.",
-    "5 trận gần nhất: thắng 3, hoà 1, thua 1.",
+    "5 trận gần nhất ở giải: thắng 3, hoà 1, thua 1.",
     "Tính theo bàn thắng đã chỉnh theo đối thủ, hàng công xếp thứ 3/20 và hàng thủ xếp thứ 12/20: đội dựa vào hàng công nhiều hơn.",
     "Đội đá sân nhà tốt hơn hẳn sân khách: hạng 2 nếu chỉ tính sân nhà, hạng 13 nếu chỉ tính sân khách.",
     "Người Một ghi nhiều nhất với 9 bàn, bằng 33% trong 27 bàn của đội.",

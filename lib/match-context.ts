@@ -1,15 +1,14 @@
 import type { Match } from "./football-view.ts";
+import { outingsBefore } from "./team-features.ts";
 
 /** Bối cảnh của trận rút từ lịch và kết quả: mật độ thi đấu, thành tích khi nghỉ ngắn, điểm thật so với kỳ vọng. Hàm thuần. */
 type Lang = "vi" | "en";
 const DAY = 86_400_000;
 const of = (matches: readonly Match[], teamId: number) => matches.filter((m) => m.home_team_id === teamId || m.away_team_id === teamId);
 
-/** Số trận của đội trong `days` ngày trước giờ bóng lăn (không tính trận này). Chỉ đếm trận ở giải này. */
-export function recentLoad(prior: readonly Match[], teamId: number, kickoffAt: string, days = 14): number {
-  const k = Date.parse(kickoffAt);
-  return of(prior, teamId).filter((m) => { const t = Date.parse(m.kickoff_at); return t < k && t >= k - days * DAY; }).length;
-}
+/** Số trận của đội trong `days` ngày trước giờ bóng lăn (không tính trận này), theo lịch đầy đủ của giải. Chỉ đếm trận ở giải này. */
+export const recentLoad = (calendar: readonly Match[], teamId: number, kickoffAt: string, days = 14): number =>
+  outingsBefore(calendar, teamId, kickoffAt).filter((m) => Date.parse(m.kickoff_at) >= Date.parse(kickoffAt) - days * DAY).length;
 
 export type RestRecord = { played: number; won: number; drawn: number; lost: number };
 /** Thành tích mùa này ở những trận đội đá sau khi nghỉ không quá `maxRest` ngày. */
@@ -33,9 +32,9 @@ export function scheduleLines(locale: Lang, name: string, x: { rest: number | nu
   if (short && x.record.played >= 3) {
     const r = x.record;
     lines.push(locale === "vi"
-      ? `${name} chỉ nghỉ ${x.rest} ngày. Mùa này, khi nghỉ không quá ${maxRest} ngày giữa hai trận ở giải, đội thắng ${r.won}, hoà ${r.drawn}, thua ${r.lost}.`
-      : `${name} have had only ${x.rest} days' rest. This season, with ${maxRest} days or fewer between league matches, they have won ${r.won}, drawn ${r.drawn} and lost ${r.lost}.`);
-  } else if (short) lines.push(locale === "vi" ? `${name} chỉ nghỉ ${x.rest} ngày trước trận này.` : `${name} have had only ${x.rest} days' rest before this match.`);
+      ? `${name} đá trận này chỉ ${x.rest} ngày sau trận trước ở giải. Mùa này, khi nghỉ không quá ${maxRest} ngày giữa hai trận ở giải, đội thắng ${r.won}, hoà ${r.drawn}, thua ${r.lost}.`
+      : `${name} play this match only ${x.rest} days after their previous league match. This season, with ${maxRest} days or fewer between league matches, they have won ${r.won}, drawn ${r.drawn} and lost ${r.lost}.`);
+  } else if (short) lines.push(locale === "vi" ? `${name} đá trận này chỉ ${x.rest} ngày sau trận trước ở giải.` : `${name} play this match only ${x.rest} days after their previous league match.`);
   return lines;
 }
 
@@ -56,11 +55,11 @@ export function luckLine(locale: Lang, name: string, row: Luck | undefined): str
 
 export const CONTEXT_TEXT: Record<Lang, { schedule: string; scheduleNote: string; luck: string; luckNote: string }> = {
   vi: {
-    schedule: "Lịch đấu", scheduleNote: "Chỉ tính các trận ở giải này; trận cúp và trận đội tuyển không có trong số liệu.",
+    schedule: "Lịch đấu", scheduleNote: "Chỉ tính các trận ở giải này, không tính trận cúp và trận đội tuyển.",
     luck: "Điểm thật so với kỳ vọng", luckNote: "Điểm kỳ vọng = 3 × xác suất thắng + xác suất hoà, cộng qua các trận đã đá, theo xác suất Radar AI tính lại sau. Nhiều điểm hơn kỳ vọng có thể là may, cũng có thể là Radar AI đang đánh giá thấp đội; con số không phân biệt được hai điều đó.",
   },
   en: {
-    schedule: "Schedule", scheduleNote: "Counts matches in this league only; cup and international matches are not in the data.",
+    schedule: "Schedule", scheduleNote: "Counts matches in this league only, not cup or international matches.",
     luck: "Points against expectation", luckNote: "Expected points = 3 × win probability + draw probability, summed over matches played, using Radar AI's after-the-fact probabilities. More points than expected may be luck, or Radar AI may be underrating the team; the number cannot tell the two apart.",
   },
 };

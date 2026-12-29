@@ -1,6 +1,7 @@
 import type { Tiebreaker } from "../packages/engine/rules/league.ts";
 import { standings, type Match, type Result, type Team } from "./football-view.ts";
 import type { Locale } from "./i18n.ts";
+import { isTimed, outingsBefore } from "./team-features.ts";
 
 export type Outcome = "home" | "draw" | "away";
 export type Shares = { p_home: number; p_draw: number; p_away: number };
@@ -67,12 +68,12 @@ export function sideSummary(teams: Team[], prior: Match[], teamId: number, atHom
 }
 
 /**
- * Số ngày trọn từ trận gần nhất của đội ở giải này tới giờ bóng lăn. null khi đội chưa đá trận nào.
- * Chỉ biết các trận của giải đang theo dõi: đội có thể đã đá cúp ở giữa.
+ * Số ngày trọn từ trận liền trước của đội ở giải này tới giờ bóng lăn. `calendar` là lịch đầy đủ của giải: trận đã lên lịch mà chưa đá cũng tính.
+ * null khi trước đó đội không có trận nào, hoặc trận liền trước chưa chốt giờ. Chỉ biết các trận của giải: đội có thể đã đá cúp ở giữa.
  */
-export function restDays(prior: Match[], teamId: number, kickoffAt: string): number | null {
-  const last = prior.filter((m) => m.home_team_id === teamId || m.away_team_id === teamId).map((m) => Date.parse(m.kickoff_at)).sort((a, b) => b - a)[0];
-  return last === undefined ? null : Math.floor((Date.parse(kickoffAt) - last) / 86_400_000);
+export function restDays(calendar: readonly Match[], teamId: number, kickoffAt: string): number | null {
+  const last = outingsBefore(calendar, teamId, kickoffAt).at(-1);
+  return last && isTimed(last) ? Math.floor((Date.parse(kickoffAt) - Date.parse(last.kickoff_at)) / 86_400_000) : null;
 }
 
 /** Những lần hai đội đã gặp nhau trong mùa, mới nhất trước. */
