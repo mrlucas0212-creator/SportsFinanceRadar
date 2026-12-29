@@ -9,7 +9,7 @@ import { getChampionsLeague, getLeagues, getMatchModel, getPredictions, getSeaso
 import { footballText } from "@/lib/football-text";
 import { alternatesOf, standings, teamPath, type Match } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
-import { percents } from "@/lib/match-view";
+import { matchPath, percents } from "@/lib/match-view";
 import { QUESTION_TEXT } from "@/lib/question-view";
 import { social } from "@/lib/social";
 
@@ -136,7 +136,7 @@ export async function ChampionsLeagueView({ locale }: { locale: Locale }) {
             </p>
             <div className="mt-1 grid grid-cols-[1fr_auto_1fr] items-center gap-x-3">
               <span className="text-right">{name(m.home_team_id, true)}</span>
-              <span className="min-w-14 rounded bg-neutral-100 px-2 py-1 text-center font-bold tabular-nums"><LiveScore id={m.id} iso={m.kickoff_at} confirmed={m.kickoff_confirmed} done={m.status === "finished"}>{m.home_score !== null ? `${m.home_score}–${m.away_score}` : "–"}</LiveScore></span>
+              <Link href={matchPath(locale, m)} aria-label={footballText(locale).matchLink(team(m.home_team_id).name, team(m.away_team_id).name)} className="min-w-14 rounded bg-neutral-100 px-2 py-1 text-center font-bold tabular-nums hover:bg-neutral-200"><LiveScore id={m.id} iso={m.kickoff_at} confirmed={m.kickoff_confirmed} done={m.status === "finished"}>{m.home_score !== null ? `${m.home_score}–${m.away_score}` : "–"}</LiveScore></Link>
               <span>{name(m.away_team_id, true)}</span>
             </div>
             {said(m.id)}

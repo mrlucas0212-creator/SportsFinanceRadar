@@ -114,7 +114,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         alternates: { languages: langs((x) => `${SITE_URL}${athletePath(x, slug)}`) },
       })),
     ),
-    ...leagues.flatMap((league) => [...(league === leagues[0] && cup ? [CUP_PATH] : []), ...(league === leagues[0] && europe ? [INDEX_PATH] : []), (l: Locale) => leaguePath(l, league.key), (l: Locale) => fixturesPath(l, league.key), ...league.teams.map((team) => (l: Locale) => teamPath(l, team.slug)), ...league.matches.map((m) => (l: Locale) => matchPath(l, m))]).flatMap((path) =>
+    ...leagues.flatMap((league) => [...(league === leagues[0] && cup ? [CUP_PATH, ...cup.matches.map((m) => (l: Locale) => matchPath(l, m))] : []), ...(league === leagues[0] && europe ? [INDEX_PATH] : []), (l: Locale) => leaguePath(l, league.key), (l: Locale) => fixturesPath(l, league.key), ...league.teams.map((team) => (l: Locale) => teamPath(l, team.slug)), ...league.matches.map((m) => (l: Locale) => matchPath(l, m))]).flatMap((path) =>
       LOCALES.map((l) => ({ url: `${SITE_URL}${path(l)}`, alternates: { languages: langs((x) => `${SITE_URL}${path(x)}`) } })),
     ),
     ...(sports.length === 0 ? [] : [(l: Locale) => sportPath(l), ...[...new Set(sports.map((x) => x.sport))].map((k) => (l: Locale) => sportPath(l, k)), ...sports.map((x) => (l: Locale) => sportPath(l, x.sport, x.slug))]).flatMap((path) =>

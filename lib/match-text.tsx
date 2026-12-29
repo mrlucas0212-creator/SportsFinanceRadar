@@ -39,6 +39,8 @@ type MatchText = {
   reasonScores: (list: string) => string;
   grid: { title: string; caption: (home: string, away: string) => string; cell: (home: string, h: number, away: string, a: number, pct: string) => string; note: (beyond: string) => string };
   reasonHistory: (seasons: number, matches: number) => string;
+  /** Trận cúp liên giải: Index tính chung một bảng. */
+  reasonShared: (leagues: number, domestic: number, cup: number) => string;
   trustTitle: string;
   trust: (b: Backtest) => string;
   /** Thành tích ở đúng mức nghiêng của trận này (số đã làm tròn phần trăm). */
@@ -125,6 +127,7 @@ const TEXT: Record<Locale, MatchText> = {
       note: (b) => `Số trong ô là phần trăm, làm tròn. Ô viền đậm là tỉ số dễ xảy ra nhất. Các tỉ số có đội ghi từ 6 bàn chiếm ${b} còn lại. Bảng tính từ đúng bản dự đoán đã khoá ở trên, không tính lại sau giờ bóng lăn.`,
     },
     reasonHistory: (s, m) => `Tính từ ${whole(m, "vi")} trận của ${s} mùa gần nhất, gồm cả mùa này.`,
+    reasonShared: (l, d, c) => `Tính chung một bảng từ ${whole(d, "vi")} trận của ${l} giải quốc nội và ${whole(c, "vi")} trận Champions League, gồm cả mùa này.`,
     trustTitle: "Tin được đến đâu",
     track: (from, to, hit, count) => `Riêng với những trận Radar AI nghiêng cỡ này (kết quả được đánh giá cao nhất ở mức ${from}–${to}%), kết quả đó đã xảy ra ${hit}% trong ${whole(count, "vi")} trận kiểm lại của mùa này.`,
     trust: (b) =>
@@ -211,6 +214,7 @@ const TEXT: Record<Locale, MatchText> = {
       note: (b) => `Figures are rounded percentages. The outlined cell is the most likely score. Scores where a side gets six or more make up the remaining ${b}. The grid comes from the same locked prediction shown above and is not recalculated after kick-off.`,
     },
     reasonHistory: (s, m) => `Built from ${whole(m, "en")} matches across the last ${s} seasons, this one included.`,
+    reasonShared: (l, d, c) => `Worked out in one shared table from ${whole(d, "en")} matches in ${l} domestic leagues and ${whole(c, "en")} Champions League matches, this season included.`,
     trustTitle: "How far to trust it",
     track: (from, to, hit, count) => `For matches where Radar AI leans about this much (top outcome rated ${from}–${to}%), that outcome happened ${hit}% of the time across ${whole(count, "en")} back-checked matches this season.`,
     trust: (b) =>

@@ -103,7 +103,7 @@ export function MyTeam({ cards, locale, browse }: { cards: TeamCard[]; locale: L
       <div className="mt-3 grid gap-3">
         {card.next && (
           <div>
-            <h3 className="text-sm text-neutral-600">{text.next}</h3>
+            <h3 className="text-sm text-neutral-600">{text.next}{card.next.cup && ` · ${card.next.cup}`}</h3>
             <p className="mt-1 font-semibold">
               <Link href={card.next.href} className="hover:underline">
                 {text.versus(card.next.opponent, card.next.home)}
@@ -117,7 +117,7 @@ export function MyTeam({ cards, locale, browse }: { cards: TeamCard[]; locale: L
         )}
         {card.last && (
           <div>
-            <h3 className="text-sm text-neutral-600">{text.last}</h3>
+            <h3 className="text-sm text-neutral-600">{text.last}{card.last.cup && ` · ${card.last.cup}`}</h3>
             <p className="mt-1 font-semibold">
               <Link href={card.last.href} className="hover:underline">
                 {card.last.home} {card.last.score} {card.last.away}
