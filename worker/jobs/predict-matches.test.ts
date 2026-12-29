@@ -42,8 +42,8 @@ function setup(options: { model?: boolean; fail?: boolean; unconfirmed?: number[
   };
   const fetcher = (async (u: string) => (state.calls++, options.fail ? new Response("", { status: 500 }) : new Response(JSON.stringify(season(Number(new URL(u).searchParams.get("season"))))))) as unknown as typeof fetch;
   const move = (id: number, hours: number) => { matches.find((m) => m.id === id)!.kickoff_at = new Date(NOW + hours * HOUR).toISOString(); };
-  const run = () => predictMatches({ competitions: ONE, store, now: () => state.now, log: () => {}, provider: createFootballDataOrg({ api_key: "k", acquire: async () => {}, fetch: fetcher }) });
-  return { run, state, move };
+  const run = (extra: Partial<Parameters<typeof predictMatches>[0]> = {}) => predictMatches({ ...extra, competitions: ONE, store, now: () => state.now, log: () => {}, provider: createFootballDataOrg({ api_key: "k", acquire: async () => {}, fetch: fetcher }) });
+  return { run, state, move, matches };
 }
 
 test("chỉ khoá trận trong 48 giờ tới, mỗi nguồn một lần", async () => {
@@ -187,4 +187,40 @@ test("trận dời ngày thì khoá lại cho ngày mới; xê dịch vài giờ
   s.state.now = NOW + 460 * HOUR;
   await s.run();
   assert.deepEqual(s.state.locked.slice(4).map((r) => `${r.match_id}:${r.source}`), ["2:model", "2:mystic"]);
+});
+
+const locked = (s: ReturnType<typeof setup>) => s.state.locked.filter((r) => r.source === "model").map((r) => r.match_id).sort((a, b) => a - b);
+
+test("nạp trận vừa hỏng: trận còn xa giờ đá đợi lượt sau, trận dưới 48 giờ vẫn khoá", async () => {
+  const s = setup();
+  assert.deepEqual(await s.run({ window_hours: 96, behind: new Map([["PL", NOW - 3 * HOUR]]) }), { failures: [], warnings: [] });
+  assert.deepEqual(locked(s), [2, 3]);
+  await s.run({ window_hours: 96 });
+  assert.deepEqual(locked(s), [2, 3, 4], "lượt sau nạp được thì khoá nốt");
+});
+
+test("nguồn chết quá 24 giờ thì không khoá dự đoán mới; sát giờ đá thì báo đỏ", async () => {
+  for (const last of [NOW - 25 * HOUR, null]) {
+    const s = setup();
+    const out = await s.run({ window_hours: 96, behind: new Map([["PL", last]]) });
+    assert.equal(s.state.locked.length, 0);
+    assert.ok(out.failures.length === 0 && /quá 24 giờ/.test(out.warnings[0]!));
+    s.move(2, 5);
+    assert.equal((await s.run({ window_hours: 96, behind: new Map([["PL", last]]) })).failures.length, 1);
+  }
+  const other = setup();
+  await other.run({ window_hours: 96, behind: new Map([["PD", null]]) });
+  assert.deepEqual(locked(other), [2, 3, 4], "giải khác hỏng thì không ảnh hưởng");
+});
+
+test("đội đang đá hoặc chưa có kết quả thì trận sau của đội đó đợi, trừ khi còn dưới 48 giờ", async () => {
+  const s = setup();
+  // Trận 5 (đội 6 và 7) đã quá giờ mà chưa có kết quả; trận 4 sau đó của đội 4 và 5 không liên quan.
+  const waiting = s.matches.find((m) => m.id === 4)!;
+  waiting.home_team_id = 6;
+  await s.run({ window_hours: 96 });
+  assert.deepEqual(locked(s), [2, 3]);
+  Object.assign(s.matches.find((m) => m.id === 5)!, { status: "finished", home_score: 1, away_score: 0 });
+  await s.run({ window_hours: 96 });
+  assert.deepEqual(locked(s), [2, 3, 4]);
 });

@@ -30,7 +30,7 @@ const competitions = all.filter((c) => !c.ingest_only);
 if (waiting.length > 0) console.log(`Chưa khai báo trong cơ sở dữ liệu, bỏ qua: ${waiting.map((c) => c.code).join(", ")}`);
 if (all.length === 0) throw new Error("Chưa khai báo mùa giải nào trong cơ sở dữ liệu");
 const before = await snapshot(store, provider.name, all).catch((): InPlay[] => []); // canh Worker tỉ số: không đọc được thì bỏ qua lần này
-const { failures, warnings } = await ingestFootball({ store: createFootballStore(url, key), provider, competitions: all });
+const { failures, warnings, behind } = await ingestFootball({ store: createFootballStore(url, key), provider, competitions: all });
 // Worker tỉ số bỏ lỡ trận thì báo đỏ để chủ dự án nhận thư; các bước sau vẫn chạy bình thường.
 if (before.length > 0) {
   try {
@@ -49,7 +49,7 @@ warnings.push(...(await checkData({ store, source: provider.name, competitions: 
 const window_hours = Number(process.env.PREDICT_WINDOW_HOURS) || LOCK_HOURS;
 // Cúp liên giải chỉ đi qua việc khoá dự đoán; mô hình chưa được kiểm trên trận cúp thì việc này tự bỏ qua.
 const cups = all.filter((c) => c.shared_with);
-for (const out of [await predictMatches({ store, provider, competitions: [...competitions, ...cups], window_hours }), await forecastSeasons({ store, provider, competitions: [...competitions, ...cups], backfill: process.env.FORECAST_BACKFILL === "true" }), await fillExpectations({ store, provider, competitions })]) {
+for (const out of [await predictMatches({ store, provider, competitions: [...competitions, ...cups], window_hours, behind }), await forecastSeasons({ store, provider, competitions: [...competitions, ...cups], backfill: process.env.FORECAST_BACKFILL === "true" }), await fillExpectations({ store, provider, competitions })]) {
   failures.push(...out.failures);
   warnings.push(...out.warnings);
 }

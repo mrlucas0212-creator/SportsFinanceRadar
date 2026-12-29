@@ -57,11 +57,15 @@ const withSlugs = (s: NormalizedSquad): SquadRow => ({
   players: s.players.map((p) => ({ ...p, slug: slugify(p.name) || `cau-thu-${p.key}` })),
 });
 
+/** Giải nạp trận hỏng ở lượt này → lúc nạp được gần nhất (null: chưa lần nào). Việc khoá dự đoán đọc để không khoá bằng số cũ. */
+export type Behind = ReadonlyMap<string, number | null>;
+
 /** Nạp đội hình (nếu tới hạn) rồi tới trận: trận cần đội đã có. Trả danh sách lỗi để nơi gọi báo. */
-export async function ingestFootball(deps: FootballDeps): Promise<{ failures: string[]; warnings: string[] }> {
+export async function ingestFootball(deps: FootballDeps): Promise<{ failures: string[]; warnings: string[]; behind: Behind }> {
   const { store, provider, competitions = COMPETITIONS, sleep = (ms) => new Promise<void>((r) => setTimeout(r, ms)), now = Date.now, log = console.log } = deps;
   const failures: string[] = [];
   const warnings: string[] = [];
+  const behind = new Map<string, number | null>();
 
   // Thử lại đúng một lần; bị nguồn từ chối thì thôi ngay.
   const twice = async <T>(get: () => Promise<T>): Promise<T> => {
@@ -117,7 +121,9 @@ export async function ingestFootball(deps: FootballDeps): Promise<{ failures: st
         return records;
       });
     }
-    await run("matches", c.code, await store.lastSuccess(`ingest-football:matches:${c.code}`), async (job) => {
+    const matchesAt = await store.lastSuccess(`ingest-football:matches:${c.code}`);
+    behind.set(c.code, matchesAt);
+    await run("matches", c.code, matchesAt, async (job) => {
       const got = await twice(() => provider.matchesBySeason(c.code, c.season));
       if (got.data.length === 0) throw new Error("Nguồn không trả trận nào");
       let changed = 0;
@@ -129,6 +135,8 @@ export async function ingestFootball(deps: FootballDeps): Promise<{ failures: st
         changed += r.changed;
         queued += r.queued;
       }
+      // Đã ghi hết: từ đây có lỗi (ví dụ một trận chờ duyệt vì đội lạ) thì số của giải vẫn là số mới.
+      behind.delete(c.code);
       // Phản hồi thô nặng vài trăm KB; mỗi ngày giữ một bản, không giữ mọi lần đổi giờ.
       if (daily && changed > 0) await keepRaw(job, got);
       log(`Trận ${c.code}: ${got.data.length} trận, đổi ${changed}`);
@@ -136,5 +144,5 @@ export async function ingestFootball(deps: FootballDeps): Promise<{ failures: st
       return changed;
     });
   }
-  return { failures, warnings };
+  return { failures, warnings, behind };
 }
