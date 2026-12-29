@@ -66,6 +66,10 @@ test("xác suất cộng đúng 1 sau khi làm tròn; đội mạnh ở sân nh�
   assert.deepEqual(reasons.history, { seasons: 4, matches: 3 * 110 + 1 });
   assert.match(reasons.inputs_hash, /^[0-9a-f]{64}$/);
   assert.ok(Number.isInteger(reasons.home.rating));
+  // Khoảng 90% khoá cùng xác suất và ôm lấy nó.
+  const { range } = model.reasons as unknown as { range: { level: number; home: [number, number]; draw: [number, number]; away: [number, number] } };
+  assert.equal(range.level, 90);
+  for (const [p, [low, high]] of [[model.p_home, range.home], [model.p_draw, range.draw], [model.p_away, range.away]] as const) assert.ok(low - 0.001 <= p && p <= high + 0.001 && low < high);
 });
 
 test("bài đọc ngày không tính người chưa đủ 18 tuổi và không cần mô hình", async () => {
@@ -134,6 +138,7 @@ test("cúp liên giải: Index chung với các giải quốc nội, chỉ khoá
   assert.deepEqual([...new Set(on.asked)].sort(), ["BL1", "CL", "FL1", "PD", "PL", "SA"]);
   assert.equal(on.asked.length, 18);
   const reasons = on.locked[0]!.reasons as { home: { rating: number }; away: { rating: number }; shared: { leagues: number; cup_matches: number }; history: { seasons: number; matches: number } };
+  assert.ok(!("range" in reasons), "khoảng 90% chưa kiểm cho cúp liên giải thì không ghi");
   assert.deepEqual(reasons.shared, { leagues: 5, cup_matches: 3 * 110 + 1 });
   assert.equal(reasons.history.matches, 18 * 110 + 5 + 1);
   // Đội 1 thắng mọi trận ở mọi giải nên phải mạnh hơn đội 2.

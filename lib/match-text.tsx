@@ -32,6 +32,7 @@ type MatchText = {
     note: string;
   };
   barLabel: (n: Names, p: number[]) => string;
+  range: { title: string; note: string };
   why: string;
   reasonIndex: (n: Names, home: { rating: number; sd: number }, away: { rating: number; sd: number }) => string;
   reasonGoals: (n: Names, home: string, away: string) => string;
@@ -106,6 +107,10 @@ const TEXT: Record<Locale, MatchText> = {
       note: "Chỉ tính các trận ở giải này, tỉ số 90 phút, không gồm mùa đang đá. Vài trận là mẫu rất nhỏ, và đội hình đã thay đổi qua từng mùa.",
     },
     barLabel: (n, p) => `${n.home} thắng ${p[0]}%, hoà ${p[1]}%, ${n.away} thắng ${p[2]}%`,
+    range: {
+      title: "Con số có thể xê dịch tới đâu",
+      note: "Vạch đứng là xác suất đã khoá. Dải màu là khoảng 90%: Radar Index chỉ là ước lượng sức mạnh, nếu nó lệch trong mức thường gặp thì xác suất nằm đâu đó trong dải. Dải không tính chấn thương và đội hình ra sân.",
+    },
     why: "Vì sao ra con số này",
     reasonIndex: (n, h, a) =>
       `Radar Index, thước đo sức mạnh tính từ kết quả các trận: ${n.home} ${whole(h.rating, "vi")} (±${h.sd}), ${n.away} ${whole(a.rating, "vi")} (±${a.sd}). ` +
@@ -115,7 +120,7 @@ const TEXT: Record<Locale, MatchText> = {
     reasonScores: (list) => `Ba tỉ số dễ xảy ra nhất: ${list}.`,
     grid: {
       title: "Mọi tỉ số, theo Radar AI",
-      caption: (h, a) => `Hàng là số bàn của ${h}, cột là số bàn của ${a}. Ô càng đậm, tỉ số càng dễ xảy ra.`,
+      caption: (h, a) => `Hàng là số bàn của ${h}, cột là số bàn của ${a}. Ô càng nổi so với nền, tỉ số càng dễ xảy ra.`,
       cell: (home, h, away, a, pct) => `${home} ${h}–${a} ${away}: ${pct}`,
       note: (b) => `Số trong ô là phần trăm, làm tròn. Ô viền đậm là tỉ số dễ xảy ra nhất. Các tỉ số có đội ghi từ 6 bàn chiếm ${b} còn lại. Bảng tính từ đúng bản dự đoán đã khoá ở trên, không tính lại sau giờ bóng lăn.`,
     },
@@ -188,6 +193,10 @@ const TEXT: Record<Locale, MatchText> = {
       note: "League matches in this competition only, 90-minute scores, current season excluded. A handful of matches is a very small sample, and squads change from season to season.",
     },
     barLabel: (n, p) => `${n.home} win ${p[0]}%, draw ${p[1]}%, ${n.away} win ${p[2]}%`,
+    range: {
+      title: "How firm are these numbers?",
+      note: "The upright mark is the locked probability. The shaded band is a 90% range: the Radar Index only estimates strength, and if it is off by a typical amount the probability sits somewhere in the band. Injuries and line-ups are not part of it.",
+    },
     why: "Where the numbers come from",
     reasonIndex: (n, h, a) =>
       `Radar Index, a strength rating built from match results: ${n.home} ${whole(h.rating, "en")} (±${h.sd}), ${n.away} ${whole(a.rating, "en")} (±${a.sd}). ` +
@@ -197,7 +206,7 @@ const TEXT: Record<Locale, MatchText> = {
     reasonScores: (list) => `The three most likely scores: ${list}.`,
     grid: {
       title: "Every scoreline, according to Radar AI",
-      caption: (h, a) => `Rows are goals for ${h}, columns are goals for ${a}. The darker the cell, the more likely the score.`,
+      caption: (h, a) => `Rows are goals for ${h}, columns are goals for ${a}. The stronger the shade, the more likely the score.`,
       cell: (home, h, away, a, pct) => `${home} ${h}–${a} ${away}: ${pct}`,
       note: (b) => `Figures are rounded percentages. The outlined cell is the most likely score. Scores where a side gets six or more make up the remaining ${b}. The grid comes from the same locked prediction shown above and is not recalculated after kick-off.`,
     },

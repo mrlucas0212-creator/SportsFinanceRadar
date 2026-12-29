@@ -1,6 +1,6 @@
 import { hashInputs, type Json } from "../../packages/engine/core/result.ts";
 import type { RatedMatch } from "../../packages/engine/index/lucas-index.ts";
-import { forecastMatch, outcomeFrequencies, parseMatchModelParams, rateSeasons, rateTogether, type ModelReasons, type SeasonHistory } from "../../packages/engine/match/predict.ts";
+import { forecastMatch, forecastRange, outcomeFrequencies, parseMatchModelParams, rateSeasons, rateTogether, type ModelReasons, type SeasonHistory } from "../../packages/engine/match/predict.ts";
 import { parseDate } from "../../packages/mystic/sports/athletes.ts";
 import { localDate, matchReading, type MysticReasons, type SquadMember } from "../../packages/mystic/sports/match-reading.ts";
 import { lockInForce } from "../../lib/lock-in-force.ts";
@@ -194,11 +194,15 @@ export async function predictMatches(deps: PredictDeps): Promise<{ failures: str
         const history = await hashInputs(played.map((m) => [m.kickoff_at, m.home_team_id, m.away_team_id, m.home_score, m.away_score]));
         for (const m of todo) {
           const f = forecastMatch(strength, m.home_team_id, m.away_team_id, params);
+          // Khoảng 90% chỉ ghi cho giải quốc nội: độ lệch của Index chung ở cúp liên giải chưa được kiểm.
+          const spread = shared ? null : forecastRange(strength, m.home_team_id, m.away_team_id, params, m.kickoff_at);
+          const trim = ([low, high]: [number, number]): [number, number] => [Math.round(low * 1000) / 1000, Math.round(high * 1000) / 1000];
           const side = (s: { rating: number; sd: number }) => ({ rating: Math.round(s.rating), sd: Math.round(s.sd) });
           const reasons: ModelReasons = {
             home: side(f.home), away: side(f.away),
             expected_goals: { home: Math.round(f.expected_goals.home * 100) / 100, away: Math.round(f.expected_goals.away * 100) / 100 },
             history: { seasons: shared ? c.history.length + 1 : seasons.length, matches: played.length },
+            ...(spread && { range: { level: spread.level, home: trim(spread.home), draw: trim(spread.draw), away: trim(spread.away) } }),
             ...(shared ? { shared: { leagues: shared.leagues, cup_matches: shared.cup.length } } : {}),
             inputs_hash: await hashInputs({ history, model: version.version, home: m.home_team_id, away: m.away_team_id }),
           };

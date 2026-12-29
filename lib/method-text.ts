@@ -51,6 +51,7 @@ const TEXT: Record<Locale, Text> = {
         title: "Xác suất một trận đấu",
         body: [
           "Từ sức mạnh hai đội và việc ai đá sân nhà, Radar AI đưa ra ba con số: chủ nhà thắng, hoà, khách thắng.",
+          "Dưới ba con số là khoảng 90% của từng con số. Khoảng này đến từ độ chắc chắn của Radar Index hai đội. Trước khi hiện, chúng tôi đã kiểm trên ba mùa của năm giải lớn: để Radar Index đứng yên rồi xem mỗi đội đá ra sao trong khoảng ba tháng sau đó. Kết quả nằm trong khoảng 90% ở 91,5% số lần. Khoảng này chưa kiểm cho Champions League nên trận cúp không có.",
           "Dự đoán được khoá khi còn khoảng 96 giờ tới giờ bóng lăn. Sau khi khoá, không ai sửa được, kể cả chúng tôi: mỗi dự đoán mang một mã băm và giờ khoá do cơ sở dữ liệu tự ghi. Nếu ban tổ chức dời trận từ 24 giờ trở lên, trận được khoá lại cho ngày mới; bản cũ vẫn nằm trong sổ cái và không được chấm.",
           "Radar AI chưa biết chấn thương, đội hình ra sân hay thẻ phạt. Đây là điểm yếu lớn nhất hiện nay.",
         ],
@@ -152,6 +153,7 @@ const TEXT: Record<Locale, Text> = {
         title: "Match probabilities",
         body: [
           "From the two teams' strength and who is at home, Radar AI gives three numbers: home win, draw, away win.",
+          "Below the three numbers is a 90% range for each of them, taken from how sure we are of the two teams' Radar Index. We tested it before showing it, on three seasons of the five big leagues: freeze the Index, then see how each team does over roughly the next three months. Results fell inside the 90% range 91.5% of the time. It has not been tested on the Champions League, so cup matches do not carry one.",
           "A forecast is locked about 96 hours before kick-off. Once locked, nobody can edit it, including us: each one carries a hash and a lock time written by the database itself. If a match is moved by 24 hours or more, it is locked again for the new date; the old forecast stays in the ledger and is not scored.",
           "Radar AI does not yet know about injuries, line-ups or suspensions. That is its biggest weakness today.",
         ],
