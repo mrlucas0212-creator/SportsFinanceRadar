@@ -62,6 +62,11 @@ test("ngày nghỉ: số ngày trọn từ trận gần nhất của đội", ()
   assert.equal(restDays(prior, 1, "2026-12-26T15:00:00Z"), 2); // 2 ngày 19 giờ
   assert.equal(restDays(prior, 2, "2026-12-26T15:00:00Z"), 6);
   assert.equal(restDays(prior, 9, "2026-12-26T15:00:00Z"), null);
+  // Trận đã lên lịch mà chưa đá cũng tính; trận hoãn thì không; chưa chốt giờ thì không đoán.
+  const ahead = { ...m(3, 1, 4, "2027-01-05T20:00:00Z"), status: "scheduled" as const, home_score: null, away_score: null };
+  assert.equal(restDays([...prior, ahead], 1, "2027-01-09T15:00:00Z"), 3);
+  assert.equal(restDays([...prior, { ...ahead, status: "postponed" as const }], 1, "2027-01-09T15:00:00Z"), 16);
+  assert.equal(restDays([...prior, { ...ahead, kickoff_confirmed: false }], 1, "2027-01-09T15:00:00Z"), null);
 });
 
 test("lịch sử đối đầu các mùa trước: tính theo hai đội của trận hôm nay, tách riêng sân của chủ nhà", async () => {

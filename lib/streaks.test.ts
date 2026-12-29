@@ -27,6 +27,6 @@ test("chuỗi ngắn và trận chưa đá không được kể", () => {
 });
 
 test("câu chữ hai ngôn ngữ", () => {
-  assert.deepEqual(runText("vi", "Arsenal", [{ kind: "unbeaten", length: 7 }]), ["Arsenal bất bại 7 trận gần nhất."]);
-  assert.deepEqual(runText("en", "Arsenal", [{ kind: "clean", length: 3 }]), ["Arsenal have kept 3 clean sheets in a row."]);
+  assert.deepEqual(runText("vi", "Arsenal", [{ kind: "unbeaten", length: 7 }]), ["Arsenal bất bại 7 trận gần nhất ở giải."]);
+  assert.deepEqual(runText("en", "Arsenal", [{ kind: "clean", length: 3 }]), ["Arsenal have kept 3 league clean sheets in a row."]);
 });

@@ -1,3 +1,4 @@
+import { CUP_NAME, cupRound } from "./cup-view.ts";
 import type { Match, Team } from "./football-view.ts";
 import type { Locale } from "./i18n.ts";
 import { matchPath } from "./match-view.ts";
@@ -39,12 +40,13 @@ function fold(line: string): string {
   return out.join("\r\n ");
 }
 
-export function teamCalendar(locale: Locale, input: { team: Team; league: string; season: string; teams: Team[]; matches: Match[]; origin: string; stamp: number }): string {
+export function teamCalendar(locale: Locale, input: { team: Team; league: string; season: string; teams: Team[]; matches: Match[]; /** Cúp châu Âu đội đang dự: trận nằm chung một tệp lịch. */ cup?: { teams: Team[]; matches: Match[] } | null; origin: string; stamp: number }): string {
   const text = TEXT[locale];
-  const names = new Map(input.teams.map((t) => [t.id, t.name]));
+  const names = new Map([...(input.cup?.teams ?? []), ...input.teams].map((t) => [t.id, t.name]));
   const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Sports Finance Radar//Fixtures//" + locale.toUpperCase(), "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
     `X-WR-CALNAME:${escape(text.name(input.team.name, input.season))}`];
-  const mine = input.matches.filter((m) => (m.home_team_id === input.team.id || m.away_team_id === input.team.id) && m.status !== "cancelled")
+  const inCup = new Set(input.cup?.matches);
+  const mine = [...input.matches, ...inCup].filter((m) => (m.home_team_id === input.team.id || m.away_team_id === input.team.id) && m.status !== "cancelled")
     .sort((a, b) => a.kickoff_at.localeCompare(b.kickoff_at) || a.id - b.id);
   for (const m of mine) {
     const home = names.get(m.home_team_id) ?? "?", away = names.get(m.away_team_id) ?? "?";
@@ -52,7 +54,7 @@ export function teamCalendar(locale: Locale, input: { team: Team; league: string
     const played = m.status === "finished" && m.home_score !== null && m.away_score !== null;
     const timed = m.kickoff_confirmed || played;
     const url = input.origin + matchPath(locale, m);
-    const notes = [[input.league, m.round ? text.round(m.round) : null].filter(Boolean).join(", "),
+    const notes = [(inCup.has(m) ? [CUP_NAME, cupRound(locale, m)] : [input.league, m.round ? text.round(m.round) : null]).filter(Boolean).join(", "),
       ...(m.status === "postponed" ? [text.postponed] : timed ? [] : [text.unconfirmed]), `${text.more}: ${url}`];
     lines.push("BEGIN:VEVENT", `UID:match-${m.id}@lucas-sport`, `DTSTAMP:${utc(input.stamp)}`,
       // Chưa chốt giờ thì ghi sự kiện cả ngày: không bịa một giờ bóng lăn.

@@ -40,6 +40,7 @@ import { trackRecord } from "@/lib/scoreboard-view";
 import { currentRuns, RUN_TITLE, runText } from "@/lib/streaks";
 import { IndexTrend } from "@/components/IndexTrend";
 import { CONTEXT_TEXT, luckLine, recentLoad, scheduleLines, shortRestRecord } from "@/lib/match-context";
+import { isTimed } from "@/lib/team-features";
 import { luckTable } from "@/lib/scoreboard-view";
 import { afterLine, aroundMatch, trendLine, trendSeries, TREND_TEXT, verdict } from "@/lib/index-trend";
 import { Layer, DataTable, Meetings, Compare, Recent, Past, Model, Mystic, seasonLabel } from "@/components/MatchParts";
@@ -100,7 +101,8 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
   const moved = outcome ? ([[home.short_name, aroundMatch(trend.home, match.kickoff_at)], [away.short_name, aroundMatch(trend.away, match.kickoff_at)]] as const).flatMap(([name, move]) => (move ? [afterLine(locale, name, move)] : [])) : [];
   const runs = [...runText(locale, home.short_name, currentRuns(prior, home.id)), ...runText(locale, away.short_name, currentRuns(prior, away.id))];
   const context = CONTEXT_TEXT[locale];
-  const scheduleNotes = [home, away].flatMap((team) => scheduleLines(locale, team.short_name, { rest: restDays(prior, team.id, match.kickoff_at), load: recentLoad(prior, team.id, match.kickoff_at), record: shortRestRecord(prior, team.id) }));
+  const restOf = (id: number) => (isTimed(match) ? restDays(league.matches, id, match.kickoff_at) : null);
+  const scheduleNotes = [home, away].flatMap((team) => scheduleLines(locale, team.short_name, { rest: restOf(team.id), load: recentLoad(league.matches, team.id, match.kickoff_at), record: shortRestRecord(prior, team.id) }));
   const luck = luckTable(prior, expectations);
   const luckNotes = [home, away].map((team) => luckLine(locale, team.short_name, luck.find((r) => r.team_id === team.id))).filter((l): l is string => l !== null);
   // Đọc thêm: các mục Kiến thức giải thích đúng những điều trang này đang nói tới. Điều riêng của trận (lịch dày, may rủi) đứng trước, nền chung đứng sau.
@@ -224,7 +226,7 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
 
       <Layer id="so-lieu" title={text.layers.data}>
         <p className="mt-2 text-sm text-neutral-600">{text.dataNote}</p>
-        <DataTable home={homeSide} away={awaySide} rest={{ home: restDays(prior, home.id, match.kickoff_at), away: restDays(prior, away.id, match.kickoff_at) }} names={names} locale={locale} power={power} />
+        <DataTable home={homeSide} away={awaySide} rest={{ home: restOf(home.id), away: restOf(away.id) }} names={names} locale={locale} power={power} />
         {power && <p className="mt-3 max-w-3xl text-sm text-neutral-600">{text.strengthNote}</p>}
         <Compare rows={compared} names={names} locale={locale} />
         {runs.length > 0 && (

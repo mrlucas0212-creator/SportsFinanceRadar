@@ -31,3 +31,11 @@ test("tệp lịch đúng khuôn: dòng kết thúc bằng CRLF, không dòng n�
   assert.match(ics.replace(/\r\n /g, ""), /URL:https:\/\/example.test\/en\/matches\/match-1\r\n/);
   assert.deepEqual([calendarPath("vi", "arsenal"), calendarPath("en", "arsenal")], ["/vi/doi-bong/arsenal/lich.ics", "/en/teams/arsenal/fixtures.ics"]);
 });
+
+test("trận Champions League nằm chung tệp lịch, ghi đúng tên cúp và lượt; đối thủ ngoài giải vẫn có tên", () => {
+  const cup = { teams: [teams[0]!, { id: 9, slug: "n", name: "SSC Napoli", short_name: "Napoli" }], matches: [m(50, 9, 1, "2026-12-28T20:00:00Z", { round: "7" }), m(51, 9, 2, "2026-12-28T20:00:00Z"), m(52, 1, 9, "2027-05-29T19:00:00Z", { round: "final" })] };
+  const events = teamCalendar("vi", { ...input, cup }).replace(/\r\n /g, "").split("BEGIN:VEVENT").slice(1);
+  assert.deepEqual(events.map((e) => /UID:match-(\d+)/.exec(e)![1]), ["4", "1", "50", "2", "6", "52"]);
+  assert.match(events[2]!, /SUMMARY:SSC Napoli – Brighton & Hove Albion\r\nDESCRIPTION:Champions League\\, Lượt 7\\n/);
+  assert.match(events[5]!, /DESCRIPTION:Champions League\\, Chung kết\\n/);
+});

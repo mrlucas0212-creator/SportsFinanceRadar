@@ -50,7 +50,7 @@ const WORDS: Record<Locale, Words> = {
     standing: (f) => `${f.name} đứng thứ ${f.rank}/${f.size} với ${f.points} điểm sau ${f.played} trận.`,
     moved: (from, to, span) => `So với ${span} trận trước, đội đã ${to < from ? "lên" : "tụt"} ${Math.abs(from - to)} bậc, từ hạng ${from} ${to < from ? "lên" : "xuống"} hạng ${to}.`,
     steady: (rank, span) => `Đội giữ nguyên hạng ${rank} so với ${span} trận trước.`,
-    form: (n, w, d, l) => `${n} trận gần nhất: thắng ${w}, hoà ${d}, thua ${l}.`,
+    form: (n, w, d, l) => `${n} trận gần nhất ở giải: thắng ${w}, hoà ${d}, thua ${l}.`,
     strength: (a, d, n, lean) =>
       `Tính theo bàn thắng đã chỉnh theo đối thủ, hàng công xếp thứ ${a}/${n} và hàng thủ xếp thứ ${d}/${n}` +
       (lean === "attack" ? ": đội dựa vào hàng công nhiều hơn." : lean === "defence" ? ": đội dựa vào hàng thủ nhiều hơn." : "."),
@@ -64,7 +64,7 @@ const WORDS: Record<Locale, Words> = {
     standing: (f) => `${f.name} are ${ordinal(f.rank)} of ${f.size} with ${plural(f.points, "point", "points")} from ${plural(f.played, "match", "matches")}.`,
     moved: (from, to, span) => `Compared with ${span} matches ago they have ${to < from ? "climbed" : "dropped"} ${plural(Math.abs(from - to), "place", "places")}, from ${ordinal(from)} to ${ordinal(to)}.`,
     steady: (_rank, span) => `That is the same position as ${span} matches ago.`,
-    form: (n, w, d, l) => `Last ${n} matches: won ${w}, drew ${d}, lost ${l}.`,
+    form: (n, w, d, l) => `Last ${n} league matches: won ${w}, drew ${d}, lost ${l}.`,
     strength: (a, d, n, lean) =>
       `On goals adjusted for opponents, the attack ranks ${ordinal(a)} of ${n} and the defence ${ordinal(d)} of ${n}` +
       (lean === "attack" ? ": the side leans more on its attack." : lean === "defence" ? ": the side leans more on its defence." : "."),

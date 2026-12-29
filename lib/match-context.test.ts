@@ -23,7 +23,7 @@ test("thành tích khi nghỉ ngắn: chỉ các trận cách trận trước kh
 test("câu lịch đấu: im lặng khi không có gì đáng nói, nói thành tích khi đủ 3 trận nghỉ ngắn", () => {
   const record = shortRestRecord(prior, 1);
   assert.deepEqual(scheduleLines("vi", "Arsenal", { rest: 7, load: 1, record }), []);
-  assert.deepEqual(scheduleLines("vi", "Arsenal", { rest: 3, load: 2, record }), ["Arsenal chỉ nghỉ 3 ngày. Mùa này, khi nghỉ không quá 4 ngày giữa hai trận ở giải, đội thắng 1, hoà 1, thua 1."]);
+  assert.deepEqual(scheduleLines("vi", "Arsenal", { rest: 3, load: 2, record }), ["Arsenal đá trận này chỉ 3 ngày sau trận trước ở giải. Mùa này, khi nghỉ không quá 4 ngày giữa hai trận ở giải, đội thắng 1, hoà 1, thua 1."]);
   assert.equal(scheduleLines("en", "Arsenal", { rest: 2, load: 3, record: { played: 1, won: 1, drawn: 0, lost: 0 } }).length, 2);
 });
 

@@ -3,6 +3,7 @@ import type { SideFacts } from "./fact-suggest.ts";
 import { standings, type Match, type Team } from "./football-view.ts";
 import { restDays, sideSummary, type PastResult } from "./match-view.ts";
 import { currentRuns } from "./streaks.ts";
+import { isTimed } from "./team-features.ts";
 import type { Tiebreaker } from "../packages/engine/rules/league.ts";
 
 /** Kiểm lại bài đang đăng: chọn thời điểm để so và tính số của trang tại thời điểm đó. Hàm thuần; phần đọc CSDL ở `lib/fact-source.ts`. */
@@ -31,7 +32,7 @@ export function sideNumbersOf(table: Table, prior: Match[], teamId: number, kick
     names: namesOf(team), rank: home.rank, played: home.played, points: home.points, goals_for: home.goals_for, goals_against: home.goals_against, home: home.venue, away: away.venue,
     results: mine.map((m): [number, number] => (m.home_team_id === teamId ? [m.home_score!, m.away_score!] : [m.away_score!, m.home_score!])),
     games: mine.map((m) => (m.home_team_id === teamId ? { f: m.home_score!, a: m.away_score!, at: m.kickoff_at, home: true } : { f: m.away_score!, a: m.home_score!, at: m.kickoff_at, home: false })),
-    rest: kickoffAt === null ? null : restDays(prior, teamId, kickoffAt),
+    rest: kickoffAt === null ? null : restDays(table.matches, teamId, kickoffAt),
   };
 }
 
@@ -42,7 +43,7 @@ export function matchNumbers(table: Table, prior: Match[], match: Match, forecas
     ...prior.filter((m) => pair(m.home_team_id, m.away_team_id)).map((m): Meeting => ({ at: m.kickoff_at, home: m.home_team_id === match.home_team_id ? 0 : 1, score: [m.home_score!, m.away_score!] })),
     ...past.filter((p) => pair(p.home_team_id, p.away_team_id) && p.played_on < match.kickoff_at).map((p): Meeting => ({ at: p.played_on, home: p.home_team_id === match.home_team_id ? 0 : 1, score: [p.home_score, p.away_score] })),
   ].sort((a, b) => b.at.localeCompare(a.at));
-  return { kickoff_at: match.kickoff_at, table: league, forecast, meetings, sides: [match.home_team_id, match.away_team_id].map((id) => sideNumbersOf(table, prior, id, match.kickoff_at)) };
+  return { kickoff_at: match.kickoff_at, table: league, forecast, meetings, sides: [match.home_team_id, match.away_team_id].map((id) => sideNumbersOf(table, prior, id, league && isTimed(match) ? match.kickoff_at : null)) };
 }
 
 /** Các trận đã biết kết quả tại mốc `at`. */
