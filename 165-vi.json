@@ -1,0 +1,143 @@
+{
+  "kind": "recap",
+  "match_id": 165,
+  "lang": "vi",
+  "slug": "ket-qua-ipswich-town-brentford-26-12-2026",
+  "title": "Ipswich Town 0–0 Brentford: một điểm cho đội đã ba trận không ghi bàn",
+  "summary": "Ipswich Town cầm hoà Brentford 0–0 dù Radar AI cho đội khách thắng tới 64%. Đội chủ nhà lên hạng 18 nhưng chuỗi chưa thắng đã dài 11 trận.",
+  "answer_box": "Ipswich Town và Brentford hoà 0–0. Trước trận Radar AI cho Brentford thắng 64%, hoà 20%, Ipswich Town thắng 16%. Ipswich Town từ hạng 19 lên hạng 18 với 13 điểm; Brentford vẫn đứng thứ 7.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Kết quả Ipswich Town – Brentford và bảng xếp hạng",
+      "text": "Tỉ số 0–0 đưa Ipswich Town từ hạng 19 lên hạng 18. Họ có 13 điểm sau 17 trận.\n\nBrentford có 26 điểm, gấp đôi đối thủ, và giữ nguyên hạng 7. Một điểm trên sân của đội xếp dưới xa không làm họ tụt hạng, song cũng không giúp họ tiến thêm."
+    },
+    {
+      "layer": "data",
+      "heading": "Hai chuỗi trận trái ngược với một điểm có được",
+      "text": "Ipswich Town chưa ghi bàn trong 3 trận gần nhất và chưa thắng trong 11 trận. Cả mùa họ có 18 bàn.\n\nHàng thủ mới là phần đáng nói ở kết quả này. Đội đã để thủng lưới 35 bàn sau 17 trận lại giữ sạch lưới trước Brentford, đội có 29 bàn. Một trận chưa đủ để gọi là chuyển biến, nhưng đó là thứ cụ thể nhất họ mang về."
+    },
+    {
+      "layer": "model",
+      "heading": "Radar AI cho kết quả hoà bao nhiêu phần trăm",
+      "text": "Radar AI là hệ thống dự báo của trang, khoá con số trước giờ bóng lăn. Kết quả hoà được 20%, xếp sau khả năng Brentford thắng (64%) và trên khả năng Ipswich Town thắng (16%).\n\nBàn kỳ vọng là 1,0 cho đội chủ nhà và 2,2 cho đội khách. Tỉ số dễ xảy ra nhất theo Radar AI là 1–2, cũng chỉ ở mức 10%. Thực tế không đội nào ghi bàn, nên khoảng cách nằm nhiều hơn ở phía Brentford."
+    },
+    {
+      "layer": "model",
+      "heading": "Điểm chấm của dự đoán này",
+      "text": "Dự đoán nhận điểm Brier 1,06. Thang này đi từ 0, tức hoàn hảo, tới 2, tức sai hoàn toàn, nên đây là một điểm kém.\n\nMức 20% ứng với chuyện xảy ra khoảng một lần trong năm. Gặp đúng lần đó không có nghĩa là con số đặt sai; muốn biết phải xem nhiều trận cùng mức trong bảng điểm công khai.\n\nBài viết chỉ dựa trên số liệu trang có, không phải lời khuyên đặt cược."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Tỉ số Ipswich Town – Brentford",
+      "value": "0–0"
+    },
+    {
+      "label": "Xác suất Radar AI dành cho kết quả đã xảy ra",
+      "value": "20%"
+    },
+    {
+      "label": "Xác suất Ipswich Town thắng (Radar AI)",
+      "value": "16%"
+    },
+    {
+      "label": "Xác suất hoà (Radar AI)",
+      "value": "20%"
+    },
+    {
+      "label": "Xác suất Brentford thắng (Radar AI)",
+      "value": "64%"
+    },
+    {
+      "label": "Bàn kỳ vọng của Ipswich Town (Radar AI)",
+      "value": "1,0"
+    },
+    {
+      "label": "Bàn kỳ vọng của Brentford (Radar AI)",
+      "value": "2,2"
+    },
+    {
+      "label": "Tỉ số Radar AI cho là dễ xảy ra nhất",
+      "value": "1–2 (10%)"
+    },
+    {
+      "label": "Điểm Brier của dự đoán đã khoá",
+      "value": "1,06"
+    },
+    {
+      "label": "Hạng của Ipswich Town trước trận",
+      "value": "19"
+    },
+    {
+      "label": "Hạng của Ipswich Town sau trận",
+      "value": "18"
+    },
+    {
+      "label": "Điểm của Ipswich Town sau trận",
+      "value": "13"
+    },
+    {
+      "label": "Số trận đã đá của Ipswich Town sau trận",
+      "value": "17"
+    },
+    {
+      "label": "Bàn thắng của Ipswich Town sau trận",
+      "value": "18"
+    },
+    {
+      "label": "Bàn thua của Ipswich Town sau trận",
+      "value": "35"
+    },
+    {
+      "label": "Chuỗi chưa thắng của Ipswich Town sau trận",
+      "value": "11"
+    },
+    {
+      "label": "Chuỗi không ghi bàn của Ipswich Town sau trận",
+      "value": "3"
+    },
+    {
+      "label": "Hạng của Brentford trước trận",
+      "value": "7"
+    },
+    {
+      "label": "Hạng của Brentford sau trận",
+      "value": "7"
+    },
+    {
+      "label": "Điểm của Brentford sau trận",
+      "value": "26"
+    },
+    {
+      "label": "Số trận đã đá của Brentford sau trận",
+      "value": "17"
+    },
+    {
+      "label": "Bàn thắng của Brentford sau trận",
+      "value": "29"
+    },
+    {
+      "label": "Bàn thua của Brentford sau trận",
+      "value": "17"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Trận Ipswich Town – Brentford kết thúc với tỉ số nào?",
+      "a": "Hai đội hoà 0–0."
+    },
+    {
+      "q": "Ipswich Town đã bao nhiêu trận chưa thắng?",
+      "a": "Sau trận này là 11 trận, trong đó 3 trận gần nhất họ không ghi bàn."
+    },
+    {
+      "q": "Radar AI có dự đoán đúng trận này không?",
+      "a": "Không. Radar AI nghiêng về Brentford thắng với 64%, còn kết quả hoà được 20%."
+    }
+  ],
+  "seo_title": "Kết quả Ipswich Town – Brentford 0–0 và dự đoán Radar AI",
+  "seo_description": "Ipswich Town hoà Brentford 0–0. Radar AI cho kết quả hoà 20%, Brentford thắng 64%. Thứ hạng và chuỗi trận của hai đội sau vòng đấu.",
+  "focus": "kết quả Ipswich Town Brentford",
+  "sources": "football-data.org | https://www.football-data.org/\nBài nhận định trước trận | https://lucas-sport.radarss.workers.dev/vi/tin-tuc/nhan-dinh-ipswich-brentford-26-12-2026\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}

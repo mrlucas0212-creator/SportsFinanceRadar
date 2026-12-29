@@ -1,0 +1,143 @@
+{
+  "kind": "recap",
+  "match_id": 165,
+  "lang": "en",
+  "slug": "ipswich-town-brentford-result-26-12-2026",
+  "title": "Ipswich Town 0–0 Brentford: a clean sheet at the wrong end of the table",
+  "summary": "Brentford were 64% favourites and left with a goalless draw. Ipswich Town move up a place, but their winless run reaches 11.",
+  "answer_box": "Ipswich Town 0–0 Brentford. Radar AI had made Brentford 64% favourites and rated the draw at 20%. The point lifts Ipswich Town from 19th to 18th, and Brentford stay 7th.",
+  "sections": [
+    {
+      "layer": "model",
+      "heading": "What the forecast said about Ipswich Town v Brentford",
+      "text": "Radar AI is this site's forecasting system, and its numbers are locked before kick-off. It gave Brentford 64%, the draw 20% and Ipswich Town 16%.\n\nExpected goals stood at 1.0 for the home side and 2.2 for the visitors. Neither scored, so the bigger miss was on Brentford's side of the sheet. The likeliest single score had been 1–2, itself rated at only 10%."
+    },
+    {
+      "layer": "data",
+      "heading": "Ipswich Town: what changed and what did not",
+      "text": "The change is small: one point, one place, from 19th to 18th. Ipswich Town have 13 points from 17 matches.\n\nWhat has not changed is the scoring. They have now gone 3 matches without a goal and 11 without a win, and their season total is 18. At the other end they had conceded freely, 35 in all, which is why shutting out this opponent stands out."
+    },
+    {
+      "layer": "data",
+      "heading": "Brentford stay where they were",
+      "text": "Brentford came in 7th and leave 7th, with 26 points. That is twice the total of the side they could not beat.\n\nTheir goals column reads 29 scored and 17 conceded after 17 matches. Set beside the 35 Ipswich Town have let in, a blank here is not what those columns would lead you to expect."
+    },
+    {
+      "layer": "model",
+      "heading": "Grading it: a Brier score of 1.06",
+      "text": "Locked forecasts here are graded with a Brier score that runs from 0 for perfect to 2 for completely wrong. This one gets 1.06, a poor mark.\n\nA 20% outcome should turn up about one time in five, so meeting one is no verdict on the method. The public record across many matches is where that question gets answered.\n\nThis report uses only the figures the site holds and is not betting advice."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Score, Ipswich Town v Brentford",
+      "value": "0–0"
+    },
+    {
+      "label": "Probability Radar AI gave the actual result",
+      "value": "20%"
+    },
+    {
+      "label": "Probability of a Ipswich Town win (Radar AI)",
+      "value": "16%"
+    },
+    {
+      "label": "Probability of a draw (Radar AI)",
+      "value": "20%"
+    },
+    {
+      "label": "Probability of a Brentford win (Radar AI)",
+      "value": "64%"
+    },
+    {
+      "label": "Ipswich Town expected goals (Radar AI)",
+      "value": "1.0"
+    },
+    {
+      "label": "Brentford expected goals (Radar AI)",
+      "value": "2.2"
+    },
+    {
+      "label": "Score Radar AI rated most likely",
+      "value": "1–2 (10%)"
+    },
+    {
+      "label": "Brier score of the locked forecast",
+      "value": "1.06"
+    },
+    {
+      "label": "Ipswich Town league position before the match",
+      "value": "19"
+    },
+    {
+      "label": "Ipswich Town league position after the match",
+      "value": "18"
+    },
+    {
+      "label": "Ipswich Town points after the match",
+      "value": "13"
+    },
+    {
+      "label": "Ipswich Town matches played after the match",
+      "value": "17"
+    },
+    {
+      "label": "Ipswich Town goals scored after the match",
+      "value": "18"
+    },
+    {
+      "label": "Ipswich Town goals conceded after the match",
+      "value": "35"
+    },
+    {
+      "label": "Ipswich Town winless run after the match",
+      "value": "11"
+    },
+    {
+      "label": "Ipswich Town run without scoring after the match",
+      "value": "3"
+    },
+    {
+      "label": "Brentford league position before the match",
+      "value": "7"
+    },
+    {
+      "label": "Brentford league position after the match",
+      "value": "7"
+    },
+    {
+      "label": "Brentford points after the match",
+      "value": "26"
+    },
+    {
+      "label": "Brentford matches played after the match",
+      "value": "17"
+    },
+    {
+      "label": "Brentford goals scored after the match",
+      "value": "29"
+    },
+    {
+      "label": "Brentford goals conceded after the match",
+      "value": "17"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What was the score in Ipswich Town v Brentford?",
+      "a": "It finished 0–0."
+    },
+    {
+      "q": "How long is Ipswich Town's winless run?",
+      "a": "It stands at 11 matches after this draw, and they have not scored in the last 3."
+    },
+    {
+      "q": "Who did Radar AI favour?",
+      "a": "Brentford, at 64%. The draw was rated 20% and an Ipswich Town win 16%."
+    }
+  ],
+  "seo_title": "Ipswich Town 0–0 Brentford: result v the forecast",
+  "seo_description": "Ipswich Town 0–0 Brentford. Radar AI had Brentford at 64% and the draw at 20%. See how the locked forecast scored and where both sides stand.",
+  "focus": "Ipswich Town Brentford result",
+  "sources": "football-data.org | https://www.football-data.org/\nHow Sports Finance Radar calculates | https://lucas-sport.radarss.workers.dev/en/how-it-works"
+}

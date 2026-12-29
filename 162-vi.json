@@ -1,0 +1,143 @@
+{
+  "kind": "recap",
+  "match_id": 162,
+  "lang": "vi",
+  "slug": "ket-qua-everton-sunderland-26-12-2026",
+  "title": "Everton 0–2 Sunderland: khoảng cách hai đội chỉ còn một điểm",
+  "summary": "Sunderland thắng 2–0 trên sân Everton, kết quả Radar AI chỉ cho 24%. Everton đã thua 3 trận liền và chưa thắng trong 7 trận.",
+  "answer_box": "Everton thua Sunderland 0–2. Radar AI cho Everton thắng 52%, còn hoà và Sunderland thắng cùng ở mức 24%. Sunderland từ hạng 16 lên hạng 15 với 17 điểm; Everton vẫn đứng thứ 14 với 18 điểm.",
+  "sections": [
+    {
+      "layer": "model",
+      "heading": "Kết quả Everton – Sunderland so với dự đoán đã khoá",
+      "text": "Trước giờ bóng lăn, Radar AI, hệ thống dự báo của trang, đặt Everton ở cửa trên với 52%. Hai khả năng còn lại ngang nhau: hoà 24%, Sunderland thắng 24%.\n\nNhư vậy đội khách thắng là chuyện khoảng một lần trong bốn. Không phải kết quả được chờ đợi nhất, nhưng cũng chưa tới mức hiếm."
+    },
+    {
+      "layer": "model",
+      "heading": "Bàn kỳ vọng lệch ở cả hai phía",
+      "text": "Radar AI chờ Everton ghi 1,8 bàn và Sunderland ghi 1,2 bàn. Trên sân, đội chủ nhà không ghi bàn còn đội khách có 2 bàn.\n\nTỉ số được cho là dễ xảy ra nhất, 1–1, có 11%. Điểm Brier của dự đoán là 0,90, trên thang từ 0 là hoàn hảo tới 2 là sai hoàn toàn. Một điểm số không tốt, và nó được giữ nguyên trong bảng điểm công khai."
+    },
+    {
+      "layer": "data",
+      "heading": "Everton: chuỗi trận đáng lo hơn thứ hạng",
+      "text": "Nhìn bảng xếp hạng thì Everton không mất gì: trước trận hạng 14, sau trận vẫn hạng 14. Chuỗi trận kể một chuyện khác. Họ thua 3 trận liên tiếp và đã 7 trận chưa thắng.\n\nSau 17 trận, Everton có 18 bàn thắng, 25 bàn thua và 18 điểm."
+    },
+    {
+      "layer": "data",
+      "heading": "Sunderland áp sát",
+      "text": "Ba điểm đưa Sunderland lên hạng 15 với 17 điểm, chỉ kém chính đội họ vừa đánh bại một điểm.\n\nHai đội có số bàn thua bằng nhau, cùng 25. Sunderland ghi ít hơn, 16 bàn so với 18. Với các con số sát như vậy, thứ tự giữa hai đội có thể đổi sau một vòng.\n\nĐây là góc nhìn từ số liệu, không phải lời khuyên đặt cược."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Tỉ số Everton – Sunderland",
+      "value": "0–2"
+    },
+    {
+      "label": "Xác suất Radar AI dành cho kết quả đã xảy ra",
+      "value": "24%"
+    },
+    {
+      "label": "Xác suất Everton thắng (Radar AI)",
+      "value": "52%"
+    },
+    {
+      "label": "Xác suất hoà (Radar AI)",
+      "value": "24%"
+    },
+    {
+      "label": "Xác suất Sunderland thắng (Radar AI)",
+      "value": "24%"
+    },
+    {
+      "label": "Bàn kỳ vọng của Everton (Radar AI)",
+      "value": "1,8"
+    },
+    {
+      "label": "Bàn kỳ vọng của Sunderland (Radar AI)",
+      "value": "1,2"
+    },
+    {
+      "label": "Tỉ số Radar AI cho là dễ xảy ra nhất",
+      "value": "1–1 (11%)"
+    },
+    {
+      "label": "Điểm Brier của dự đoán đã khoá",
+      "value": "0,90"
+    },
+    {
+      "label": "Hạng của Everton trước trận",
+      "value": "14"
+    },
+    {
+      "label": "Hạng của Everton sau trận",
+      "value": "14"
+    },
+    {
+      "label": "Điểm của Everton sau trận",
+      "value": "18"
+    },
+    {
+      "label": "Số trận đã đá của Everton sau trận",
+      "value": "17"
+    },
+    {
+      "label": "Bàn thắng của Everton sau trận",
+      "value": "18"
+    },
+    {
+      "label": "Bàn thua của Everton sau trận",
+      "value": "25"
+    },
+    {
+      "label": "Chuỗi thua liên tiếp của Everton sau trận",
+      "value": "3"
+    },
+    {
+      "label": "Chuỗi chưa thắng của Everton sau trận",
+      "value": "7"
+    },
+    {
+      "label": "Hạng của Sunderland trước trận",
+      "value": "16"
+    },
+    {
+      "label": "Hạng của Sunderland sau trận",
+      "value": "15"
+    },
+    {
+      "label": "Điểm của Sunderland sau trận",
+      "value": "17"
+    },
+    {
+      "label": "Số trận đã đá của Sunderland sau trận",
+      "value": "17"
+    },
+    {
+      "label": "Bàn thắng của Sunderland sau trận",
+      "value": "16"
+    },
+    {
+      "label": "Bàn thua của Sunderland sau trận",
+      "value": "25"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Everton – Sunderland tỉ số bao nhiêu?",
+      "a": "Sunderland thắng 2–0 trên sân Everton."
+    },
+    {
+      "q": "Radar AI cho Sunderland thắng bao nhiêu phần trăm?",
+      "a": "24%, ngang với kết quả hoà. Everton được 52%."
+    },
+    {
+      "q": "Everton đang đứng thứ mấy sau trận?",
+      "a": "Everton đứng thứ 14 với 18 điểm sau 17 trận."
+    }
+  ],
+  "seo_title": "Kết quả Everton – Sunderland 0–2: Radar AI cho 24%",
+  "seo_description": "Everton thua Sunderland 0–2. Radar AI cho Everton thắng 52%, Sunderland thắng 24%. Chuỗi trận, thứ hạng và điểm chấm của dự đoán.",
+  "focus": "kết quả Everton Sunderland",
+  "sources": "football-data.org | https://www.football-data.org/\nBài nhận định trước trận | https://lucas-sport.radarss.workers.dev/vi/tin-tuc/nhan-dinh-everton-sunderland-26-12-2026\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}
