@@ -10,6 +10,7 @@ import { conferenceByLeagueCup, parseEuropePlaces, type EuropePlace } from "./eu
 import { parseLeaguePhase, type LeaguePhase } from "./cup-view";
 import { TIEBREAKERS, type Tiebreaker } from "../packages/engine/rules/league";
 import type { SharedIndex } from "./index-view";
+import type { Locale } from "./i18n";
 import { DEFAULT_LEAGUE, LEAGUES, type LeagueKey } from "./leagues";
 import { remember } from "./remember";
 import type { Duel, Expectation, LockedBin, ScoreGroup, Total } from "./scoreboard-view";
@@ -139,14 +140,41 @@ const shownKeys = (rows: InSeason[]) => LEAGUES.map((l) => l.key).filter((k) => 
  * Giải của một trận, tìm theo đường dẫn. Trang trận phần lớn dựng theo lượt xem, nên hỏi trận thuộc giải nào rồi chỉ tải giải đó:
  * tải cả chín giải tốn 36 lượt hỏi, mà gói miễn phí của Workers chỉ cho 50 lượt mỗi yêu cầu. null = không có trận này trong mùa đang hiện.
  */
-export const getLeagueOfMatch = cache(async (locale: "vi" | "en", slug: string): Promise<League | null> => {
-  if (!db) return null;
-  const column = locale === "vi" ? "slug_vi" : "slug_en";
-  const { data, error } = await db.from("matches").select(SEASON).eq(column, slug).limit(1).overrideTypes<InSeason[], { merge: false }>();
-  if (error) fail("trận đấu", error.message);
-  const key = shownKeys(data)[0];
+export const getLeagueOfMatch = cache(async (locale: Locale, slug: string): Promise<League | null> => {
+  const key = shownKeys(await seasonOfMatch(locale, slug))[0];
   const league = key ? await getLeague(key) : null;
-  return league?.matches.some((m) => m[column] === slug) ? league : null;
+  return league?.matches.some((m) => slugIn(locale, m) === slug) ? league : null;
+});
+
+const slugIn = (locale: Locale, m: Match) => (locale === "vi" ? m.slug_vi : m.slug_en);
+const seasonOfMatch = cache(async (locale: Locale, slug: string): Promise<InSeason[]> => {
+  if (!db) return [];
+  const { data, error } = await db.from("matches").select(SEASON).eq(locale === "vi" ? "slug_vi" : "slug_en", slug).limit(1).overrideTypes<InSeason[], { merge: false }>();
+  if (error) fail("trận đấu", error.message);
+  return data;
+});
+
+/** Champions League, nếu đường dẫn là một trận của mùa cúp đang hiện. */
+export const getCupOfMatch = cache(async (locale: Locale, slug: string): Promise<CupLeague | null> => {
+  if (!(await seasonOfMatch(locale, slug)).some((r) => r.season.competitions.slug_en === "champions-league")) return null;
+  const cup = await getChampionsLeague();
+  return cup?.matches.some((m) => slugIn(locale, m) === slug) ? cup : null;
+});
+
+/** Giải quốc nội đang hiện của từng đội dự cúp, tối đa hai giải nên không tốn nhiều lượt hỏi. Đội ngoài các giải của trang thì vắng mặt. */
+export const getHomeLeagues = cache(async (a: number, b: number): Promise<Map<number, League>> => {
+  const out = new Map<number, League>();
+  if (!db) return out;
+  const { data, error } = await db.from("matches").select(`home_team_id,${SEASON}`).in("home_team_id", [a, b]).order("kickoff_at", { ascending: false }).limit(200)
+    .overrideTypes<(InSeason & { home_team_id: number })[], { merge: false }>();
+  if (error) fail("giải của đội", error.message);
+  for (const id of [a, b]) {
+    for (const key of shownKeys(data.filter((r) => r.home_team_id === id))) {
+      const league = await getLeague(key);
+      if (league?.teams.some((t) => t.id === id)) { out.set(id, league); break; }
+    }
+  }
+  return out;
 });
 
 /** Đường dẫn của một đội theo mã; một lượt hỏi, không tải giải nào. */

@@ -2,12 +2,13 @@ import { branchRelation, birthSign, daySign, type BranchRelation, type DaySign }
 import { personalDay, type SolarDate } from "../packages/mystic/fallback/numerology.ts";
 import { localDate } from "../packages/mystic/sports/match-reading.ts";
 import { schedule, type Match, type Team } from "./football-view.ts";
+import { CUP_NAME } from "./cup-view.ts";
 import type { Locale } from "./i18n.ts";
 import { leagueInfo, type LeagueKey } from "./leagues.ts";
 import { matchPath } from "./match-view.ts";
 
 /** "Hôm nay của bạn và đội bóng" (N24). Máy chủ chỉ đưa xuống lịch đá của các đội; mọi phép tính có ngày sinh chạy trên máy người xem. */
-export type FanGame = { opponent: string; home: boolean; kickoff_at: string; confirmed: boolean; href: string; date: SolarDate };
+export type FanGame = { /** Tên cúp khi trận không thuộc giải quốc nội. */ cup?: string; opponent: string; home: boolean; kickoff_at: string; confirmed: boolean; href: string; date: SolarDate };
 export type FanTeam = { slug: string; name: string; games: FanGame[] };
 export type FanLeague = { name: string; teams: FanTeam[] };
 
@@ -16,6 +17,8 @@ const ZONES: Record<LeagueKey, string> = {
   "premier-league": "Europe/London", championship: "Europe/London", "la-liga": "Europe/Madrid", "serie-a": "Europe/Rome", bundesliga: "Europe/Berlin",
   "ligue-1": "Europe/Paris", eredivisie: "Europe/Amsterdam", "primeira-liga": "Europe/Lisbon", brasileirao: "America/Sao_Paulo",
 };
+/** Trận cúp: ngày theo giờ Trung Âu, lịch chính thức của UEFA dùng giờ này. */
+const CUP_ZONE = "Europe/Zurich";
 const HOUR = 3_600_000;
 /** Trang dựng lại vài giờ một lần: trận đầu đá trong khoảng này thì gửi kèm trận sau, để hết trận là máy người xem tự chuyển. */
 const SOON = 48 * HOUR;
@@ -25,17 +28,18 @@ const OVER = 2.5 * HOUR;
 type LeagueLike = { key: LeagueKey; teams: Team[]; matches: Match[] };
 
 /** Đội còn trận sắp đá, xếp theo tên trong từng giải. Giải đã xong mùa thì không có mặt. */
-export function fanLeagues(leagues: readonly LeagueLike[], locale: Locale, now: number): FanLeague[] {
+export function fanLeagues(leagues: readonly LeagueLike[], locale: Locale, now: number, cup: { teams: Team[]; matches: Match[] } | null = null): FanLeague[] {
+  const inCup = new Set(cup?.matches);
   return leagues.flatMap((league) => {
-    const short = new Map(league.teams.map((t) => [t.id, t.short_name]));
+    const short = new Map([...(cup?.teams ?? []), ...league.teams].map((t) => [t.id, t.short_name]));
     const teams = league.teams.flatMap((team): FanTeam[] => {
-      const ahead = schedule(league.matches, team.id).upcoming.filter((m) => !m.kickoff_confirmed || Date.parse(m.kickoff_at) + OVER > now);
+      const ahead = schedule([...league.matches, ...inCup], team.id).upcoming.filter((m) => !m.kickoff_confirmed || Date.parse(m.kickoff_at) + OVER > now);
       const [first] = ahead;
       if (!first) return [];
       const games = ahead.slice(0, Date.parse(first.kickoff_at) - now < SOON ? 2 : 1).map((m): FanGame => {
         const home = m.home_team_id === team.id;
         // Giờ chưa chốt thì giờ trong dữ liệu là giờ tạm (00:00 UTC): đọc ngày theo UTC.
-        return { opponent: short.get(home ? m.away_team_id : m.home_team_id) ?? "", home, kickoff_at: m.kickoff_at, confirmed: m.kickoff_confirmed, href: matchPath(locale, m), date: localDate(m.kickoff_at, m.kickoff_confirmed ? ZONES[league.key] : "UTC") };
+        return { ...(inCup.has(m) && { cup: CUP_NAME }), opponent: short.get(home ? m.away_team_id : m.home_team_id) ?? "", home, kickoff_at: m.kickoff_at, confirmed: m.kickoff_confirmed, href: matchPath(locale, m), date: localDate(m.kickoff_at, !m.kickoff_confirmed ? "UTC" : inCup.has(m) ? CUP_ZONE : ZONES[league.key]) };
       });
       return [{ slug: team.slug, name: team.short_name, games }];
     });

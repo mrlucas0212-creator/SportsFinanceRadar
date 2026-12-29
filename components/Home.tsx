@@ -27,19 +27,21 @@ async function load(locale: Locale) {
   const [from, to] = [strip[0]!, strip.at(-1)!];
   const inRange = (m: Match) => m.kickoff_at.slice(0, 10) >= from && m.kickoff_at.slice(0, 10) <= to;
   const picked = leagues.map((l) => l.matches.filter(inRange));
-  const predictions = await getPredictions(picked.flat().map((m) => m.id).sort((a, b) => a - b));
-  const slim = (teams: Team[], m: Match, linked: boolean) => {
-    const side = (id: number) => { const t = teams.find((x) => x.id === id)!; return { name: t.short_name, slug: linked ? t.slug : null, code: t.code ?? null, crest: t.crest ?? null }; };
+  const cupMatches = cup?.matches.filter(inRange) ?? [];
+  const domestic = new Set(leagues.flatMap((l) => l.teams.map((t) => t.slug)));
+  const predictions = await getPredictions([...picked.flat(), ...cupMatches].map((m) => m.id).sort((a, b) => a - b));
+  const slim = (teams: Team[], m: Match) => {
+    const side = (id: number) => { const t = teams.find((x) => x.id === id)!; return { name: t.short_name, slug: domestic.has(t.slug) ? t.slug : null, code: t.code ?? null, crest: t.crest ?? null }; };
     const p = predictions.get(m.id)?.model;
     return {
       id: m.id, iso: m.kickoff_at, confirmed: m.kickoff_confirmed, done: m.status === "finished", home: side(m.home_team_id), away: side(m.away_team_id),
       score: m.home_score !== null && m.away_score !== null ? [m.home_score, m.away_score] as [number, number] : null,
-      href: linked ? matchPath(locale, m) : null, p: p ? [p.p_home, p.p_draw, p.p_away] as [number, number, number] : null,
+      href: matchPath(locale, m), p: p ? [p.p_home, p.p_draw, p.p_away] as [number, number, number] : null,
     };
   };
   const groups: BoardGroup[] = [
-    ...(cup ? [{ key: "champions-league", name: CUP_NAME, href: CUP_PATH(locale), emblem: CUP_EMBLEM, matches: cup.matches.filter(inRange).map((m) => slim(cup.teams, m, false)) }] : []),
-    ...leagues.map((l, i) => ({ key: l.key, name: leagueInfo(l.key).name[locale], href: leaguePath(locale, l.key), emblem: leagueInfo(l.key).emblem, matches: picked[i]!.map((m) => slim(l.teams, m, true)) })),
+    ...(cup ? [{ key: "champions-league", name: CUP_NAME, href: CUP_PATH(locale), emblem: CUP_EMBLEM, matches: cupMatches.map((m) => slim(cup.teams, m)) }] : []),
+    ...leagues.map((l, i) => ({ key: l.key, name: leagueInfo(l.key).name[locale], href: leaguePath(locale, l.key), emblem: leagueInfo(l.key).emblem, matches: picked[i]!.map((m) => slim(l.teams, m)) })),
   ];
   return { leagues, cup, today, groups };
 }

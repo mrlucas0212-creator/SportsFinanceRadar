@@ -184,6 +184,8 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 
 Trang `/vi/champions-league` và `/en/champions-league` có lớp Số liệu (bảng vòng phân hạng 36 đội, nhóm play-off nếu bảng dừng ở đây, lịch và kết quả theo lượt) và, khi Radar AI đã kiểm lại cho trận liên giải, lớp Radar AI (dự đoán trận đã khoá, cơ hội tốp 8 và tốp 24, cơ hội vô địch theo nhánh đấu). Giải không nằm trong `LEAGUES`; đọc qua `getChampionsLeague()`, chỉ có khi `seasons.rules.league_phase` đã khai báo (migration 0031). `slots` của giải này để rỗng có chủ ý.
 
+Trận cúp có trang riêng ở cùng đường dẫn với trận giải (`/vi/tran-dau/…`, `/en/matches/…`): `MatchPage` nhận ra trận cúp bằng `getCupOfMatch` rồi giao cho `components/CupMatchPage.tsx`; các khối dùng chung nằm ở `components/MatchParts.tsx`, phép tính và chữ riêng ở `lib/cup-match.ts`. Trang này không có lớp Huyền học (trận cúp không khoá bài đọc ngày). "Đội của bạn" và Lá số fan tính cả trận cúp khi tìm trận kế tiếp; thứ hạng, phong độ vẫn chỉ theo giải quốc nội.
+
 ## Giữ kín cách tính (quy định của chủ dự án, 25/12/2026)
 
 Chữ hiển thị cho người đọc (trang, thuật ngữ, thẻ ảnh, llms.txt, mục kho tri thức công khai, bài viết) chỉ nói con số **có nghĩa gì, dựa trên loại dữ liệu nào, còn yếu ở đâu và được chấm điểm ra sao**. Không nêu: tham số và hằng số (số lần mô phỏng, mức điểm gốc, mức cộng trừ), các bước tính, tên thuật toán, cách hiệu chỉnh giữa các giải, cách tính bài đọc huyền học, hay kết quả thử nghiệm nội bộ của engine. Điểm Brier và việc khoá trước trận là cam kết với người đọc nên vẫn giải thích đầy đủ.

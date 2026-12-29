@@ -1,4 +1,5 @@
 import type { Locale } from "./i18n.ts";
+import { CUP_NAME } from "./cup-view.ts";
 import { leagueInfo, type LeagueKey } from "./leagues.ts";
 import { resultFor, schedule, standings, teamPath, type Match, type Result, type Team } from "./football-view.ts";
 import { matchPath, percents } from "./match-view.ts";
@@ -20,22 +21,27 @@ export type TeamCard = {
   points: number;
   played: number;
   form: Result[];
-  next: { opponent: string; home: boolean; kickoff_at: string; confirmed: boolean; href: string; chance: { win: number; draw: number; loss: number } | null } | null;
-  last: { home: string; away: string; score: string; result: Result; href: string } | null;
+  next: { /** Tên cúp khi trận kế tiếp không thuộc giải quốc nội. */ cup: string | null; opponent: string; home: boolean; kickoff_at: string; confirmed: boolean; href: string; chance: { win: number; draw: number; loss: number } | null } | null;
+  last: { cup: string | null; home: string; away: string; score: string; result: Result; href: string } | null;
 };
 
 type LeagueLike = { key: LeagueKey; tiebreakers: Tiebreaker[] | null; teams: Team[]; matches: Match[] };
 type Shares = { p_home: number; p_draw: number; p_away: number };
 
-/** Một thẻ gọn cho mỗi đội của mọi giải: thứ hạng, trận kế tiếp (kèm khả năng theo mô hình nếu đã khoá), trận gần nhất. */
-export function teamCards(leagues: LeagueLike[], model: (matchId: number) => Shares | null, locale: Locale): TeamCard[] {
+type CupLike = { teams: Team[]; matches: Match[] };
+
+/** Một thẻ gọn cho mỗi đội của mọi giải: thứ hạng, trận kế tiếp (kèm khả năng theo mô hình nếu đã khoá), trận gần nhất. Hai trận này tính cả cúp châu Âu; thứ hạng và phong độ chỉ theo giải. */
+export function teamCards(leagues: LeagueLike[], model: (matchId: number) => Shares | null, locale: Locale, cup: CupLike | null = null): TeamCard[] {
   return leagues.flatMap((league) => {
     const table = standings(league.teams, league.matches, league.tiebreakers);
-    const short = (id: number) => league.teams.find((t) => t.id === id)?.short_name ?? "";
+    const short = (id: number) => (league.teams.find((t) => t.id === id) ?? cup?.teams.find((t) => t.id === id))?.short_name ?? "";
+    const inCup = new Set(cup?.matches);
+    const all = [...league.matches, ...inCup];
+    const cupName = (m: Match) => (inCup.has(m) ? CUP_NAME : null);
     return league.teams.flatMap((team) => {
       const row = table.find((r) => r.team_id === team.id);
       if (!row) return [];
-      const { upcoming, results } = schedule(league.matches, team.id);
+      const { upcoming, results } = schedule(all, team.id);
       const next = upcoming.find((m) => m.status === "scheduled");
       const last = results[0];
       const home = next?.home_team_id === team.id;
@@ -45,10 +51,11 @@ export function teamCards(leagues: LeagueLike[], model: (matchId: number) => Sha
         slug: team.slug, name: team.name, league: leagueInfo(league.key).name[locale], href: teamPath(locale, team.slug),
         rank: row.rank, points: row.points, played: row.played, form: row.form,
         next: next ? {
+          cup: cupName(next),
           opponent: short(home ? next.away_team_id : next.home_team_id), home, kickoff_at: next.kickoff_at, confirmed: next.kickoff_confirmed, href: matchPath(locale, next),
           chance: shares ? { win: shares[0]!, draw: shares[1]!, loss: shares[2]! } : null,
         } : null,
-        last: last ? { home: short(last.home_team_id), away: short(last.away_team_id), score: `${last.home_score}–${last.away_score}`, result: resultFor(team.id, last)!, href: matchPath(locale, last) } : null,
+        last: last ? { cup: cupName(last), home: short(last.home_team_id), away: short(last.away_team_id), score: `${last.home_score}–${last.away_score}`, result: resultFor(team.id, last)!, href: matchPath(locale, last) } : null,
       }];
     });
   });

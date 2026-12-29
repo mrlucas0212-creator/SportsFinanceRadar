@@ -42,7 +42,7 @@ function Reading({ reading: { game, day, relation, mine, personal_day }, locale 
   const { fit, trip } = text.readings[relation];
   return (
     <>
-      <p className="mt-5 font-semibold">{text.versus(game.opponent, game.home)}</p>
+      <p className="mt-5 font-semibold">{text.versus(game.opponent, game.home)}{game.cup && ` · ${game.cup}`}</p>
       <p className="text-sm text-neutral-600"><LocalTime iso={game.kickoff_at} confirmed={game.confirmed} locale={locale} /></p>
       <p className="mt-3 text-neutral-700">
         {text.dayNote(athlete.dayName(day.stem, day.branch, day.branch_index), athlete.date(game.date))}: {fanText(locale).relation(relation, mine, day.branch_index) ?? text.noLink}.

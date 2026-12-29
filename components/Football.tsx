@@ -21,7 +21,7 @@ import { ByKickoff, LocalTime, ZoneNote } from "@/components/LocalTime";
 import { SeasonOutlook, TeamIndex, TeamProfile, teamProfile } from "@/components/Outlook";
 import { athletePath } from "@/lib/athlete-text";
 import { leagueInfo, type LeagueKey } from "@/lib/leagues";
-import { getExpectations, getLeague, getLeagueOfTeam, getLeagues, getMatchStakes, getPredictions, getSeasonForecast, getSeasonTrend, getPastScorers, getScorers, getSquad, type SeasonForecast, type League, type SquadPlayer } from "@/lib/football";
+import { getChampionsLeague, getExpectations, getLeague, getLeagueOfTeam, getLeagues, getMatchStakes, getPredictions, getSeasonForecast, getSeasonTrend, getPastScorers, getScorers, getSquad, type SeasonForecast, type League, type SquadPlayer } from "@/lib/football";
 import { FavouriteButton, MyTeam } from "@/components/Favourite";
 import { WhatIf } from "@/components/WhatIf";
 import { nextRound, packPlayed } from "@/lib/what-if";
@@ -474,11 +474,11 @@ function Squad({ squad, locale }: { squad: SquadPlayer[]; locale: Locale }) {
 
 /** Trang chủ: thẻ "Đội của bạn". Máy chủ dựng thẻ cho mọi đội; trình duyệt đọc lựa chọn trên máy rồi hiện đúng một thẻ. */
 export async function MyTeamCard({ locale }: { locale: Locale }) {
-  const leagues = await getLeagues();
+  const [leagues, cup] = await Promise.all([getLeagues(), getChampionsLeague()]);
   if (leagues.length === 0) return null;
-  const next = leagues.flatMap((l) => l.teams.flatMap((t) => schedule(l.matches, t.id).upcoming.find((m) => m.status === "scheduled")?.id ?? []));
+  const next = leagues.flatMap((l) => l.teams.flatMap((t) => schedule([...l.matches, ...(cup?.matches ?? [])], t.id).upcoming.find((m) => m.status === "scheduled")?.id ?? []));
   const predictions = await getPredictions([...new Set(next)].sort((a, b) => a - b));
-  return <MyTeam cards={teamCards(leagues, (id) => predictions.get(id)?.model ?? null, locale)} locale={locale} browse={leaguePath(locale, leagues[0]!.key)} />;
+  return <MyTeam cards={teamCards(leagues, (id) => predictions.get(id)?.model ?? null, locale, cup)} locale={locale} browse={leaguePath(locale, leagues[0]!.key)} />;
 }
 
 async function SeasonOddsTable({ forecast, league, locale }: { forecast: SeasonForecast; league: League; locale: Locale }) {

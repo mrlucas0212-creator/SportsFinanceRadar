@@ -41,3 +41,11 @@ test("đủ lời cho mọi quan hệ và mọi ngày cá nhân, có cả hai v�
     for (let n = 1; n <= 9; n++) assert.ok(tasks[n], `${locale} ${n}`);
   }
 });
+
+test("trận cúp đá trước trận giải thì là ngày đấu tới, ngày tính theo giờ Trung Âu", () => {
+  id = 0;
+  const cup = { teams: [...teams.slice(0, 1), { ...teams[1]!, id: 9, short_name: "Đội 9" }], matches: [game(9, 1, "2027-01-07T20:00:00Z")] };
+  const [league] = fanLeagues([{ key: "premier-league", teams, matches: [game(1, 2, "2027-01-10T15:00:00Z")] }], "en", NOW, cup);
+  assert.deepEqual(league!.teams[0]!.games[0], { cup: "Champions League", opponent: "Đội 9", home: false, kickoff_at: "2027-01-07T20:00:00Z", confirmed: true, href: "/en/matches/m1", date: { year: 2027, month: 1, day: 7 } });
+  assert.equal("cup" in league!.teams[1]!.games[0]!, false);
+});

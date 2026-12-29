@@ -30,6 +30,14 @@ export function chance(p: number): string {
 /** Trận vòng phân hạng có `round` là số lượt; trận đấu loại mang tên vòng (`last-16`…). */
 export const isLeaguePhase = (m: Pick<Match, "round">) => m.round !== null && /^\d+$/.test(m.round);
 
+const ROUND: Record<Locale, Record<string, string>> = {
+  vi: { playoffs: "Play-off", "last-16": "Vòng 1/8", "quarter-finals": "Tứ kết", "semi-finals": "Bán kết", final: "Chung kết" },
+  en: { playoffs: "Knockout play-offs", "last-16": "Round of 16", "quarter-finals": "Quarter-finals", "semi-finals": "Semi-finals", final: "Final" },
+};
+/** Tên vòng cho người đọc; vòng lạ thì null, không đoán. */
+export const cupRound = (locale: Locale, m: Pick<Match, "round">): string | null =>
+  m.round === null ? null : isLeaguePhase(m) ? (locale === "vi" ? `Lượt ${m.round}` : `Matchday ${m.round}`) : (ROUND[locale][m.round] ?? null);
+
 /** Các lượt trận theo thứ tự, mỗi lượt kèm số trận đã xong. */
 export function matchdays(matches: Match[]): { round: string; matches: Match[]; finished: number }[] {
   const by = new Map<string, Match[]>();
