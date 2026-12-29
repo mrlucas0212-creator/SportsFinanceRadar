@@ -1,0 +1,159 @@
+{
+  "match_id": 180,
+  "lang": "en",
+  "slug": "ipswich-chelsea-preview-30-12-2026",
+  "title": "Ipswich v Chelsea preview: bottom side searching for a goal",
+  "summary": "Ipswich Town are bottom, winless in 11 and without a goal in 3. Radar AI gives Chelsea a 60% chance, though the visitors have lost more away games than they have won.",
+  "answer_box": "Radar AI has Chelsea at 60%, Ipswich Town at 19% and the draw at 22%. Two scores lead the list at 10% each: 1–1 and a 2–1 Chelsea win. Kick-off is 20:15 UTC on 30/12.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "How bad is Ipswich Town's run?",
+      "text": "Eleven matches without a win is the headline, and the detail is no kinder. Ipswich Town have 1 point from the last 5 matches, with 4 defeats, 1 draw and an aggregate of 1–11. They have not scored in 3 games.\n\nThe most recent, a 0–0 draw, at least stopped the losing. They are 20th with 13 points from 17 matches."
+    },
+    {
+      "layer": "data",
+      "heading": "Chelsea's away form leaves a door open",
+      "text": "Chelsea are 8th with 26 points and score 1.94 goals per match, 3rd in the league. They won 3–1 last time out, and their last five matches were 3 wins, 1 draw and 1 defeat.\n\nTheir away record is less imposing: 3 wins, 1 draw and 4 defeats. They have also conceded 30 goals this season."
+    },
+    {
+      "layer": "model",
+      "heading": "What Radar AI expects from Ipswich v Chelsea",
+      "text": "Radar AI, which produces the forecasts on this site, gives Chelsea 60%, the draw 22% and Ipswich Town 19%, each figure rounded. That leaves a 40% chance of Chelsea not winning.\n\nIpswich Town's Radar Index of 1,319 ranks 20th in the league; Chelsea's is 1,525. Expected goals are 2.1 for the visitors and 1.1 for the hosts.\n\nA 1–1 draw and a 2–1 Chelsea win are both at 10%, and a 2–0 Chelsea win at 9%. Both teams to score is rated 57%, a goalless game 5%. Selection decisions at Ipswich Town and Chelsea are not taken into account."
+    },
+    {
+      "layer": "model",
+      "heading": "What is at stake for Ipswich Town",
+      "text": "Radar AI's season simulation puts Ipswich Town's relegation chance at 76% with a win here, 85% with a draw and 91% with a defeat. A win would lower the risk and still leave it high."
+    },
+    {
+      "layer": "data",
+      "heading": "A small note on past meetings",
+      "text": "This site holds two league meetings between the clubs. Ipswich Town won one 2–0 at home and the other finished 2–2. Two matches from earlier seasons are a curiosity rather than evidence."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Kick-off (UTC)",
+      "value": "20:15, 30/12"
+    },
+    {
+      "label": "Probabilities from Radar AI: Ipswich Town, draw, Chelsea",
+      "value": "19%; 22%; 60%"
+    },
+    {
+      "label": "Chance of Chelsea not winning",
+      "value": "40%"
+    },
+    {
+      "label": "Most likely scores: draw 1–1, Chelsea win 2–1, Chelsea win 2–0",
+      "value": "10%; 10%; 9%"
+    },
+    {
+      "label": "Both teams to score; goalless",
+      "value": "57%; 5%"
+    },
+    {
+      "label": "Expected goals: Ipswich Town, Chelsea",
+      "value": "1.1; 2.1"
+    },
+    {
+      "label": "Radar Index: Ipswich Town, Chelsea",
+      "value": "1,319; 1,525"
+    },
+    {
+      "label": "League rank: Ipswich Town Radar Index before the match",
+      "value": "20"
+    },
+    {
+      "label": "Ipswich Town relegation if win, draw, defeat",
+      "value": "76%; 85%; 91%"
+    },
+    {
+      "label": "Ipswich Town league position",
+      "value": "20"
+    },
+    {
+      "label": "Ipswich Town points",
+      "value": "13"
+    },
+    {
+      "label": "Ipswich Town matches played",
+      "value": "17"
+    },
+    {
+      "label": "Ipswich Town winless run",
+      "value": "11"
+    },
+    {
+      "label": "Ipswich Town run without scoring",
+      "value": "3"
+    },
+    {
+      "label": "Ipswich Town points from the last 5 matches",
+      "value": "1"
+    },
+    {
+      "label": "Ipswich Town in their last five matches",
+      "value": "drew 1, lost 4, aggregate 1–11"
+    },
+    {
+      "label": "Ipswich Town's last match",
+      "value": "drew 0–0"
+    },
+    {
+      "label": "Chelsea league position",
+      "value": "8"
+    },
+    {
+      "label": "Chelsea points",
+      "value": "26"
+    },
+    {
+      "label": "Chelsea goals conceded",
+      "value": "30"
+    },
+    {
+      "label": "Chelsea goals scored per match",
+      "value": "1.94"
+    },
+    {
+      "label": "League rank: Chelsea goals scored per match",
+      "value": "3"
+    },
+    {
+      "label": "Chelsea away: won, drawn, lost",
+      "value": "3; 1; 4"
+    },
+    {
+      "label": "Chelsea in their last five matches",
+      "value": "won 3, drew 1, lost 1"
+    },
+    {
+      "label": "Chelsea's last match",
+      "value": "won 3–1"
+    },
+    {
+      "label": "The two meetings this site holds",
+      "value": "Ipswich Town won 2–0, drew 2–2"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What time does Ipswich v Chelsea kick off?",
+      "a": "20:15 UTC on 30/12."
+    },
+    {
+      "q": "Who is favoured in Ipswich v Chelsea?",
+      "a": "Chelsea, at 60% according to Radar AI. The draw is rated 22% and an Ipswich Town win 19%."
+    },
+    {
+      "q": "When did Ipswich Town last score?",
+      "a": "Not in their last 3 league matches, the most recent of which was a 0–0 draw."
+    }
+  ],
+  "seo_title": "Ipswich v Chelsea preview and score forecast",
+  "seo_description": "Ipswich v Chelsea: Radar AI has Chelsea at 60% and the draw at 22%. The hosts are bottom, winless in 11 and without a goal in 3 matches.",
+  "focus": "Ipswich Chelsea preview",
+  "sources": "football-data.org | https://www.football-data.org/\nHow Sports Finance Radar calculates | https://lucas-sport.radarss.workers.dev/en/how-it-works"
+}
