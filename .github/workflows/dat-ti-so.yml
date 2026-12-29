@@ -1,4 +1,6 @@
 name: Đặt Worker tỉ số
+# Tên lượt nói rõ có đặt thật hay không: lượt chỉ thử vẫn báo xanh dù Worker giữ bản cũ.
+run-name: "${{ inputs.chi_thu && 'CHỈ THỬ nguồn, không đặt Worker' || 'Đặt Worker tỉ số' }}"
 # Worker hỏi football-data.org mỗi phút khi có trận (worker/live). Chỉ chạy khi có người bấm.
 # Mỗi lần đặt sinh một khoá tỉ số mới: khoá gốc chỉ nằm trong Worker, cơ sở dữ liệu chỉ giữ mã băm. Khoá service không rời GitHub.
 on:
@@ -26,6 +28,8 @@ jobs:
         env:
           FOOTBALL_DATA_ORG_KEY: ${{ secrets.FOOTBALL_DATA_ORG_KEY }}
         run: node --experimental-strip-types worker/live/probe.ts
+      - if: ${{ inputs.chi_thu }}
+        run: echo "::warning::Lượt này chỉ thử nguồn. Worker vẫn là bản cũ; muốn đặt thì chạy lại và bỏ chọn chi_thu."
       - if: ${{ !inputs.chi_thu }}
         run: npm ci
       - if: ${{ !inputs.chi_thu }}
