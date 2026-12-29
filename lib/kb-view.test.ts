@@ -84,6 +84,14 @@ test("sportReading: mục của giải lên trước, mục chung của môn the
   assert.deepEqual(got("NBA", 1), ["nba"]);
 });
 
+test("sportReading: NBA có bộ luật riêng nên không dẫn sang mục chỉ nói luật FIBA; giải khác thì vẫn dẫn", () => {
+  const vi = [{ slug: "fiba", tags: ["bóng rổ", "luật FIBA"] }, { slug: "chung", tags: ["bóng rổ"] }], en = [{ slug: "fiba", tags: ["basketball", "FIBA rules"] }];
+  assert.deepEqual(sportReading(vi, "Bóng rổ", "NBA", ["NBA", "KBL"]).map((e) => e.slug), ["chung"]);
+  assert.deepEqual(sportReading(vi, "Bóng rổ", "KBL", ["NBA", "KBL"]).map((e) => e.slug), ["fiba", "chung"]);
+  assert.deepEqual(sportReading(vi, "Bóng rổ", null, ["NBA", "KBL"]).map((e) => e.slug), ["fiba", "chung"]);
+  assert.deepEqual(sportReading(en, "Basketball", "WNBA", ["NBA", "WNBA"]), []);
+});
+
 test("bản ngôn ngữ kia của một mục chỉ được khai khi đang đăng", () => {
   const e = { lang: "vi" as const, slug: "a", twin_slug: "a-en" };
   assert.deepEqual(kbEntryAlternates(e, new Set(["a-en"])), { canonical: "/vi/kien-thuc/a", languages: { vi: "/vi/kien-thuc/a", en: "/en/knowledge/a-en", "x-default": "/vi/kien-thuc/a" } });
