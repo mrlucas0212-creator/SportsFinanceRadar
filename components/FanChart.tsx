@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CARD, drawFanCard } from "@/components/FanCard";
+import { FanDaySection } from "@/components/FanDay";
+import type { FanLeague } from "@/lib/fan-day";
 import { fanText } from "@/lib/fan-text";
 import type { Locale } from "@/lib/i18n";
-import { assertSolarDate } from "@/packages/mystic/fallback/numerology";
+import { assertSolarDate, type SolarDate } from "@/packages/mystic/fallback/numerology";
 import Link from "@/components/Link";
 import { athletePath } from "@/lib/athlete-text";
 import { ATHLETES, athleteSlug } from "@/packages/mystic/sports/athletes";
@@ -13,10 +15,10 @@ import { chartYear, fanChart, type FanChart, type FanMatch } from "@/packages/my
 const FIRST_YEAR = 1920;
 
 /** Không dùng <form>: ngày sinh không được lọt vào địa chỉ trang hay rời khỏi máy người xem. */
-export function FanChartTool({ locale, lastYear }: { locale: Locale; lastYear: number }) {
+export function FanChartTool({ locale, lastYear, leagues }: { locale: Locale; lastYear: number; leagues: FanLeague[] }) {
   const text = fanText(locale);
   const [date, setDate] = useState({ day: "", month: "", year: "" });
-  const [chart, setChart] = useState<FanChart | null>(null);
+  const [result, setResult] = useState<{ chart: FanChart; birth: SolarDate; now: number } | null>(null);
   const [invalid, setInvalid] = useState(false);
 
   const submit = () => {
@@ -27,10 +29,10 @@ export function FanChartTool({ locale, lastYear }: { locale: Locale; lastYear: n
       if (new Date(birth.year, birth.month - 1, birth.day) > today) throw new Error("Ngày chưa tới");
       // ?vs= chỉ mang tên vận động viên đang so, không mang gì của người xem.
       const vs = new URLSearchParams(window.location.search).get("vs");
-      setChart(fanChart(birth, chartYear(today), ATHLETES, ATHLETES.find((a) => athleteSlug(a) === vs)?.wikidata));
+      setResult({ chart: fanChart(birth, chartYear(today), ATHLETES, ATHLETES.find((a) => athleteSlug(a) === vs)?.wikidata), birth, now: today.getTime() });
       setInvalid(false);
     } catch {
-      setChart(null);
+      setResult(null);
       setInvalid(true);
     }
   };
@@ -81,12 +83,12 @@ export function FanChartTool({ locale, lastYear }: { locale: Locale; lastYear: n
           {text.invalid}
         </p>
       )}
-      {chart && <Result chart={chart} locale={locale} />}
+      {result && <Result {...result} leagues={leagues} locale={locale} />}
     </>
   );
 }
 
-function Result({ chart, locale }: { chart: FanChart; locale: Locale }) {
+function Result({ chart, birth, now, leagues, locale }: { chart: FanChart; birth: SolarDate; now: number; leagues: FanLeague[]; locale: Locale }) {
   const text = fanText(locale);
   const trait = text.numbers[chart.number]!;
   const heading = useRef<HTMLHeadingElement>(null);
@@ -124,6 +126,7 @@ function Result({ chart, locale }: { chart: FanChart; locale: Locale }) {
           <p className="text-neutral-700">{text.personalYear(chart.year)}</p>
           <p className="mt-1 text-lg font-semibold">{text.years[chart.personal_year]}</p>
         </div>
+        <FanDaySection birth={birth} now={now} leagues={leagues} locale={locale} />
         {chart.focus && (
           <div>
             <h3 className="text-xl font-bold">{text.withAthlete(chart.focus.athlete.name)}</h3>
