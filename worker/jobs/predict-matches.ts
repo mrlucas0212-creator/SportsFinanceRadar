@@ -6,7 +6,7 @@ import { localDate, matchReading, type MysticReasons, type SquadMember } from ".
 import { lockInForce } from "../../lib/lock-in-force.ts";
 import { ProviderBlocked } from "../ingest/api-football/client.ts";
 import type { createFootballDataOrg } from "../ingest/football-data-org/client.ts";
-import { COMPETITIONS, MODELLED, type Competition } from "./ingest-football.ts";
+import { COMPETITIONS, MODELLED, type Behind, type Competition } from "./ingest-football.ts";
 import type { JobStore } from "./ingest-finance.ts";
 
 export type DbMatch = {
@@ -60,6 +60,8 @@ export type PredictDeps = {
   competitions?: readonly Competition[];
   /** Khoá dự đoán khi còn chừng này giờ tới giờ bóng lăn. Khoá muộn để tính được kết quả mới nhất. */
   window_hours?: number;
+  /** Các giải nạp trận hỏng ở lượt này. Không khai thì coi như mọi giải đều vừa nạp xong. */
+  behind?: Behind;
   now?: () => number;
   log?: (line: string) => void;
 };
@@ -67,6 +69,13 @@ export type PredictDeps = {
 const HOUR = 3_600_000;
 /** Còn ít hơn chừng này mà chưa khoá được thì là lỗi; sớm hơn thì lần chạy sau còn kịp. */
 const URGENT = 12 * HOUR;
+/**
+ * Dự đoán đã khoá thì không sửa được, nên thiếu kết quả mới thì đợi lượt nạp sau thay vì khoá bằng số cũ. Chỉ đợi khi còn xa giờ đá hơn mức này
+ * (bằng `LOCK_DUE_HOURS`, để việc kiểm trang không báo nhầm là khoá hỏng).
+ */
+const CAN_WAIT = 48 * HOUR;
+/** Nạp hỏng liền quá chừng này thì coi là nguồn đã chết: không khoá dự đoán mới nữa (kiến trúc 10.3). */
+const SOURCE_DEAD = 24 * HOUR;
 const round6 = (x: number) => Math.round(x * 1e6) / 1e6;
 /** Cột xác suất giữ 6 số lẻ và phải cộng lại đúng 1. */
 const shares = (p: { p_home: number; p_draw: number; p_away: number }) => {
@@ -147,7 +156,7 @@ export const LOCK_HOURS = 96;
 
 /** Khoá dự đoán của mô hình và bài đọc ngày cho các trận sắp đá. Mỗi trận, mỗi nguồn chỉ khoá một lần; trận dời ngày thì khoá lại cho ngày mới. */
 export async function predictMatches(deps: PredictDeps): Promise<{ failures: string[]; warnings: string[] }> {
-  const { store, provider, competitions = MODELLED, window_hours = 48, now = Date.now, log = console.log } = deps;
+  const { store, provider, competitions = MODELLED, window_hours = 48, behind = new Map(), now = Date.now, log = console.log } = deps;
   const failures: string[] = [];
   const warnings: string[] = [];
 
@@ -160,7 +169,20 @@ export async function predictMatches(deps: PredictDeps): Promise<{ failures: str
     const all = await store.matches(seasonId);
     const at = now();
     // Trận chưa chốt giờ mang giờ tạm của nguồn: khoá theo giờ đó là khoá sai thời điểm.
-    const due = all.filter((m) => m.status === "scheduled" && m.kickoff_confirmed !== false && Date.parse(m.kickoff_at) > at && Date.parse(m.kickoff_at) <= at + window_hours * HOUR);
+    const open = all.filter((m) => m.status === "scheduled" && m.kickoff_confirmed !== false && Date.parse(m.kickoff_at) > at && Date.parse(m.kickoff_at) <= at + window_hours * HOUR);
+    if (open.length === 0) continue;
+    // Cúp liên giải dùng kết quả của mọi giải góp vào Index chung, nên một giải nạp hỏng là cúp cũng thiếu số.
+    const stale = [c.code, ...(c.shared_with ?? [])].filter((code) => behind.has(code));
+    const dead = stale.filter((code) => { const last = behind.get(code) ?? null; return last === null || at - last > SOURCE_DEAD; });
+    if (dead.length > 0) {
+      const soonest = Math.min(...open.map((m) => Date.parse(m.kickoff_at)));
+      (soonest - at < URGENT ? failures : warnings).push(`predict:${c.code}: không khoá dự đoán mới vì quá ${SOURCE_DEAD / HOUR} giờ chưa nạp được trận (${dead.join(", ")})`);
+      continue;
+    }
+    // Đội đang đá, hoặc đã đá mà kết quả chưa về, thì trận sau của đội đó cũng đợi.
+    const pending = new Set(all.filter((m) => ["scheduled", "live", "halftime"].includes(m.status) && m.kickoff_confirmed !== false && Date.parse(m.kickoff_at) <= at).flatMap((m) => [m.home_team_id, m.away_team_id]));
+    const due = open.filter((m) => Date.parse(m.kickoff_at) - at <= CAN_WAIT || (stale.length === 0 && !pending.has(m.home_team_id) && !pending.has(m.away_team_id)));
+    if (due.length < open.length) log(`Dự đoán ${c.code}: đợi kết quả mới, chưa xét khoá ${open.length - due.length} trận còn xa giờ đá`);
     if (due.length === 0) continue;
     const kickoffs = new Map(due.map((m) => [m.id, m.kickoff_at]));
     const lockedRows = (await store.locked(due.map((m) => m.id))).filter((r) => r.kickoff_at === undefined || lockInForce(r.kickoff_at, kickoffs.get(r.match_id)!));
@@ -194,7 +216,7 @@ export async function predictMatches(deps: PredictDeps): Promise<{ failures: str
         const history = await hashInputs(played.map((m) => [m.kickoff_at, m.home_team_id, m.away_team_id, m.home_score, m.away_score]));
         for (const m of todo) {
           const f = forecastMatch(strength, m.home_team_id, m.away_team_id, params);
-          // Khoảng 90% chỉ ghi cho giải quốc nội: độ lệch của Index chung ở cúp liên giải chưa được kiểm.
+          // Khoảng 90% chỉ ghi cho giải quốc nội: đã kiểm cho Champions League 29/12/2026 và chưa đạt (khoảng quá hẹp).
           const spread = shared ? null : forecastRange(strength, m.home_team_id, m.away_team_id, params, m.kickoff_at);
           const trim = ([low, high]: [number, number]): [number, number] => [Math.round(low * 1000) / 1000, Math.round(high * 1000) / 1000];
           const side = (s: { rating: number; sd: number }) => ({ rating: Math.round(s.rating), sd: Math.round(s.sd) });

@@ -36,7 +36,7 @@ function setup(answer: (url: string) => Response = (u) => new Response(JSON.stri
 
 test("đội hình mỗi ngày một lần, trận mỗi lần chạy và chia lô", async () => {
   const s = setup();
-  assert.deepEqual(await s.run(), { failures: [], warnings: [] });
+  assert.deepEqual(await s.run(), { failures: [], warnings: [], behind: new Map() });
   assert.deepEqual(s.state.slugs, ["doi-o", "nguoi-mot"]);
   assert.deepEqual(s.state.batches, [100, 50]);
   assert.equal(s.state.raws, 2);
@@ -63,6 +63,7 @@ test("lỗi lần đầu thì báo đỏ; vừa thành công gần đây thì ch
   s.state.now += 30 * HOUR;
   const late = await s.run();
   assert.equal(late.failures.length, 1, "trận quá một ngày không cập nhật là lỗi");
+  assert.deepEqual([...soon.behind], [["PL", s.state.now - 33 * HOUR]], "nạp hỏng thì cho biết lần được gần nhất");
   assert.equal(late.warnings.length, 1, "đội hình còn trong ba ngày");
 });
 
@@ -73,7 +74,9 @@ test("bị từ chối thì không thử lại; trận có đội lạ thì báo
   assert.equal(refused.state.waits, 0);
   const odd = setup();
   odd.state.queued = 1;
-  assert.match((await odd.run()).failures[0]!, /chờ duyệt/);
+  const out = await odd.run();
+  assert.match(out.failures[0]!, /chờ duyệt/);
+  assert.equal(out.behind.size, 0, "các trận khác đã ghi xong nên số vẫn là số mới");
 });
 
 test("giải chưa khai báo trong cơ sở dữ liệu thì xếp vào danh sách chờ, không phải lỗi", async () => {
