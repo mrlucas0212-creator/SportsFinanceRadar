@@ -277,7 +277,7 @@ export async function questionMetadata(locale: Locale, slug: string): Promise<Me
   if (!found) notFound();
   const { question, league } = found.entry;
   const page = { title: question.title[locale], description: `${leadOf(locale, found.entry)} ${QUESTION_TEXT[locale].basis().split(",")[0]}.`, path: questionPath(locale, question) };
-  return { title: page.title, description: page.description, alternates: alternates(locale, question), ...social(locale, page, question.kind === "title" ? { league: league.key } : {}) };
+  return { title: page.title, description: page.description, alternates: alternates(locale, question), ...social(locale, page, question.kind === "title" ? { league: league.key } : { question: question.id }) };
 }
 
 export async function QuestionPage({ locale, slug }: { locale: Locale; slug: string }) {

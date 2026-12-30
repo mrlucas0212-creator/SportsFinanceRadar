@@ -174,7 +174,23 @@ export function breakdown(groups: readonly ScoreGroup[], source: string, weeks =
   };
 }
 
+/**
+ * Tách tổng của một nguồn thành giải trong nước và Champions League. Trận cúp dùng thước so giữa các giải, ít được kiểm hơn,
+ * nên không để hai loại lẫn trong một con số. Rỗng khi chưa có trận cúp nào được chấm: lúc đó hàng tổng đã là giải trong nước.
+ */
+export function cupSplit(groups: readonly ScoreGroup[], source: string): { key: "domestic" | "cup"; scored: number; brier: number; hit_rate: number }[] {
+  const total = (key: "domestic" | "cup") => {
+    const mine = groups.filter((g) => g.source === source && g.scored > 0 && (g.league === "champions-league") === (key === "cup"));
+    const sum = (of: (g: ScoreGroup) => number) => mine.reduce((n, g) => n + of(g), 0);
+    const scored = sum((g) => g.scored);
+    return scored > 0 ? [{ key, scored, brier: sum((g) => g.brier_sum) / scored, hit_rate: sum((g) => g.hits) / scored }] : [];
+  };
+  const cup = total("cup");
+  return cup.length > 0 ? [...total("domestic"), ...cup] : [];
+}
+
 type Words = {
+  domestic: string;
   title: string;
   description: string;
   intro: string;
@@ -210,7 +226,7 @@ type Words = {
 
 const WORDS: Record<Locale, Words> = {
   vi: {
-    title: "Bảng điểm",
+    title: "Bảng điểm", domestic: "Giải trong nước",
     description: "Sports Finance Radar chấm công khai dự đoán của chính mình: Radar AI đúng tới đâu, bài đọc huyền học đúng tới đâu, kết quả nào bất ngờ nhất.",
     intro: "Mọi dự đoán trên Sports Finance Radar đều được chấm với kết quả thật. Trang này đăng cả khi con số không đẹp.",
     officialTitle: "Dự đoán đã khoá",
@@ -248,7 +264,7 @@ const WORDS: Record<Locale, Words> = {
     none: "Chưa đủ trận để chấm.",
   },
   en: {
-    title: "Scoreboard",
+    title: "Scoreboard", domestic: "Domestic leagues",
     description: "Sports Finance Radar scores its own forecasts in public: how well Radar AI does, how well the mystic reading does, and which results were the biggest surprises.",
     intro: "Every forecast on Sports Finance Radar is scored against the real result. This page is published even when the numbers are unflattering.",
     officialTitle: "Locked forecasts",

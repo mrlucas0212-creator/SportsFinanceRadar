@@ -35,7 +35,7 @@ export function cupMatchMetadata(locale: Locale, cup: CupLeague, slug: string): 
   const { match, home, away } = pick(locale, cup, slug);
   const date = new Intl.DateTimeFormat(locale === "vi" ? "vi-VN" : "en-GB", { timeZone: locale === "vi" ? "Asia/Ho_Chi_Minh" : "UTC", dateStyle: "long" }).format(new Date(match.kickoff_at));
   const page = { title: `${matchText(locale).title({ home: home.name, away: away.name })}, ${CUP_NAME}`, description: cupMatchText(locale).description(home.name, away.name, date, cupRound(locale, match)), path: matchPath(locale, match) };
-  return { title: page.title, description: page.description, alternates: alternatesOf(locale, (l) => matchPath(l, match)), ...social(locale, page, { match: match.id }) };
+  return { title: page.title, description: page.description, alternates: alternatesOf(locale, (l) => matchPath(l, match)), ...social(locale, page, { match: match.id, league: "champions-league" }) };
 }
 
 /** Trang một trận Champions League: lớp Số liệu (cúp và giải quốc nội) và lớp Radar AI. Trận cúp không có bài đọc ngày nên không có lớp Huyền học. */

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { cardHash, cardImage, EMPTY_MANIFEST, inCardWindow, leagueCard, matchCard, siteCard, teamCard, financeCard, type CardManifest, gridCard } from "./cards.ts";
+import { cardHash, cardImage, EMPTY_MANIFEST, inCardWindow, leagueCard, matchCard, questionCard, siteCard, teamCard, financeCard, type CardManifest, gridCard } from "./cards.ts";
 import type { Match } from "./football-view.ts";
 
 const match = (over: Partial<Match> = {}): Match => ({ id: 7, round: "19", kickoff_at: "2026-12-26T12:30:00Z", kickoff_confirmed: true, status: "scheduled", home_team_id: 1, away_team_id: 2, home_score: null, away_score: null, slug_vi: "a", slug_en: "b", ...over });
@@ -37,9 +37,20 @@ test("thẻ trận đã đá: có tỉ số; có dự đoán thì nói Radar AI 
 test("thẻ giải: bốn đội đứng đầu theo khả năng vô địch; chưa có dự báo thì không có thẻ", () => {
   const odds = [{ name: "B", title: 0.14 }, { name: "A", title: 0.82 }, { name: "E", title: 0 }, { name: "C", title: 0.02 }, { name: "D", title: 0.011 }];
   const card = leagueCard("vi", "Ngoại hạng Anh", "2026/27", odds)!;
-  assert.deepEqual(card.rows, [{ name: "A", percent: 82 }, { name: "B", percent: 14 }, { name: "C", percent: 2 }, { name: "D", percent: 1 }]);
+  assert.deepEqual(card.rows.map((r) => [r.name, r.percent, r.label]), [["A", 82, "82%"], ["B", 14, "14%"], ["C", 2, "2%"], ["D", 1, "1%"]]);
   assert.equal(card.caption, "Từ mô phỏng phần còn lại của mùa");
   assert.equal(leagueCard("en", "Premier League", "2026/27", []), null);
+});
+
+test("thẻ câu hỏi: đúng câu hỏi của trang, chữ phần trăm viết như trang; ảnh chỉ trả cho đúng câu hỏi; cúp có thẻ giải", () => {
+  const card = questionCard("vi", "Đội nào vào top 4 La Liga 2026/27?", [{ name: "B", p: 0.62 }, { name: "A", p: 0.998 }, { name: "C", p: 0.004 }])!;
+  assert.equal(card.title, "Đội nào vào top 4 La Liga 2026/27?");
+  assert.deepEqual(card.rows.map((r) => `${r.name} ${r.label}`), ["A >99%", "B 62%", "C <1%"]);
+  assert.equal(questionCard("en", "x", []), null);
+  const manifest: CardManifest = { matches: {}, questions: { "8": { vi: "aaaa" } }, leagues: { "champions-league": { vi: "bbbb" } }, site: { vi: "cccc" } };
+  assert.equal(cardImage(manifest, "vi", { question: 8 }), "/the/vi/cau-hoi-8-aaaa.png");
+  assert.equal(cardImage(manifest, "vi", { question: 9 }), "/the/vi/trang-cccc.png");
+  assert.equal(cardImage(manifest, "vi", { match: 5, league: "champions-league" }), "/the/vi/giai-champions-league-bbbb.png");
 });
 
 test("cửa sổ vẽ thẻ: chỉ trận quanh hôm nay", () => {
