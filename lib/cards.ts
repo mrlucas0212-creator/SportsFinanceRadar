@@ -4,6 +4,7 @@ import type { Locale } from "./i18n.ts";
 import { formatPeriod, MAX_GAP_DAYS, pointYearAgo, withUnit, type Indicator, type Point } from "./indicator-view.ts";
 import type { LeagueKey } from "./leagues.ts";
 import { percents, type Shares } from "./match-view.ts";
+import { percent } from "./question-view.ts";
 
 /**
  * Thẻ ảnh chia sẻ (ảnh hiện khi dán liên kết lên mạng xã hội). Ảnh được vẽ lúc dựng trang rồi phục vụ như tệp tĩnh:
@@ -37,7 +38,7 @@ export type MatchCard = {
   caption: string;
   tagline: string;
 };
-export type LeagueCard = { kind: "league"; locale: Locale; title: string; subtitle: string; rows: { name: string; percent: number }[]; caption: string; tagline: string };
+export type LeagueCard = { kind: "league"; locale: Locale; title: string; subtitle: string; rows: { name: string; /** Độ dài thanh. */ percent: number; /** Chữ viết như trên trang: "<1%", ">99%". */ label: string }[]; caption: string; tagline: string };
 export type SiteCard = { kind: "site"; locale: Locale; title: string; lines: string[]; tagline: string };
 /** Thẻ của một đội: vị trí, điểm, số trận và năm kết quả gần nhất (cũ trước, mới sau). Chỉ là số liệu từ bảng xếp hạng, không có dự đoán. */
 export type TeamCard = { kind: "team"; locale: Locale; league: string; name: string; stats: { label: string; value: string }[]; form: { letter: string; result: Result }[]; formLabel: string; caption: string; tagline: string };
@@ -63,7 +64,7 @@ const TEXT = {
     unconfirmed: (day: string) => `Dự kiến ${day}, chưa chốt giờ`,
     finished: (day: string) => `Đã đá ngày ${day}`,
     when: (time: string, day: string) => `${time} ${day}, giờ Việt Nam`,
-    titleOdds: "Khả năng vô địch theo Radar AI",
+    titleOdds: "Khả năng vô địch theo Radar AI", questionOdds: "Xác suất theo Radar AI",
     finance: { section: "Chỉ số tài chính", yearAgo: (period: string, value: string) => `Một năm trước (${period}): ${value}`, range: (from: string, to: string) => `Từ ${from} tới ${to}`, source: (name: string) => `Nguồn: ${name}`, own: (names: string) => `Sports Finance Radar tính từ số của ${names}`, tagline: "Số đã công bố từ nguồn chính thức. Không phải khuyến nghị đầu tư." },
     team: { rank: "Hạng", points: "Điểm", played: "Trận", diff: "Hiệu số", form: "5 trận gần nhất", letters: { win: "T", draw: "H", loss: "B" }, caption: (season: string) => `Mùa ${season}. Sports Finance Radar tính từ kết quả các trận đã xong; dữ liệu trận: Football-Data.org.` },
     simulations: () => "Từ mô phỏng phần còn lại của mùa",
@@ -81,7 +82,7 @@ const TEXT = {
     unconfirmed: (day: string) => `Around ${day}, time to be confirmed`,
     finished: (day: string) => `Played on ${day}`,
     when: (time: string, day: string) => `${day}, ${time} UTC`,
-    titleOdds: "Title chances, by Radar AI",
+    titleOdds: "Title chances, by Radar AI", questionOdds: "Probabilities from Radar AI",
     finance: { section: "Financial indicators", yearAgo: (period: string, value: string) => `A year earlier (${period}): ${value}`, range: (from: string, to: string) => `${from} to ${to}`, source: (name: string) => `Source: ${name}`, own: (names: string) => `Worked out by Sports Finance Radar from ${names} figures`, tagline: "Published figures from official sources. Not investment advice." },
     team: { rank: "Position", points: "Points", played: "Played", diff: "Goal diff.", form: "Last 5 matches", letters: { win: "W", draw: "D", loss: "L" }, caption: (season: string) => `${season} season. Worked out by Sports Finance Radar from finished matches; match data: Football-Data.org.` },
     simulations: () => "From simulations of the rest of the season",
@@ -129,12 +130,23 @@ export function gridCard(match: MatchCard, grid: ScoreGrid): GridCard {
   };
 }
 
+const topRows = (odds: { name: string; p: number }[]): LeagueCard["rows"] =>
+  [...odds].sort((a, b) => b.p - a.p || a.name.localeCompare(b.name)).slice(0, 4).map((o) => ({ name: o.name, percent: Math.round(o.p * 100), label: percent(o.p) }));
+
 /** Bốn đội có khả năng vô địch cao nhất. Chưa có dự báo cả mùa thì không có thẻ giải. */
 export function leagueCard(locale: Locale, league: string, season: string, odds: { name: string; title: number }[]): LeagueCard | null {
-  const rows = [...odds].sort((a, b) => b.title - a.title || a.name.localeCompare(b.name)).slice(0, 4).map((o) => ({ name: o.name, percent: Math.round(o.title * 100) }));
+  const rows = topRows(odds.map((o) => ({ name: o.name, p: o.title })));
   if (rows.length === 0) return null;
   const text = TEXT[locale];
   return { kind: "league", locale, title: `${league} ${season}`, subtitle: text.titleOdds, rows, caption: text.simulations(), tagline: text.tagline };
+}
+
+/** Thẻ của một câu hỏi cả mùa (vào top 4, xuống hạng): đúng câu hỏi của trang và bốn đội có xác suất cao nhất. */
+export function questionCard(locale: Locale, title: string, odds: { name: string; p: number }[]): LeagueCard | null {
+  const rows = topRows(odds);
+  if (rows.length === 0) return null;
+  const text = TEXT[locale];
+  return { kind: "league", locale, title, subtitle: text.questionOdds, rows, caption: text.simulations(), tagline: text.tagline };
 }
 
 /** Đội chưa đá trận nào thì không có thẻ riêng: trang đội dùng thẻ của giải. */
@@ -187,17 +199,21 @@ export function cardHash(card: Card): string {
 }
 
 /** Danh sách ảnh đã vẽ trong lần dựng trang này: khoá là mã trận hoặc mã giải, giá trị là dấu vân tay theo từng ngôn ngữ. */
-export type CardManifest = { grids?: Record<string, Partial<Record<Locale, string>>>; matches: Record<string, Partial<Record<Locale, string>>>; leagues: Record<string, Partial<Record<Locale, string>>>; teams?: Record<string, Partial<Record<Locale, string>>>; indicators?: Record<string, Partial<Record<Locale, string>>>; site: Partial<Record<Locale, string>> };
+export type CardManifest = { /** Câu hỏi vào top 4, xuống hạng. */ questions?: Record<string, Partial<Record<Locale, string>>>; grids?: Record<string, Partial<Record<Locale, string>>>; matches: Record<string, Partial<Record<Locale, string>>>; leagues: Record<string, Partial<Record<Locale, string>>>; teams?: Record<string, Partial<Record<Locale, string>>>; indicators?: Record<string, Partial<Record<Locale, string>>>; site: Partial<Record<Locale, string>> };
 export const EMPTY_MANIFEST: CardManifest = { matches: {}, leagues: {}, site: {} };
 export const CARD_DIR = "/the";
 export const cardFile = (locale: Locale, name: string, hash: string) => `${CARD_DIR}/${locale}/${name}-${hash}.png`;
 
+/** Giải có thẻ riêng: các giải trong nước và Champions League. */
+export type CardLeague = LeagueKey | "champions-league";
 /** Ảnh cho một trang: thẻ của trận hoặc của đội, không có thì thẻ của giải, không có nữa thì thẻ chung của trang. null = chưa vẽ ảnh nào. */
-export function cardImage(manifest: CardManifest, locale: Locale, target: { match?: number; team?: number; league?: LeagueKey; indicator?: string; grid?: number } = {}): string | null {
+export function cardImage(manifest: CardManifest, locale: Locale, target: { match?: number; team?: number; league?: CardLeague; indicator?: string; grid?: number; question?: number } = {}): string | null {
   // Bản đồ tỉ số chỉ trả khi được hỏi đúng nó, không lùi về ảnh khác.
   if (target.grid !== undefined) { const grid = manifest.grids?.[String(target.grid)]?.[locale]; return grid ? cardFile(locale, `ti-so-${target.grid}`, grid) : null; }
   const match = target.match === undefined ? undefined : manifest.matches[String(target.match)]?.[locale];
   if (match) return cardFile(locale, `tran-${target.match}`, match);
+  const question = target.question === undefined ? undefined : manifest.questions?.[String(target.question)]?.[locale];
+  if (question) return cardFile(locale, `cau-hoi-${target.question}`, question);
   const indicator = target.indicator === undefined ? undefined : manifest.indicators?.[target.indicator]?.[locale];
   if (indicator) return cardFile(locale, `chi-so-${target.indicator}`, indicator);
   const team = target.team === undefined ? undefined : manifest.teams?.[String(target.team)]?.[locale];

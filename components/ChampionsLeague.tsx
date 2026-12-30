@@ -73,7 +73,7 @@ export async function cupMetadata(locale: Locale): Promise<Metadata> {
   const cup = await getChampionsLeague();
   if (!cup) notFound();
   const page = { title: CUP_NAME, description: TEXT[locale].description(cup.season), path: CUP_PATH(locale) };
-  return { title: page.title, description: page.description, alternates: alternatesOf(locale, CUP_PATH), ...social(locale, page) };
+  return { title: page.title, description: page.description, alternates: alternatesOf(locale, CUP_PATH), ...social(locale, page, { league: "champions-league" }) };
 }
 
 export async function ChampionsLeagueView({ locale }: { locale: Locale }) {

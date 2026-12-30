@@ -55,12 +55,12 @@ function matchNode(c: MatchCard): Node {
 function leagueNode(c: LeagueCard): Node {
   const top = Math.max(...c.rows.map((r) => r.percent), 1);
   return frame(c.subtitle, c.tagline,
-    box({ fontSize: 60, fontWeight: 700 }, c.title),
+    box({ fontSize: c.title.length > 34 ? 40 : c.title.length > 28 ? 50 : 60, fontWeight: 700, lineHeight: 1.15 }, c.title),
     box({ flexDirection: "column" },
       ...c.rows.map((r) => box({ alignItems: "center", marginTop: 14 },
         box({ width: 440, fontSize: r.name.length > 20 ? 28 : 34, fontWeight: 600 }, r.name),
         box({ width: 500, height: 30 }, box({ width: `${Math.max((r.percent / top) * 100, 1)}%`, height: "100%", background: INK, borderRadius: 6 }, "")),
-        box({ width: 132, justifyContent: "flex-end", fontSize: 38, fontWeight: 700 }, r.percent < 1 ? "<1%" : `${r.percent}%`))),
+        box({ width: 132, justifyContent: "flex-end", fontSize: 38, fontWeight: 700 }, r.label))),
       box({ marginTop: 20, fontSize: 24, color: MUTED }, c.caption)));
 }
 

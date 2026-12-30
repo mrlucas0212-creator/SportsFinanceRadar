@@ -9,7 +9,7 @@ import type { Locale } from "@/lib/i18n";
 import { matchPath } from "@/lib/match-view";
 import { glossaryPath, termById } from "@/lib/glossary";
 import { methodPath } from "@/lib/method-text";
-import { CELL_MIN, EVEN_BRIER, breakdown, duelVerdict, lockedBins, type Bin, HIT_RATE_MIN, luckTable, modelHealth, retroScore, scoreboardAlternates, scoreboardText, upsets, scoreboardPath } from "@/lib/scoreboard-view";
+import { CELL_MIN, EVEN_BRIER, breakdown, cupSplit, duelVerdict, lockedBins, type Bin, HIT_RATE_MIN, luckTable, modelHealth, retroScore, scoreboardAlternates, scoreboardText, upsets, scoreboardPath } from "@/lib/scoreboard-view";
 import { LEDGER_URL } from "@/lib/site";
 import { stakePercent } from "@/lib/stakes-view";
 import { summaryText } from "@/lib/summary-view";
@@ -99,17 +99,20 @@ export async function ScoreboardView({ locale }: { locale: Locale }) {
               <tr>
                 <th scope="col" className="py-2">{text.source}</th>
                 <th scope="col" className="py-2 text-right">{text.scored}</th>
-                <th scope="col" className="py-2 text-right">{text.brier}</th>
-                <th scope="col" className="py-2 text-right">{text.hitRate}</th>
+                <th scope="col" className="py-2 pl-3 text-right">{text.brier}</th>
+                <th scope="col" className="py-2 pl-3 text-right">{text.hitRate}</th>
               </tr>
             </thead>
             <tbody>
-              {shown.map((t) => (
-                <tr key={t.source} className="border-b border-neutral-200">
-                  <th scope="row" className="py-2 font-semibold">{text.sources[t.source]}</th>
-                  <td className="py-2 text-right">{t.scored}</td>
-                  <td className="py-2 text-right">{fixed(t.brier, 3, locale)}</td>
-                  <td className="py-2 text-right">{t.scored >= HIT_RATE_MIN ? stakePercent(t.hit_rate) : "—"}</td>
+              {shown.flatMap((t) => [
+                { key: t.source, name: text.sources[t.source], part: false, ...t },
+                ...cupSplit(groups, t.source).map((c) => ({ ...c, key: `${t.source}-${c.key}`, name: c.key === "cup" ? CUP_NAME : text.domestic, part: true })),
+              ]).map((r) => (
+                <tr key={r.key} className={`border-b border-neutral-200 ${r.part ? "text-neutral-600" : ""}`}>
+                  <th scope="row" className={`py-2 ${r.part ? "pl-4 font-normal" : "font-semibold"}`}>{r.name}</th>
+                  <td className="py-2 text-right">{r.scored}</td>
+                  <td className="py-2 text-right">{fixed(r.brier, 3, locale)}</td>
+                  <td className="py-2 text-right">{r.scored >= HIT_RATE_MIN ? stakePercent(r.hit_rate) : "—"}</td>
                 </tr>
               ))}
             </tbody>

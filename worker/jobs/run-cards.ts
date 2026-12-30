@@ -5,11 +5,12 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 import { inForce } from "../../lib/lock-in-force.ts";
 import { scoreGrid } from "../../lib/score-grid.ts";
-import { cardFile, cardHash, EMPTY_MANIFEST, financeCard, inCardWindow, leagueCard, gridCard, matchCard, siteCard, teamCard, type Card, type CardManifest } from "../../lib/cards.ts";
+import { cardFile, cardHash, EMPTY_MANIFEST, financeCard, inCardWindow, leagueCard, gridCard, matchCard, questionCard, siteCard, teamCard, type Card, type CardLeague, type CardManifest } from "../../lib/cards.ts";
 import { standings, type Match } from "../../lib/football-view.ts";
 import { TIEBREAKERS, type Tiebreaker } from "../../packages/engine/rules/league.ts";
 import { LOCALES, type Locale } from "../../lib/i18n.ts";
-import { LEAGUES } from "../../lib/leagues.ts";
+import { CUP_NAME } from "../../lib/cup-view.ts";
+import { isFeatured, LEAGUES } from "../../lib/leagues.ts";
 import { buildIndicators, fromDb } from "../../lib/indicator-load.ts";
 import { renderCard } from "../cards/render.ts";
 
@@ -39,11 +40,13 @@ async function footballCards(url: string, key: string, now: number) {
   // Trận có bài đã đăng thì luôn có thẻ, dù đã đá lâu: ảnh bìa và ảnh chia sẻ của bài không được mất sau vài ngày.
   const posts = await read("bài đã đăng", db.from("articles").select("match_id").eq("status", "published").not("match_id", "is", null).limit(1000));
   const written = new Set(posts.map((a) => Number(a.match_id)));
-  for (const league of LEAGUES) {
+  // Champions League: thẻ của giải và của từng trận. Không có thẻ đội: trang đội nói về giải trong nước.
+  const competitions: { key: CardLeague; name: Record<Locale, string>; cup?: true }[] = [...LEAGUES, { key: "champions-league", name: { vi: CUP_NAME, en: CUP_NAME }, cup: true }];
+  for (const league of competitions) {
     const season = (await db.from("seasons").select("id,label,rules,competitions!inner(slug_en)").eq("competitions.slug_en", league.key).lte("start_date", new Date(now).toISOString().slice(0, 10)).order("start_date", { ascending: false }).limit(1).maybeSingle()).data;
     if (!season) continue;
     const matches = await read("lịch đấu", db.from("matches").select("id,round,kickoff_at,kickoff_confirmed,status,home_team_id,away_team_id,home_score,away_score,slug_vi,slug_en").eq("season_id", season.id).order("kickoff_at").limit(1000).overrideTypes<Match[], { merge: false }>());
-    const ids = [...new Set(matches.flatMap((m) => [m.home_team_id, m.away_team_id]))];
+    const ids = [...new Set(matches.flatMap((m) => [m.home_team_id, m.away_team_id]))].filter((id) => id !== null); // cặp đấu loại chưa bốc thăm thì chưa có đội
     if (ids.length === 0) continue;
     const teams = new Map((await read("đội bóng", db.from("teams").select("id,name_en").in("id", ids).overrideTypes<{ id: number; name_en: string }[], { merge: false }>())).map((t) => [Number(t.id), String(t.name_en)]));
 
@@ -71,7 +74,7 @@ async function footballCards(url: string, key: string, now: number) {
     const order = (season as { rules?: { tiebreakers?: unknown } | null }).rules?.tiebreakers;
     const tiebreakers = Array.isArray(order) ? order.filter((v): v is Tiebreaker => TIEBREAKERS.some((known) => known === v)) : null;
     const members = [...teams].map(([id, name]) => ({ id, slug: "", name, short_name: name }));
-    for (const row of standings(members, matches, tiebreakers)) {
+    for (const row of league.cup ? [] : standings(members, matches, tiebreakers)) {
       const entry: Partial<Record<Locale, string>> = {};
       for (const locale of LOCALES) {
         const card = teamCard(locale, league.name[locale], String(season.label), teams.get(row.team_id) ?? "", row);
@@ -82,15 +85,28 @@ async function footballCards(url: string, key: string, now: number) {
 
     const run = (await db.from("simulation_runs").select("id,iterations").eq("season_id", season.id).order("as_of", { ascending: false }).limit(1).maybeSingle()).data;
     if (!run) continue;
-    const odds = await read("khả năng vô địch", db.from("probability_history").select("probability,outcome:question_outcomes!inner(team_id,question:questions!inner(kind))").eq("simulation_run_id", run.id).eq("outcome.question.kind", "title")
-      .overrideTypes<{ probability: number; outcome: { team_id: number } }[], { merge: false }>());
-    const rows = odds.map((o) => ({ name: teams.get(Number(o.outcome.team_id)) ?? "", title: Number(o.probability) })).filter((o) => o.name);
+    const odds = await read("khả năng vô địch", db.from("probability_history").select("probability,outcome:question_outcomes!inner(team_id,question:questions!inner(id,kind,title_vi,title_en))").eq("simulation_run_id", run.id).in("outcome.question.kind", ["title", "top4", "relegation"])
+      .overrideTypes<{ probability: number; outcome: { team_id: number; question: { id: number; kind: string; title_vi: string; title_en: string } } }[], { merge: false }>());
+    const rows = odds.filter((o) => o.outcome.question.kind === "title").map((o) => ({ name: teams.get(Number(o.outcome.team_id)) ?? "", title: Number(o.probability) })).filter((o) => o.name);
     const entry: Partial<Record<Locale, string>> = {};
     for (const locale of LOCALES) {
       const card = leagueCard(locale, league.name[locale], String(season.label), rows);
       if (card) entry[locale] = await draw(locale, `giai-${league.key}`, card);
     }
     if (Object.keys(entry).length > 0) manifest.leagues[league.key] = entry;
+
+    // Câu hỏi vào top 4 và xuống hạng có thẻ riêng; câu hỏi vô địch dùng thẻ của giải. Chỉ các giải có trang câu hỏi.
+    if (league.cup || !isFeatured(league.key as (typeof LEAGUES)[number]["key"])) continue;
+    const others = new Map(odds.filter((o) => o.outcome.question.kind !== "title").map((o) => [Number(o.outcome.question.id), o.outcome.question]));
+    for (const [id, question] of others) {
+      const list = odds.filter((o) => Number(o.outcome.question.id) === id).map((o) => ({ name: teams.get(Number(o.outcome.team_id)) ?? "", p: Number(o.probability) })).filter((o) => o.name);
+      const cards: Partial<Record<Locale, string>> = {};
+      for (const locale of LOCALES) {
+        const card = questionCard(locale, locale === "vi" ? question.title_vi : question.title_en, list);
+        if (card) cards[locale] = await draw(locale, `cau-hoi-${id}`, card);
+      }
+      if (Object.keys(cards).length > 0) (manifest.questions ??= {})[String(id)] = cards;
+    }
   }
 }
 
@@ -121,4 +137,4 @@ if (url && key) {
   }
 } else console.log("Chưa nối cơ sở dữ liệu: chỉ vẽ thẻ chung của trang.");
 writeFileSync(new URL("lib/cards-manifest.json", root), `${JSON.stringify(manifest)}\n`);
-console.log(`Thẻ ảnh: ${drawn} ảnh, ${Object.keys(manifest.matches).length} trận, ${Object.keys(manifest.leagues).length} giải`);
+console.log(`Thẻ ảnh: ${drawn} ảnh, ${Object.keys(manifest.matches).length} trận, ${Object.keys(manifest.leagues).length} giải, ${Object.keys(manifest.questions ?? {}).length} câu hỏi`);

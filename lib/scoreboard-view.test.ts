@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Match } from "./football-view.ts";
-import { duelVerdict, lockedBins, type LockedBin, BREAKDOWN_MIN, CELL_MIN, breakdown, type ScoreGroup, favourites, luckTable, modelHealth, retroScore, scoreboardPath, trackRecord, upsets } from "./scoreboard-view.ts";
+import { duelVerdict, lockedBins, type LockedBin, BREAKDOWN_MIN, CELL_MIN, breakdown, cupSplit, type ScoreGroup, favourites, luckTable, modelHealth, retroScore, scoreboardPath, trackRecord, upsets } from "./scoreboard-view.ts";
 
 // Trận và xác suất là giả.
 const m = (id: number, home: number, away: number, hs: number, as: number): Match => ({ id, round: "1", kickoff_at: new Date(Date.UTC(2026, 8, 1) + id * 86_400_000).toISOString(), kickoff_confirmed: true, status: "finished", home_team_id: home, away_team_id: away, home_score: hs, away_score: as, slug_vi: `t${id}`, slug_en: `t${id}` });
@@ -92,4 +92,11 @@ test("độ khớp và so cặp trên dự đoán đã khoá chỉ hiện khi đ
   assert.equal(duelVerdict(d)!.clear, true);
   assert.equal(duelVerdict({ ...d, model_better_by: 0.05 })!.clear, false);
   assert.equal(duelVerdict({ ...d, standard_error: null }), null);
+});
+
+test("tách cúp khỏi giải trong nước: chưa có trận cúp thì không tách; có thì hai phần cộng lại đúng bằng tổng", () => {
+  const g = (league: string, scored: number, brier_sum: number, hits: number, source = "model"): ScoreGroup => ({ source, league, week: "2027-01-18", scored, brier_sum, hits });
+  assert.deepEqual(cupSplit([g("la-liga", 10, 6, 5)], "model"), []);
+  const out = cupSplit([g("la-liga", 10, 6, 5), g("serie-a", 10, 5, 6), g("champions-league", 4, 3, 1), g("champions-league", 9, 9, 9, "mystic")], "model");
+  assert.deepEqual(out, [{ key: "domestic", scored: 20, brier: 0.55, hit_rate: 0.55 }, { key: "cup", scored: 4, brier: 0.75, hit_rate: 0.25 }]);
 });
