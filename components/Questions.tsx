@@ -14,7 +14,7 @@ import { buildRace, teamPath } from "@/lib/football-view";
 import { LOCALES, type Locale } from "@/lib/i18n";
 import { CUP_EMBLEM, leagueInfo, leaguePath } from "@/lib/leagues";
 import { methodPath } from "@/lib/method-text";
-import { daysBetween, KINDS, movers, MOVERS_SHOWN, percent, playedBetween, QUESTION_TEXT, questionPath, resultLine, signedPoints, splitOf, type Line, type Mover, type Question } from "@/lib/question-view";
+import { daysBetween, KINDS, movers, MOVERS_SHOWN, percent, playedBetween, QUESTION_TEXT, questionPath, resultLine, shownPoints, signedPoints, splitOf, type Line, type Mover, type Question } from "@/lib/question-view";
 import { getBoard, getQuestions, type Board } from "@/lib/questions";
 import { getFedQuestions } from "@/lib/fed-questions";
 import { getInflationQuestions } from "@/lib/inflation-questions";
@@ -43,12 +43,13 @@ async function load(): Promise<Entry[]> {
 }
 
 /** Thay đổi trong 7 ngày: mũi tên và số điểm phần trăm. Không tô màu tốt xấu, vì tăng khả năng xuống hạng không phải tin vui. */
-function Change({ change, locale, days }: { change: number | null; locale: Locale; days: number }) {
-  if (change === null || Math.round(change * 100) === 0) return null;
-  const n = signedPoints(change);
+function Change({ line, locale, days }: { line: Line; locale: Locale; days: number }) {
+  const points = shownPoints(line);
+  if (points === 0) return null;
+  const n = signedPoints(points / 100);
   return (
     <span role="img" aria-label={QUESTION_TEXT[locale].changeAria(n, days)} className="inline-flex items-center gap-0.5 rounded-full border border-neutral-300 px-1.5 text-xs font-semibold tabular-nums text-neutral-600">
-      <span aria-hidden="true">{change > 0 ? "▲" : "▼"}</span>{Math.abs(Math.round(change * 100))}
+      <span aria-hidden="true">{points > 0 ? "▲" : "▼"}</span>{Math.abs(points)}
     </span>
   );
 }
@@ -73,7 +74,7 @@ function MoverList({ items, locale, columns = "" }: { items: MoverItem[]; locale
                 <span className="block truncate font-semibold">{team.short_name}</span>
                 <span className="block truncate text-xs text-neutral-600">{text.kinds[question.kind]} · {leagueInfo(league.key).name[locale]}</span>
               </span>
-              <Change change={mover.change} locale={locale} days={days} />
+              <Change line={mover} locale={locale} days={days} />
               <span className="w-12 text-right font-bold tabular-nums">{percent(mover.p)}</span>
             </Link>
           </li>
@@ -139,7 +140,7 @@ function Card({ card, locale }: { card: CardData; locale: Locale }) {
               <span className="flex items-center gap-2">
                 {crest(team, "sm")}
                 <span className="min-w-0 flex-1 truncate">{team.short_name}</span>
-                <Change change={l.change} locale={locale} days={days} />
+                <Change line={l} locale={locale} days={days} />
                 <span className="w-11 text-right font-bold tabular-nums">{percent(l.p)}</span>
               </span>
               <span aria-hidden="true" className="mt-1 block h-1 overflow-hidden rounded-full bg-neutral-200"><span className={`block h-full ${i === 0 ? "bg-accent" : "bg-neutral-500"}`} style={{ width: `${Math.round(l.p * 100)}%` }} /></span>
@@ -289,7 +290,7 @@ export async function QuestionPage({ locale, slug }: { locale: Locale; slug: str
   const name = (id: number) => team(id)?.short_name ?? "";
   const race = buildRace(await getSeasonTrend(league.season_id, question.kind, list.slice(0, 5).map((l) => l.team_id)), new Map(league.teams.map((x) => [x.id, x.short_name])));
   const played = (id: number) => (board.before ? playedBetween(league.matches, id, board.before, board.as_of).map((m) => resultLine(locale, id, m, name)) : []);
-  const moved = movers(list, MOVERS_SHOWN, board.iterations).map((m) => ({ ...m, split: splitOf(board.moved.get(`${question.kind}:${m.team_id}`), m.change, board.before) }));
+  const moved = movers(list, MOVERS_SHOWN, board.iterations).map((m) => ({ ...m, split: splitOf(board.moved.get(`${question.kind}:${m.team_id}`), m, board.before) }));
   const days = span(board);
   const leagueName = leagueInfo(league.key).name[locale];
   const crumbs = [{ name: SEARCH_TEXT[locale].nav.home, path: `/${locale}` }, { name: text.title, path: questionPath(locale) }, { name: question.title[locale], path: questionPath(locale, question) }];
@@ -333,7 +334,7 @@ export async function QuestionPage({ locale, slug }: { locale: Locale; slug: str
                     <Link href={teamPath(locale, club.slug)} className="font-semibold hover:underline">{club.short_name}</Link>
                     <span className="font-bold tabular-nums">{percent(m.p)}</span>
                     <span className="text-sm text-neutral-600 tabular-nums">{text.from(percent(m.p - m.change))}</span>
-                    <Change change={m.change} locale={locale} days={days} />
+                    <Change line={m} locale={locale} days={days} />
                   </p>
                   <p className="mt-1 text-sm text-neutral-600">{text.why}: {results.length > 0 ? results.join(", ") : text.none}.</p>
                   {m.split && <p className="mt-1 text-sm">{text.split(signedPoints(m.split.own / 100), signedPoints(m.split.others / 100))}</p>}
@@ -368,7 +369,7 @@ export async function QuestionPage({ locale, slug }: { locale: Locale; slug: str
                     <span className={l.p >= 0.1 ? "font-bold" : l.p === 0 ? "text-neutral-400" : ""}>{l.p === 0 ? "–" : percent(l.p)}</span>
                     <span aria-hidden="true" className="mt-1 block h-1 rounded bg-neutral-100"><span className="ml-auto block h-1 rounded bg-accent" style={{ width: `${Math.round(l.p * 100)}%` }} /></span>
                   </td>
-                  {board.before && <td className="px-2 py-2 text-right text-sm text-neutral-600">{l.change === null || Math.round(l.change * 100) === 0 ? "–" : signedPoints(l.change)}</td>}
+                  {board.before && <td className="px-2 py-2 text-right text-sm text-neutral-600">{shownPoints(l) === 0 ? "–" : signedPoints(shownPoints(l) / 100)}</td>}
                   {board.before && <td className="hidden py-2 pl-2 text-sm text-neutral-600 sm:table-cell">{played(l.team_id).join(", ") || "–"}</td>}
                 </tr>
               );
