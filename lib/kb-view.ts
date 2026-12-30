@@ -147,12 +147,18 @@ export const topicIn = (topic: string, locale: string): string => (locale === "e
  */
 const OWN_RULES = new Set(["nba", "wnba"]);
 const FIBA_ONLY = new Set(["luat fiba", "fiba rules"]);
-export function sportReading<T extends Pick<KbEntry, "tags">>(entries: readonly T[], sport: string, league: string | null, names: readonly string[], limit = 6): T[] {
+/** Bài nhập môn, theo thứ tự nên đọc: luôn đứng đầu nhóm luật chung của môn, để bài đăng sau không đẩy chúng ra khỏi khối. */
+const STARTERS = [
+  "bong-chuyen-diem-set-va-tran", "bong-chuyen-thay-nguoi-libero-va-hoi-y",
+  "volleyball-points-sets-and-matches", "volleyball-three-touches-substitutions-and-the-libero",
+];
+const starter = (slug: string) => { const i = STARTERS.indexOf(slug); return i < 0 ? STARTERS.length : i; };
+export function sportReading<T extends Pick<KbEntry, "slug" | "tags">>(entries: readonly T[], sport: string, league: string | null, names: readonly string[], limit = 6): T[] {
   const want = foldTag(sport), mine = league === null ? null : foldTag(league), all = new Set(names.map(foldTag));
   const scored = entries.map((e) => ({ e, tags: e.tags.map(foldTag) })).filter(({ tags }) => tags.includes(want) && (mine === null || tags.includes(mine) || !tags.some((t) => all.has(t) || (OWN_RULES.has(mine) && FIBA_ONLY.has(t)))));
   // Trang môn (không xem riêng giải nào): luật chung đứng trước, điều lệ của từng giải đã có ở trang giải.
   const weight = (tags: string[]) => (mine === null ? (tags.some((t) => all.has(t)) ? 0 : 1) : !tags.includes(mine) ? 0 : tags.includes("dieu le") || tags.includes("rules") ? 2 : 1);
-  return scored.toSorted((a, b) => weight(b.tags) - weight(a.tags)).slice(0, limit).map((x) => x.e);
+  return scored.toSorted((a, b) => weight(b.tags) - weight(a.tags) || starter(a.e.slug) - starter(b.e.slug)).slice(0, limit).map((x) => x.e);
 }
 
 /** Mục có thẻ "điều lệ" (hoặc "rules"), khác với mục chỉ nói thể thức. */
