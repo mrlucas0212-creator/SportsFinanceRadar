@@ -11,8 +11,9 @@ dup=$(printf '%s\n' "${up[@]}" | sed -E 's#migrations/([0-9]+)_.*#\1#' | sort | 
 [[ -z $dup ]] || { echo "Trùng số migration: $dup. Đổi tệp mới hơn sang số kế tiếp." >&2; exit 1; }
 
 run -c "create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;"
-# Supabase mặc định cấp mọi quyền trên bảng mới; giả lập để migration phải tự thu hồi.
-run -c "alter default privileges in schema public grant all on tables to anon, authenticated, service_role;"
+# Supabase mặc định cấp mọi quyền trên bảng, hàm và bộ đếm mới; giả lập để migration phải tự thu hồi.
+run -c "alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+  alter default privileges in schema public grant all on functions to anon, authenticated, service_role; alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;"
 # Supabase có sẵn lược đồ `storage`; giả lập phần migration dùng tới, với quyền bảng rộng như thật để chính sách RLS là thứ duy nhất chặn.
 run -c "create schema storage; create table storage.buckets (id text primary key, name text not null, public boolean, file_size_limit bigint, allowed_mime_types text[]);
   create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets (id), name text); alter table storage.objects enable row level security;
