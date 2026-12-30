@@ -93,6 +93,16 @@ test("sportReading: mục của giải lên trước, mục chung của môn the
   assert.deepEqual(sportReading(list.toReversed(), "Bóng rổ", null, ["NBA", "WNBA"], 2).map((e) => e.slug), ["chung", "nba"]);
 });
 
+test("sportReading: bài nhập môn đứng đầu luật chung dù đăng trước, nhưng không chen lên trên mục của giải", () => {
+  const list = [
+    { slug: "volleyball-in-or-out", tags: ["volleyball"] }, { slug: "volleyball-three-touches-substitutions-and-the-libero", tags: ["volleyball"] },
+    { slug: "volleyball-points-sets-and-matches", tags: ["volleyball"] }, { slug: "vnl", tags: ["rules", "volleyball", "VNL"] },
+  ];
+  const got = (league: string | null, limit?: number) => sportReading(list, "Volleyball", league, ["VNL"], limit).map((e) => e.slug);
+  assert.deepEqual(got(null, 2), ["volleyball-points-sets-and-matches", "volleyball-three-touches-substitutions-and-the-libero"]);
+  assert.deepEqual(got("VNL", 3), ["vnl", "volleyball-points-sets-and-matches", "volleyball-three-touches-substitutions-and-the-libero"]);
+});
+
 test("sportReading: NBA có bộ luật riêng nên không dẫn sang mục chỉ nói luật FIBA; giải khác thì vẫn dẫn", () => {
   const vi = [{ slug: "fiba", tags: ["bóng rổ", "luật FIBA"] }, { slug: "chung", tags: ["bóng rổ"] }], en = [{ slug: "fiba", tags: ["basketball", "FIBA rules"] }];
   assert.deepEqual(sportReading(vi, "Bóng rổ", "NBA", ["NBA", "KBL"]).map((e) => e.slug), ["chung"]);
