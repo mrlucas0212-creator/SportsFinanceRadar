@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Match } from "./football-view.ts";
-import { baseline, daysBetween, lines, movers, percent, playedBetween, questionPath, resultLine, signedPoints, splitOf } from "./question-view.ts";
+import { baseline, daysBetween, lines, movers, percent, playedBetween, questionPath, resultLine, shownPoints, signedPoints, splitOf } from "./question-view.ts";
 
 const run = (id: number, day: number) => ({ id, as_of: new Date(Date.UTC(2026, 11, day, 6)).toISOString(), iterations: 10000 });
 
@@ -46,10 +46,18 @@ test("cách viết số và đường dẫn", () => {
 test("tách thay đổi: hai phần cộng lại đúng con số đang hiện; khác mốc hoặc lệch xa thì không hiện", () => {
   const since = run(0, 16).as_of;
   const moved = { since, own: -0.104, others: -0.066 };
-  assert.deepEqual(splitOf(moved, -0.17, since.replace("Z", "+00:00")), { own: -10, others: -7 });
-  assert.deepEqual(splitOf({ since, own: -0.001, others: 0.035 }, 0.034, since), { own: 0, others: 3 });
-  assert.equal(splitOf(moved, -0.17, run(0, 15).as_of), null);
-  assert.equal(splitOf(moved, -0.13, since), null);
-  assert.equal(splitOf(undefined, -0.17, since), null);
-  assert.equal(splitOf(moved, -0.17, null), null);
+  assert.deepEqual(splitOf(moved, { p: 0.5, change: -0.17 }, since.replace("Z", "+00:00")), { own: -10, others: -7 });
+  assert.deepEqual(splitOf({ since, own: -0.001, others: 0.035 }, { p: 0.5, change: 0.034 }, since), { own: 0, others: 3 });
+  assert.equal(splitOf(moved, { p: 0.5, change: -0.17 }, run(0, 15).as_of), null);
+  assert.equal(splitOf(moved, { p: 0.5, change: -0.13 }, since), null);
+  assert.equal(splitOf(undefined, { p: 0.5, change: -0.17 }, since), null);
+  assert.equal(splitOf(moved, { p: 0.5, change: -0.17 }, null), null);
+});
+
+test("số điểm thay đổi luôn bằng hiệu hai con số đang hiện, và hai phần tách cộng lại đúng số đó", () => {
+  // 27,6% từ 20,4%: hiện 28% và 20%, nên phải ghi 8 dù hiệu thật là 7,2.
+  const line = { p: 0.276, change: 0.276 - 0.204 }, since = run(0, 16).as_of;
+  assert.equal(shownPoints(line), 8);
+  assert.deepEqual(splitOf({ since, own: 0.081, others: -0.009 }, line, since), { own: 8, others: 0 });
+  assert.equal(shownPoints({ p: 0.3, change: null }), 0);
 });

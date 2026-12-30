@@ -32,6 +32,12 @@ export function lines(now: Map<number, number>, before: Map<number, number> | nu
   return [...now].map(([team_id, p]) => ({ team_id, p, change: before?.has(team_id) ? p - before.get(team_id)! : null })).sort((a, b) => b.p - a.p || a.team_id - b.team_id);
 }
 
+/**
+ * Thay đổi theo điểm phần trăm nguyên, đúng bằng hiệu của hai con số đang hiện. Làm tròn riêng phần hiệu thì
+ * trang ghi "28% từ 20%, tăng 7", người đọc trừ lại sẽ thấy sai.
+ */
+export const shownPoints = (l: Pick<Line, "p" | "change">): number => (l.change === null ? 0 : Math.round(l.p * 100) - Math.round((l.p - l.change) * 100));
+
 /** Dưới ba điểm phần trăm thì người đọc không thấy khác, không gọi là thay đổi. */
 export const MOVE_FLOOR = 0.03;
 /**
@@ -51,10 +57,10 @@ export type Moved = { since: string; own: number; others: number };
 /** Hai phần lệch con số đang hiện quá mức này thì không phải cùng một phép so, không hiện. */
 const SPLIT_SLACK = 0.015;
 /** Hai phần theo điểm phần trăm nguyên, cộng lại đúng bằng thay đổi đang hiện. Null khi chưa có, hoặc được tính cho một mốc khác. */
-export function splitOf(moved: Moved | undefined, change: number, before: string | null): { own: number; others: number } | null {
-  if (!moved || !before || Date.parse(moved.since) !== Date.parse(before) || Math.abs(moved.own + moved.others - change) > SPLIT_SLACK) return null;
+export function splitOf(moved: Moved | undefined, line: Pick<Mover, "p" | "change">, before: string | null): { own: number; others: number } | null {
+  if (!moved || !before || Date.parse(moved.since) !== Date.parse(before) || Math.abs(moved.own + moved.others - line.change) > SPLIT_SLACK) return null;
   const own = Math.round(moved.own * 100) || 0;
-  return { own, others: Math.round(change * 100) - own };
+  return { own, others: shownPoints(line) - own };
 }
 
 /** Trận đã xong của một đội, bóng lăn trong khoảng (from, to]. */

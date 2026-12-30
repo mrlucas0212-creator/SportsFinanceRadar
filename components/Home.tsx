@@ -10,7 +10,7 @@ import { dayStrip, HOME_TEXT, type BoardGroup, type SpotMatch } from "@/lib/home
 import type { Locale } from "@/lib/i18n";
 import { CUP_EMBLEM, isFeatured, leagueInfo, leaguePath } from "@/lib/leagues";
 import { matchPath } from "@/lib/match-view";
-import { daysBetween, percent, QUESTION_TEXT, questionPath } from "@/lib/question-view";
+import { shownPoints, daysBetween, percent, QUESTION_TEXT, questionPath } from "@/lib/question-view";
 import { HomeMovers, titleQuestions } from "@/components/Questions";
 import { vietnamToday } from "@/packages/mystic/sports/day-reading";
 
@@ -68,10 +68,10 @@ export async function Home({ locale, team, news, articles }: { locale: Locale; t
     const [first, next] = [find(top?.team_id), find(second?.team_id)];
     if (!top || !first) return [];
     const q = questions.get(l.key);
-    const change = q?.list.find((x) => x.team_id === top.team_id)?.change ?? null;
+    const line = q?.list.find((x) => x.team_id === top.team_id);
     return [{
       key: l.key, href: q ? questionPath(locale, q.question) : leaguePath(locale, l.key), team: first, title: text.titleQ(first.short_name, leagueInfo(l.key).name[locale]),
-      share: top.title < 0.995 ? `${Math.round(top.title * 100)}%` : percent(top.title), width: Math.round(top.title * 100), points: change === null ? 0 : Math.round(change * 100),
+      share: top.title < 0.995 ? `${Math.round(top.title * 100)}%` : percent(top.title), width: Math.round(top.title * 100), points: line ? shownPoints(line) : 0,
       days: q?.board.before ? daysBetween(q.board.before, q.board.as_of) : 7, next: next && second ? text.next(next.short_name, Math.round(second.title * 100)) : null,
     }];
   });
