@@ -5,7 +5,7 @@ import { cache } from "react";
 import { db, fail } from "./db";
 import type { ModelReasons } from "@/packages/engine/match/predict";
 import type { MysticReasons } from "@/packages/mystic/sports/match-reading";
-import type { Match, Team } from "./football-view";
+import { newestVersionOnly, type Match, type Team } from "./football-view";
 import { conferenceByLeagueCup, parseEuropePlaces, type EuropePlace } from "./europe-places";
 import { parseLeaguePhase, type LeaguePhase } from "./cup-view";
 import { TIEBREAKERS, type Tiebreaker } from "../packages/engine/rules/league";
@@ -564,33 +564,34 @@ export const getSharedIndex = cache(async (): Promise<SharedIndex | null> => {
   const model = Number(latest.data.model_version_id);
   const as_of = String(latest.data.as_of);
   const daysAgo = (n: number) => new Date(Date.parse(as_of) - n * 86_400_000).toISOString().slice(0, 10);
-  const rowsAt = async (day: string) => {
-    const { data, error } = await db!.from("shared_ratings").select("team_id,rating,rating_sd,rank").eq("model_version_id", model).eq("as_of", day).limit(1000);
+  const rowsAt = async (day: string, version: number) => {
+    const { data, error } = await db!.from("shared_ratings").select("team_id,rating,rating_sd,rank").eq("model_version_id", version).eq("as_of", day).limit(1000);
     if (error) fail("Radar Index chung", error.message);
     return data.map((r) => ({ team_id: Number(r.team_id), rating: Number(r.rating), sd: Number(r.rating_sd), rank: Number(r.rank) }));
   };
   // Lần chụp cũ: mới nhất trong các lần cách ít nhất 28 ngày; chưa có thì lần cũ nhất cách ít nhất 7 ngày.
+  // Không lọc theo phiên bản: sau khi đổi bản chính, lần chụp cũ là của bản trước, và cột "thay đổi" vẫn phải có số.
   const pick = async (from: string | null, to: string, ascending: boolean) => {
-    let q = db!.from("shared_ratings").select("as_of").eq("model_version_id", model).lte("as_of", to);
+    let q = db!.from("shared_ratings").select("as_of,model_version_id").lte("as_of", to);
     if (from) q = q.gt("as_of", from);
-    const { data, error } = await q.order("as_of", { ascending }).limit(1).maybeSingle();
+    const { data, error } = await q.order("as_of", { ascending }).order("created_at", { ascending: false }).limit(1).maybeSingle();
     if (error) fail("Radar Index chung", error.message);
-    return data ? String(data.as_of) : null;
+    return data ? { as_of: String(data.as_of), version: Number(data.model_version_id) } : null;
   };
   const old = (await pick(null, daysAgo(28), false)) ?? (await pick(daysAgo(28), daysAgo(7), true));
-  const [rows, before] = await Promise.all([rowsAt(as_of), old ? rowsAt(old) : null]);
-  return { as_of, rows, before: old && before ? { as_of: old, ratings: new Map(before.map((r) => [r.team_id, r.rating])) } : null };
+  const [rows, before] = await Promise.all([rowsAt(as_of, model), old ? rowsAt(old.as_of, old.version) : null]);
+  return { as_of, rows, before: old && before ? { as_of: old.as_of, ratings: new Map(before.map((r) => [r.team_id, r.rating])) } : null };
 });
 
 /** Xác suất "tính lại sau" của các trận đã đá trong mùa (migration 0014). Chưa có bảng thì trả rỗng. */
 export const getExpectations = cache(async (seasonId: number): Promise<Expectation[]> => {
   if (!db) return [];
-  const { data, error } = await db.from("match_expectations").select("match_id,p_home,p_draw,p_away,match:matches!inner(season_id)").eq("match.season_id", seasonId).limit(1000);
+  const { data, error } = await db.from("match_expectations").select("match_id,p_home,p_draw,p_away,match:matches!inner(season_id)").eq("match.season_id", seasonId).order("model_version_id", { ascending: false }).limit(1000);
   if (error) {
     if (missing(error.code)) return [];
     fail("xác suất tính lại", error.message);
   }
-  return data.map((r) => ({ match_id: Number(r.match_id), p_home: Number(r.p_home), p_draw: Number(r.p_draw), p_away: Number(r.p_away) }));
+  return newestVersionOnly(data).map((r) => ({ match_id: Number(r.match_id), p_home: Number(r.p_home), p_draw: Number(r.p_draw), p_away: Number(r.p_away) }));
 });
 
 /** Bảng điểm cộng dồn của các dự đoán đã khoá, theo nguồn (migration 0010). */
@@ -669,7 +670,7 @@ export const getFavourites = remember(600_000, async (): Promise<Favourite[]> =>
   const rows: Row[] = [];
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await client.from("match_expectations").select("match_id,p_home,p_draw,p_away,match:matches!inner(season_id,status,home_score,away_score,kickoff_at)")
-      .in("match.season_id", current).order("match_id").range(from, from + PAGE - 1).overrideTypes<Row[], { merge: false }>();
+      .in("match.season_id", current).order("match_id").order("model_version_id", { ascending: false }).range(from, from + PAGE - 1).overrideTypes<Row[], { merge: false }>();
     if (error) {
       if (missing(error.code)) return [];
       fail("xác suất tính lại", error.message);
@@ -677,5 +678,6 @@ export const getFavourites = remember(600_000, async (): Promise<Favourite[]> =>
     rows.push(...data);
     if (data.length < PAGE) break;
   }
-  return favourites(rows.map((r) => ({ ...r.match, id: Number(r.match_id) })), rows.map((r) => ({ match_id: Number(r.match_id), p_home: Number(r.p_home), p_draw: Number(r.p_draw), p_away: Number(r.p_away) })));
+  const latest = newestVersionOnly(rows);
+  return favourites(latest.map((r) => ({ ...r.match, id: Number(r.match_id) })), latest.map((r) => ({ match_id: Number(r.match_id), p_home: Number(r.p_home), p_draw: Number(r.p_draw), p_away: Number(r.p_away) })));
 });

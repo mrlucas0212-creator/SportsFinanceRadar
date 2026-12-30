@@ -70,3 +70,9 @@ test("bảng xếp hạng: trừ điểm đội bị phạt và bỏ qua trận 
   assert.deepEqual(standings(fined, ms).map((r) => [r.team_id, r.points]), [[2, 3], [1, 2], [3, 1]]);
   assert.deepEqual(standings(teams, [...ms, { ...game(3, 1, 9, [5, 0]), round: "playoffs" }]).map((r) => [r.team_id, r.played, r.points]), [[1, 2, 4], [2, 2, 3], [3, 2, 1]]);
 });
+
+test("đổi bản chính: mỗi trận chỉ giữ dòng của bản mới nhất, kể cả khi hai dòng nằm ở hai trang đọc", async () => {
+  const { newestVersionOnly } = await import("./football-view.ts");
+  const rows = [{ match_id: 1, v: 5 }, { match_id: 1, v: 3 }, { match_id: "2", v: 5 }, { match_id: 3, v: 3 }, { match_id: 2, v: 3 }];
+  assert.deepEqual(newestVersionOnly(rows).map((r) => `${r.match_id}:${r.v}`), ["1:5", "2:5", "3:3"]);
+});
