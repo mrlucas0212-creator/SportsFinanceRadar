@@ -175,6 +175,15 @@ test("bản bóng thêm sau khi bản chính đã khoá: chỉ khoá phần củ
   assert.deepEqual(s.state.locked.slice(4).map((r) => `${r.match_id}:${r.source}:${r.model_version_id}`), ["2:model:9", "3:model:9"]);
 });
 
+test("đổi bản chính giữa chừng: trận đã có dự đoán chính thức của bản cũ thì không khoá lại; dòng của bản bóng không tính là chính thức", async () => {
+  const s = setup({ shadow: true });
+  // Trận 2: bản chính cũ (mã 1, đã nghỉ) đã khoá. Trận 3: mới chỉ có dòng của bản đang chạy bóng (mã 9).
+  s.state.locked.push(...([{ match_id: 2, source: "model", model_version_id: 1 }, { match_id: 3, source: "model", model_version_id: 9 }] as never[]));
+  await s.run();
+  const fresh = s.state.locked.slice(2).filter((r) => r.source === "model").map((r) => `${r.match_id}:${r.model_version_id}`).sort();
+  assert.deepEqual(fresh, ["2:9", "3:3"], "bản chính mới chỉ khoá trận 3; bản bóng khoá phần còn thiếu của nó");
+});
+
 test("trận dời ngày thì khoá lại cho ngày mới; xê dịch vài giờ thì giữ bản cũ", async () => {
   const s = setup();
   await s.run();
