@@ -1,0 +1,155 @@
+{
+  "match_id": 181,
+  "lang": "vi",
+  "slug": "nhan-dinh-leeds-united-everton-2-1-2027",
+  "title": "Nhận định Leeds United – Everton: chủ nhà chưa thua ở sân mình",
+  "summary": "Leeds United thắng 5, hoà 3 và chưa thua trận sân nhà nào mùa này; Everton đã 8 trận chưa thắng. Radar AI cho Leeds United 49% khả năng thắng, Everton 26%.",
+  "answer_box": "Radar AI cho Leeds United thắng 49%, hoà 24%, Everton thắng 26%. Tỉ số dễ xảy ra nhất là hoà 1–1, ở mức 11%. Trận đá lúc 03:00 ngày 2/1, giờ Việt Nam.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Sân nhà là chỗ dựa của Leeds United",
+      "text": "Mùa này Leeds United thắng 5, hoà 3, thua 0 trên sân nhà, trung bình 2,25 điểm mỗi trận. Cả mùa họ có 30 điểm sau 18 trận.\n\nTrận gần nhất, họ thắng 5–0. Năm trận gần nhất là thắng 3, hoà 1, thua 1, tổng tỉ số 10–3."
+    },
+    {
+      "layer": "data",
+      "heading": "Hàng thủ Leeds United khó xuyên thủng",
+      "text": "Leeds United mới để thua 14 bàn, tức 0,78 bàn mỗi trận, và giữ sạch lưới ở 44% số trận. Đây là bài toán khó cho Everton, đội chỉ ghi trung bình 1,00 bàn mỗi trận."
+    },
+    {
+      "layer": "data",
+      "heading": "Everton đã 8 trận chưa thắng",
+      "text": "Everton có 19 điểm, kém đối thủ 11 điểm. Năm trận gần nhất họ hoà 2, thua 3, tổng tỉ số 4–8. Trận mới nhất, họ hoà 0–0.\n\nThành tích sân khách cũng không giúp họ: thắng 1, hoà 3, thua 5."
+    },
+    {
+      "layer": "model",
+      "heading": "Radar AI đánh giá trận Leeds United – Everton",
+      "text": "Radar AI, hệ thống dự báo của Sports Finance Radar, cho Leeds United thắng 49%, hoà 24%, Everton thắng 26%; các số đã làm tròn. Khả năng Leeds United không thắng là 51%, nên ưu thế này không hề chắc chắn.\n\nLý do nằm ở Radar Index, thước đo sức mạnh hai đội: 1.504 cho Leeds United và 1.455 cho Everton, cách nhau không nhiều. Leeds United đang có nhiều hơn 8,1 điểm so với kỳ vọng của Radar AI, tức bảng điểm đẹp hơn mức hệ thống đánh giá.\n\nBàn kỳ vọng là 1,8 cho đội chủ nhà và 1,2 cho đội khách. Sau tỉ số hoà 1–1 ở mức 11% là Leeds United thắng 2–1 ở mức 10% và thắng 1–0 ở mức 8%. Khả năng cả hai đội cùng ghi bàn là 59%."
+    },
+    {
+      "layer": "data",
+      "heading": "Điều đáng theo dõi",
+      "text": "Bảng điểm và phong độ đều đứng về phía Leeds United, còn Radar AI thận trọng hơn. Trận này đặt một đội chưa thua trên sân nhà trước một đội đang chưa thắng 8 trận. Trong hai lần gặp nhau ở giải mà trang có, Leeds United thắng 1–0 trên sân nhà và hoà 1–1 trên sân Everton."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Giờ đá (giờ Việt Nam)",
+      "value": "03:00, 2/1"
+    },
+    {
+      "label": "Xác suất theo Radar AI: Leeds United, hoà, Everton",
+      "value": "49%; 24%; 26%"
+    },
+    {
+      "label": "Khả năng Leeds United không thắng",
+      "value": "51%"
+    },
+    {
+      "label": "Tỉ số dễ xảy ra nhất: hoà 1–1, Leeds United thắng 2–1, Leeds United thắng 1–0",
+      "value": "11%; 10%; 8%"
+    },
+    {
+      "label": "Cả hai cùng ghi bàn; không có bàn thắng",
+      "value": "59%; 6%"
+    },
+    {
+      "label": "Bàn kỳ vọng: Leeds United, Everton",
+      "value": "1,8; 1,2"
+    },
+    {
+      "label": "Radar Index: Leeds United, Everton",
+      "value": "1.504; 1.455"
+    },
+    {
+      "label": "Điểm của Leeds United so với kỳ vọng của Radar AI",
+      "value": "8,1"
+    },
+    {
+      "label": "Điểm của Leeds United",
+      "value": "30"
+    },
+    {
+      "label": "Số trận đã đá của Leeds United",
+      "value": "18"
+    },
+    {
+      "label": "Bàn thua của Leeds United",
+      "value": "14"
+    },
+    {
+      "label": "Bàn thua mỗi trận của Leeds United",
+      "value": "0,78"
+    },
+    {
+      "label": "Tỉ lệ trận sạch lưới của Leeds United (%)",
+      "value": "44%"
+    },
+    {
+      "label": "Leeds United trên sân nhà: thắng, hoà, thua",
+      "value": "5; 3; 0"
+    },
+    {
+      "label": "Điểm mỗi trận sân nhà của Leeds United",
+      "value": "2,25"
+    },
+    {
+      "label": "Leeds United trong năm trận gần nhất",
+      "value": "thắng 3, hoà 1, thua 1, tổng tỉ số 10–3"
+    },
+    {
+      "label": "Trận gần nhất của Leeds United",
+      "value": "thắng 5–0"
+    },
+    {
+      "label": "Điểm của Everton",
+      "value": "19"
+    },
+    {
+      "label": "Khoảng cách điểm giữa hai đội",
+      "value": "11"
+    },
+    {
+      "label": "Chuỗi chưa thắng của Everton",
+      "value": "8"
+    },
+    {
+      "label": "Bàn thắng mỗi trận của Everton",
+      "value": "1,00"
+    },
+    {
+      "label": "Everton trên sân khách: thắng, hoà, thua",
+      "value": "1; 3; 5"
+    },
+    {
+      "label": "Everton trong năm trận gần nhất",
+      "value": "hoà 2, thua 3, tổng tỉ số 4–8"
+    },
+    {
+      "label": "Trận gần nhất của Everton",
+      "value": "hoà 0–0"
+    },
+    {
+      "label": "Hai lần gặp nhau mà trang có",
+      "value": "Leeds United thắng 1–0, hoà 1–1"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Leeds United gặp Everton đá lúc mấy giờ?",
+      "a": "Trận đấu bắt đầu lúc 03:00 ngày 2/1 theo giờ Việt Nam."
+    },
+    {
+      "q": "Radar AI dự đoán trận Leeds United – Everton thế nào?",
+      "a": "Leeds United thắng 49%, hoà 24%, Everton thắng 26%. Tỉ số dễ xảy ra nhất là hoà 1–1 với 11%."
+    },
+    {
+      "q": "Leeds United có thua trận sân nhà nào mùa này chưa?",
+      "a": "Chưa. Trên sân nhà, Leeds United thắng 5, hoà 3, thua 0."
+    }
+  ],
+  "seo_title": "Nhận định Leeds United – Everton 2/1, dự đoán tỉ số",
+  "seo_description": "Radar AI cho Leeds United 49% thắng, hoà 24%, Everton 26%. Leeds United chưa thua trên sân nhà, Everton đã 8 trận chưa thắng.",
+  "focus": "nhận định Leeds United Everton",
+  "sources": "football-data.org | https://www.football-data.org/\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}

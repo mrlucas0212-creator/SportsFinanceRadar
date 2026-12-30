@@ -1,0 +1,184 @@
+{
+  "match_id": 921,
+  "lang": "vi",
+  "slug": "nhan-dinh-cagliari-genoa-2-1-2027",
+  "title": "Nhận định Cagliari – Genoa: hai đội cùng 17 điểm, cùng mất đà",
+  "summary": "Cagliari và Genoa đều có 17 điểm sau 16 trận và đều đang chưa thắng nhiều trận liền. Radar AI cho Genoa 37%, Cagliari 36%, hoà 28%.",
+  "answer_box": "Radar AI gần như không phân định được: Cagliari thắng 36%, hoà 28%, Genoa thắng 37%. Tỉ số dễ xảy ra nhất là hoà 1–1, ở mức 13%. Trận đá lúc 18:30 ngày 2/1, giờ Việt Nam.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Bằng điểm, cùng chuỗi chưa thắng",
+      "text": "Cagliari đứng thứ 13, Genoa đứng thứ 14, cùng 17 điểm sau 16 trận. Cagliari đã 5 trận chưa thắng, Genoa 4 trận. Đội nào thắng cũng vừa chấm dứt chuỗi của mình, vừa bỏ lại đối thủ trực tiếp."
+    },
+    {
+      "layer": "data",
+      "heading": "Cagliari thiếu bàn thắng",
+      "text": "Cagliari ghi 0,69 bàn mỗi trận, xếp thứ 19 giải, và không ghi bàn ở 44% số trận. Năm trận gần nhất họ hoà 1, thua 4, tổng tỉ số 1–7.\n\nĐiểm sáng là họ giữ sạch lưới ở 31% số trận, cao thứ 3 giải. Trên sân nhà, họ thắng 2, hoà 2, thua 3."
+    },
+    {
+      "layer": "data",
+      "heading": "Genoa đi xa không có trận hoà",
+      "text": "Trên sân khách, Genoa thắng 2, hoà 0, thua 5. Họ để thua 27 bàn cả mùa, nhiều hơn con số 22 của Cagliari. Năm trận gần nhất của Genoa là thắng 1, hoà 1, thua 3, tổng tỉ số 4–11."
+    },
+    {
+      "layer": "model",
+      "heading": "Radar AI đánh giá trận Cagliari – Genoa",
+      "text": "Radar AI cho Cagliari thắng 36%, hoà 28%, Genoa thắng 37%; các số đã làm tròn. Radar Index, thước đo sức mạnh hai đội, là 1.434 cho Genoa và 1.397 cho Cagliari. Khả năng Genoa không thắng là 63%.\n\nBàn kỳ vọng của hai đội cùng là 1,3. Hoà 1–1 ở mức 13%, còn Genoa thắng 1–0 và Cagliari thắng 1–0 cùng ở mức 9%. Khả năng không có bàn thắng là 8%."
+    },
+    {
+      "layer": "model",
+      "heading": "Cuộc đua trụ hạng",
+      "text": "Mô phỏng cả mùa của Radar AI cho Cagliari 8% khả năng xuống hạng nếu thắng, 16% nếu hoà và 24% nếu thua. Với Genoa là 4%, 9% và 13%. Hai đội bằng điểm nhưng Cagliari đứng trước rủi ro lớn hơn."
+    },
+    {
+      "layer": "data",
+      "heading": "Lịch sử đối đầu",
+      "text": "Sáu lần gặp nhau gần nhất ở giải, hai đội hoà 3, Genoa thắng 2, Cagliari thắng 1. Lần gần nhất, Genoa thắng 3–0 trên sân nhà."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Giờ đá (giờ Việt Nam)",
+      "value": "18:30, 2/1"
+    },
+    {
+      "label": "Xác suất theo Radar AI: Cagliari, hoà, Genoa",
+      "value": "36%; 28%; 37%"
+    },
+    {
+      "label": "Khả năng Genoa không thắng",
+      "value": "63%"
+    },
+    {
+      "label": "Tỉ số dễ xảy ra nhất: hoà 1–1, Genoa thắng 1–0, Cagliari thắng 1–0",
+      "value": "13%; 9%; 9%"
+    },
+    {
+      "label": "Cả hai cùng ghi bàn; không có bàn thắng",
+      "value": "54%; 8%"
+    },
+    {
+      "label": "Bàn kỳ vọng: Cagliari, Genoa",
+      "value": "1,3; 1,3"
+    },
+    {
+      "label": "Radar Index: Cagliari, Genoa",
+      "value": "1.397; 1.434"
+    },
+    {
+      "label": "Cagliari xuống hạng nếu thắng, hoà, thua",
+      "value": "8%; 16%; 24%"
+    },
+    {
+      "label": "Genoa xuống hạng nếu thắng, hoà, thua",
+      "value": "4%; 9%; 13%"
+    },
+    {
+      "label": "Hạng của Cagliari",
+      "value": "13"
+    },
+    {
+      "label": "Điểm của Cagliari",
+      "value": "17"
+    },
+    {
+      "label": "Số trận đã đá của Cagliari",
+      "value": "16"
+    },
+    {
+      "label": "Bàn thua của Cagliari",
+      "value": "22"
+    },
+    {
+      "label": "Chuỗi chưa thắng của Cagliari",
+      "value": "5"
+    },
+    {
+      "label": "Bàn thắng mỗi trận của Cagliari",
+      "value": "0,69"
+    },
+    {
+      "label": "Thứ hạng trong giải: bàn thắng mỗi trận của Cagliari",
+      "value": "19"
+    },
+    {
+      "label": "Tỉ lệ trận không ghi bàn của Cagliari (%)",
+      "value": "44%"
+    },
+    {
+      "label": "Tỉ lệ trận sạch lưới của Cagliari (%)",
+      "value": "31%"
+    },
+    {
+      "label": "Thứ hạng trong giải: tỉ lệ trận sạch lưới của Cagliari (%)",
+      "value": "3"
+    },
+    {
+      "label": "Cagliari trên sân nhà: thắng, hoà, thua",
+      "value": "2; 2; 3"
+    },
+    {
+      "label": "Cagliari trong năm trận gần nhất",
+      "value": "hoà 1, thua 4, tổng tỉ số 1–7"
+    },
+    {
+      "label": "Hạng của Genoa",
+      "value": "14"
+    },
+    {
+      "label": "Điểm của Genoa",
+      "value": "17"
+    },
+    {
+      "label": "Số trận đã đá của Genoa",
+      "value": "16"
+    },
+    {
+      "label": "Bàn thua của Genoa",
+      "value": "27"
+    },
+    {
+      "label": "Chuỗi chưa thắng của Genoa",
+      "value": "4"
+    },
+    {
+      "label": "Genoa trên sân khách: thắng, hoà, thua",
+      "value": "2; 0; 5"
+    },
+    {
+      "label": "Genoa trong năm trận gần nhất",
+      "value": "thắng 1, hoà 1, thua 3, tổng tỉ số 4–11"
+    },
+    {
+      "label": "Sáu lần gặp nhau gần nhất",
+      "value": "Genoa thắng 2, hoà 3"
+    },
+    {
+      "label": "Sáu lần gặp nhau gần nhất: số trận Cagliari thắng",
+      "value": "1"
+    },
+    {
+      "label": "Lần gặp nhau gần nhất",
+      "value": "Genoa thắng 3–0"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Cagliari gặp Genoa đá lúc mấy giờ?",
+      "a": "Trận đấu bắt đầu lúc 18:30 ngày 2/1 theo giờ Việt Nam."
+    },
+    {
+      "q": "Radar AI dự đoán trận Cagliari – Genoa thế nào?",
+      "a": "Cagliari thắng 36%, hoà 28%, Genoa thắng 37%. Tỉ số dễ xảy ra nhất là hoà 1–1 với 13%."
+    },
+    {
+      "q": "Cagliari và Genoa đang đứng thứ mấy?",
+      "a": "Cagliari đứng thứ 13, Genoa đứng thứ 14, cùng có 17 điểm."
+    }
+  ],
+  "seo_title": "Nhận định Cagliari – Genoa 2/1, dự đoán tỉ số",
+  "seo_description": "Radar AI cho Cagliari 36% thắng, hoà 28%, Genoa 37%. Hai đội cùng 17 điểm và đều đang chưa thắng nhiều trận liền.",
+  "focus": "nhận định Cagliari Genoa",
+  "sources": "football-data.org | https://www.football-data.org/\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}

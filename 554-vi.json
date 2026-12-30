@@ -1,0 +1,151 @@
+{
+  "match_id": 554,
+  "lang": "vi",
+  "slug": "nhan-dinh-levante-valencia-2-1-2027",
+  "title": "Nhận định Levante – Valencia: đội khách chỉ biết thắng khi xa nhà",
+  "summary": "Valencia chưa thắng trận sân nhà nào nhưng đã thắng 4 trận sân khách; Levante 8 trận chưa thắng. Radar AI coi đây là trận cân: 37% cho Valencia, 36% cho Levante.",
+  "answer_box": "Radar AI gần như chia đều hai bên: Levante thắng 36%, hoà 27%, Valencia thắng 37%. Tỉ số dễ xảy ra nhất là hoà 1–1, ở mức 13%. Trận đá lúc 22:15 ngày 2/1, giờ Việt Nam.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Valencia: hai bộ mặt sân nhà, sân khách",
+      "text": "Trên sân nhà, Valencia thắng 0, hoà 3, thua 6. Trên sân khách, họ thắng 4, hoà 2, thua 2. Mọi chiến thắng của họ mùa này đều đến khi xa nhà, nên lịch đá trên sân Levante chưa hẳn là bất lợi.\n\nĐội khách đứng thứ 15 với 17 điểm và ghi ít: 0,88 bàn mỗi trận. Năm trận gần nhất họ thắng 2, hoà 2, thua 1."
+    },
+    {
+      "layer": "data",
+      "heading": "Levante đã 8 trận chưa thắng",
+      "text": "Levante đứng thứ 18 với 13 điểm sau 17 trận. Trong 5 trận gần nhất, họ lấy được 2 điểm: hoà 2, thua 3, tổng tỉ số 6–10.\n\nTrên sân nhà, họ thắng 2, hoà 3, thua 3. Thành tích ấy không cao, nhưng vẫn khá hơn khi họ đi xa."
+    },
+    {
+      "layer": "model",
+      "heading": "Radar AI đánh giá trận Levante – Valencia",
+      "text": "Radar AI cho Levante thắng 36%, hoà 27%, Valencia thắng 37%. Radar Index, thước đo sức mạnh hai đội, là 1.472 cho Valencia và 1.406 cho Levante; lợi thế sân nhà kéo hai bên về gần như ngang nhau. Khả năng Valencia không thắng là 63%.\n\nBàn kỳ vọng là 1,3 cho đội chủ nhà và 1,4 cho đội khách. Hoà 1–1 ở mức 13%, Valencia thắng 1–0 ở mức 9%, Levante thắng 1–0 ở mức 8%. Khả năng cả hai đội cùng ghi bàn là 55%."
+    },
+    {
+      "layer": "model",
+      "heading": "Levante cần trận này hơn",
+      "text": "Theo mô phỏng cả mùa của Radar AI, khả năng xuống hạng của Levante là 38% nếu thắng, 52% nếu hoà và 63% nếu thua. Với Valencia, ba con số ấy là 3%, 6% và 11%. Cùng một trận đấu, sức nặng với đội chủ nhà lớn hơn nhiều."
+    },
+    {
+      "layer": "data",
+      "heading": "Điều đáng theo dõi",
+      "text": "Hai lần gặp nhau ở giải mà trang có, Valencia đều thắng, với tỉ số 2–0 và 1–0. Levante sẽ phải chặn một đội khách quen thắng xa nhà để kết thúc chuỗi 8 trận chưa thắng."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Giờ đá (giờ Việt Nam)",
+      "value": "22:15, 2/1"
+    },
+    {
+      "label": "Xác suất theo Radar AI: Levante, hoà, Valencia",
+      "value": "36%; 27%; 37%"
+    },
+    {
+      "label": "Khả năng Valencia không thắng",
+      "value": "63%"
+    },
+    {
+      "label": "Tỉ số dễ xảy ra nhất: hoà 1–1, Valencia thắng 1–0, Levante thắng 1–0",
+      "value": "13%; 9%; 8%"
+    },
+    {
+      "label": "Cả hai cùng ghi bàn; không có bàn thắng",
+      "value": "55%; 7%"
+    },
+    {
+      "label": "Bàn kỳ vọng: Levante, Valencia",
+      "value": "1,3; 1,4"
+    },
+    {
+      "label": "Radar Index: Levante, Valencia",
+      "value": "1.406; 1.472"
+    },
+    {
+      "label": "Levante xuống hạng nếu thắng, hoà, thua",
+      "value": "38%; 52%; 63%"
+    },
+    {
+      "label": "Valencia xuống hạng nếu thắng, hoà, thua",
+      "value": "3%; 6%; 11%"
+    },
+    {
+      "label": "Hạng của Levante",
+      "value": "18"
+    },
+    {
+      "label": "Điểm của Levante",
+      "value": "13"
+    },
+    {
+      "label": "Số trận đã đá của Levante",
+      "value": "17"
+    },
+    {
+      "label": "Chuỗi chưa thắng của Levante",
+      "value": "8"
+    },
+    {
+      "label": "Điểm của Levante trong 5 trận gần nhất",
+      "value": "2"
+    },
+    {
+      "label": "Levante trên sân nhà: thắng, hoà, thua",
+      "value": "2; 3; 3"
+    },
+    {
+      "label": "Điểm mỗi trận sân khách của Levante",
+      "value": "0,44"
+    },
+    {
+      "label": "Levante trong năm trận gần nhất",
+      "value": "hoà 2, thua 3, tổng tỉ số 6–10"
+    },
+    {
+      "label": "Hạng của Valencia",
+      "value": "15"
+    },
+    {
+      "label": "Điểm của Valencia",
+      "value": "17"
+    },
+    {
+      "label": "Bàn thắng mỗi trận của Valencia",
+      "value": "0,88"
+    },
+    {
+      "label": "Valencia trên sân nhà: thắng, hoà, thua",
+      "value": "0; 3; 6"
+    },
+    {
+      "label": "Valencia trên sân khách: thắng, hoà, thua",
+      "value": "4; 2; 2"
+    },
+    {
+      "label": "Valencia trong năm trận gần nhất",
+      "value": "thắng 2, hoà 2, thua 1"
+    },
+    {
+      "label": "Hai lần gặp nhau mà trang có",
+      "value": "Valencia thắng 2–0, thắng 1–0"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Levante gặp Valencia đá lúc mấy giờ?",
+      "a": "Trận đấu bắt đầu lúc 22:15 ngày 2/1 theo giờ Việt Nam."
+    },
+    {
+      "q": "Radar AI dự đoán trận Levante – Valencia thế nào?",
+      "a": "Levante thắng 36%, hoà 27%, Valencia thắng 37%. Tỉ số dễ xảy ra nhất là hoà 1–1 với 13%."
+    },
+    {
+      "q": "Valencia đá sân khách mùa này ra sao?",
+      "a": "Valencia thắng 4, hoà 2, thua 2 trên sân khách, trong khi chưa thắng trận nào trên sân nhà."
+    }
+  ],
+  "seo_title": "Nhận định Levante – Valencia 2/1, dự đoán tỉ số",
+  "seo_description": "Radar AI cho Levante 36% thắng, hoà 27%, Valencia 37%. Valencia đã thắng 4 trận sân khách, Levante 8 trận chưa thắng.",
+  "focus": "nhận định Levante Valencia",
+  "sources": "football-data.org | https://www.football-data.org/\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}

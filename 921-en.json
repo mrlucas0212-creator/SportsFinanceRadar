@@ -1,0 +1,163 @@
+{
+  "match_id": 921,
+  "lang": "en",
+  "slug": "cagliari-genoa-preview-2-1-2027",
+  "title": "Cagliari v Genoa preview: level on points, short of wins",
+  "summary": "One goal in five matches tells the Cagliari story; 11 conceded in five tells the Genoa one. Both have 17 points, and Radar AI can barely separate them.",
+  "answer_box": "It is close to a three-way split on Radar AI's numbers: Cagliari 36%, draw 28%, Genoa 37%. The most likely single score is 1–1, at 13%. Kick-off is 11:30 UTC on 2/1.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Cagliari: solid enough, but goalless too often",
+      "text": "Cagliari have gone 5 without a win: 1 draw and 4 defeats in the last five, 1–7 on aggregate. They score 0.69 goals per match and have drawn a blank in 44% of their games.\n\nThe defence gives them something to work with. A 31% clean-sheet rate is the 3rd-best in Serie A."
+    },
+    {
+      "layer": "data",
+      "heading": "Genoa: leaking goals, and all or nothing away",
+      "text": "Genoa are winless in 4, and their last five finished 4–11 on aggregate. They have conceded 27 goals to Cagliari's 22. On the road it has been 2 wins, 0 draws and 5 defeats."
+    },
+    {
+      "layer": "model",
+      "heading": "What Radar AI says about Cagliari v Genoa",
+      "text": "Genoa's Radar Index is 1,434 and Cagliari's 1,397, a small edge that home advantage cancels. Radar AI lands on 36% Cagliari, 28% draw and 37% Genoa, rounded, and a 63% chance of Genoa not winning.\n\nExpected goals are 1.3 each. A 1–1 draw is rated 13%, with 1–0 to either side at 9%. Both teams scoring is a 54% chance and a goalless game 8%."
+    },
+    {
+      "layer": "model",
+      "heading": "What is at stake",
+      "text": "Radar AI's season simulation puts Cagliari's relegation chance at 8% after a win, 16% after a draw and 24% after a defeat. For Genoa it is 4%, 9% and 13%."
+    },
+    {
+      "layer": "data",
+      "heading": "What to watch",
+      "text": "Cagliari are 13th and Genoa 14th, so a winner here pulls clear of a direct rival. Draws have been common between them: 3 of the last six league meetings, with Genoa winning 2 and Cagliari 1. The most recent was a 3–0 Genoa win."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Kick-off (UTC)",
+      "value": "11:30, 2/1"
+    },
+    {
+      "label": "Probabilities from Radar AI: Cagliari, draw, Genoa",
+      "value": "36%; 28%; 37%"
+    },
+    {
+      "label": "Chance of Genoa not winning",
+      "value": "63%"
+    },
+    {
+      "label": "Most likely scores: draw 1–1, Genoa win 1–0, Cagliari win 1–0",
+      "value": "13%; 9%; 9%"
+    },
+    {
+      "label": "Both teams to score; goalless",
+      "value": "54%; 8%"
+    },
+    {
+      "label": "Expected goals: Cagliari, Genoa",
+      "value": "1.3; 1.3"
+    },
+    {
+      "label": "Radar Index: Cagliari, Genoa",
+      "value": "1,397; 1,434"
+    },
+    {
+      "label": "Cagliari relegation if win, draw, defeat",
+      "value": "8%; 16%; 24%"
+    },
+    {
+      "label": "Genoa relegation if win, draw, defeat",
+      "value": "4%; 9%; 13%"
+    },
+    {
+      "label": "Cagliari league position",
+      "value": "13"
+    },
+    {
+      "label": "Cagliari points",
+      "value": "17"
+    },
+    {
+      "label": "Cagliari goals conceded",
+      "value": "22"
+    },
+    {
+      "label": "Cagliari winless run",
+      "value": "5"
+    },
+    {
+      "label": "Cagliari goals scored per match",
+      "value": "0.69"
+    },
+    {
+      "label": "Cagliari share of matches without scoring (%)",
+      "value": "44%"
+    },
+    {
+      "label": "Cagliari clean-sheet rate (%)",
+      "value": "31%"
+    },
+    {
+      "label": "League rank: Cagliari clean-sheet rate (%)",
+      "value": "3"
+    },
+    {
+      "label": "Cagliari in their last five matches",
+      "value": "drew 1, lost 4, aggregate 1–7"
+    },
+    {
+      "label": "Genoa league position",
+      "value": "14"
+    },
+    {
+      "label": "Genoa points",
+      "value": "17"
+    },
+    {
+      "label": "Genoa goals conceded",
+      "value": "27"
+    },
+    {
+      "label": "Genoa winless run",
+      "value": "4"
+    },
+    {
+      "label": "Genoa away: won, drawn, lost",
+      "value": "2; 0; 5"
+    },
+    {
+      "label": "Genoa in their last five matches",
+      "value": "won 1, drew 1, lost 3, aggregate 4–11"
+    },
+    {
+      "label": "Last six meetings",
+      "value": "Genoa won 2, drew 3"
+    },
+    {
+      "label": "Last six meetings: wins for Cagliari",
+      "value": "1"
+    },
+    {
+      "label": "Most recent meeting",
+      "value": "Genoa won 3–0"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What time does Cagliari v Genoa kick off?",
+      "a": "11:30 UTC on 2/1."
+    },
+    {
+      "q": "Who is favoured in Cagliari v Genoa?",
+      "a": "It is almost level: Radar AI gives Genoa 37%, Cagliari 36% and the draw 28%."
+    },
+    {
+      "q": "Where are Cagliari and Genoa in the table?",
+      "a": "Cagliari are 13th and Genoa 14th, both with 17 points."
+    }
+  ],
+  "seo_title": "Cagliari v Genoa preview and score forecast",
+  "seo_description": "Radar AI: Cagliari 36%, draw 28%, Genoa 37%. Both sides have 17 points and neither has won in at least 4 matches.",
+  "focus": "Cagliari Genoa preview",
+  "sources": "football-data.org | https://www.football-data.org/\nHow Sports Finance Radar calculates | https://lucas-sport.radarss.workers.dev/en/how-it-works"
+}

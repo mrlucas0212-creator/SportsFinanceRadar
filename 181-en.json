@@ -1,0 +1,146 @@
+{
+  "match_id": 181,
+  "lang": "en",
+  "slug": "leeds-united-everton-preview-1-1-2027",
+  "title": "Leeds United v Everton preview: unbeaten hosts, winless visitors",
+  "summary": "Everton arrive without a win in 8 matches, at a ground where Leeds United have not lost all season. Radar AI makes Leeds United favourites at 49%, short of an even chance.",
+  "answer_box": "Leeds United are 49% to win on Radar AI's numbers, with the draw at 24% and Everton at 26%. The most likely single score is 1–1, at 11%. Kick-off is 20:00 UTC on 1/1.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Everton cannot find a win",
+      "text": "Everton's winless run stands at 8. The last five brought 2 draws and 3 defeats, 4–8 on aggregate, ending with a 0–0 draw.\n\nScoring is the sticking point: 1.00 goals per match. Away from home they have won 1, drawn 3 and lost 5."
+    },
+    {
+      "layer": "data",
+      "heading": "Leeds United have not lost at home",
+      "text": "Leeds United's home record reads 5 wins, 3 draws and 0 defeats, worth 2.25 points per match. They have conceded only 14 goals in 18 matches and kept a clean sheet in 44% of them.\n\nThey also come in on the back of a 5–0 win. Over the last five it is 3 wins, 1 draw and 1 defeat."
+    },
+    {
+      "layer": "model",
+      "heading": "Why Radar AI is cautious about Leeds United v Everton",
+      "text": "The table shows 30 points against 19. Radar AI, the forecasting system behind this site, sees a smaller gap: a Radar Index of 1,504 for Leeds United and 1,455 for Everton. Leeds United have 8.1 more points than Radar AI's ratings would have expected.\n\nThat is why the home win is rated 49% and not higher, leaving a 51% chance of Leeds United not winning. Expected goals are 1.8 to 1.2.\n\nBehind 1–1 at 11% come a 2–1 Leeds United win at 10% and a 1–0 Leeds United win at 8%. Both teams scoring is a 59% chance; a goalless game is 6%."
+    },
+    {
+      "layer": "data",
+      "heading": "What to watch",
+      "text": "The question is whether an attack averaging 1.00 goals can break down a defence conceding 0.78. This site holds two league meetings: Leeds United won 1–0 at home and drew 1–1 away."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Kick-off (UTC)",
+      "value": "20:00, 1/1"
+    },
+    {
+      "label": "Probabilities from Radar AI: Leeds United, draw, Everton",
+      "value": "49%; 24%; 26%"
+    },
+    {
+      "label": "Chance of Leeds United not winning",
+      "value": "51%"
+    },
+    {
+      "label": "Most likely scores: draw 1–1, Leeds United win 2–1, Leeds United win 1–0",
+      "value": "11%; 10%; 8%"
+    },
+    {
+      "label": "Both teams to score; goalless",
+      "value": "59%; 6%"
+    },
+    {
+      "label": "Expected goals: Leeds United, Everton",
+      "value": "1.8; 1.2"
+    },
+    {
+      "label": "Radar Index: Leeds United, Everton",
+      "value": "1,504; 1,455"
+    },
+    {
+      "label": "Leeds United points against Radar AI's expectation",
+      "value": "8.1"
+    },
+    {
+      "label": "Leeds United points",
+      "value": "30"
+    },
+    {
+      "label": "Leeds United matches played",
+      "value": "18"
+    },
+    {
+      "label": "Leeds United goals conceded",
+      "value": "14"
+    },
+    {
+      "label": "Leeds United goals conceded per match",
+      "value": "0.78"
+    },
+    {
+      "label": "Leeds United clean-sheet rate (%)",
+      "value": "44%"
+    },
+    {
+      "label": "Leeds United at home: won, drawn, lost",
+      "value": "5; 3; 0"
+    },
+    {
+      "label": "Leeds United points per home match",
+      "value": "2.25"
+    },
+    {
+      "label": "Leeds United in their last five matches",
+      "value": "won 3, drew 1, lost 1"
+    },
+    {
+      "label": "Leeds United's last match",
+      "value": "won 5–0"
+    },
+    {
+      "label": "Everton points",
+      "value": "19"
+    },
+    {
+      "label": "Everton winless run",
+      "value": "8"
+    },
+    {
+      "label": "Everton goals scored per match",
+      "value": "1.00"
+    },
+    {
+      "label": "Everton away: won, drawn, lost",
+      "value": "1; 3; 5"
+    },
+    {
+      "label": "Everton in their last five matches",
+      "value": "drew 2, lost 3, aggregate 4–8"
+    },
+    {
+      "label": "Everton's last match",
+      "value": "drew 0–0"
+    },
+    {
+      "label": "The two meetings this site holds",
+      "value": "Leeds United won 1–0, drew 1–1"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What time does Leeds United v Everton kick off?",
+      "a": "20:00 UTC on 1/1."
+    },
+    {
+      "q": "Who is favoured in Leeds United v Everton?",
+      "a": "Leeds United, at 49% on Radar AI's numbers. The draw is 24% and Everton 26%."
+    },
+    {
+      "q": "When did Everton last win?",
+      "a": "They are on a run of 8 matches without a win, with 2 draws and 3 defeats in the last five."
+    }
+  ],
+  "seo_title": "Leeds United v Everton preview and score forecast",
+  "seo_description": "Radar AI: Leeds United 49%, draw 24%, Everton 26%. Leeds United are unbeaten at home; Everton are winless in 8.",
+  "focus": "Leeds United Everton preview",
+  "sources": "football-data.org | https://www.football-data.org/\nHow Sports Finance Radar calculates | https://lucas-sport.radarss.workers.dev/en/how-it-works"
+}
