@@ -191,12 +191,16 @@ export async function predictMatches(deps: PredictDeps): Promise<{ failures: str
     // Cúp liên giải: chỉ mô hình, và chỉ khi mô hình đã được kiểm trên trận cúp. Chưa kiểm thì im lặng bỏ qua.
     const cup = Boolean(c.shared_with);
     if (cup && !(model && cupBacktest(model.backtest))) continue;
-    // Bản chính: kho không trả mã phiên bản (kho cũ, bài thử) thì coi mọi dòng "model" là của bản chính.
+    // Mỗi trận chỉ có MỘT dự đoán chính thức của Radar AI. Dòng "model" nào không thuộc một bản đang chạy bóng là dòng chính thức,
+    // kể cả khi phiên bản khoá nó đã nghỉ: đổi bản chính giữa chừng không được khoá lại trận đã khoá, nếu không bảng điểm đếm trận đó hai lần.
+    // Kho không trả mã phiên bản (kho cũ, bài thử) thì coi mọi dòng "model" là chính thức.
+    const shadowList = model ? ((await store.shadowModels?.("match")) ?? []) : [];
+    const shadowIds = new Set(shadowList.map((s) => s.id));
+    const official = new Set(lockedRows.filter((r) => r.source === "model" && (r.model_version_id == null || !shadowIds.has(r.model_version_id))).map((r) => r.match_id));
     const byVersion = new Set(lockedRows.filter((r) => r.source === "model" && r.model_version_id != null).map((r) => `${r.match_id}:${r.model_version_id}`));
-    const has = (matchId: number, modelId: number, primary: boolean) => byVersion.has(`${matchId}:${modelId}`) || (primary && byVersion.size === 0 && done.has(`${matchId}:model`));
-    const forModel = model ? due.filter((m) => !has(m.id, model.id, true)) : [];
+    const forModel = model ? due.filter((m) => !official.has(m.id)) : [];
     // Bản bóng chỉ chạy ở giải quốc nội và chỉ khi đã có bản chính để so.
-    const shadows = model && !cup ? ((await store.shadowModels?.("match")) ?? []).map((s) => ({ model: s, todo: due.filter((m) => !has(m.id, s.id, false)) })).filter((s) => s.todo.length > 0) : [];
+    const shadows = cup ? [] : shadowList.map((s) => ({ model: s, todo: due.filter((m) => !byVersion.has(`${m.id}:${s.id}`)) })).filter((s) => s.todo.length > 0);
     const forMystic = cup ? [] : due.filter((m) => !done.has(`${m.id}:mystic`));
     if (!model) warnings.push(`predict:${c.code}: chưa có mô hình trận bản chính, chỉ khoá bài đọc ngày`);
     if (forModel.length + forMystic.length + shadows.length === 0) continue;
