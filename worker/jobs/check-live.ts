@@ -58,8 +58,13 @@ const stateOf = async (path: string) => {
 };
 // Trang dựng sẵn phải phát tĩnh, và mở lại một trang của ban biên tập thì phải lấy từ đệm. Không đạt thì trang vẫn chạy, chỉ tốn hạn của Worker, nên chỉ cảnh báo.
 try {
-  const pages = ["/vi", "/en", "/vi/bang-diem", "/vi/tai-chinh"], got = await Promise.all(pages.map(stateOf));
-  const viaWorker = pages.filter((_, i) => got[i] !== "TINH");
+  // Bản mới cần một hai phút mới tới hết các máy chủ của Cloudflare: đo lại vài lần rồi mới kết luận, kẻo lượt đặt trang nào cũng báo nhầm.
+  let viaWorker = ["/vi", "/en", "/vi/bang-diem", "/vi/tai-chinh"];
+  for (let i = 0; i < 8 && viaWorker.length > 0; i++) {
+    if (i > 0) await new Promise((done) => setTimeout(done, 15_000));
+    const got = await Promise.all(viaWorker.map(stateOf));
+    viaWorker = viaWorker.filter((_, k) => got[k] !== "TINH");
+  }
   if (viaWorker.length === 0) console.log("Trang dựng sẵn được phát tĩnh.");
   else console.log(`::warning::${viaWorker.join(", ")} còn đi qua Worker: lượt xem đang tính vào hạn 100.000 lượt mỗi ngày.`);
   const states: (string | null)[] = [];
