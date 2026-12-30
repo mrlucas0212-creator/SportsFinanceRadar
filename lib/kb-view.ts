@@ -150,6 +150,8 @@ const FIBA_ONLY = new Set(["luat fiba", "fiba rules"]);
 /** Bài nhập môn, theo thứ tự nên đọc: luôn đứng đầu nhóm luật chung của môn, để bài đăng sau không đẩy chúng ra khỏi khối. */
 const STARTERS = [
   "bong-da-90-phut-va-bu-gio", "football-ninety-minutes-and-added-time",
+  "bong-ro-fiba-bon-hiep-muoi-phut", "bong-ro-24-giay-va-14-giay",
+  "fiba-basketball-four-ten-minute-quarters", "basketball-24-seconds-and-the-14-second-reset",
   "bong-chuyen-diem-set-va-tran", "bong-chuyen-thay-nguoi-libero-va-hoi-y",
   "volleyball-points-sets-and-matches", "volleyball-three-touches-substitutions-and-the-libero",
 ];
