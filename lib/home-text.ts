@@ -10,7 +10,7 @@ export const HOME_TEXT = {
     full: "KT", tbc: "Chưa chốt giờ", model: "Radar AI", right: "Radar AI đúng", wrong: "Radar AI sai", locked: (h: number, d: number, a: number) => `Radar AI đã khoá: chủ nhà ${h}%, hoà ${d}%, khách ${a}%`,
     questions: "Câu hỏi của mùa", layer: "Radar AI", titleQ: (team: string, league: string) => `${team} vô địch ${league}?`,
     asOf: () => "Theo mô phỏng phần còn lại của mùa. Không phải tỷ lệ cược.", next: (team: string, p: number) => `Kế tiếp: ${team} ${p}%`,
-    delay: "Tỉ số trận đang đá tự cập nhật, thường chậm 5 đến 15 phút so với trên sân.", count: (n: number) => `${n} trận`,
+    delay: "Tỉ số trận đang đá tự cập nhật, thường chậm 2 đến 5 phút so với trên sân.", count: (n: number) => `${n} trận`,
   },
   en: {
     leagues: "Competitions", spot: "Match in focus", spotMine: "Your team plays", closest: "Tightest call in the next 24 hours", win: "to win", draw: "Draw", lockedNote: "Radar AI locked this forecast before kick-off", preview: "Read the preview", open: "Open the match",
@@ -20,7 +20,7 @@ export const HOME_TEXT = {
     full: "FT", tbc: "Time to be confirmed", model: "Radar AI", right: "Radar AI right", wrong: "Radar AI wrong", locked: (h: number, d: number, a: number) => `Locked Radar AI forecast: home ${h}%, draw ${d}%, away ${a}%`,
     questions: "Questions of the season", layer: "Radar AI", titleQ: (team: string, league: string) => `${team} to win ${league}?`,
     asOf: () => "From simulations of the rest of the season. Not betting odds.", next: (team: string, p: number) => `Next: ${team} ${p}%`,
-    delay: "Scores of matches in play update on their own, usually 5 to 15 minutes behind the pitch.", count: (n: number) => `${n} ${n === 1 ? "match" : "matches"}`,
+    delay: "Scores of matches in play update on their own, usually 2 to 5 minutes behind the pitch.", count: (n: number) => `${n} ${n === 1 ? "match" : "matches"}`,
   },
 } as const;
 

@@ -13,7 +13,7 @@ export const LIVE_PATH = "/truc-tiep.json";
 export const LIVE_TTL = 20;
 /**
  * Một người mở trang suốt trận tốn khoảng 120 lượt gọi mỗi hai giờ; hạn của gói miễn phí là 100.000 lượt mỗi ngày cho cả trang.
- * Nguồn chỉ được hỏi mỗi phút và vốn chậm 5 đến 15 phút, nên hỏi dày hơn không cho người xem số mới hơn đáng kể.
+ * Nguồn chỉ được hỏi mỗi phút và tỉ số tới cơ sở dữ liệu chậm khoảng 1 đến 4 phút, nên hỏi dày hơn không cho người xem số mới hơn đáng kể.
  */
 export const POLL_MS = 60_000;
 const MINUTE = 60_000;
