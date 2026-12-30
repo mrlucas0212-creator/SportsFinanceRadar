@@ -1,0 +1,143 @@
+{
+  "kind": "recap",
+  "match_id": 173,
+  "lang": "vi",
+  "slug": "ket-qua-everton-man-city-30-12-2026",
+  "title": "Everton 0–0 Man City: cửa trên 62% không ghi được bàn nào",
+  "summary": "Radar AI cho Man City thắng 62%, hoà chỉ 21%. Everton có thêm một điểm, nhưng chuỗi chưa thắng đã dài 8 trận.",
+  "answer_box": "Everton hoà Man City 0–0. Radar AI cho Man City thắng 62%, hoà 21%, Everton thắng 17%. Sau trận này, Everton đứng thứ 13 với 19 điểm, Man City đứng thứ 2 với 35 điểm.",
+  "sections": [
+    {
+      "layer": "model",
+      "heading": "Kết quả Everton – Man City đặt cạnh con số đã khoá",
+      "text": "Radar AI, hệ thống dự báo của trang, khoá dự đoán trước giờ bóng lăn. Man City được 62%, hoà 21%, Everton thắng 17%.\n\nKhả năng 21% là chuyện khoảng một lần trong năm. Nó đứng thứ hai trong ba khả năng, nên đây là kết quả ít được chờ đợi chứ không phải khó tin."
+    },
+    {
+      "layer": "model",
+      "heading": "Hai bàn kỳ vọng, không bàn nào thành thật",
+      "text": "Bàn kỳ vọng của Man City là 2,1, của Everton là 1,0. Tỉ số được cho là dễ xảy ra nhất là 1–2, với 10%.\n\nCả hai đội đều dừng ở con số không, và khoảng cách giữa kỳ vọng với thực tế lớn hơn ở phía đội khách. Điểm Brier của dự đoán là 1,03, trên thang từ 0 là hoàn hảo tới 2 là sai hoàn toàn: một điểm kém, và vẫn nằm trong bảng điểm công khai."
+    },
+    {
+      "layer": "data",
+      "heading": "Everton: thêm điểm, chưa thêm trận thắng",
+      "text": "Một điểm đưa Everton từ hạng 14 lên hạng 13, với 19 điểm sau 18 trận. Chuỗi chưa thắng thì dài thêm, nay là 8 trận.\n\nCột bàn thắng dừng ở 18, tức trung bình mỗi trận một bàn. Cột bàn thua là 25."
+    },
+    {
+      "layer": "data",
+      "heading": "Man City: bất bại 8 trận, hơn nhau ở một điểm",
+      "text": "Man City có 35 điểm sau 18 trận và đứng thứ 2. Nếu tính trước cả những trận bóng lăn sớm hơn trong cùng buổi tối thì họ đang ở hạng 3, nên một điểm này vẫn đổi được vị trí.\n\nHọ đã 8 trận không thua, ghi 34 bàn và để thủng lưới 22 bàn cả mùa.\n\nBài chỉ dùng số liệu trang đang giữ và không phải lời khuyên đặt cược."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Tỉ số Everton – Man City",
+      "value": "0–0"
+    },
+    {
+      "label": "Xác suất Radar AI dành cho kết quả đã xảy ra",
+      "value": "21%"
+    },
+    {
+      "label": "Xác suất Everton thắng (Radar AI)",
+      "value": "17%"
+    },
+    {
+      "label": "Xác suất hoà (Radar AI)",
+      "value": "21%"
+    },
+    {
+      "label": "Xác suất Man City thắng (Radar AI)",
+      "value": "62%"
+    },
+    {
+      "label": "Bàn kỳ vọng của Everton (Radar AI)",
+      "value": "1,0"
+    },
+    {
+      "label": "Bàn kỳ vọng của Man City (Radar AI)",
+      "value": "2,1"
+    },
+    {
+      "label": "Tỉ số Radar AI cho là dễ xảy ra nhất",
+      "value": "1–2 (10%)"
+    },
+    {
+      "label": "Điểm Brier của dự đoán đã khoá",
+      "value": "1,03"
+    },
+    {
+      "label": "Hạng của Everton trước trận",
+      "value": "14"
+    },
+    {
+      "label": "Hạng của Everton sau trận",
+      "value": "13"
+    },
+    {
+      "label": "Điểm của Everton sau trận",
+      "value": "19"
+    },
+    {
+      "label": "Số trận đã đá của Everton sau trận",
+      "value": "18"
+    },
+    {
+      "label": "Bàn thắng của Everton sau trận",
+      "value": "18"
+    },
+    {
+      "label": "Bàn thua của Everton sau trận",
+      "value": "25"
+    },
+    {
+      "label": "Chuỗi chưa thắng của Everton sau trận",
+      "value": "8"
+    },
+    {
+      "label": "Hạng của Man City trước trận",
+      "value": "3"
+    },
+    {
+      "label": "Hạng của Man City sau trận",
+      "value": "2"
+    },
+    {
+      "label": "Điểm của Man City sau trận",
+      "value": "35"
+    },
+    {
+      "label": "Số trận đã đá của Man City sau trận",
+      "value": "18"
+    },
+    {
+      "label": "Bàn thắng của Man City sau trận",
+      "value": "34"
+    },
+    {
+      "label": "Bàn thua của Man City sau trận",
+      "value": "22"
+    },
+    {
+      "label": "Chuỗi bất bại của Man City sau trận",
+      "value": "8"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Everton – Man City tỉ số bao nhiêu?",
+      "a": "Hai đội hoà 0–0."
+    },
+    {
+      "q": "Radar AI dự đoán trận này thế nào?",
+      "a": "Man City thắng 62%, hoà 21%, Everton thắng 17%."
+    },
+    {
+      "q": "Everton đã bao nhiêu trận chưa thắng?",
+      "a": "8 trận, tính cả trận hoà này."
+    }
+  ],
+  "seo_title": "Kết quả Everton – Man City 0–0: Radar AI cho hoà 21%",
+  "seo_description": "Everton hoà Man City 0–0. Radar AI cho Man City thắng 62%, hoà 21%. Thứ hạng, chuỗi trận của hai đội và điểm chấm của dự đoán.",
+  "focus": "kết quả Everton Man City",
+  "sources": "football-data.org | https://www.football-data.org/\nBài nhận định trước trận | https://lucas-sport.radarss.workers.dev/vi/tin-tuc/nhan-dinh-everton-man-city-30-12-2026\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}

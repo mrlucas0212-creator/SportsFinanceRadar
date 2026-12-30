@@ -1,0 +1,135 @@
+{
+  "kind": "recap",
+  "match_id": 171,
+  "lang": "en",
+  "slug": "hull-city-leeds-united-result-29-12-2026",
+  "title": "Hull City 0–5 Leeds United: a near-even forecast, five goals apart",
+  "summary": "Radar AI could barely separate them. Leeds United win by five and climb from 6th to 4th.",
+  "answer_box": "Hull City 0–5 Leeds United. Radar AI had it at 38% Hull City, 36% Leeds United and 26% the draw. Leeds United rise from 6th to 4th on 30 points, and Hull City slip from 9th to 10th on 25.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Hull City v Leeds United: the table afterwards",
+      "text": "Leeds United started the match 6th and ended it 4th, with 30 points from 18 games. The round was still going on at that stage, so sides just behind them had points to play for.\n\nHull City dropped a single place, 9th to 10th, and stay on 25."
+    },
+    {
+      "layer": "data",
+      "heading": "What five goals do to a season's numbers",
+      "text": "Hull City have now conceded 22 in the league, and 5 of those came in this one match. They have scored 23, so the season as a whole is still just on the right side of level. Before this match that gap was far more comfortable.\n\nLeeds United's record reads 27 scored and 14 conceded."
+    },
+    {
+      "layer": "model",
+      "heading": "The winner was plausible, the margin was not expected",
+      "text": "Radar AI is the system that makes this site's forecasts, locked before kick-off. It gave both sides 1.5 expected goals and made 1–1 the likeliest score at 12%.\n\nAn away win at 36% is an ordinary thing to happen. Winning by five sits a long way from two sides expected to score the same."
+    },
+    {
+      "layer": "model",
+      "heading": "Why the grade ignores the margin",
+      "text": "The forecast scores 0.62 on the Brier scale, where zero is perfect and lower is better. That is middling, as you would expect when no outcome was given much of an edge.\n\nBrier looks at who won and nothing else. A one-goal win would have earned the same mark. Whether Radar AI tends to misjudge the size of wins is a fair question, but it takes many matches to answer and one lopsided score cannot do it.\n\nThese are figures to read, not betting advice."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Score, Hull City v Leeds United",
+      "value": "0–5"
+    },
+    {
+      "label": "Probability Radar AI gave the actual result",
+      "value": "36%"
+    },
+    {
+      "label": "Probability of a Hull City win (Radar AI)",
+      "value": "38%"
+    },
+    {
+      "label": "Probability of a draw (Radar AI)",
+      "value": "26%"
+    },
+    {
+      "label": "Probability of a Leeds United win (Radar AI)",
+      "value": "36%"
+    },
+    {
+      "label": "Hull City expected goals (Radar AI)",
+      "value": "1.5"
+    },
+    {
+      "label": "Leeds United expected goals (Radar AI)",
+      "value": "1.5"
+    },
+    {
+      "label": "Score Radar AI rated most likely",
+      "value": "1–1 (12%)"
+    },
+    {
+      "label": "Brier score of the locked forecast",
+      "value": "0.62"
+    },
+    {
+      "label": "Hull City league position before the match",
+      "value": "9"
+    },
+    {
+      "label": "Hull City league position after the match",
+      "value": "10"
+    },
+    {
+      "label": "Hull City points after the match",
+      "value": "25"
+    },
+    {
+      "label": "Hull City matches played after the match",
+      "value": "18"
+    },
+    {
+      "label": "Hull City goals scored after the match",
+      "value": "23"
+    },
+    {
+      "label": "Hull City goals conceded after the match",
+      "value": "22"
+    },
+    {
+      "label": "Leeds United league position before the match",
+      "value": "6"
+    },
+    {
+      "label": "Leeds United league position after the match",
+      "value": "4"
+    },
+    {
+      "label": "Leeds United points after the match",
+      "value": "30"
+    },
+    {
+      "label": "Leeds United matches played after the match",
+      "value": "18"
+    },
+    {
+      "label": "Leeds United goals scored after the match",
+      "value": "27"
+    },
+    {
+      "label": "Leeds United goals conceded after the match",
+      "value": "14"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What was the score in Hull City v Leeds United?",
+      "a": "Leeds United won 5–0 away from home."
+    },
+    {
+      "q": "Who was the favourite?",
+      "a": "Hull City, narrowly, at 38%. Leeds United had 36% and the draw 26%."
+    },
+    {
+      "q": "Where did the win leave Leeds United?",
+      "a": "They were 4th after this match, with 30 points from 18 games."
+    }
+  ],
+  "seo_title": "Hull City 0–5 Leeds United: result v the forecast",
+  "seo_description": "Hull City 0–5 Leeds United. Radar AI had them at 38% and 36% with equal expected goals. The table, the season numbers and the grade.",
+  "focus": "Hull City Leeds United result",
+  "sources": "football-data.org | https://www.football-data.org/\nMatch preview | https://lucas-sport.radarss.workers.dev/en/news/hull-city-leeds-united-preview-29-12-2026\nHow Sports Finance Radar calculates | https://lucas-sport.radarss.workers.dev/en/how-it-works"
+}

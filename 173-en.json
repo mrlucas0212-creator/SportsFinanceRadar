@@ -1,0 +1,143 @@
+{
+  "kind": "recap",
+  "match_id": 173,
+  "lang": "en",
+  "slug": "everton-man-city-result-29-12-2026",
+  "title": "Everton 0–0 Man City: a 62% favourite draws a blank",
+  "summary": "Man City have 34 goals this season and none came here. Everton gain a place, yet their run without a win reaches 8.",
+  "answer_box": "Everton 0–0 Man City. Radar AI had Man City at 62%, the draw at 21% and Everton at 17%. After this match Everton are 13th with 19 points and Man City 2nd with 35.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Everton v Man City: what one point did for each side",
+      "text": "For Everton it was worth a place, from 14th to 13th, with 19 points from 18 matches. It was not worth a win, and they have now gone 8 without one.\n\nMan City are 2nd after it, on 35 points. Count the games that kicked off earlier the same evening and they would have been 3rd without this draw, so the point did move them."
+    },
+    {
+      "layer": "data",
+      "heading": "The goals columns behind a goalless draw",
+      "text": "Man City have 34 goals this season and Everton 18. Goals conceded are much closer: 22 for Man City, 25 for Everton.\n\nMan City remain hard to beat, with 8 matches unbeaten. Neither run ended here, the good one or the bad one."
+    },
+    {
+      "layer": "model",
+      "heading": "How far the forecast was from 0–0",
+      "text": "Radar AI makes the forecasts on this site and locks them before kick-off. It expected 2.1 goals from Man City and 1.0 from Everton, with 1–2 the likeliest single score at 10%.\n\nThe draw was second of the three outcomes at 21%, or about one time in five."
+    },
+    {
+      "layer": "model",
+      "heading": "A Brier score of 1.03",
+      "text": "Zero is a perfect Brier score and 2 is the worst possible, so 1.03 is a poor grade. Putting 62% on a side that does not win is expensive.\n\nIt stays on the public record with every other locked forecast, and a long run of them says more than this one does.\n\nNothing here is betting advice."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Score, Everton v Man City",
+      "value": "0–0"
+    },
+    {
+      "label": "Probability Radar AI gave the actual result",
+      "value": "21%"
+    },
+    {
+      "label": "Probability of a Everton win (Radar AI)",
+      "value": "17%"
+    },
+    {
+      "label": "Probability of a draw (Radar AI)",
+      "value": "21%"
+    },
+    {
+      "label": "Probability of a Man City win (Radar AI)",
+      "value": "62%"
+    },
+    {
+      "label": "Everton expected goals (Radar AI)",
+      "value": "1.0"
+    },
+    {
+      "label": "Man City expected goals (Radar AI)",
+      "value": "2.1"
+    },
+    {
+      "label": "Score Radar AI rated most likely",
+      "value": "1–2 (10%)"
+    },
+    {
+      "label": "Brier score of the locked forecast",
+      "value": "1.03"
+    },
+    {
+      "label": "Everton league position before the match",
+      "value": "14"
+    },
+    {
+      "label": "Everton league position after the match",
+      "value": "13"
+    },
+    {
+      "label": "Everton points after the match",
+      "value": "19"
+    },
+    {
+      "label": "Everton matches played after the match",
+      "value": "18"
+    },
+    {
+      "label": "Everton goals scored after the match",
+      "value": "18"
+    },
+    {
+      "label": "Everton goals conceded after the match",
+      "value": "25"
+    },
+    {
+      "label": "Everton winless run after the match",
+      "value": "8"
+    },
+    {
+      "label": "Man City league position before the match",
+      "value": "3"
+    },
+    {
+      "label": "Man City league position after the match",
+      "value": "2"
+    },
+    {
+      "label": "Man City points after the match",
+      "value": "35"
+    },
+    {
+      "label": "Man City matches played after the match",
+      "value": "18"
+    },
+    {
+      "label": "Man City goals scored after the match",
+      "value": "34"
+    },
+    {
+      "label": "Man City goals conceded after the match",
+      "value": "22"
+    },
+    {
+      "label": "Man City unbeaten run after the match",
+      "value": "8"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What was the score in Everton v Man City?",
+      "a": "It finished 0–0."
+    },
+    {
+      "q": "Who did Radar AI favour?",
+      "a": "Man City, at 62%. The draw was rated 21% and an Everton win 17%."
+    },
+    {
+      "q": "How long is Everton's winless run?",
+      "a": "It stands at 8 matches after this draw."
+    }
+  ],
+  "seo_title": "Everton 0–0 Man City: result against the forecast",
+  "seo_description": "Everton 0–0 Man City. Radar AI had the visitors at 62% and the draw at 21%. Where both sides stand and how the locked forecast was graded.",
+  "focus": "Everton Man City result",
+  "sources": "football-data.org | https://www.football-data.org/\nMatch preview | https://lucas-sport.radarss.workers.dev/en/news/everton-man-city-preview-29-12-2026\nHow Sports Finance Radar calculates | https://lucas-sport.radarss.workers.dev/en/how-it-works"
+}

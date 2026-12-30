@@ -1,0 +1,139 @@
+{
+  "kind": "recap",
+  "match_id": 168,
+  "lang": "en",
+  "slug": "coventry-city-chelsea-result-27-12-2026",
+  "title": "Coventry City 1–3 Chelsea: the 56% favourite wins",
+  "summary": "Chelsea move up two places. Coventry City have now conceded 37 goals in 17 matches and gone 4 without a win.",
+  "answer_box": "Coventry City 1–3 Chelsea. Radar AI made Chelsea 56% favourites, with the draw at 23% and Coventry City at 21%. Chelsea go from 10th to 8th on 26 points, and Coventry City stay 16th on 16.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Coventry City v Chelsea: one side moves, one does not",
+      "text": "Chelsea went into this match 10th and came out 8th, on 26 points from 17 games.\n\nCoventry City lost and kept their place. They were 16th at kick-off and are 16th now, with 16 points and 4 matches since their last win."
+    },
+    {
+      "layer": "data",
+      "heading": "Two defences with plenty to answer for",
+      "text": "Coventry City have let in 37 goals, more than twice the 18 they have scored. That is over two a match.\n\nChelsea's own total is not small: 30 conceded against 33 scored. They won this match and still let one in, which fits the pattern of a side whose matches tend to have goals at both ends."
+    },
+    {
+      "layer": "model",
+      "heading": "The forecast got the direction right",
+      "text": "Radar AI produces the forecasts here and locks them before kick-off. Its expected goals were 1.9 for Chelsea and 1.1 for Coventry City. The home side landed close to that figure and Chelsea went about a goal beyond it.\n\nEven with a clear favourite, the likeliest single score was 1–1, at only 11%."
+    },
+    {
+      "layer": "model",
+      "heading": "A good mark, read with care",
+      "text": "The Brier score is 0.30. Lower is better on this scale and zero is perfect, so it counts as a good grade. Radar AI earns it by putting more than half of the probability on the side that won.\n\nA favourite at that level still fails to win more than four times in ten. One that comes in is not proof of anything, in the same way that one upset would not be proof of the opposite. The public record holds every locked forecast, good and bad, and it is the fairer place to judge.\n\nThis is a reading of the data, not betting advice."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Score, Coventry City v Chelsea",
+      "value": "1–3"
+    },
+    {
+      "label": "Probability Radar AI gave the actual result",
+      "value": "56%"
+    },
+    {
+      "label": "Probability of a Coventry City win (Radar AI)",
+      "value": "21%"
+    },
+    {
+      "label": "Probability of a draw (Radar AI)",
+      "value": "23%"
+    },
+    {
+      "label": "Probability of a Chelsea win (Radar AI)",
+      "value": "56%"
+    },
+    {
+      "label": "Coventry City expected goals (Radar AI)",
+      "value": "1.1"
+    },
+    {
+      "label": "Chelsea expected goals (Radar AI)",
+      "value": "1.9"
+    },
+    {
+      "label": "Score Radar AI rated most likely",
+      "value": "1–1 (11%)"
+    },
+    {
+      "label": "Brier score of the locked forecast",
+      "value": "0.30"
+    },
+    {
+      "label": "Coventry City league position before the match",
+      "value": "16"
+    },
+    {
+      "label": "Coventry City league position after the match",
+      "value": "16"
+    },
+    {
+      "label": "Coventry City points after the match",
+      "value": "16"
+    },
+    {
+      "label": "Coventry City matches played after the match",
+      "value": "17"
+    },
+    {
+      "label": "Coventry City goals scored after the match",
+      "value": "18"
+    },
+    {
+      "label": "Coventry City goals conceded after the match",
+      "value": "37"
+    },
+    {
+      "label": "Coventry City winless run after the match",
+      "value": "4"
+    },
+    {
+      "label": "Chelsea league position before the match",
+      "value": "10"
+    },
+    {
+      "label": "Chelsea league position after the match",
+      "value": "8"
+    },
+    {
+      "label": "Chelsea points after the match",
+      "value": "26"
+    },
+    {
+      "label": "Chelsea matches played after the match",
+      "value": "17"
+    },
+    {
+      "label": "Chelsea goals scored after the match",
+      "value": "33"
+    },
+    {
+      "label": "Chelsea goals conceded after the match",
+      "value": "30"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What was the score in Coventry City v Chelsea?",
+      "a": "Chelsea won 3–1 away from home."
+    },
+    {
+      "q": "What chance did Radar AI give Chelsea?",
+      "a": "56%, the highest of the three outcomes. The draw had 23% and Coventry City 21%."
+    },
+    {
+      "q": "How many goals have Coventry City conceded?",
+      "a": "37 in 17 matches, including this one."
+    }
+  ],
+  "seo_title": "Coventry City 1–3 Chelsea: result v the forecast",
+  "seo_description": "Coventry City 1–3 Chelsea. Radar AI had Chelsea at 56%. Their climb to 8th, Coventry City's 37 conceded and how the forecast was graded.",
+  "focus": "Coventry City Chelsea result",
+  "sources": "football-data.org | https://www.football-data.org/\nMatch preview | https://lucas-sport.radarss.workers.dev/en/news/coventry-city-chelsea-preview-27-12-2026\nHow Sports Finance Radar calculates | https://lucas-sport.radarss.workers.dev/en/how-it-works"
+}

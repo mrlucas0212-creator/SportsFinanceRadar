@@ -1,0 +1,139 @@
+{
+  "kind": "recap",
+  "match_id": 168,
+  "lang": "vi",
+  "slug": "ket-qua-coventry-city-chelsea-27-12-2026",
+  "title": "Coventry City 1–3 Chelsea: cửa trên thắng, đi lên hai bậc",
+  "summary": "Kết quả Coventry City – Chelsea trùng với khả năng Radar AI đánh giá cao nhất, 56%. Coventry City đã 4 trận chưa thắng.",
+  "answer_box": "Coventry City thua Chelsea 1–3. Radar AI cho Chelsea thắng 56%, hoà 23%, Coventry City thắng 21%. Chelsea từ hạng 10 lên hạng 8 với 26 điểm; Coventry City vẫn đứng thứ 16 với 16 điểm.",
+  "sections": [
+    {
+      "layer": "model",
+      "heading": "Kết quả Coventry City – Chelsea theo đúng chiều dự đoán",
+      "text": "Radar AI, hệ thống dự báo của trang, khoá con số trước giờ bóng lăn và nghiêng về đội khách: Chelsea 56%, hoà 23%, Coventry City 21%.\n\n56% nghĩa là hơn một nửa, chưa phải chắc chắn. Cứ mười trận kiểu này thì chừng bốn trận Chelsea không thắng."
+    },
+    {
+      "layer": "model",
+      "heading": "Nhiều bàn hơn mức chờ đợi",
+      "text": "Bàn kỳ vọng là 1,9 cho Chelsea và 1,1 cho Coventry City. Đội chủ nhà ghi một bàn, sát với con số đó; Chelsea có ba bàn, nhiều hơn khoảng một bàn.\n\nTỉ số được cho là dễ xảy ra nhất là 1–1, với 11%. Điểm Brier của dự đoán là 0,30. Thước đo này càng gần không càng tốt, nên đây là một điểm tốt.\n\nĐiểm tốt ở một trận không nói được nhiều. Bảng điểm công khai của trang gộp mọi dự đoán đã khoá, kể cả những lần sai, và đó mới là chỗ để đánh giá."
+    },
+    {
+      "layer": "data",
+      "heading": "Chelsea: ghi nhiều, thua cũng nhiều",
+      "text": "Chelsea bước vào trận ở hạng 10 và rời sân ở hạng 8, với 26 điểm sau 17 trận.\n\nHai cột bàn thắng, bàn thua của họ nằm rất gần nhau: 33 bàn ghi được, 30 bàn thủng lưới. Trận này họ cũng không giữ sạch lưới. Tính trung bình, mỗi trận họ ghi gần hai bàn và cũng để lọt gần hai bàn, nên chỉ nhìn cột bàn thắng thì chưa thấy hết câu chuyện."
+    },
+    {
+      "layer": "data",
+      "heading": "Coventry City: 37 bàn thua sau 17 trận",
+      "text": "Thua trận mà không tụt hạng: Coventry City vẫn đứng thứ 16, có 16 điểm. Chuỗi chưa thắng nay là 4 trận.\n\nHọ để thủng lưới 37 bàn, hơn gấp đôi 18 bàn ghi được. Tính trung bình, mỗi trận họ thua hơn hai bàn.\n\nĐây là phần đọc số liệu, không phải lời khuyên đặt cược."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Tỉ số Coventry City – Chelsea",
+      "value": "1–3"
+    },
+    {
+      "label": "Xác suất Radar AI dành cho kết quả đã xảy ra",
+      "value": "56%"
+    },
+    {
+      "label": "Xác suất Coventry City thắng (Radar AI)",
+      "value": "21%"
+    },
+    {
+      "label": "Xác suất hoà (Radar AI)",
+      "value": "23%"
+    },
+    {
+      "label": "Xác suất Chelsea thắng (Radar AI)",
+      "value": "56%"
+    },
+    {
+      "label": "Bàn kỳ vọng của Coventry City (Radar AI)",
+      "value": "1,1"
+    },
+    {
+      "label": "Bàn kỳ vọng của Chelsea (Radar AI)",
+      "value": "1,9"
+    },
+    {
+      "label": "Tỉ số Radar AI cho là dễ xảy ra nhất",
+      "value": "1–1 (11%)"
+    },
+    {
+      "label": "Điểm Brier của dự đoán đã khoá",
+      "value": "0,30"
+    },
+    {
+      "label": "Hạng của Coventry City trước trận",
+      "value": "16"
+    },
+    {
+      "label": "Hạng của Coventry City sau trận",
+      "value": "16"
+    },
+    {
+      "label": "Điểm của Coventry City sau trận",
+      "value": "16"
+    },
+    {
+      "label": "Số trận đã đá của Coventry City sau trận",
+      "value": "17"
+    },
+    {
+      "label": "Bàn thắng của Coventry City sau trận",
+      "value": "18"
+    },
+    {
+      "label": "Bàn thua của Coventry City sau trận",
+      "value": "37"
+    },
+    {
+      "label": "Chuỗi chưa thắng của Coventry City sau trận",
+      "value": "4"
+    },
+    {
+      "label": "Hạng của Chelsea trước trận",
+      "value": "10"
+    },
+    {
+      "label": "Hạng của Chelsea sau trận",
+      "value": "8"
+    },
+    {
+      "label": "Điểm của Chelsea sau trận",
+      "value": "26"
+    },
+    {
+      "label": "Số trận đã đá của Chelsea sau trận",
+      "value": "17"
+    },
+    {
+      "label": "Bàn thắng của Chelsea sau trận",
+      "value": "33"
+    },
+    {
+      "label": "Bàn thua của Chelsea sau trận",
+      "value": "30"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Coventry City – Chelsea tỉ số bao nhiêu?",
+      "a": "Chelsea thắng 3–1 trên sân Coventry City."
+    },
+    {
+      "q": "Radar AI cho Chelsea thắng bao nhiêu phần trăm?",
+      "a": "56%, cao nhất trong ba khả năng. Hoà 23%, Coventry City thắng 21%."
+    },
+    {
+      "q": "Chelsea đứng thứ mấy sau trận?",
+      "a": "Hạng 8, với 26 điểm sau 17 trận."
+    }
+  ],
+  "seo_title": "Kết quả Coventry City – Chelsea 1–3: Radar AI cho 56%",
+  "seo_description": "Coventry City thua Chelsea 1–3. Radar AI cho Chelsea thắng 56%. Thứ hạng, bàn thắng bàn thua của hai đội và điểm chấm của dự đoán.",
+  "focus": "kết quả Coventry City Chelsea",
+  "sources": "football-data.org | https://www.football-data.org/\nBài nhận định trước trận | https://lucas-sport.radarss.workers.dev/vi/tin-tuc/nhan-dinh-coventry-city-chelsea-27-12-2026\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}

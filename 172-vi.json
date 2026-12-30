@@ -1,0 +1,135 @@
+{
+  "kind": "recap",
+  "match_id": 172,
+  "lang": "vi",
+  "slug": "ket-qua-tottenham-brighton-hove-30-12-2026",
+  "title": "Tottenham 1–1 Brighton Hove: đúng tỉ số, nhưng hoà bị xếp cuối",
+  "summary": "Kết quả Tottenham – Brighton Hove là khả năng Radar AI xếp cuối, 25%. Vậy mà 1–1 lại là tỉ số được cho là dễ xảy ra nhất.",
+  "answer_box": "Tottenham hoà Brighton Hove 1–1. Radar AI cho Brighton Hove thắng 47%, Tottenham thắng 28%, hoà 25%. Sau trận, Tottenham vẫn đứng thứ 11 với 24 điểm; Brighton Hove có 34 điểm và bất bại 6 trận.",
+  "sections": [
+    {
+      "layer": "model",
+      "heading": "Kết quả Tottenham – Brighton Hove: hai câu trả lời trong một dự đoán",
+      "text": "Radar AI là hệ thống dự báo của trang, con số được khoá trước giờ bóng lăn. Hỏi \"đội nào thắng\", câu trả lời nghiêng về Brighton Hove: 47%, so với 28% của Tottenham và 25% cho hoà.\n\nHỏi \"tỉ số nào dễ xảy ra nhất\", câu trả lời lại là 1–1, với 12%. Trận đấu đã kết thúc đúng như vậy."
+    },
+    {
+      "layer": "model",
+      "heading": "Vì sao hai điều đó không chọi nhau",
+      "text": "Phần trăm của một đội thắng là tổng của nhiều tỉ số khác nhau, từ thắng sát nút tới thắng đậm. Hoà thì chỉ có vài tỉ số thường gặp, và 1–1 chiếm gần một nửa của 25%.\n\nBởi thế một tỉ số hoà có thể đứng đầu danh sách tỉ số trong khi hoà vẫn đứng cuối ba khả năng. Bàn kỳ vọng 1,3 và 1,7 cũng nằm gần 1–1."
+    },
+    {
+      "layer": "model",
+      "heading": "Dự đoán được chấm theo thắng, hoà, thua",
+      "text": "Điểm Brier là 0,86; càng gần không càng tốt, nên đây là một điểm kém. Thước đo này chỉ nhìn ba khả năng thắng, hoà, thua, nên trúng tỉ số 1–1 không được cộng gì.\n\nMột kết quả 25% xảy ra khoảng một lần trong bốn. Một trận chưa đủ để khen hay chê cách tính."
+    },
+    {
+      "layer": "data",
+      "heading": "Hai đội sau trận hoà",
+      "text": "Tottenham giữ nguyên hạng 11, với 24 điểm sau 18 trận. Họ ghi 19 bàn và thua 18 bàn, gần như cân bằng.\n\nBrighton Hove bước vào trận ở hạng 3 và có 34 điểm. Con số nổi bật nhất của họ là 12 bàn thua sau 18 trận, đi cùng 37 bàn thắng. Chuỗi bất bại nay là 6 trận.\n\nNội dung này để đọc hiểu số liệu, không phải lời khuyên đặt cược."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Tỉ số Tottenham – Brighton Hove",
+      "value": "1–1"
+    },
+    {
+      "label": "Xác suất Radar AI dành cho kết quả đã xảy ra",
+      "value": "25%"
+    },
+    {
+      "label": "Xác suất Tottenham thắng (Radar AI)",
+      "value": "28%"
+    },
+    {
+      "label": "Xác suất hoà (Radar AI)",
+      "value": "25%"
+    },
+    {
+      "label": "Xác suất Brighton Hove thắng (Radar AI)",
+      "value": "47%"
+    },
+    {
+      "label": "Bàn kỳ vọng của Tottenham (Radar AI)",
+      "value": "1,3"
+    },
+    {
+      "label": "Bàn kỳ vọng của Brighton Hove (Radar AI)",
+      "value": "1,7"
+    },
+    {
+      "label": "Tỉ số Radar AI cho là dễ xảy ra nhất",
+      "value": "1–1 (12%)"
+    },
+    {
+      "label": "Điểm Brier của dự đoán đã khoá",
+      "value": "0,86"
+    },
+    {
+      "label": "Hạng của Tottenham trước trận",
+      "value": "11"
+    },
+    {
+      "label": "Hạng của Tottenham sau trận",
+      "value": "11"
+    },
+    {
+      "label": "Điểm của Tottenham sau trận",
+      "value": "24"
+    },
+    {
+      "label": "Số trận đã đá của Tottenham sau trận",
+      "value": "18"
+    },
+    {
+      "label": "Bàn thắng của Tottenham sau trận",
+      "value": "19"
+    },
+    {
+      "label": "Bàn thua của Tottenham sau trận",
+      "value": "18"
+    },
+    {
+      "label": "Hạng của Brighton Hove trước trận",
+      "value": "3"
+    },
+    {
+      "label": "Điểm của Brighton Hove sau trận",
+      "value": "34"
+    },
+    {
+      "label": "Số trận đã đá của Brighton Hove sau trận",
+      "value": "18"
+    },
+    {
+      "label": "Bàn thắng của Brighton Hove sau trận",
+      "value": "37"
+    },
+    {
+      "label": "Bàn thua của Brighton Hove sau trận",
+      "value": "12"
+    },
+    {
+      "label": "Chuỗi bất bại của Brighton Hove sau trận",
+      "value": "6"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tottenham – Brighton Hove tỉ số bao nhiêu?",
+      "a": "Hai đội hoà 1–1."
+    },
+    {
+      "q": "Radar AI có đoán đúng không?",
+      "a": "Đúng ở tỉ số dễ xảy ra nhất, 1–1 với 12%. Không đúng ở khả năng được đánh giá cao nhất: Brighton Hove thắng, 47%."
+    },
+    {
+      "q": "Brighton Hove bất bại bao nhiêu trận?",
+      "a": "6 trận, tính cả trận hoà này."
+    }
+  ],
+  "seo_title": "Kết quả Tottenham – Brighton Hove 1–1: Radar AI nói gì",
+  "seo_description": "Tottenham hoà Brighton Hove 1–1. Radar AI xếp hoà cuối ba khả năng, 25%, nhưng 1–1 lại là tỉ số dễ xảy ra nhất. Vì sao cả hai đều đúng.",
+  "focus": "kết quả Tottenham Brighton Hove",
+  "sources": "football-data.org | https://www.football-data.org/\nBài nhận định trước trận | https://lucas-sport.radarss.workers.dev/vi/tin-tuc/nhan-dinh-tottenham-brighton-30-12-2026\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}

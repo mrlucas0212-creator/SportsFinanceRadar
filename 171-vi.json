@@ -1,0 +1,135 @@
+{
+  "kind": "recap",
+  "match_id": 171,
+  "lang": "vi",
+  "slug": "ket-qua-hull-city-leeds-united-30-12-2026",
+  "title": "Hull City 0–5 Leeds United: trận cân trên giấy, cách biệt 5 bàn",
+  "summary": "Kết quả Hull City – Leeds United nằm xa dự đoán ở cách biệt: Radar AI cho hai đội 38% và 36%. Leeds United thắng đậm và từ hạng 6 lên hạng 4.",
+  "answer_box": "Hull City thua Leeds United 0–5. Radar AI cho Hull City thắng 38%, Leeds United thắng 36%, hoà 26%. Leeds United từ hạng 6 lên hạng 4 với 30 điểm; Hull City từ hạng 9 xuống hạng 10 với 25 điểm.",
+  "sections": [
+    {
+      "layer": "model",
+      "heading": "Kết quả Hull City – Leeds United và một dự đoán gần như chia đều",
+      "text": "Con số Radar AI, hệ thống dự báo của trang, khoá trước giờ bóng lăn: Hull City 38%, Leeds United 36%, hoà 26%. Bàn kỳ vọng của hai đội bằng nhau, cùng 1,5.\n\nVì thế việc Leeds United thắng không lạ. Điều nằm xa dự đoán là cách biệt: tỉ số được cho là dễ xảy ra nhất là 1–1, với 12%."
+    },
+    {
+      "layer": "data",
+      "heading": "Năm bàn thay đổi cột bàn thua của Hull City",
+      "text": "Hull City đã thủng lưới 22 bàn cả mùa, và 5 bàn trong số đó đến từ riêng trận này. Bên kia bảng, họ có 23 bàn thắng.\n\nThứ hạng chỉ lùi một bậc, từ 9 xuống 10, vì điểm số không đổi: 25 điểm sau 18 trận."
+    },
+    {
+      "layer": "data",
+      "heading": "Leeds United vào nhóm bốn đội đầu",
+      "text": "Ba điểm đưa Leeds United lên 30 điểm và hạng 4. Họ có 27 bàn thắng, 14 bàn thua sau 18 trận.\n\nVòng đấu chưa đá xong khi trận này kết thúc, nên vị trí đó còn tuỳ kết quả của các đội xếp sát phía sau."
+    },
+    {
+      "layer": "model",
+      "heading": "Điểm Brier 0,62 và chuyện thắng đậm",
+      "text": "Dự đoán được chấm 0,62; càng gần không càng tốt. Đây là mức trung bình, đúng với một dự đoán không nghiêng hẳn về ai.\n\nThước đo này chỉ xét thắng, hoà, thua. Leeds United thắng cách biệt một bàn hay năm bàn thì điểm vẫn vậy. Muốn biết dự đoán có hay lệch về số bàn hay không thì phải xem nhiều trận, không phải một trận có tỉ số lớn.\n\nBài viết để tham khảo số liệu, không phải lời khuyên đặt cược."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Tỉ số Hull City – Leeds United",
+      "value": "0–5"
+    },
+    {
+      "label": "Xác suất Radar AI dành cho kết quả đã xảy ra",
+      "value": "36%"
+    },
+    {
+      "label": "Xác suất Hull City thắng (Radar AI)",
+      "value": "38%"
+    },
+    {
+      "label": "Xác suất hoà (Radar AI)",
+      "value": "26%"
+    },
+    {
+      "label": "Xác suất Leeds United thắng (Radar AI)",
+      "value": "36%"
+    },
+    {
+      "label": "Bàn kỳ vọng của Hull City (Radar AI)",
+      "value": "1,5"
+    },
+    {
+      "label": "Bàn kỳ vọng của Leeds United (Radar AI)",
+      "value": "1,5"
+    },
+    {
+      "label": "Tỉ số Radar AI cho là dễ xảy ra nhất",
+      "value": "1–1 (12%)"
+    },
+    {
+      "label": "Điểm Brier của dự đoán đã khoá",
+      "value": "0,62"
+    },
+    {
+      "label": "Hạng của Hull City trước trận",
+      "value": "9"
+    },
+    {
+      "label": "Hạng của Hull City sau trận",
+      "value": "10"
+    },
+    {
+      "label": "Điểm của Hull City sau trận",
+      "value": "25"
+    },
+    {
+      "label": "Số trận đã đá của Hull City sau trận",
+      "value": "18"
+    },
+    {
+      "label": "Bàn thắng của Hull City sau trận",
+      "value": "23"
+    },
+    {
+      "label": "Bàn thua của Hull City sau trận",
+      "value": "22"
+    },
+    {
+      "label": "Hạng của Leeds United trước trận",
+      "value": "6"
+    },
+    {
+      "label": "Hạng của Leeds United sau trận",
+      "value": "4"
+    },
+    {
+      "label": "Điểm của Leeds United sau trận",
+      "value": "30"
+    },
+    {
+      "label": "Số trận đã đá của Leeds United sau trận",
+      "value": "18"
+    },
+    {
+      "label": "Bàn thắng của Leeds United sau trận",
+      "value": "27"
+    },
+    {
+      "label": "Bàn thua của Leeds United sau trận",
+      "value": "14"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Hull City – Leeds United tỉ số bao nhiêu?",
+      "a": "Leeds United thắng 5–0 trên sân Hull City."
+    },
+    {
+      "q": "Leeds United đứng thứ mấy sau trận?",
+      "a": "Hạng 4, với 30 điểm sau 18 trận."
+    },
+    {
+      "q": "Radar AI cho đội nào thắng?",
+      "a": "Gần như cân bằng: Hull City 38%, Leeds United 36%, hoà 26%."
+    }
+  ],
+  "seo_title": "Kết quả Hull City – Leeds United 0–5: so với dự đoán",
+  "seo_description": "Hull City thua Leeds United 0–5. Radar AI cho hai đội 38% và 36%, bàn kỳ vọng bằng nhau. Leeds United lên hạng 4 với 30 điểm.",
+  "focus": "kết quả Hull City Leeds United",
+  "sources": "football-data.org | https://www.football-data.org/\nBài nhận định trước trận | https://lucas-sport.radarss.workers.dev/vi/tin-tuc/nhan-dinh-hull-city-leeds-united-30-12-2026\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}

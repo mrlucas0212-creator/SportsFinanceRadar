@@ -1,0 +1,135 @@
+{
+  "kind": "recap",
+  "match_id": 172,
+  "lang": "en",
+  "slug": "tottenham-brighton-hove-result-29-12-2026",
+  "title": "Tottenham 1–1 Brighton Hove: last outcome, likeliest score",
+  "summary": "Radar AI put the draw last at 25% and still had 1–1 as its top single score. Both can be true, and here is why.",
+  "answer_box": "Tottenham 1–1 Brighton Hove. Radar AI had Brighton Hove at 47%, Tottenham at 28% and the draw at 25%. Tottenham stay 11th on 24 points; Brighton Hove reach 34 and are unbeaten in 6.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Tottenham v Brighton Hove: who gained what",
+      "text": "Tottenham were 11th before the match and 11th after it, now with 24 points from 18 games. Their record is about as level as a record gets: 19 scored, 18 conceded.\n\nBrighton Hove went in 3rd and leave with 34 points and an unbeaten run of 6."
+    },
+    {
+      "layer": "data",
+      "heading": "Brighton Hove's 12 conceded",
+      "text": "The number to notice is on the defensive side. Brighton Hove have let in 12 goals in 18 matches, and scored 37.\n\nTottenham added one to that first figure. It was enough for a point against the side Radar AI rated higher."
+    },
+    {
+      "layer": "model",
+      "heading": "A forecast that was right and wrong at once",
+      "text": "Radar AI, the forecasting system behind this site, locks its numbers before kick-off. Ask it who would win and it leaned to Brighton Hove at 47%. Ask it for one exact score and it said 1–1, at 12%.\n\nA win can arrive through many different scores, each adding a little to the total. Draws have only a few common ones, and 1–1 carries nearly half of the 25%. So the top score can be a draw while the draw itself ranks last."
+    },
+    {
+      "layer": "model",
+      "heading": "Graded on the outcome only",
+      "text": "The Brier score is 0.86. Zero is perfect and lower is better, so this is a weak grade. It looks at win, draw and loss, and gives no credit for naming the score.\n\nOne result in four is not rare, and no single match settles whether a method works. Naming the exact score here deserves the same caution: at 12%, it was a guess that misses far more often than it lands.\n\nRead this as an account of the numbers, not as betting advice."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Score, Tottenham v Brighton Hove",
+      "value": "1–1"
+    },
+    {
+      "label": "Probability Radar AI gave the actual result",
+      "value": "25%"
+    },
+    {
+      "label": "Probability of a Tottenham win (Radar AI)",
+      "value": "28%"
+    },
+    {
+      "label": "Probability of a draw (Radar AI)",
+      "value": "25%"
+    },
+    {
+      "label": "Probability of a Brighton Hove win (Radar AI)",
+      "value": "47%"
+    },
+    {
+      "label": "Tottenham expected goals (Radar AI)",
+      "value": "1.3"
+    },
+    {
+      "label": "Brighton Hove expected goals (Radar AI)",
+      "value": "1.7"
+    },
+    {
+      "label": "Score Radar AI rated most likely",
+      "value": "1–1 (12%)"
+    },
+    {
+      "label": "Brier score of the locked forecast",
+      "value": "0.86"
+    },
+    {
+      "label": "Tottenham league position before the match",
+      "value": "11"
+    },
+    {
+      "label": "Tottenham league position after the match",
+      "value": "11"
+    },
+    {
+      "label": "Tottenham points after the match",
+      "value": "24"
+    },
+    {
+      "label": "Tottenham matches played after the match",
+      "value": "18"
+    },
+    {
+      "label": "Tottenham goals scored after the match",
+      "value": "19"
+    },
+    {
+      "label": "Tottenham goals conceded after the match",
+      "value": "18"
+    },
+    {
+      "label": "Brighton Hove league position before the match",
+      "value": "3"
+    },
+    {
+      "label": "Brighton Hove points after the match",
+      "value": "34"
+    },
+    {
+      "label": "Brighton Hove matches played after the match",
+      "value": "18"
+    },
+    {
+      "label": "Brighton Hove goals scored after the match",
+      "value": "37"
+    },
+    {
+      "label": "Brighton Hove goals conceded after the match",
+      "value": "12"
+    },
+    {
+      "label": "Brighton Hove unbeaten run after the match",
+      "value": "6"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What was the score in Tottenham v Brighton Hove?",
+      "a": "It finished 1–1."
+    },
+    {
+      "q": "Did Radar AI predict the draw?",
+      "a": "Not as the likeliest outcome: it gave the draw 25%, behind Brighton Hove at 47% and Tottenham at 28%. Its likeliest exact score was 1–1."
+    },
+    {
+      "q": "Where are Tottenham after this match?",
+      "a": "They are 11th, with 24 points from 18 matches."
+    }
+  ],
+  "seo_title": "Tottenham 1–1 Brighton Hove: result v the forecast",
+  "seo_description": "Tottenham 1–1 Brighton Hove. Radar AI rated the draw last at 25%, yet 1–1 was its likeliest score. See how both fit and how it was graded.",
+  "focus": "Tottenham Brighton Hove result",
+  "sources": "football-data.org | https://www.football-data.org/\nMatch preview | https://lucas-sport.radarss.workers.dev/en/news/tottenham-brighton-preview-29-12-2026\nHow Sports Finance Radar calculates | https://lucas-sport.radarss.workers.dev/en/how-it-works"
+}
