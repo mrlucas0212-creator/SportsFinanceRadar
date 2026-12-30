@@ -5,7 +5,7 @@ import { cache } from "react";
 import { db, fail } from "./db";
 import type { ModelReasons } from "@/packages/engine/match/predict";
 import type { MysticReasons } from "@/packages/mystic/sports/match-reading";
-import type { Match, Team } from "./football-view";
+import { newestVersionOnly, type Match, type Team } from "./football-view";
 import { conferenceByLeagueCup, parseEuropePlaces, type EuropePlace } from "./europe-places";
 import { parseLeaguePhase, type LeaguePhase } from "./cup-view";
 import { TIEBREAKERS, type Tiebreaker } from "../packages/engine/rules/league";
@@ -586,12 +586,12 @@ export const getSharedIndex = cache(async (): Promise<SharedIndex | null> => {
 /** Xác suất "tính lại sau" của các trận đã đá trong mùa (migration 0014). Chưa có bảng thì trả rỗng. */
 export const getExpectations = cache(async (seasonId: number): Promise<Expectation[]> => {
   if (!db) return [];
-  const { data, error } = await db.from("match_expectations").select("match_id,p_home,p_draw,p_away,match:matches!inner(season_id)").eq("match.season_id", seasonId).limit(1000);
+  const { data, error } = await db.from("match_expectations").select("match_id,p_home,p_draw,p_away,match:matches!inner(season_id)").eq("match.season_id", seasonId).order("model_version_id", { ascending: false }).limit(1000);
   if (error) {
     if (missing(error.code)) return [];
     fail("xác suất tính lại", error.message);
   }
-  return data.map((r) => ({ match_id: Number(r.match_id), p_home: Number(r.p_home), p_draw: Number(r.p_draw), p_away: Number(r.p_away) }));
+  return newestVersionOnly(data).map((r) => ({ match_id: Number(r.match_id), p_home: Number(r.p_home), p_draw: Number(r.p_draw), p_away: Number(r.p_away) }));
 });
 
 /** Bảng điểm cộng dồn của các dự đoán đã khoá, theo nguồn (migration 0010). */
@@ -670,7 +670,7 @@ export const getFavourites = remember(600_000, async (): Promise<Favourite[]> =>
   const rows: Row[] = [];
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await client.from("match_expectations").select("match_id,p_home,p_draw,p_away,match:matches!inner(season_id,status,home_score,away_score,kickoff_at)")
-      .in("match.season_id", current).order("match_id").range(from, from + PAGE - 1).overrideTypes<Row[], { merge: false }>();
+      .in("match.season_id", current).order("match_id").order("model_version_id", { ascending: false }).range(from, from + PAGE - 1).overrideTypes<Row[], { merge: false }>();
     if (error) {
       if (missing(error.code)) return [];
       fail("xác suất tính lại", error.message);
@@ -678,5 +678,6 @@ export const getFavourites = remember(600_000, async (): Promise<Favourite[]> =>
     rows.push(...data);
     if (data.length < PAGE) break;
   }
-  return favourites(rows.map((r) => ({ ...r.match, id: Number(r.match_id) })), rows.map((r) => ({ match_id: Number(r.match_id), p_home: Number(r.p_home), p_draw: Number(r.p_draw), p_away: Number(r.p_away) })));
+  const latest = newestVersionOnly(rows);
+  return favourites(latest.map((r) => ({ ...r.match, id: Number(r.match_id) })), latest.map((r) => ({ match_id: Number(r.match_id), p_home: Number(r.p_home), p_draw: Number(r.p_draw), p_away: Number(r.p_away) })));
 });

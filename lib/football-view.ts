@@ -114,3 +114,9 @@ export function buildRace(points: { team_id: number; as_of: string; probability:
     series: teams.slice(0, SERIES_COLORS.length).map((id, i) => ({ team_id: id, name: names.get(id)!, color: SERIES_COLORS[i]!, values: times.map((t) => at.get(`${id}|${t}`) ?? null) })),
   };
 }
+
+/** Sau một lần đổi bản chính, một trận có dòng của cả bản cũ lẫn bản mới: chỉ giữ dòng của bản mới nhất. Hàng vào phải xếp bản mới trước. */
+export function newestVersionOnly<T extends { match_id: number | string }>(rows: readonly T[]): T[] {
+  const seen = new Set<number>();
+  return rows.filter((r) => !seen.has(Number(r.match_id)) && Boolean(seen.add(Number(r.match_id))));
+}
