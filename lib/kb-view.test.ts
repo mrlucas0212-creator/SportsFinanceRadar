@@ -101,6 +101,8 @@ test("sportReading: bài nhập môn đứng đầu luật chung dù đăng trư
   const got = (league: string | null, limit?: number) => sportReading(list, "Volleyball", league, ["VNL"], limit).map((e) => e.slug);
   assert.deepEqual(got(null, 2), ["volleyball-points-sets-and-matches", "volleyball-three-touches-substitutions-and-the-libero"]);
   assert.deepEqual(got("VNL", 3), ["vnl", "volleyball-points-sets-and-matches", "volleyball-three-touches-substitutions-and-the-libero"]);
+  const football = [{ slug: "bong-da-the-vang-nhung-loi-nao", tags: ["bóng đá"] }, { slug: "bong-da-90-phut-va-bu-gio", tags: ["bóng đá"] }];
+  assert.deepEqual(sportReading(football, "Bóng đá", null, [], 1).map((e) => e.slug), ["bong-da-90-phut-va-bu-gio"]);
 });
 
 test("sportReading: NBA có bộ luật riêng nên không dẫn sang mục chỉ nói luật FIBA; giải khác thì vẫn dẫn", () => {
