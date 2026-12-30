@@ -14,6 +14,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "check:db": "node --experimental-strip-types worker/jobs/check-db.ts",
     "check:build": "node --experimental-strip-types worker/jobs/check-build.ts",
+    "static:pages": "node --experimental-strip-types worker/jobs/static-pages.ts",
     "ingest:finance": "node --experimental-strip-types worker/jobs/run-finance.ts",
     "ingest:football": "node --experimental-strip-types worker/jobs/run-football.ts",
     "ingest:sports": "node --experimental-strip-types worker/jobs/run-sports.ts",

@@ -1,0 +1,50 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { SECURITY, ttlOf } from "./edge-cache.ts";
+import { fileOf, homeScript, planFiles, PREFETCH_RULES, staticPaths } from "./static-pages.ts";
+
+test("chỉ phát tĩnh trang VI và EN đã dựng xong, không phải trang ban biên tập hay quản trị", () => {
+  const routes = Object.fromEntries(["/vi", "/en/scoreboard", "/vi/tran-dau/a-b-1", "/vi/tin-tuc", "/en/knowledge/x", "/vi/quan-tri", "/sitemap.xml", "/_not-found", "/vi/../x"].map((p) => [p, {}]));
+  assert.deepEqual(staticPaths({ routes: { ...routes, "/vi/mat": {} } }, (p) => (p === "/vi/mat" ? 404 : 200)), ["/en/scoreboard", "/vi", "/vi/tran-dau/a-b-1"]);
+  assert.equal(fileOf("/vi/bang-diem"), "vi/bang-diem.html");
+});
+
+test("tệp tĩnh mang đủ tiêu đề bảo mật như trang qua Worker", () => {
+  const rules = new Map<string, string[]>();
+  let at = "";
+  for (const line of readFileSync("public/_headers", "utf8").split("\n")) {
+    if (line.startsWith("/")) rules.set((at = line), []);
+    else if (line.startsWith("  ")) rules.get(at)!.push(line.trim());
+  }
+  assert.deepEqual(rules.get("/*"), SECURITY.map(([k, v]) => `${k}: ${v}`));
+});
+
+test("không tải trước trang phải dựng theo lượt xem", () => {
+  const [match, { not }] = PREFETCH_RULES.prefetch[0].where.and;
+  assert.ok(match.href_matches.includes("/vi/*"));
+  for (const p of ["/vi/tin-tuc", "/en/news", "/vi/kien-thuc", "/en/knowledge", "/vi/tac-gia", "/en/authors", "/vi/chuyen-muc", "/vi/quan-tri"]) {
+    assert.ok(not.href_matches.includes(p) && not.href_matches.includes(`${p}/*`), p);
+    assert.notEqual(ttlOf(p), ttlOf("/vi"), p);
+  }
+});
+
+test("mở địa chỉ cũ thì về tên miền chính, giữ nguyên đường dẫn", () => {
+  const go = (host: string) => {
+    let to = "";
+    new Function("location", homeScript("https://ten-mien.com"))({ host, pathname: "/vi/bang-diem", search: "?a=1", hash: "#b", replace: (u: string) => { to = u; } });
+    return to;
+  };
+  assert.equal(go("cu.workers.dev"), "https://ten-mien.com/vi/bang-diem?a=1#b");
+  assert.equal(go("ten-mien.com"), "");
+  for (const s of ["https://lucas-sport.radarss.workers.dev", "http://localhost:3000", ""]) assert.equal(homeScript(s), "");
+});
+
+test("sắp chạm trần số tệp thì bỏ câu trả lời cất sẵn, còn xa thì giữ nguyên", () => {
+  assert.deepEqual(planFiles(1_800, 8_800), { total: 10_600, dropAnswers: false, note: null });
+  assert.match(planFiles(3_000, 13_000).note!, /16000 trên 20000/);
+  const full = planFiles(4_000, 15_500);
+  assert.equal(full.dropAnswers, true);
+  assert.equal(full.total, 4_000);
+  assert.match(planFiles(19_500, 10).note!, /vẫn còn 19500 tệp/);
+});

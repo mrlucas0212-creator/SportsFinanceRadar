@@ -5,15 +5,16 @@ import type { Locale } from "@/lib/i18n";
 import { inPlayWindow, LIVE_PATH, LIVE_TEXT, liveView, parseLive, POLL_MS, type LiveMatch, type LiveView } from "@/lib/live";
 
 /** Một kho cho cả trang: bao nhiêu ô tỉ số cũng chỉ một lượt hỏi. */
-type Watch = { iso: string; confirmed: boolean; changed: () => void };
+type Watch = { id: number; iso: string; confirmed: boolean; changed: () => void };
 const watching = new Set<Watch>();
 let latest = new Map<number, LiveMatch>();
 let timer: ReturnType<typeof setInterval> | null = null;
 let asking = false;
 
+/** Trận đã xong thì thôi hỏi: khung giờ theo dõi dài bốn tiếng, trận chỉ khoảng hai tiếng, mỗi lượt hỏi đều tính vào hạn của Worker. */
 async function ask() {
   const now = Date.now();
-  if (asking || document.hidden || ![...watching].some((w) => inPlayWindow(w.iso, now, w.confirmed))) return;
+  if (asking || document.hidden || ![...watching].some((w) => latest.get(w.id)?.status !== "finished" && inPlayWindow(w.iso, now, w.confirmed))) return;
   asking = true;
   try {
     const res = await fetch(LIVE_PATH);
@@ -53,7 +54,7 @@ function watch(w: Watch): () => void {
 export type LiveOf = { id: number; iso: string; confirmed: boolean; /** Bản dựng sẵn đã có kết quả: không cần hỏi nữa. */ done: boolean };
 /** Bản mới nhất của một trận từ máy chủ; `undefined` = chưa hỏi hay không cần hỏi. */
 export function useLiveMatch({ id, iso, confirmed, done }: LiveOf): LiveMatch | undefined {
-  const subscribe = useCallback((changed: () => void) => (done ? () => {} : watch({ iso, confirmed, changed })), [iso, confirmed, done]);
+  const subscribe = useCallback((changed: () => void) => (done ? () => {} : watch({ id, iso, confirmed, changed })), [id, iso, confirmed, done]);
   return useSyncExternalStore(subscribe, () => (done ? undefined : latest.get(id)), () => undefined);
 }
 /** Trạng thái đang đá của một trận; null = dùng bản dựng sẵn. */
@@ -63,7 +64,7 @@ const NOTHING: ReadonlyMap<number, LiveMatch> = new Map();
 /** Trạng thái mới nhất của nhiều trận cùng lúc, kể cả trận chưa hiện trên màn hình. `matches` phải là cùng một mảng giữa các lần vẽ. */
 export function useLiveAll(matches: readonly LiveOf[]): ReadonlyMap<number, LiveMatch> {
   const subscribe = useCallback((changed: () => void) => {
-    const stops = matches.filter((m) => !m.done).map((m) => watch({ iso: m.iso, confirmed: m.confirmed, changed }));
+    const stops = matches.filter((m) => !m.done).map((m) => watch({ id: m.id, iso: m.iso, confirmed: m.confirmed, changed }));
     return () => stops.forEach((stop) => stop());
   }, [matches]);
   return useSyncExternalStore(subscribe, () => latest, () => NOTHING);
