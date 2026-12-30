@@ -12,9 +12,8 @@ export default defineConfig([
     rules: {
       "no-restricted-imports": ["error", {
         patterns: ["**/engine/fit", "**/engine/fit/**", "**/fit/**", "**/worker/**"],
-        paths: [{ name: "next/link", message: "Dùng @/components/Link: next/link tải trước mọi liên kết trên màn hình, tốn hạn lượt chạy của Workers." }],
+        paths: [{ name: "next/link", message: "Dùng @/components/Link: next/link gọi Worker ở mỗi lần chuyển trang, tốn hạn lượt chạy mỗi ngày." }],
       }],
     },
   },
-  { files: ["components/Link.tsx"], rules: { "no-restricted-imports": "off" } },
 ]);

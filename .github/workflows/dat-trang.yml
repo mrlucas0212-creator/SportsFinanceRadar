@@ -77,6 +77,8 @@ jobs:
           NEXT_PUBLIC_CF_BEACON_TOKEN: ${{ vars.CF_BEACON_TOKEN }}
         run: |
           npx opennextjs-cloudflare build
+          # Trang dựng sẵn phát như tệp tĩnh: lượt xem không tính vào hạn của Worker. Không chép được thì trang vẫn chạy qua Worker như trước.
+          npm run -s static:pages || echo "::warning::Không chép được trang tĩnh, mọi lượt xem đang tính vào hạn 100.000 lượt mỗi ngày"
           # Khoá đọc chỉ được nằm trong cấu hình bí mật của Worker, không nằm trong tệp nào của bản dựng.
           if [ -n "${RADAR_READ_KEY:-}" ] && grep -rqF "$RADAR_READ_KEY" .open-next; then echo "::error::Khoá đọc lọt vào bản dựng" >&2; exit 1; fi
       - if: steps.ready.outputs.ok == 'true'

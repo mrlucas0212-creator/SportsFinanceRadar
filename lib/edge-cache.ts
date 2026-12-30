@@ -60,7 +60,7 @@ export const isJunk = (path: string) => JUNK.test(path);
  * Tiêu đề bảo mật cho mọi phản hồi. Không giới hạn nguồn mã lệnh (`script-src`): trang giữ trong đệm không mang được mã dùng một lần cho từng lượt xem,
  * và danh sách nguồn ảnh, quảng cáo còn đổi. Không cho trang khác nhúng trang này vào khung; khi làm tiện ích nhúng thì mở riêng đường dẫn đó.
  */
-const SECURITY: readonly [string, string][] = [
+export const SECURITY: readonly [string, string][] = [
   ["content-security-policy", "base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'self'"],
   ["x-frame-options", "SAMEORIGIN"],
   ["x-content-type-options", "nosniff"],

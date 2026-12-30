@@ -51,14 +51,19 @@ try {
   problems.push(`Không đọc được /kiem-bai.json: ${e instanceof Error ? e.message : String(e)}`);
 }
 
-// Lớp đệm ở máy chủ biên: mở lại cùng một trang thì phải lấy từ đệm. Không lấy được thì trang vẫn chạy, chỉ chậm hơn, nên chỉ cảnh báo.
+const stateOf = async (path: string) => {
+  const res = await fetch(`${site}${path}`, { headers: { "User-Agent": "lucas-sport-kiem-trang" }, signal: AbortSignal.timeout(30_000) });
+  await res.arrayBuffer();
+  return res.headers.get("x-dem");
+};
+// Trang dựng sẵn phải phát tĩnh, và mở lại một trang của ban biên tập thì phải lấy từ đệm. Không đạt thì trang vẫn chạy, chỉ tốn hạn của Worker, nên chỉ cảnh báo.
 try {
+  const pages = ["/vi", "/en", "/vi/bang-diem", "/vi/tai-chinh"], got = await Promise.all(pages.map(stateOf));
+  const viaWorker = pages.filter((_, i) => got[i] !== "TINH");
+  if (viaWorker.length === 0) console.log("Trang dựng sẵn được phát tĩnh.");
+  else console.log(`::warning::${viaWorker.join(", ")} còn đi qua Worker: lượt xem đang tính vào hạn 100.000 lượt mỗi ngày.`);
   const states: (string | null)[] = [];
-  for (let i = 0; i < 4; i++) {
-    const res = await fetch(`${site}/vi/bang-diem`, { headers: { "User-Agent": "lucas-sport-kiem-trang" }, signal: AbortSignal.timeout(30_000) });
-    states.push(res.headers.get("x-dem"));
-    await res.arrayBuffer();
-  }
+  for (let i = 0; i < 4; i++) states.push(await stateOf("/vi/kien-thuc"));
   if (states.includes("HIT")) console.log("Lớp đệm hoạt động.");
   else console.log(`::warning::Lớp đệm chưa có tác dụng (${states.map((s) => s ?? "không có").join(", ")}): mỗi lượt xem vẫn phải dựng trang.`);
 } catch { /* Lỗi mạng đã được báo ở phần kiểm trang. */ }

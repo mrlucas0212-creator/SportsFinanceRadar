@@ -27,6 +27,7 @@ import { searchPath, SEARCH_TEXT } from "@/lib/search";
 import { remember } from "@/lib/remember";
 import { getArticles } from "@/lib/articles";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { homeScript, PREFETCH_RULES } from "@/lib/static-pages";
 import { THEME_KEY } from "@/lib/theme";
 import "../globals.css";
 
@@ -37,7 +38,7 @@ const font = Be_Vietnam_Pro({ subsets: ["vietnamese", "latin"], weight: ["400", 
 const barlow = Barlow({ subsets: ["latin"], weight: ["600"], variable: "--font-barlow" });
 const grotesk = Space_Grotesk({ subsets: ["vietnamese", "latin"], weight: ["600"], variable: "--font-space-grotesk" });
 // Chạy trước khi vẽ trang để không nháy sai chế độ. Chỉ đọc lựa chọn đã lưu; chưa chọn thì trang tối.
-const THEME_SCRIPT = `try{var t=localStorage.getItem(${JSON.stringify(THEME_KEY)});if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}`;
+const HEAD_SCRIPT = `${homeScript(SITE_URL)}try{var t=localStorage.getItem(${JSON.stringify(THEME_KEY)});if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}`;
 
 /** Mã công khai của Cloudflare Web Analytics (nằm trong HTML của mọi trang, không phải bí mật). Chỉ nhận đúng dạng 32 ký tự hex. */
 const BEACON = MEASURING ? process.env.NEXT_PUBLIC_CF_BEACON_TOKEN : null;
@@ -98,7 +99,8 @@ export default async function RootLayout({ children, params }: Props) {
   return (
     <html lang={locale} className={`${font.variable} ${grotesk.variable} ${barlow.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: HEAD_SCRIPT }} />
+        <script type="speculationrules" dangerouslySetInnerHTML={{ __html: JSON.stringify(PREFETCH_RULES) }} />
       </head>
       <body className="flex min-h-screen flex-col bg-page font-sans text-neutral-900 antialiased">
         <a href="#noi-dung" className="sr-only z-50 rounded-xl bg-accent px-4 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:top-2 focus:left-2">{NAV_TEXT[locale].skip}</a>
