@@ -66,3 +66,16 @@ export function goalTimeline(snapshots: { recorded_at: string; played: number; g
   }
   return { points, ready: points.length >= 4 };
 }
+
+/** Một mùa của một cầu thủ ở một giải, từ danh sách ghi bàn của nguồn. `start`: năm bắt đầu mùa. */
+export type SeasonGoals = { start: number; league: string; team: { name: string; slug: string } | null; played: number; goals: number; penalties: number | null; /** Lúc chụp, chỉ có ở mùa đang đá. */ recorded_at: string | null };
+export type SeasonGoalsLine = SeasonGoals & { label: string; per_match: number | null };
+
+/** Các mùa của một cầu thủ, mùa mới trước; cùng giải cùng mùa mà có cả số đang đá lẫn số đã khép thì lấy số đang đá. */
+export function seasonGoals(rows: readonly SeasonGoals[]): SeasonGoalsLine[] {
+  const live = new Set(rows.filter((r) => r.recorded_at).map((r) => `${r.start} ${r.league}`));
+  return rows
+    .filter((r) => r.recorded_at || !live.has(`${r.start} ${r.league}`))
+    .toSorted((a, b) => b.start - a.start || b.goals - a.goals || a.league.localeCompare(b.league))
+    .map((r) => ({ ...r, label: `${r.start}/${String((r.start + 1) % 100).padStart(2, "0")}`, per_match: r.played > 0 ? r.goals / r.played : null }));
+}

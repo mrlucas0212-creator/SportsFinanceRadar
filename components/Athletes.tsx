@@ -9,6 +9,8 @@ import { getPlayer, type PlayerRow } from "@/lib/football";
 import { footballText } from "@/lib/football-text";
 import { teamPath } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
+import { LEAGUES, leaguePath } from "@/lib/leagues";
+import { seasonGoals, type SeasonGoals } from "@/lib/scorers-view";
 import { SITE_URL } from "@/lib/site";
 import { jsonLd } from "@/lib/text";
 import { birthSign } from "@/packages/mystic/fallback/can-chi";
@@ -140,6 +142,7 @@ export async function AthleteView({ locale, slug }: { locale: Locale; slug: stri
             </div>
           ))}
         </dl>
+        {player && <Goals seasons={player.seasons} locale={locale} />}
         <p className="mt-4 text-sm text-neutral-600">{text.noStats}</p>
       </section>
 
@@ -153,6 +156,48 @@ export async function AthleteView({ locale, slug }: { locale: Locale; slug: stri
         </p>
       )}
     </article>
+  );
+}
+
+function Goals({ seasons, locale }: { seasons: SeasonGoals[]; locale: Locale }) {
+  const text = athleteText(locale).goals;
+  const lines = seasonGoals(seasons);
+  if (lines.length === 0) return null;
+  const tag = locale === "vi" ? "vi-VN" : "en-GB";
+  const top = Math.max(1, ...lines.map((l) => l.goals));
+  const taken = lines.find((l) => l.recorded_at)?.recorded_at;
+  const cell = "px-2 py-2 text-right tabular-nums";
+  return (
+    <section aria-labelledby="ban-thang" className="mt-8">
+      <h3 id="ban-thang" className="text-lg font-bold">{text.title}</h3>
+      <table className="mt-2 w-full max-w-3xl">
+        <thead>
+          <tr className="border-b-2 border-neutral-900 text-left text-sm">
+            <th scope="col" className="py-2 pr-2">{text.season}</th><th scope="col" className="px-2 py-2">{text.goals}</th><th scope="col" className={cell}>{text.played}</th><th scope="col" className={cell}>{text.perMatch}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {lines.map((l) => {
+            const info = LEAGUES.find((x) => x.key === l.league);
+            return (
+              <tr key={`${l.start}${l.league}`} className="border-b border-neutral-200">
+                <th scope="row" className="py-2 pr-2 text-left">
+                  {l.label}
+                  <span className="block text-sm font-normal text-neutral-600">{info && <Link href={leaguePath(locale, info.key)} className="hover:underline">{info.name[locale]}</Link>}{info && l.team && " · "}{l.team?.name}</span>
+                </th>
+                <td className="w-2/5 px-2 py-2">
+                  <span className="flex items-center gap-2"><b className="w-6 text-right font-display text-lg tabular-nums">{l.goals}</b><span aria-hidden="true" className="h-2.5 flex-1"><span className="block h-full rounded-r bg-accent" style={{ width: `${(l.goals / top) * 100}%` }} /></span></span>
+                  {l.penalties ? <span className="block pl-8 text-sm text-neutral-600">{text.penalties(l.penalties)}</span> : null}
+                </td>
+                <td className={cell}>{l.played}</td>
+                <td className={cell}>{l.per_match === null ? "–" : l.per_match.toLocaleString(tag, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p className="mt-3 max-w-3xl text-sm text-neutral-600">{text.note(taken ? new Date(taken).toLocaleDateString(tag, { day: "numeric", month: "numeric", year: "numeric", timeZone: "Asia/Ho_Chi_Minh" }) : null)}</p>
+    </section>
   );
 }
 

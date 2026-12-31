@@ -24,6 +24,7 @@ type AthleteText = {
   sport: string;
   source: string;
   noStats: string;
+  goals: { title: string; season: string; goals: string; played: string; perMatch: string; penalties: (n: number) => string; note: (date: string | null) => string };
   unknownBirth: string;
   noMystic: string;
   minor: string;
@@ -55,6 +56,10 @@ const TEXT: Record<Locale, AthleteText> = {
     age: "Tuổi",
     sport: "Môn",
     source: "Nguồn ngày sinh",
+    goals: {
+      title: "Bàn thắng theo mùa", season: "Mùa", goals: "Bàn", played: "Trận", perMatch: "Bàn mỗi trận", penalties: (n) => `${n} phạt đền`,
+      note: (d) => `Chỉ tính giải vô địch quốc gia, theo danh sách ghi bàn của football-data.org${d ? `, mùa này cập nhật ${d}` : ""}. Số trận tính cả lần vào sân từ ghế dự bị. Mùa không có trong bảng là mùa trang chưa có số, không phải mùa không ghi bàn.`,
+    },
     noStats: "Chưa có số liệu từng trận của vận động viên: Sports Finance Radar đang chờ nguồn dữ liệu được phép dùng.",
     unknownBirth: "Chưa có nguồn",
     minor: "Cầu thủ chưa đủ 18 tuổi: trang chỉ hiện tuổi, không hiện ngày sinh và không có lớp huyền học.",
@@ -88,6 +93,10 @@ const TEXT: Record<Locale, AthleteText> = {
     age: "Age",
     sport: "Sport",
     source: "Birth date source",
+    goals: {
+      title: "Goals by season", season: "Season", goals: "Goals", played: "Played", perMatch: "Per match", penalties: (n) => `${n} ${n === 1 ? "penalty" : "penalties"}`,
+      note: (d) => `Domestic league only, from the football-data.org scoring lists${d ? `, this season updated ${d}` : ""}. Appearances include those off the bench. A season missing from the table is one the site has no figures for, not a season without goals.`,
+    },
     noStats: "No per-match statistics yet: Sports Finance Radar is waiting on a data source it is allowed to use.",
     unknownBirth: "No source yet",
     minor: "This player is under 18, so the page shows only their age, with no birth date and no mystic layer.",
