@@ -10,6 +10,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { hasBigTeam } from "../../lib/big-teams.ts";
 import { recapIdeas, type DeskItem, type DoneMatch } from "../../lib/admin/desk.ts";
 import { fullText } from "../../lib/admin/article.ts";
 import type { ArticleBody } from "../../lib/article-check.ts";
@@ -50,8 +51,10 @@ async function read<T>(what: string, query: PromiseLike<{ data: T | null; error:
 
 const STATUS: Record<string, string> = { draft: "bản nháp", submitted: "chờ duyệt", changes_requested: "cần sửa", approved: "đã duyệt", published: "đã đăng", withdrawn: "đã gỡ" };
 
-type MatchRow = { id: number; kickoff_at: string; status: string; kickoff_confirmed: boolean; home: { name_en: string; short_name: string | null }; away: { name_en: string; short_name: string | null }; season: { competition: { slug_en: string } } };
-const MATCH = "id,kickoff_at,status,kickoff_confirmed,home:teams!matches_home_team_id_fkey(name_en,short_name),away:teams!matches_away_team_id_fkey(name_en,short_name),season:seasons!inner(competition:competitions!inner(slug_en))";
+type MatchRow = { id: number; kickoff_at: string; status: string; kickoff_confirmed: boolean; home: { name_en: string; short_name: string | null; slug_en: string }; away: { name_en: string; short_name: string | null; slug_en: string }; season: { competition: { slug_en: string } } };
+/** Mỗi lượt soạn tối đa chừng này trận sau trận; dư thì lượt sau viết tiếp trong hạn bốn ngày. */
+const RECAP_QUEUE = 10;
+const MATCH = "id,kickoff_at,status,kickoff_confirmed,home:teams!matches_home_team_id_fkey(name_en,short_name,slug_en),away:teams!matches_away_team_id_fkey(name_en,short_name,slug_en),season:seasons!inner(competition:competitions!inner(slug_en))";
 
 /** Số của trang cho một trận, đúng thứ mà biểu mẫu soạn bài nhận. */
 async function siteViews(matchId: number, lang: string, after: boolean): Promise<{ views: SiteView[]; facts: Fact[]; locked: boolean; note?: string }> {
@@ -111,12 +114,12 @@ if (command === "queue") {
   for (const f of args[0] ? filesIn(args[0]) : []) { const p = load(f); if ("article" in p) have.add(keyOf(p.article)); }
   const locked = new Set((ids.length ? await read("dự đoán", db.from("predictions").select("match_id").eq("source", "model").in("match_id", ids).limit(2000).overrideTypes<{ match_id: number }[], { merge: false }>()) : []).map((p) => Number(p.match_id)));
   const queue = matches.map((m) => ({
-    match_id: m.id, league: m.season.competition.slug_en, kickoff_at: m.kickoff_at, home: m.home.short_name ?? m.home.name_en, away: m.away.short_name ?? m.away.name_en, radar_ai: locked.has(m.id),
+    match_id: m.id, league: m.season.competition.slug_en, kickoff_at: m.kickoff_at, home: m.home.short_name ?? m.home.name_en, away: m.away.short_name ?? m.away.name_en, radar_ai: locked.has(m.id), important: hasBigTeam(m),
     missing: LANGS.filter((l) => !have.has(keyOf({ match_id: m.id, lang: l }))), facts: LANGS.map((l) => `${site}/goi-y-du-kien?match=${m.id}&lang=${l}`),
   })).filter((q) => q.missing.length > 0);
   console.log(JSON.stringify({ built_at: new Date(now).toISOString(), note: "radar_ai=false: dự đoán chưa khoá, bài chưa được có lớp mô hình; nên chờ tới khi khoá rồi mới viết.", queue }, null, 2));
 } else if (command === "queue-recap") {
-  // Cùng cách chọn với bàn làm việc của trang quản trị: trận đã đăng nhận định đứng trước, rồi tới kết quả bất ngờ.
+  // Cùng cách chọn với bàn làm việc của trang quản trị, thêm một điều: trận của đội đông người theo dõi luôn có mặt và đứng trước.
   const now = Date.now();
   type Row = MatchRow & { home_team_id: number; away_team_id: number; home_score: number | null; away_score: number | null; ninety: Score | null };
   const rows = (await read("trận vừa xong", db.from("matches").select(`${MATCH},home_team_id,away_team_id,home_score,away_score,ninety:extra->score_90`).eq("status", "finished").gte("kickoff_at", new Date(now - (RECAP_DAYS - 1) * 86_400_000).toISOString()).in("season.competition.slug_en", LEAGUES.filter((l) => isFeatured(l.key)).map((l) => l.key)).order("kickoff_at").limit(300).overrideTypes<Row[], { merge: false }>())).filter((m) => m.home_score !== null && m.away_score !== null);
@@ -126,8 +129,9 @@ if (command === "queue") {
   const items = ids.length ? await read("bài nhận định", db.from("articles").select("id,translation_group,lang,kind,title,status,updated_at,published_at,match_id,slug").eq("kind", "preview").eq("status", "published").in("match_id", ids).limit(1000).overrideTypes<(DeskItem & { slug: string })[], { merge: false }>()) : [];
   const locks = ids.length ? inForce(await read("dự đoán", db.from("predictions").select("match_id,p_home,p_draw,p_away,scoreline,kickoff_at,match:matches!inner(kickoff_at),version:model_versions!inner(status)").eq("source", "model").eq("version.status", "primary").in("match_id", ids).order("locked_at").limit(2000).overrideTypes<(LockedForecast & { match_id: number; kickoff_at: string; match: { kickoff_at: string } })[], { merge: false }>())) : [];
   const done = rows.filter((m) => missing(m.id).length > 0).map((m): DoneMatch => ({ id: m.id, kickoff_at: m.kickoff_at, confirmed: true, status: m.status, home_team_id: m.home_team_id, away_team_id: m.away_team_id, home: m.home.short_name ?? m.home.name_en, away: m.away.short_name ?? m.away.name_en, competition_id: null, score: { home: m.home_score!, away: m.away_score! }, ninety: m.ninety }));
-  const queue = recapIdeas({ matches: done, items, forecasts: new Map(locks.map((p) => [p.match_id, p])), now }).map((x) => ({
-    match_id: x.match.id, league: rows.find((m) => m.id === x.match.id)!.season.competition.slug_en, kickoff_at: x.match.kickoff_at, home: x.match.home, away: x.match.away, result: x.reason, why: x.promised ? "đã đăng nhận định" : "kết quả bất ngờ",
+  const important = new Set(rows.filter(hasBigTeam).map((m) => m.id));
+  const queue = recapIdeas({ matches: done, items, forecasts: new Map(locks.map((p) => [p.match_id, p])), now, important }, RECAP_QUEUE).map((x) => ({
+    match_id: x.match.id, league: rows.find((m) => m.id === x.match.id)!.season.competition.slug_en, kickoff_at: x.match.kickoff_at, home: x.match.home, away: x.match.away, result: x.reason, important: important.has(x.match.id), why: important.has(x.match.id) ? "đội đông người theo dõi" : x.promised ? "đã đăng nhận định" : "kết quả bất ngờ",
     missing: missing(x.match.id), previews: Object.fromEntries(items.filter((a) => a.match_id === x.match.id).map((a) => [a.lang, articlePath(a.lang, a.slug)])), facts: LANGS.map((l) => `${site}/goi-y-du-kien?match=${x.match.id}&lang=${l}&after=1`),
   }));
   console.log(JSON.stringify({ built_at: new Date(now).toISOString(), queue }, null, 2));

@@ -145,10 +145,10 @@ const UPSET = 0.2;
 
 /**
  * Trận đã xong trong ba ngày, có dự đoán khoá, chưa có bài sau trận tiếng Việt. Trận đã đăng nhận định đứng đầu: đã nói trước thì phải nói lại, trúng hay trượt.
- * Trận không có nhận định chỉ hiện khi kết quả là bất ngờ.
+ * Trận không có nhận định chỉ hiện khi kết quả là bất ngờ, hoặc khi nằm trong `important` (trận của đội đông người theo dõi). Trận trong `important` luôn đứng trước.
  */
-export function recapIdeas(input: { matches: readonly DoneMatch[]; items: readonly (DeskItem & { slug: string })[]; forecasts: ReadonlyMap<number, LockedForecast>; now: number }, limit = 6): RecapIdea[] {
-  const { matches, items, forecasts, now } = input;
+export function recapIdeas(input: { matches: readonly DoneMatch[]; items: readonly (DeskItem & { slug: string })[]; forecasts: ReadonlyMap<number, LockedForecast>; now: number; important?: ReadonlySet<number> }, limit = 6): RecapIdea[] {
+  const { matches, items, forecasts, now, important = new Set<number>() } = input;
   const vi = items.filter((x) => x.lang === "vi" && x.match_id !== null);
   const done = new Set(vi.filter((x) => x.kind === "recap" && x.status !== "withdrawn").map((x) => x.match_id));
   return matches
@@ -158,11 +158,11 @@ export function recapIdeas(input: { matches: readonly DoneMatch[]; items: readon
       if (!p) return [];
       const outcome = resultOf(match.ninety ?? match.score), got = shareOf(p, outcome);
       const preview = vi.find((x) => x.kind === "preview" && x.match_id === match.id && isLive(x, now))?.slug ?? null;
-      if (preview === null && got > UPSET) return [];
+      if (preview === null && got > UPSET && !important.has(match.id)) return [];
       const line = verdict("vi", p, outcome);
       return [{ match, preview, got, promised: preview !== null, verdict: line, reason: `${scoreText(match.score)}. ${line}` }];
     })
-    .sort((a, b) => Number(b.promised) - Number(a.promised) || a.got - b.got || a.match.id - b.match.id)
+    .sort((a, b) => Number(important.has(b.match.id)) - Number(important.has(a.match.id)) || Number(b.promised) - Number(a.promised) || a.got - b.got || a.match.id - b.match.id)
     .slice(0, limit);
 }
 
