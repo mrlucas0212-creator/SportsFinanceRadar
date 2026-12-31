@@ -1,0 +1,144 @@
+{
+  "kind": "recap",
+  "match_id": 175,
+  "lang": "vi",
+  "slug": "ket-qua-coventry-city-brentford-31-12-2026",
+  "title": "Coventry City 1–3 Brentford: 40 bàn thua sau 18 trận",
+  "summary": "Brentford thắng đúng như cửa 59% của Radar AI và lên hạng 6. Coventry City đã 5 trận chưa thắng.",
+  "answer_box": "Coventry City thua Brentford 1–3. Radar AI cho Brentford thắng 59%, hoà 22%, Coventry City thắng 19%. Sau trận, Brentford đứng thứ 6 với 29 điểm, Coventry City đứng thứ 17 với 16 điểm.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Coventry City – Brentford: hai cột bàn thua trái ngược",
+      "text": "Coventry City đã để thủng lưới 40 bàn sau 18 trận, tức hơn hai bàn mỗi trận. Brentford đá cùng số trận mà chỉ thua 18 bàn, trung bình đúng một bàn mỗi trận.\n\nCột bàn thắng cũng nghiêng về một phía: Brentford có 32 bàn, Coventry City có 19 bàn."
+    },
+    {
+      "layer": "data",
+      "heading": "Coventry City lùi một bậc, chuỗi chưa thắng thành 5 trận",
+      "text": "Coventry City bước vào trận ở hạng 16 và rời trận ở hạng 17, với 16 điểm.\n\nHọ đã 5 trận liền chưa thắng. Cột điểm vì thế đứng yên sau trận này, còn cột bàn thắng thêm được một."
+    },
+    {
+      "layer": "data",
+      "heading": "Brentford lên hạng 6",
+      "text": "Brentford đi từ hạng 7 lên hạng 6, có 29 điểm. Trong 32 bàn họ ghi được từ đầu mùa, 3 bàn đến từ trận này.\n\nSố bàn ghi được của họ nhiều hơn hẳn số bàn thua, điều ngược lại với đối thủ."
+    },
+    {
+      "layer": "model",
+      "heading": "Dự báo đã khoá nói gì trước trận",
+      "text": "Radar AI, hệ thống dự báo của trang, khoá dự đoán trước giờ bóng lăn: Brentford 59%, hoà 22%, Coventry City 19%.\n\nKết quả trùng với cửa cao nhất. Dù vậy, 59% không phải là chắc chắn: với những trận có con số như thế, đội được đánh giá cao hơn vẫn không thắng khoảng bốn lần trong mười."
+    },
+    {
+      "layer": "model",
+      "heading": "Bàn kỳ vọng khá gần với thực tế ở đội chủ nhà",
+      "text": "Bàn kỳ vọng của Coventry City là 1,1 và họ ghi 1 bàn. Với Brentford, con số là 2,0 còn thực tế là 3 bàn.\n\nTỉ số được cho là dễ xảy ra nhất là 1–1, chỉ có 10%. Điểm Brier của dự đoán là 0,26; điểm này càng gần không càng tốt, nên đây là một điểm khá tốt. Một trận chưa nói được dự báo hay hay dở, vì vậy điểm nào cũng được ghi vào bảng công khai.\n\nCon số 59% ở trên dùng để theo dõi và chấm dự báo, không phải gợi ý đặt cược."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Tỉ số Coventry City – Brentford",
+      "value": "1–3"
+    },
+    {
+      "label": "Xác suất Radar AI dành cho kết quả đã xảy ra",
+      "value": "59%"
+    },
+    {
+      "label": "Xác suất Coventry City thắng (Radar AI)",
+      "value": "19%"
+    },
+    {
+      "label": "Xác suất hoà (Radar AI)",
+      "value": "22%"
+    },
+    {
+      "label": "Xác suất Brentford thắng (Radar AI)",
+      "value": "59%"
+    },
+    {
+      "label": "Bàn kỳ vọng của Coventry City (Radar AI)",
+      "value": "1,1"
+    },
+    {
+      "label": "Bàn kỳ vọng của Brentford (Radar AI)",
+      "value": "2,0"
+    },
+    {
+      "label": "Tỉ số Radar AI cho là dễ xảy ra nhất",
+      "value": "1–1 (10%)"
+    },
+    {
+      "label": "Điểm Brier của dự đoán đã khoá",
+      "value": "0,26"
+    },
+    {
+      "label": "Hạng của Coventry City trước trận",
+      "value": "16"
+    },
+    {
+      "label": "Hạng của Coventry City sau trận",
+      "value": "17"
+    },
+    {
+      "label": "Điểm của Coventry City sau trận",
+      "value": "16"
+    },
+    {
+      "label": "Số trận đã đá của Coventry City sau trận",
+      "value": "18"
+    },
+    {
+      "label": "Bàn thắng của Coventry City sau trận",
+      "value": "19"
+    },
+    {
+      "label": "Bàn thua của Coventry City sau trận",
+      "value": "40"
+    },
+    {
+      "label": "Chuỗi chưa thắng của Coventry City sau trận",
+      "value": "5"
+    },
+    {
+      "label": "Hạng của Brentford trước trận",
+      "value": "7"
+    },
+    {
+      "label": "Hạng của Brentford sau trận",
+      "value": "6"
+    },
+    {
+      "label": "Điểm của Brentford sau trận",
+      "value": "29"
+    },
+    {
+      "label": "Số trận đã đá của Brentford sau trận",
+      "value": "18"
+    },
+    {
+      "label": "Bàn thắng của Brentford sau trận",
+      "value": "32"
+    },
+    {
+      "label": "Bàn thua của Brentford sau trận",
+      "value": "18"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Coventry City – Brentford tỉ số bao nhiêu?",
+      "a": "Brentford thắng 3–1 trên sân Coventry City."
+    },
+    {
+      "q": "Coventry City đã bao nhiêu trận chưa thắng?",
+      "a": "5 trận, tính cả trận này."
+    },
+    {
+      "q": "Trước trận, Radar AI cho Brentford bao nhiêu phần trăm?",
+      "a": "59%. Hoà được 22%, còn Coventry City thắng được 19%."
+    }
+  ],
+  "seo_title": "Kết quả Coventry City – Brentford 1–3: Brentford hạng 6",
+  "seo_description": "Coventry City thua Brentford 1–3. Radar AI cho Brentford thắng 59%. Bàn thua, chuỗi trận, thứ hạng hai đội và điểm chấm của dự đoán.",
+  "focus": "kết quả Coventry City Brentford",
+  "sources": "football-data.org | https://www.football-data.org/\nBài nhận định trước trận | https://lucas-sport.radarss.workers.dev/vi/tin-tuc/nhan-dinh-coventry-city-brentford-31-12-2026\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}

@@ -1,0 +1,144 @@
+{
+  "kind": "recap",
+  "match_id": 175,
+  "lang": "en",
+  "slug": "coventry-city-brentford-result-30-12-2026",
+  "title": "Coventry City 1–3 Brentford: the favourites climb to 6th",
+  "summary": "Radar AI had Brentford at 59%. Coventry City drop to 17th, with 40 goals conceded and no win in 5.",
+  "answer_box": "Coventry City 1–3 Brentford. Radar AI had Brentford at 59%, the draw at 22% and Coventry City at 19%. Brentford are now 6th with 29 points and Coventry City 17th with 16.",
+  "sections": [
+    {
+      "layer": "model",
+      "heading": "Coventry City v Brentford followed the forecast",
+      "text": "Radar AI, the system behind the forecasts on this site, locked its view before kick-off: Brentford 59%, the draw 22%, Coventry City 19%.\n\nThe favourite won. A 59% chance leaves plenty of room for the other two results, so this is one tick in a long column rather than proof of anything."
+    },
+    {
+      "layer": "model",
+      "heading": "One goal more than expected for Brentford",
+      "text": "The forecast expected 2.0 goals from Brentford, who scored 3. It expected 1.1 from Coventry City, who scored 1, about as close as it could be.\n\nThe likeliest exact score was 1–1, at 10%. That was the single most probable scoreline and still a long way from being probable, which is normal for exact scores."
+    },
+    {
+      "layer": "data",
+      "heading": "Brentford: 32 scored, 18 conceded",
+      "text": "Brentford moved from 7th to 6th and have 29 points. They have played 18 matches and conceded 18 goals, exactly one a match, while scoring 32.\n\nOf those 32 goals, 3 came in this match."
+    },
+    {
+      "layer": "data",
+      "heading": "Coventry City: the goals against column keeps growing",
+      "text": "Coventry City have conceded 40 goals in 18 matches, more than two a match, and scored 19. They slipped from 16th to 17th, with 16 points.\n\nThey have now gone 5 matches without a win."
+    },
+    {
+      "layer": "model",
+      "heading": "A good grade, with the usual caution",
+      "text": "The locked forecast earned a Brier score of 0.26. Lower is better, and this is a good mark, because most of the weight sat on the result that came in.\n\nThe public record also lists the forecasts that scored badly, and the two belong together.\n\nNothing here is betting advice."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Score, Coventry City v Brentford",
+      "value": "1–3"
+    },
+    {
+      "label": "Probability Radar AI gave the actual result",
+      "value": "59%"
+    },
+    {
+      "label": "Probability of a Coventry City win (Radar AI)",
+      "value": "19%"
+    },
+    {
+      "label": "Probability of a draw (Radar AI)",
+      "value": "22%"
+    },
+    {
+      "label": "Probability of a Brentford win (Radar AI)",
+      "value": "59%"
+    },
+    {
+      "label": "Coventry City expected goals (Radar AI)",
+      "value": "1.1"
+    },
+    {
+      "label": "Brentford expected goals (Radar AI)",
+      "value": "2.0"
+    },
+    {
+      "label": "Score Radar AI rated most likely",
+      "value": "1–1 (10%)"
+    },
+    {
+      "label": "Brier score of the locked forecast",
+      "value": "0.26"
+    },
+    {
+      "label": "Coventry City league position before the match",
+      "value": "16"
+    },
+    {
+      "label": "Coventry City league position after the match",
+      "value": "17"
+    },
+    {
+      "label": "Coventry City points after the match",
+      "value": "16"
+    },
+    {
+      "label": "Coventry City matches played after the match",
+      "value": "18"
+    },
+    {
+      "label": "Coventry City goals scored after the match",
+      "value": "19"
+    },
+    {
+      "label": "Coventry City goals conceded after the match",
+      "value": "40"
+    },
+    {
+      "label": "Coventry City winless run after the match",
+      "value": "5"
+    },
+    {
+      "label": "Brentford league position before the match",
+      "value": "7"
+    },
+    {
+      "label": "Brentford league position after the match",
+      "value": "6"
+    },
+    {
+      "label": "Brentford points after the match",
+      "value": "29"
+    },
+    {
+      "label": "Brentford matches played after the match",
+      "value": "18"
+    },
+    {
+      "label": "Brentford goals scored after the match",
+      "value": "32"
+    },
+    {
+      "label": "Brentford goals conceded after the match",
+      "value": "18"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What was the score in Coventry City v Brentford?",
+      "a": "Brentford won 3–1 at Coventry City."
+    },
+    {
+      "q": "Where are Brentford in the table?",
+      "a": "6th, with 29 points from 18 matches."
+    },
+    {
+      "q": "What did Radar AI forecast?",
+      "a": "Brentford 59%, the draw 22%, Coventry City 19%."
+    }
+  ],
+  "seo_title": "Coventry City 1–3 Brentford: result and forecast",
+  "seo_description": "Coventry City 1–3 Brentford. Radar AI had Brentford at 59%. League positions, goals for and against, and how the locked forecast was graded.",
+  "focus": "Coventry City Brentford result",
+  "sources": "football-data.org | https://www.football-data.org/\nMatch preview | https://lucas-sport.radarss.workers.dev/en/news/coventry-city-brentford-preview-30-12-2026\nHow Sports Finance Radar calculates | https://lucas-sport.radarss.workers.dev/en/how-it-works"
+}

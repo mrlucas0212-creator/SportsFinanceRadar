@@ -1,0 +1,136 @@
+{
+  "kind": "recap",
+  "match_id": 178,
+  "lang": "en",
+  "slug": "crystal-palace-bournemouth-result-30-12-2026",
+  "title": "Crystal Palace 0–2 Bournemouth: 41 conceded, half the points",
+  "summary": "The two sides have scored almost the same number of goals. Bournemouth have 26 points and Crystal Palace have 13.",
+  "answer_box": "Crystal Palace 0–2 Bournemouth. Radar AI had Bournemouth at 46%, Crystal Palace at 29% and the draw at 25%. Bournemouth are now 10th with 26 points; Crystal Palace have 13.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Crystal Palace v Bournemouth: so alike in one column",
+      "text": "Crystal Palace have scored 23 goals this season and Bournemouth 24. Looking only at that, few would guess that one side has twice the points of the other: 26 against 13, from 18 matches each.\n\nThe other column tells them apart. Bournemouth have conceded 23 and Crystal Palace 41."
+    },
+    {
+      "layer": "data",
+      "heading": "Two places gained for Bournemouth",
+      "text": "Bournemouth started the match 12th and are 10th after it. Their goals for and against are nearly level, 24 and 23.\n\nCrystal Palace went into the match 19th and take nothing from it, so their total stays where it was, at 13 points."
+    },
+    {
+      "layer": "model",
+      "heading": "The most likely result, at less than even odds",
+      "text": "Radar AI produces the forecasts here and locks them before kick-off. It had Bournemouth at 46%, Crystal Palace at 29% and the draw at 25%.\n\nBournemouth led that list while still being likelier not to win than to win. That is common when three results share the chances, and it is a reason not to read much into one match that goes to plan."
+    },
+    {
+      "layer": "model",
+      "heading": "Expected goals and the goals that came",
+      "text": "The forecast expected 1.7 goals from Bournemouth, who scored 2. It expected 1.3 from Crystal Palace, who scored none, so the larger miss was on the home side.\n\nThe likeliest exact score was 1–1, at 12%."
+    },
+    {
+      "layer": "model",
+      "heading": "Brier score: 0.44",
+      "text": "On this scale, lower is better. A grade of 0.44 beats an even three-way split without being outstanding, a fair reflection of a forecast that leaned one way and did not lean hard.\n\nEvery locked forecast is graded like this and kept on the public record, whichever way it turned out.\n\nNothing here is betting advice."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Score, Crystal Palace v Bournemouth",
+      "value": "0–2"
+    },
+    {
+      "label": "Probability Radar AI gave the actual result",
+      "value": "46%"
+    },
+    {
+      "label": "Probability of a Crystal Palace win (Radar AI)",
+      "value": "29%"
+    },
+    {
+      "label": "Probability of a draw (Radar AI)",
+      "value": "25%"
+    },
+    {
+      "label": "Probability of a Bournemouth win (Radar AI)",
+      "value": "46%"
+    },
+    {
+      "label": "Crystal Palace expected goals (Radar AI)",
+      "value": "1.3"
+    },
+    {
+      "label": "Bournemouth expected goals (Radar AI)",
+      "value": "1.7"
+    },
+    {
+      "label": "Score Radar AI rated most likely",
+      "value": "1–1 (12%)"
+    },
+    {
+      "label": "Brier score of the locked forecast",
+      "value": "0.44"
+    },
+    {
+      "label": "Crystal Palace league position before the match",
+      "value": "19"
+    },
+    {
+      "label": "Crystal Palace points after the match",
+      "value": "13"
+    },
+    {
+      "label": "Crystal Palace matches played after the match",
+      "value": "18"
+    },
+    {
+      "label": "Crystal Palace goals scored after the match",
+      "value": "23"
+    },
+    {
+      "label": "Crystal Palace goals conceded after the match",
+      "value": "41"
+    },
+    {
+      "label": "Bournemouth league position before the match",
+      "value": "12"
+    },
+    {
+      "label": "Bournemouth league position after the match",
+      "value": "10"
+    },
+    {
+      "label": "Bournemouth points after the match",
+      "value": "26"
+    },
+    {
+      "label": "Bournemouth matches played after the match",
+      "value": "18"
+    },
+    {
+      "label": "Bournemouth goals scored after the match",
+      "value": "24"
+    },
+    {
+      "label": "Bournemouth goals conceded after the match",
+      "value": "23"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What was the score in Crystal Palace v Bournemouth?",
+      "a": "Bournemouth won 2–0 at Crystal Palace."
+    },
+    {
+      "q": "How many goals have Crystal Palace conceded this season?",
+      "a": "41 in 18 league matches."
+    },
+    {
+      "q": "Who did Radar AI favour?",
+      "a": "Bournemouth, at 46%. Crystal Palace were at 29% and the draw at 25%."
+    }
+  ],
+  "seo_title": "Crystal Palace 0–2 Bournemouth: result and forecast",
+  "seo_description": "Crystal Palace 0–2 Bournemouth. Radar AI had the visitors at 46%. Points, goals for and against, and the grade for the locked forecast.",
+  "focus": "Crystal Palace Bournemouth result",
+  "sources": "football-data.org | https://www.football-data.org/\nMatch preview | https://lucas-sport.radarss.workers.dev/en/news/crystal-palace-bournemouth-preview-30-12-2026\nHow Sports Finance Radar calculates | https://lucas-sport.radarss.workers.dev/en/how-it-works"
+}

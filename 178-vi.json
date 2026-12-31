@@ -1,0 +1,136 @@
+{
+  "kind": "recap",
+  "match_id": 178,
+  "lang": "vi",
+  "slug": "ket-qua-crystal-palace-bournemouth-31-12-2026",
+  "title": "Crystal Palace 0–2 Bournemouth: đội khách vào tốp 10",
+  "summary": "Bournemouth thắng ở cửa Radar AI cho 46% và lên hạng 10. Crystal Palace có 13 điểm sau 18 trận.",
+  "answer_box": "Crystal Palace thua Bournemouth 0–2. Radar AI cho Bournemouth thắng 46%, Crystal Palace thắng 29%, hoà 25%. Sau trận, Bournemouth đứng thứ 10 với 26 điểm, Crystal Palace có 13 điểm.",
+  "sections": [
+    {
+      "layer": "model",
+      "heading": "Kết quả Crystal Palace – Bournemouth: đúng cửa cao nhất, nhưng cửa ấy chưa tới một nửa",
+      "text": "Radar AI là hệ thống dự báo của trang, và dự đoán được khoá trước giờ bóng lăn. Bournemouth được 46%, Crystal Palace 29%, hoà 25%.\n\nBournemouth đứng đầu ba khả năng, song 46% vẫn có nghĩa là họ dễ không thắng hơn là thắng. Kết quả lần này rơi đúng vào cửa cao nhất; một trận như vậy chưa chứng minh được điều gì về dự báo."
+    },
+    {
+      "layer": "model",
+      "heading": "Bàn kỳ vọng và tỉ số thật",
+      "text": "Bàn kỳ vọng của Bournemouth là 1,7, họ ghi 2 bàn. Crystal Palace có bàn kỳ vọng 1,3 mà không ghi được bàn nào, nên phần lệch lớn hơn nằm ở đội chủ nhà.\n\nTỉ số được cho là dễ xảy ra nhất là 1–1, với 12%. Mỗi tỉ số riêng lẻ chỉ chiếm một phần nhỏ, nên việc nó không xảy ra là chuyện bình thường."
+    },
+    {
+      "layer": "data",
+      "heading": "Bournemouth: từ hạng 12 lên hạng 10",
+      "text": "Bournemouth có 26 điểm sau 18 trận. Họ đã ghi 24 bàn và để thủng lưới 23 bàn, tức hai cột gần như bằng nhau.\n\nTrước trận họ đứng thứ 12, và một chiến thắng đưa họ lên hai bậc."
+    },
+    {
+      "layer": "data",
+      "heading": "Crystal Palace: 41 bàn thua là con số nặng nhất",
+      "text": "Crystal Palace bước vào trận ở hạng 19. Họ có 13 điểm, bằng đúng một nửa số điểm của Bournemouth sau cùng số trận.\n\nCột bàn thắng của hai đội lại sát nhau: 23 của Crystal Palace so với 24 của Bournemouth. Chỗ khác biệt là cột bàn thua, 41 so với 23."
+    },
+    {
+      "layer": "model",
+      "heading": "Điểm chấm của dự đoán là 0,44",
+      "text": "Điểm Brier càng gần không càng tốt. 0,44 tốt hơn cách chia đều cho ba khả năng, nhưng chưa phải một điểm cao, vì dự báo chỉ nghiêng về Bournemouth ở mức vừa phải.\n\nĐiểm này được ghi vào bảng công khai cùng mọi dự đoán đã khoá khác.\n\nXin đừng đọc 46% như một gợi ý đặt cược: đó là con số để đem ra chấm, như vừa làm ở trên."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Tỉ số Crystal Palace – Bournemouth",
+      "value": "0–2"
+    },
+    {
+      "label": "Xác suất Radar AI dành cho kết quả đã xảy ra",
+      "value": "46%"
+    },
+    {
+      "label": "Xác suất Crystal Palace thắng (Radar AI)",
+      "value": "29%"
+    },
+    {
+      "label": "Xác suất hoà (Radar AI)",
+      "value": "25%"
+    },
+    {
+      "label": "Xác suất Bournemouth thắng (Radar AI)",
+      "value": "46%"
+    },
+    {
+      "label": "Bàn kỳ vọng của Crystal Palace (Radar AI)",
+      "value": "1,3"
+    },
+    {
+      "label": "Bàn kỳ vọng của Bournemouth (Radar AI)",
+      "value": "1,7"
+    },
+    {
+      "label": "Tỉ số Radar AI cho là dễ xảy ra nhất",
+      "value": "1–1 (12%)"
+    },
+    {
+      "label": "Điểm Brier của dự đoán đã khoá",
+      "value": "0,44"
+    },
+    {
+      "label": "Hạng của Crystal Palace trước trận",
+      "value": "19"
+    },
+    {
+      "label": "Điểm của Crystal Palace sau trận",
+      "value": "13"
+    },
+    {
+      "label": "Số trận đã đá của Crystal Palace sau trận",
+      "value": "18"
+    },
+    {
+      "label": "Bàn thắng của Crystal Palace sau trận",
+      "value": "23"
+    },
+    {
+      "label": "Bàn thua của Crystal Palace sau trận",
+      "value": "41"
+    },
+    {
+      "label": "Hạng của Bournemouth trước trận",
+      "value": "12"
+    },
+    {
+      "label": "Hạng của Bournemouth sau trận",
+      "value": "10"
+    },
+    {
+      "label": "Điểm của Bournemouth sau trận",
+      "value": "26"
+    },
+    {
+      "label": "Số trận đã đá của Bournemouth sau trận",
+      "value": "18"
+    },
+    {
+      "label": "Bàn thắng của Bournemouth sau trận",
+      "value": "24"
+    },
+    {
+      "label": "Bàn thua của Bournemouth sau trận",
+      "value": "23"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Crystal Palace – Bournemouth tỉ số bao nhiêu?",
+      "a": "Bournemouth thắng 2–0 trên sân Crystal Palace."
+    },
+    {
+      "q": "Bournemouth đứng thứ mấy sau trận?",
+      "a": "Thứ 10, với 26 điểm sau 18 trận."
+    },
+    {
+      "q": "Đội nào được Radar AI đánh giá cao hơn?",
+      "a": "Bournemouth, với 46%. Crystal Palace được 29% và hoà 25%."
+    }
+  ],
+  "seo_title": "Kết quả Crystal Palace – Bournemouth 0–2 và dự báo",
+  "seo_description": "Crystal Palace thua Bournemouth 0–2. Radar AI cho Bournemouth thắng 46%. Điểm số, bàn thắng bàn thua của hai đội và điểm chấm của dự đoán.",
+  "focus": "kết quả Crystal Palace Bournemouth",
+  "sources": "football-data.org | https://www.football-data.org/\nBài nhận định trước trận | https://lucas-sport.radarss.workers.dev/vi/tin-tuc/nhan-dinh-crystal-palace-bournemouth-31-12-2026\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}
