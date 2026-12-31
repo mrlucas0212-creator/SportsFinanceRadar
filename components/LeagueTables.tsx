@@ -2,7 +2,8 @@
 
 import type { CSSProperties, ReactNode } from "react";
 import Link from "@/components/Link";
-import { Tabs } from "@/components/TableCharts";
+import { crest } from "@/components/Crest";
+import { Tabs, type RankZone } from "@/components/TableCharts";
 import type { Result } from "@/lib/football-view";
 
 /**
@@ -34,55 +35,67 @@ export function ResultList({ form, text }: { form: Result[]; text: ResultText })
 }
 
 /** Đội trong bảng: tên và đường dẫn trang đội. */
-export type TeamLink = { name: string; href: string };
+export type TeamLink = { name: string; href: string; crest?: string | null; code?: string | null };
 /** Một dòng: đội, hạng, trận, thắng, hoà, thua, bàn thắng, bàn thua, điểm. */
 export type StandingRow = readonly [team: number, rank: number, played: number, won: number, drawn: number, lost: number, gf: number, ga: number, points: number];
 type StandingHead = { rank: string; team: string; played: string; won: string; drawn: string; lost: string; goals: string; diff: string; points: string; form: string };
 
+/** Vạch màu đầu dòng; nghĩa của từng màu ghi thành chữ ngay dưới bảng. */
+const ZONE_TONE: Record<RankZone["tone"], string> = { up: "bg-data", mid: "bg-neutral-500", down: "bg-red-700" };
+
 /** Bảng xếp hạng: chung, sân nhà, sân khách. Cột phong độ chỉ có ở bảng chung. */
-export function StandingsTabs({ label, labels, teams, tables, form, head, results }: {
-  label: string; labels: string[]; teams: Record<number, TeamLink>; tables: StandingRow[][]; form: Record<number, Result[]>; head: StandingHead; results: ResultText;
+export function StandingsTabs({ label, labels, teams, tables, form, head, results, zones }: {
+  label: string; labels: string[]; teams: Record<number, TeamLink>; tables: StandingRow[][]; form: Record<number, Result[]>; head: StandingHead; results: ResultText; zones: RankZone[];
 }) {
-  const wide = "hidden px-2 text-right sm:table-cell";
+  // Cột ẩn hiện theo bề ngang của chính thẻ (`@container` ở nơi gọi), không theo màn hình: ở máy tính thẻ này đứng cạnh thẻ lịch đấu.
+  const wide = "hidden px-1.5 text-right @[40rem]:table-cell", goals = "hidden px-1.5 text-right whitespace-nowrap @[44rem]:table-cell";
+  const toneOf = (rank: number) => { const z = zones.find((x) => rank >= x.from && rank <= x.to); return z ? ZONE_TONE[z.tone] : "bg-transparent"; };
   return (
+    <>
     <Tabs label={label} labels={labels}>
       {tables.map((rows, at) => (
-        <table key={at} className="mt-4 w-full tabular-nums">
-          <thead className="border-b-2 border-neutral-900 text-left text-sm">
+        <table key={at} className="mt-4 w-full text-[0.9375rem] tabular-nums sm:text-base">
+          <thead className="border-b-2 border-neutral-900 text-left text-xs sm:text-sm">
             <tr>
               <th scope="col" className="py-2 pr-2">{head.rank}</th>
               <th scope="col" className="w-full py-2">{head.team}</th>
-              <th scope="col" className="px-2 text-right">{head.played}</th>
+              <th scope="col" className="px-1.5 text-right sm:px-2">{head.played}</th>
               <th scope="col" className={wide}>{head.won}</th>
               <th scope="col" className={wide}>{head.drawn}</th>
               <th scope="col" className={wide}>{head.lost}</th>
-              <th scope="col" className={wide}>{head.goals}</th>
-              <th scope="col" className="px-2 text-right whitespace-nowrap">{head.diff}</th>
-              <th scope="col" className="px-2 text-right">{head.points}</th>
-              {at === 0 && <th scope="col" className="hidden pl-4 whitespace-nowrap md:table-cell">{head.form}</th>}
+              <th scope="col" className={goals}>{head.goals}</th>
+              <th scope="col" className="px-1.5 text-right sm:px-2 sm:whitespace-nowrap">{head.diff}</th>
+              <th scope="col" className="px-1.5 text-right sm:px-2">{head.points}</th>
+              {at === 0 && <th scope="col" className="hidden pl-3 whitespace-nowrap @[31rem]:table-cell">{head.form}</th>}
             </tr>
           </thead>
           <tbody>
             {rows.map(([id, rank, played, won, drawn, lost, gf, ga, points]) => (
               <tr key={id} className="border-b border-neutral-200">
-                <td className="py-2 pr-2">{rank}</td>
-                <th scope="row" className="text-left font-semibold">
-                  <Link href={teams[id]!.href} className="inline-block py-2 hover:underline">{teams[id]!.name}</Link>
+                <td className="relative py-2 pr-1.5 pl-2.5"><span aria-hidden="true" className={`absolute inset-y-1.5 left-0 w-1 rounded-full ${at === 0 ? toneOf(rank) : "bg-transparent"}`} />{rank}</td>
+                <th scope="row" className="text-left leading-tight font-semibold">
+                  <Link href={teams[id]!.href} className="inline-flex items-center gap-2 py-2 hover:underline">{crest(teams[id]!, "sm")}{teams[id]!.name}</Link>
                 </th>
-                <td className="px-2 text-right">{played}</td>
+                <td className="px-1.5 text-right sm:px-2">{played}</td>
                 <td className={wide}>{won}</td>
                 <td className={wide}>{drawn}</td>
                 <td className={wide}>{lost}</td>
-                <td className={`${wide} whitespace-nowrap`}>{`${gf}–${ga}`}</td>
-                <td className="px-2 text-right">{gf > ga ? `+${gf - ga}` : String(gf - ga).replace("-", "−")}</td>
-                <td className="px-2 text-right font-bold">{points}</td>
-                {at === 0 && <td className="hidden pl-4 md:table-cell"><ResultList form={form[id] ?? []} text={results} /></td>}
+                <td className={goals}>{`${gf}–${ga}`}</td>
+                <td className="px-1.5 text-right sm:px-2">{gf > ga ? `+${gf - ga}` : String(gf - ga).replace("-", "−")}</td>
+                <td className="px-1.5 text-right sm:px-2 font-bold">{points}</td>
+                {at === 0 && <td className="hidden pl-3 @[31rem]:table-cell"><ResultList form={form[id] ?? []} text={results} /></td>}
               </tr>
             ))}
           </tbody>
         </table>
       ))}
     </Tabs>
+    {zones.length > 0 && (
+      <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-neutral-600">
+        {zones.map((z) => <li key={z.label} className="flex items-center gap-1.5"><span aria-hidden="true" className={`h-3.5 w-1 rounded-full ${ZONE_TONE[z.tone]}`} />{z.label}</li>)}
+      </ul>
+    )}
+    </>
   );
 }
 
@@ -90,7 +103,7 @@ export function StandingsTabs({ label, labels, teams, tables, form, head, result
 function Chance({ p, tone }: { p: number; tone: string }) {
   const label = p === 0 ? "–" : p < 0.01 ? "<1%" : p > 0.99 && p < 1 ? ">99%" : `${Math.round(p * 100)}%`;
   return (
-    <td className="px-2 py-2 text-right">
+    <td className="px-1 py-2 text-right sm:px-2">
       <span className={p === 0 ? "text-neutral-400" : p >= 0.1 ? "font-bold" : ""}>{label}</span>
       <span className="mt-1 block h-1 rounded bg-neutral-100" aria-hidden>
         <span className={`ml-auto block h-1 rounded ${tone}`} style={{ width: `${Math.round(p * 100)}%` }} />
@@ -104,19 +117,19 @@ export type OddsRow = TeamLink & { mean: string; title: number; top4: number; re
 export function SeasonOddsRows({ rows, head }: { rows: OddsRow[]; head: { team: string; expected: string; title: string; top4: string; relegation: string } }) {
   return (
     <table className="mt-4 w-full max-w-3xl tabular-nums">
-      <thead className="border-b-2 border-neutral-900 text-left text-sm">
+      <thead className="border-b-2 border-neutral-900 text-left text-xs sm:text-sm">
         <tr>
           <th scope="col" className="w-full py-2">{head.team}</th>
           <th scope="col" className="hidden px-2 text-right whitespace-nowrap sm:table-cell">{head.expected}</th>
-          <th scope="col" className="min-w-16 px-2 text-right whitespace-nowrap">{head.title}</th>
-          <th scope="col" className="min-w-16 px-2 text-right whitespace-nowrap">{head.top4}</th>
-          <th scope="col" className="min-w-16 px-2 text-right whitespace-nowrap">{head.relegation}</th>
+          <th scope="col" className="min-w-14 px-1 text-right whitespace-nowrap sm:min-w-16 sm:px-2">{head.title}</th>
+          <th scope="col" className="min-w-14 px-1 text-right whitespace-nowrap sm:min-w-16 sm:px-2">{head.top4}</th>
+          <th scope="col" className="min-w-14 px-1 text-right whitespace-nowrap sm:min-w-16 sm:px-2">{head.relegation}</th>
         </tr>
       </thead>
       <tbody>
         {rows.map((r) => (
           <tr key={r.href} className="border-b border-neutral-200">
-            <th scope="row" className="text-left font-semibold">
+            <th scope="row" className="text-left leading-tight font-semibold">
               <Link href={r.href} className="inline-block py-2 hover:underline">{r.name}</Link>
             </th>
             <td className="hidden px-2 text-right sm:table-cell">{r.mean}</td>

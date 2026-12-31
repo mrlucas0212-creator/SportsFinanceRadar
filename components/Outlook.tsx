@@ -32,7 +32,7 @@ export async function SeasonOutlook({ league, locale }: { league: League; locale
           <p className="mt-2 max-w-3xl">{text.thresholdsIntro(number(summary.iterations, locale))}</p>
           <dl className="mt-4 grid gap-4 sm:grid-cols-3">
             {marks.map((m) => (
-              <div key={m.kind} className="border border-neutral-300 p-4">
+              <div key={m.kind} className="rounded-xl border border-neutral-200 bg-neutral-50 p-4">
                 <dt className="text-sm text-neutral-600">{text.threshold[m.kind](m.rank)}</dt>
                 <dd className="mt-1">
                   <span className="block text-3xl font-bold tabular-nums">{text.points(m.typical)}</span>
@@ -62,7 +62,7 @@ export async function SeasonOutlook({ league, locale }: { league: League; locale
         </section>
       )}
       {groups.some(([, list]) => list.length > 0) && (
-        <section aria-labelledby="len-xuong" className="mt-12">
+        <section aria-labelledby="len-xuong" className="mt-12 lg:col-span-6">
           <h2 id="len-xuong" className="text-xl font-bold">
             {text.moversTitle}
           </h2>
@@ -72,7 +72,7 @@ export async function SeasonOutlook({ league, locale }: { league: League; locale
               {text.method}
             </Link>
           </p>
-          <div className="mt-4 grid gap-x-12 gap-y-6 sm:grid-cols-2">
+          <div className="mt-4 grid gap-x-12 gap-y-6 sm:grid-cols-2 lg:grid-cols-1">
             {groups.filter(([, list]) => list.length > 0).map(([title, list]) => (
               <div key={title}>
                 <h3 className="border-b-2 border-neutral-900 pb-2 font-bold">{title}</h3>
@@ -95,12 +95,12 @@ export async function SeasonOutlook({ league, locale }: { league: League; locale
         </section>
       )}
       {runs.length > 0 && (
-        <section aria-labelledby="lich-kho" className="mt-12">
+        <section aria-labelledby="lich-kho" className="mt-12 lg:col-span-6">
           <h2 id="lich-kho" className="text-xl font-bold">
             {text.scheduleTitle}
           </h2>
           <p className="mt-2 max-w-3xl">{text.scheduleIntro(RUN)}</p>
-          <div className="mt-4 grid gap-x-12 gap-y-6 sm:grid-cols-2">
+          <div className="mt-4 grid gap-x-12 gap-y-6 sm:grid-cols-2 lg:grid-cols-1">
             {runs.map(([title, list]) => (
               <div key={title}>
                 <h3 className="border-b-2 border-neutral-900 pb-2 font-bold">{title}</h3>

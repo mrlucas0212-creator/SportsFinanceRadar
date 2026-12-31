@@ -143,7 +143,8 @@ export function StrengthChart({ dots, highlight, label, help, axisX, axisY, corn
   return (
     <div className="text-sm text-neutral-600">
       <p className="min-h-12 max-w-3xl text-base text-neutral-900 sm:min-h-6">{shown?.read ?? help}</p>
-      <div className="mt-3 max-w-xl">
+      <div className="mt-3 grid gap-x-10 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
+      <div className="max-w-xl">
         <div className="flex justify-between text-xs uppercase tracking-wide">
           <span>{corners[0]}</span>
           <span className="text-right">{corners[1]}</span>
@@ -181,7 +182,8 @@ export function StrengthChart({ dots, highlight, label, help, axisX, axisY, corn
           <span className="text-right">↓ {axisY[1]}</span>
         </p>
       </div>
-      {children}
+      <div>{children}</div>
+      </div>
     </div>
   );
 }
