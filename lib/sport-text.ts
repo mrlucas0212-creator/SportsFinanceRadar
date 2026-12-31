@@ -3,8 +3,8 @@ import type { Locale } from "./i18n.ts";
 /** Chữ của phần đa môn. Bản tiếng Anh viết riêng. */
 export const SPORT_TEXT = {
   vi: {
-    title: "Thể thao", hubTitle: "Bóng đá, bóng rổ, bóng chuyền", hubIntro: (l: number, s: number) => `${l} giải của ${s} môn: lịch thi đấu, kết quả từng hiệp, bảng xếp hạng và sức mạnh từng đội theo Radar AI.`,
-    hubDesc: "Lịch, kết quả và bảng xếp hạng bóng đá, bóng rổ, bóng chuyền từ V.League tới NBA, kèm xác suất Radar AI đã khoá trước trận.",
+    title: "Thể thao", hubTitle: "Mọi môn thể thao, một nơi theo dõi", hubIntro: (l: number, s: number) => `${l} giải của ${s} môn: lịch thi đấu, kết quả từng hiệp, bảng xếp hạng và sức mạnh từng đội theo Radar AI.`,
+    hubDesc: "Lịch, kết quả và bảng xếp hạng chín môn, từ V.League, NBA tới NFL, NHL và rugby, kèm xác suất Radar AI đã khoá trước trận.",
     sportTitle: (n: string) => `${n}: lịch, kết quả, bảng xếp hạng`, sportDesc: (n: string, k: number) => `Theo dõi ${k} giải ${n.toLowerCase()} lớn: trận hôm nay, kết quả từng hiệp, bảng xếp hạng và xác suất Radar AI.`,
     leagueTitle: (n: string, y: string) => `${n} ${y}: lịch, kết quả, bảng xếp hạng`, leagueDesc: (n: string, y: string) => `Lịch thi đấu, kết quả từng hiệp và bảng xếp hạng ${n} mùa ${y}.`,
     board: "Trận quanh hôm nay", all: "Tất cả", live: "Đang đấu", next: "Sắp tới", done: "Kết quả", allLeagues: "Mọi giải", empty: "Không có trận nào trong mục này.",
@@ -20,8 +20,8 @@ export const SPORT_TEXT = {
     season: "Mùa", progress: "Trận đã đấu trên số trận đã có lịch", other: "Giải khác cùng môn", football: "Mười giải bóng đá hàng đầu", moreFootball: "Thêm giải bóng đá", unit: { basketball: "điểm", "american-football": "điểm", rugby: "điểm", handball: "bàn", "ice-hockey": "bàn", football: "bàn", volleyball: "séc", baseball: "điểm chạy", cricket: "điểm chạy" }, round: "Vòng", home: "Trang chủ", open: "Mở chi tiết", power1: "Mạnh nhất lúc này",
   },
   en: {
-    title: "Sports", hubTitle: "Football, basketball, volleyball", hubIntro: (l: number, s: number) => `${l} competitions across ${s} sports: fixtures, period-by-period scores, tables and Radar AI team strength.`,
-    hubDesc: "Fixtures, results and tables for football, basketball and volleyball, from the V.League to the NBA, with Radar AI chances locked before each game.",
+    title: "Sports", hubTitle: "Every sport in one place", hubIntro: (l: number, s: number) => `${l} competitions across ${s} sports: fixtures, period-by-period scores, tables and Radar AI team strength.`,
+    hubDesc: "Fixtures, results and tables across nine sports, from the V.League and NBA to the NFL, NHL and rugby, with Radar AI chances locked before each game.",
     sportTitle: (n: string) => `${n}: fixtures, results and tables`, sportDesc: (n: string, k: number) => `Follow ${k} major ${n.toLowerCase()} competitions: today's games, scores by period, tables and Radar AI chances.`,
     leagueTitle: (n: string, y: string) => `${n} ${y}: fixtures, results and table`, leagueDesc: (n: string, y: string) => `Fixtures, period-by-period results and the ${n} table for ${y}.`,
     board: "Games around today", all: "All", live: "Live", next: "Upcoming", done: "Results", allLeagues: "All competitions", empty: "Nothing to show here right now.",

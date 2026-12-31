@@ -6,7 +6,7 @@ import { SportIcon } from "@/components/SportField";
 import { useNow } from "@/components/useNow";
 import type { Locale } from "@/lib/i18n";
 import { SPORT_TEXT } from "@/lib/sport-text";
-import { GAMES_TTL, hit, inWindow, lead, mark, periodName, sportInfo, tint, winner, type Game, type LeagueTag, type SportKey } from "@/lib/sports";
+import { columnNames, GAMES_TTL, hit, inWindow, lead, mark, sportInfo, tint, winner, type Game, type LeagueTag, type SportKey } from "@/lib/sports";
 
 const ZONE = "Asia/Ho_Chi_Minh", never = () => () => {};
 const useZone = () => useSyncExternalStore(never, () => Intl.DateTimeFormat().resolvedOptions().timeZone || ZONE, () => ZONE);
@@ -54,7 +54,7 @@ export function ChanceBar({ q, locale, names }: { q: [number, number, number]; l
 
 function Card({ g, tag, locale, zone, showLeague }: { g: Game; tag: LeagueTag; locale: Locale; zone: string; showLeague: boolean }) {
   const text = SPORT_TEXT[locale], won = winner(g), date = new Date(g.at), day = new Intl.DateTimeFormat("en-GB", { timeZone: zone, day: "numeric", month: "numeric" }).format(date), time = new Intl.DateTimeFormat("en-GB", { timeZone: zone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(date);
-  const hue = sportInfo(tag.sport)!.hue, played = g.p.length > 1, called = hit(g);
+  const hue = sportInfo(tag.sport)!.hue, played = g.p.length > 1, called = hit(g), cols = columnNames(locale, tag.sport, g);
   const side = (i: 0 | 2) => {
     const team = i ? g.a : g.h, lost = won !== null && won !== i && won !== 1, cr = g.n?.cr?.[i ? 1 : 0], ov = g.n?.ov?.[i ? 1 : 0];
     return (
@@ -68,7 +68,7 @@ function Card({ g, tag, locale, zone, showLeague }: { g: Game; tag: LeagueTag; l
     <>
       <span className="sp-top">
         {showLeague ? <span className="sp-tag"><SportIcon sport={tag.sport} size={16} />{tag.name}</span> : <span>{g.r && /^\d+$/.test(g.r) ? `${text.round} ${g.r}` : ""}</span>}
-        <span className={g.st === "live" ? "sp-live" : ""}>{g.st === "live" && <i aria-hidden="true" className="pulse-dot" />}{g.st === "scheduled" ? <time dateTime={g.at} className="tabular-nums">{day} · {time}</time> : <>{text.status[g.st]}{g.n?.ot && ` ${g.st === "live" ? text.otNow : text.ot}`}{g.n?.pen && `, ${text.pen}`}{g.st === "finished" && <time dateTime={g.at} className="tabular-nums"> · {day}</time>}</>}</span>
+        <span className={g.st === "live" ? "sp-live" : ""}>{g.st === "live" && <i aria-hidden="true" className="pulse-dot" />}{g.st === "scheduled" ? <time dateTime={g.at} className="tabular-nums">{day} · {time}</time> : <>{text.status[g.st]}{g.n?.ot && ` ${g.st === "live" ? text.otNow : text.ot}`}{(g.n?.pen || g.n?.so) && `, ${text.pen}`}{g.st === "finished" && <time dateTime={g.at} className="tabular-nums"> · {day}</time>}</>}</span>
       </span>
       {side(0)}{side(2)}
       {g.q && <span className="sp-radar"><span className="sp-radar-head"><span>{text.radar} <em>· {text.locked}</em></span>{called !== null && <strong data-hit={called}>{called ? `✓ ${text.right}` : `✕ ${text.wrong}`}</strong>}</span><ChanceBar q={g.q} locale={locale} names={[g.h[0], g.a[0]]} /></span>}
@@ -82,9 +82,9 @@ function Card({ g, tag, locale, zone, showLeague }: { g: Game; tag: LeagueTag; l
         <summary className="sp-body" aria-label={`${text.open}: ${g.h[0]} – ${g.a[0]}`}>{body}<span aria-hidden="true" className="sp-more" /></summary>
         <div className="sp-detail">
           <p className="sp-cap">{text.lead}<small>{text.leadNote(g.h[0])}</small></p>
-          <LeadChart sport={tag.sport} game={g} label={`${text.lead}: ${lead(tag.sport, g.p).map((v, i) => `${periodName(locale, tag.sport, i)} ${v > 0 ? "+" : ""}${v}`).join(", ")}`} />
+          <LeadChart sport={tag.sport} game={g} label={`${text.lead}: ${lead(tag.sport, g.p).map((v, i) => `${cols[i]} ${v > 0 ? "+" : ""}${v}`).join(", ")}`} />
           <div className="overflow-x-auto"><table className="sp-periods tabular-nums"><caption className="sr-only">{text.periods}</caption>
-            <thead><tr><th scope="col"><span className="sr-only">{text.team}</span></th>{g.p.map((_, i) => <th scope="col" key={i}>{periodName(locale, tag.sport, i)}</th>)}<th scope="col">{text.total}</th></tr></thead>
+            <thead><tr><th scope="col"><span className="sr-only">{text.team}</span></th>{cols.map((c, i) => <th scope="col" key={i}>{c}</th>)}<th scope="col">{text.total}</th></tr></thead>
             <tbody>{([0, 1] as const).map((k) => <tr key={k}><th scope="row">{mark(k ? g.a : g.h)}</th>{g.p.map((p, i) => <td key={i} data-win={p[k] > p[1 - k]!}>{p[k]}</td>)}<td><b>{g.s?.[k]}</b></td></tr>)}</tbody>
           </table></div>
         </div>

@@ -3,7 +3,7 @@
  * Không lấy ảnh và câu viết của nguồn, chỉ lấy dữ kiện.
  */
 export type SportTeam = { key: string; name: string; short: string | null };
-export type GameNote = { ot?: true; pen?: [number, number]; cr?: [string | null, string | null]; ov?: [string | null, string | null]; win?: "home" | "away"; fmt?: string };
+export type GameNote = { ot?: true; pen?: [number, number]; /** Cột cuối của `periods` là loạt luân lưu, vì tỉ số chung cuộc của nguồn đã tính cả loạt đó. */ so?: true; cr?: [string | null, string | null]; ov?: [string | null, string | null]; win?: "home" | "away"; fmt?: string };
 export type SportGame = {
   key: string; home: SportTeam; away: SportTeam; at: string; status: "scheduled" | "live" | "finished" | "postponed" | "cancelled";
   round: string | null; hs: number | null; as: number | null; periods: [number, number][]; note: GameNote | null;
@@ -53,6 +53,12 @@ export function mapGame(x: any): SportGame | null {
     const pen = pair(s?.penalties); if (pen) note.pen = pen;
   }
   if (/over ?time|extra time/i.test(String(x.state?.description)) || pair(s?.overtimePeriod) || pair(s?.firstOvertimePeriod) || (Array.isArray(s?.homeTeam) && s.homeTeam.length > 4)) note.ot = true;
+  // Khúc côn cầu, bóng ném: nguồn cộng hiệp phụ hoặc loạt luân lưu vào tỉ số cuối mà không ghi thành một hiệp. Bù phần thiếu thành cột riêng, để cộng các cột ra đúng tỉ số.
+  if (status === "finished" && score && periods.length && !Array.isArray(s?.homeTeam) && !s?.home) {
+    const late = /penalt/i.test(String(x.state?.description)) || !!note.pen || !!pair(s?.overTime) || !!pair(s?.overtimePeriod);
+    const rest: [number, number] = [score[0] - sum(periods.map((p) => p[0])), score[1] - sum(periods.map((p) => p[1]))];
+    if ((late || note.ot) && rest[0] >= 0 && rest[1] >= 0 && rest[0] + rest[1] > 0) { periods.push(rest); if (late && score[0] !== score[1]) note.so = true; }
+  }
   if (status === "scheduled" || status === "postponed") { score = null; periods = []; }
   if (status === "finished" && !score) return null;
   const round = x.round ?? x.stage ?? x.week;

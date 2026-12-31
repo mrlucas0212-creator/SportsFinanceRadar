@@ -23,7 +23,7 @@ export type Game = {
   id: number; l: string; at: string; st: "scheduled" | "live" | "finished" | "postponed" | "cancelled";
   h: [string, string | null]; a: [string, string | null]; s: [number, number] | null; p: [number, number][]; n: GameNote | null; r: string | null; q: [number, number, number] | null;
 };
-export type GameNote = { ot?: true; pen?: [number, number]; cr?: [string | null, string | null]; ov?: [string | null, string | null]; win?: "home" | "away"; fmt?: string };
+export type GameNote = { ot?: true; pen?: [number, number]; /** Cột cuối của `p` là loạt luân lưu. */ so?: true; cr?: [string | null, string | null]; ov?: [string | null, string | null]; win?: "home" | "away"; fmt?: string };
 export type LeagueTag = { slug: string; sport: SportKey; name: string; href: string; region: string };
 export const GAMES_TTL = 60;
 
@@ -57,6 +57,15 @@ export function periodName(locale: Locale, sport: SportKey, i: number): string {
   if (sport === "baseball") return String(i + 1);
   return `${sport === "volleyball" ? "S" : locale === "vi" ? "H" : sport === "ice-hockey" ? "P" : sport === "handball" || sport === "football" || sport === "rugby" ? "H" : "Q"}${i + 1}`;
 }
+
+/** Tên cột của cả trận: như `periodName`, riêng cột cuối là loạt luân lưu khi có cờ `so`. */
+export const columnNames = (locale: Locale, sport: SportKey, g: Pick<Game, "p" | "n">): string[] => g.p.map((_, i) => (g.n?.so && i === g.p.length - 1 ? (locale === "vi" ? "LL" : "SO") : periodName(locale, sport, i)));
+
+/** Chọn `max` trận gần lúc này nhất, giữ thứ tự thời gian: ngày đông trận thì kết quả cũ không đẩy mất trận sắp tới. */
+export const nearest = <T extends Pick<Game, "at">>(games: readonly T[], now: number, max: number): T[] => {
+  const keep = new Set([...games].sort((a, b) => Math.abs(Date.parse(a.at) - now) - Math.abs(Date.parse(b.at) - now)).slice(0, max));
+  return games.filter((g) => keep.has(g));
+};
 
 /** Chữ viết tắt trên huy hiệu tự vẽ: viết tắt của nguồn, không có thì lấy chữ đầu. Không dùng huy hiệu thật của đội. */
 export function mark([name, short]: readonly [string, string | null]): string {

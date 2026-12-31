@@ -13,7 +13,7 @@ import { KB_TEXT, kbPath, sportReading } from "@/lib/kb-view";
 import { LEAGUES, leaguePath } from "@/lib/leagues";
 import { pageMeta } from "@/lib/social";
 import { SPORT_TEXT, seasonLabel } from "@/lib/sport-text";
-import { pickSpotlight, sportBySlug, sportInfo, sportPath, SPORTS, type Game, type SportKey } from "@/lib/sports";
+import { nearest, pickSpotlight, sportBySlug, sportInfo, sportPath, SPORTS, type Game, type SportKey } from "@/lib/sports";
 import { getGamesAround, getSportLeague, getSportLeagues, tagOf, type LeagueData, type LeagueRow } from "@/lib/sports-data";
 
 const hueOf = (sport: SportKey) => { const [d, l] = sportInfo(sport)!.hue; return { "--sp-d": d, "--sp-l": l } as CSSProperties; };
@@ -89,7 +89,7 @@ export async function SportsHub({ locale }: { locale: Locale }) {
       </Hero>
       <ul className="sp-tiles">{sports.map((s) => <li key={s.key}><Link href={sportPath(locale, s.key)} className="lift" style={hueOf(s.key)}><SportField sport={s.key} /><b>{s.name[locale]}</b><small>{text.leagues(s.leagues.length + (s.key === "football" ? LEAGUES.length + 1 : 0))} · {text.games(games.filter((g) => sportOf.get(g.l)!.sport === s.key).length)}</small></Link></li>)}</ul>
       <Football locale={locale} />
-      <SportBoard games={games.slice(0, 160)} tags={leagues.map((l) => tagOf(locale, l))} locale={locale} feed="tat-ca" title={text.board} />
+      <SportBoard games={nearest(games, now, 160)} tags={leagues.map((l) => tagOf(locale, l))} locale={locale} feed="tat-ca" title={text.board} />
       <Foot locale={locale} />
     </div>
   );
@@ -137,6 +137,8 @@ function Form({ form, locale }: { form: (1 | 0 | -1)[]; locale: Locale }) {
   return <svg role="img" aria-label={form.map((f) => (f > 0 ? text.win : f < 0 ? text.loss : text.draw)).join(", ")} width="58" height="22" viewBox="0 0 58 22" className="sp-form"><path d="M2 11h54" />{form.map((f, i) => <rect key={i} data-f={f} x={4 + i * 11} y={f > 0 ? 2 : f < 0 ? 12 : 8} width="7" height={f === 0 ? 6 : 8} rx="2" />)}</svg>;
 }
 
+/** Bảng dài hơn ngần này thì gập phần sau: giải đại học Mỹ có hơn trăm đội. */
+const LONG = 40;
 function Standings({ d, locale }: { d: LeagueData; locale: Locale }) {
   const text = SPORT_TEXT[locale];
   return (
@@ -144,14 +146,18 @@ function Standings({ d, locale }: { d: LeagueData; locale: Locale }) {
       {d.standings.some((s) => s.own) && <p className="mt-1 text-sm text-neutral-600">{text.own}</p>}
       <div className={d.standings.length > 1 ? "sp-groups" : ""}>{d.standings.map((s, i) => {
         const has = (k: "d" | "pts" | "nrr") => s.rows.some((r) => r[k] !== null && r[k] !== undefined), diff = s.rows.some((r) => r.f !== null && r.a !== null), points = has("pts");
-        return (
-          <div key={i} className="mt-3 overflow-x-auto rounded-2xl border border-neutral-200 bg-white">
+        const table = (rows: typeof s.rows) => (
             <table className="sp-table tabular-nums">{d.standings.length > 1 ? <caption>{s.name}</caption> : <caption className="sr-only">{text.standings}</caption>}
               <thead><tr><th scope="col">{text.pos}</th><th scope="col">{text.team}</th><th scope="col">{text.played}</th><th scope="col">{text.won}</th>{has("d") && <th scope="col">{text.drawn}</th>}<th scope="col">{text.lost}</th>{diff && <th scope="col" className="sp-wide">{text.diff}</th>}{has("nrr") && <th scope="col">NRR</th>}<th scope="col">{points ? text.points : text.rate}</th><th scope="col" className="sp-wide">{text.form}</th></tr></thead>
-              <tbody>{s.rows.map((r) => { const team = d.teams.get(r.t) ?? ["?", null], gap = r.f !== null && r.a !== null ? r.f - r.a : null; return (
+              <tbody>{rows.map((r) => { const team = d.teams.get(r.t) ?? ["?", null], gap = r.f !== null && r.a !== null ? r.f - r.a : null; return (
                 <tr key={r.t}><td>{r.pos}</td><th scope="row"><span><Shield team={team} size={24} />{team[0]}</span></th><td>{r.p}</td><td>{r.w}</td>{has("d") && <td>{r.d ?? 0}</td>}<td>{r.l}</td>{diff && <td className="sp-wide">{gap === null ? "" : gap > 0 ? `+${gap}` : String(gap).replace("-", "−")}</td>}{has("nrr") && <td>{r.nrr === undefined ? "" : num(locale, r.nrr, 2)}</td>}
                   <td><b>{points ? r.pts : r.p > 0 ? percent(locale, r.w / r.p) : ""}</b></td><td className="sp-wide">{d.form.has(r.t) && <Form form={d.form.get(r.t)!} locale={locale} />}</td></tr>); })}</tbody>
             </table>
+        );
+        return (
+          <div key={i} className="mt-3 overflow-x-auto rounded-2xl border border-neutral-200 bg-white">
+            {table(s.rows.slice(0, LONG))}
+            {s.rows.length > LONG && <details><summary className="min-h-11 cursor-pointer px-4 py-2 font-semibold text-accent">{text.powerMore(s.rows.length)}</summary>{table(s.rows.slice(LONG))}</details>}
           </div>
         );
       })}</div>
