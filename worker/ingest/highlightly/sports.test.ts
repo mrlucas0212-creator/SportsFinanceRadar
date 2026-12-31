@@ -49,6 +49,9 @@ test("bảng xếp hạng của nguồn và bảng tự tính", () => {
   const own = tableFrom([game({ description: "Final", score: "10 - 7" })!, game({ description: "Not started" })!])!;
   assert.deepEqual(own[0]!.rows.map((r) => [r.key, r.pos, r.w, r.l, r.d]), [["1", 1, 1, 0, null], ["2", 2, 0, 1, null]]);
   assert.equal(mapTable({ data: [] }), null);
+  const play = (home: string, away: string, round: string) => game({ description: "Final", score: "3 - 1" }, { round, homeTeam: { id: home, name: home }, awayTeam: { id: away, name: away } })!;
+  assert.deepEqual(tableFrom([play("A", "B", "regular-season"), play("A", "B", "post-season"), play("American All-Stars", "National All-Stars", "regular-season")])![0]!.rows.map((r) => [r.key, r.p]), [["A", 1], ["B", 1]]);
+  assert.equal(tableFrom(Array.from({ length: 30 }, (_, i) => play(`h${i}`, `a${i}`, "regular-season"))), null);
 });
 
 test("dừng đúng ngân sách, máy chủ rớt thì hỏi lại", async () => {

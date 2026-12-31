@@ -83,8 +83,11 @@ export function mapTable(x: any): SportTable | null {
   return groups.length ? groups : null;
 }
 
-/** Tự xếp từ kết quả: theo tỉ lệ thắng, rồi hiệu số. Dùng cho giải nguồn không có bảng. */
-export function tableFrom(games: readonly Pick<SportGame, "home" | "away" | "status" | "hs" | "as">[]): SportTable | null {
+/** Hơn ngần này đội thì xếp chung một bảng là vô nghĩa: NCAA có hơn 700 đội của nhiều hạng, hầu như không gặp nhau. */
+const MOST_TEAMS = 40;
+/** Tự xếp từ kết quả: theo tỉ lệ thắng, rồi hiệu số. Dùng cho giải nguồn không có bảng. Chỉ tính mùa chính khi nguồn có ghi, bỏ trận Ngôi sao. */
+export function tableFrom(all: readonly Pick<SportGame, "home" | "away" | "status" | "hs" | "as" | "round">[]): SportTable | null {
+  const main = all.filter((g) => g.round === "regular-season"), games = (main.length ? main : all).filter((g) => !/all-stars?$/i.test(g.home.name) && !/all-stars?$/i.test(g.away.name));
   const rows = new Map<string, TableRow>(), row = (k: string) => { let r = rows.get(k); if (!r) rows.set(k, (r = { key: k, pos: 0, p: 0, w: 0, d: 0, l: 0, f: 0, a: 0, pts: null })); return r; };
   for (const g of games) if (g.status === "finished" && g.hs !== null && g.as !== null) for (const [k, f, a] of [[g.home.key, g.hs, g.as], [g.away.key, g.as, g.hs]] as const) {
     const r = row(k); r.p++; r.f! += f; r.a! += a; if (f > a) r.w++; else if (f < a) r.l++; else r.d!++;
@@ -92,7 +95,7 @@ export function tableFrom(games: readonly Pick<SportGame, "home" | "away" | "sta
   const rate = (r: TableRow) => (r.w + r.d! / 2) / r.p, list = [...rows.values()].sort((x, y) => rate(y) - rate(x) || y.f! - y.a! - x.f! + x.a! || x.key.localeCompare(y.key));
   list.forEach((r, i) => { r.pos = i + 1; });
   if (list.every((r) => r.d === 0)) for (const r of list) r.d = null;
-  return list.length ? [{ name: "", rows: list }] : null;
+  return list.length && list.length <= MOST_TEAMS ? [{ name: "", rows: list }] : null;
 }
 
 export type SportsApi = { games(api: string, query: string, season: number, date?: string): Promise<SportGame[]>; table(api: string, query: string, season: number): Promise<SportTable | null>; calls(): number };
