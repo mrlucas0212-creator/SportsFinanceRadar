@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { MarginLeague } from "../../packages/engine/match/margin-leagues.ts";
 import type { SportGame, SportsApi } from "../ingest/highlightly/sports.ts";
-import { currentPart, ingestSports, radar, record, type DbGame, type League, type SportsStore, withoutPreseason } from "./ingest-sports.ts";
+import { currentPart, ingestSports, radar, record, type DbGame, type League, type SportsStore, withoutPreseason, sameRecord } from "./ingest-sports.ts";
 
 const NOW = Date.parse("2026-12-28T12:00:00Z"), H = 3_600_000;
 const MODEL: MarginLeague = { version: 1, draws: false, params: { home: 2, noise: 12, start_sd: 6, carry: 0.6, drift: 0.01, cap: 40 }, test: { games: 1, hit: 1, base_hit: 1, brier: 0, base: 0 } };
@@ -69,4 +69,12 @@ test("Radar AI đổi bản: nạp lại cả mùa này và ba mùa cũ, dọn t
   await ingestSports({ store, api, models: { y: model, z: model }, now: () => NOW, log: () => {} });
   assert.deepEqual(asked, [2026, 2025, 2024, 2023]);
   assert.deepEqual(log.filter((x) => x.startsWith("retire")), ["retire 2 2026 2", "retire 2 2025 1", "retire 2 2024 1", "retire 2 2023 1"]);
+});
+
+test("đội mang mã khác ở bảng: chỉ nhận khi thành tích khớp hẳn một đội", () => {
+  const g = (id: number, h: number, a: number, x: number, y: number): DbGame => ({ id, season: 2026, provider_key: String(id), home_team_id: h, away_team_id: a, starts_at: "2026-10-01T00:00:00Z", status: "finished", home_score: x, away_score: y });
+  const games = [g(1, 1, 2, 30, 20), g(2, 2, 3, 25, 25), g(3, 3, 1, 28, 29)], row = (p: number, w: number, l: number, f: number, a: number) => ({ key: "z", pos: 1, p, w, d: 0, l, f, a, pts: null });
+  assert.equal(sameRecord(row(2, 2, 0, 59, 48), games), 1);
+  assert.equal(sameRecord(row(2, 2, 0, 59, 47), games), null);
+  assert.equal(sameRecord(row(1, 1, 0, 3, 1), [g(1, 1, 2, 3, 1), g(2, 3, 4, 3, 1)]), null); // hai đội giống hệt nhau
 });

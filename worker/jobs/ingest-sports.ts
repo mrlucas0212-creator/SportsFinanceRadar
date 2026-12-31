@@ -1,6 +1,6 @@
 import { applyMargin, newSeason, predictMargin, type MarginRating } from "../../packages/engine/match/margin.ts";
 import type { MarginLeague } from "../../packages/engine/match/margin-leagues.ts";
-import { SportsBudget, tableFrom, type SportGame, type SportsApi, type SportTable } from "../ingest/highlightly/sports.ts";
+import { SportsBudget, tableFrom, type SportGame, type SportsApi, type SportTable, type TableRow } from "../ingest/highlightly/sports.ts";
 
 const HOUR = 3_600_000, DAY = 24 * HOUR;
 /** Mỗi giải nạp lại cả mùa một lần mỗi ngày: lịch đổi, trận dời. Giữa hai lần đó chỉ hỏi ngày đang có trận. */
@@ -47,6 +47,18 @@ export function withoutPreseason(games: SportGame[]): SportGame[] {
   let from = 0;
   for (let i = 1; i < list.length; i++) if (list[i]!.at.slice(5, 7) === "10" && Date.parse(list[i]!.at) - Date.parse(list[i - 1]!.at) > 2.5 * DAY) from = i;
   return list.slice(from);
+}
+
+/** Nguồn có lúc ghi một đội bằng hai mã, một ở lịch và một ở bảng. Nhận ra đội khi chỉ một đội có đúng số trận, thắng, thua, ghi và bị ghi như dòng đó; không thì thôi, không đoán. */
+export function sameRecord(row: TableRow, games: readonly DbGame[]): number | null {
+  if (row.f === null || row.a === null || row.p === 0) return null;
+  const sums = new Map<number, [number, number, number, number, number]>();
+  for (const g of games) if (g.status === "finished" && g.home_score !== null && g.away_score !== null) for (const [t, f, a] of [[g.home_team_id, g.home_score, g.away_score], [g.away_team_id, g.away_score, g.home_score]] as const) {
+    const s = sums.get(t) ?? [0, 0, 0, 0, 0];
+    sums.set(t, [s[0] + 1, s[1] + Number(f > a), s[2] + Number(f < a), s[3] + f, s[4] + a]);
+  }
+  const want = [row.p, row.w, row.l, row.f, row.a].join(), found = [...sums].filter(([, s]) => s.join() === want);
+  return found.length === 1 ? found[0]![0] : null;
 }
 
 /** Bảng công khai: chấm mọi dự đoán đã khoá của mùa. */
@@ -126,9 +138,11 @@ export async function ingestSports({ store, api, models, now = Date.now, log = c
         if (!table && kind === "full" && l.api_query.startsWith("league=")) { table = tableFrom(games); own = true; }
         if (table) {
           const missing = table.flatMap((g) => g.rows.map((r) => r.key)).filter((k) => !ids.has(k)), more = missing.length ? await store.teamIds(l.api, missing) : new Map<string, number>();
+          const odd = table.flatMap((g) => g.rows).filter((r) => !ids.has(r.key) && !more.has(r.key));
+          if (odd.length) { const played = await store.games(l.id, [l.season]); for (const r of odd) { const t = sameRecord(r, played); if (t !== null) more.set(r.key, t); } }
           const standings = table.map((g) => ({ name: g.name, own, rows: g.rows.flatMap(({ key, ...r }) => { const t = ids.get(key) ?? more.get(key); return t ? [{ t, ...r }] : []; }) })).filter((g) => g.rows.length > 0);
           if (standings.length) await store.update(l.id, { standings });
-        }
+        } else if (own) await store.update(l.id, { standings: [] });
       }
       if (kind === "full" && games.length) await store.retire(l.id, l.season, new Set(games.map((g) => g.key)));
       if (kind === "full") { l.refreshed_at = iso(t0); await store.update(l.id, { refreshed_at: l.refreshed_at }); }
