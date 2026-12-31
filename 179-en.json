@@ -1,0 +1,136 @@
+{
+  "kind": "recap",
+  "match_id": 179,
+  "lang": "en",
+  "slug": "aston-villa-liverpool-result-30-12-2026",
+  "title": "Aston Villa 2–5 Liverpool: a level forecast, a lopsided score",
+  "summary": "One percentage point separated the sides before kick-off. Liverpool scored 5 and are 4th, while Aston Villa are 8th.",
+  "answer_box": "Aston Villa 2–5 Liverpool. Radar AI had Aston Villa at 38%, Liverpool at 37% and the draw at 26%. Liverpool are now 4th with 33 points and Aston Villa 8th with 28.",
+  "sections": [
+    {
+      "layer": "model",
+      "heading": "Aston Villa v Liverpool had no real favourite on paper",
+      "text": "Radar AI makes the forecasts on this site and locks them before kick-off. Its numbers here were 38% for Aston Villa, 37% for Liverpool and 26% for the draw.\n\nLiverpool were second on that list by the thinnest of margins, so calling this an upset would be a stretch. The forecast simply leaned neither way."
+    },
+    {
+      "layer": "data",
+      "heading": "What the table says about Liverpool",
+      "text": "Liverpool went into the match 5th and are 4th after it, on 33 points from 18 matches. Of their 29 league goals this season, 5 came in this one game.\n\nThey have conceded 19, against 28 for Aston Villa."
+    },
+    {
+      "layer": "data",
+      "heading": "Aston Villa score more and concede more",
+      "text": "Aston Villa have 33 goals, which is more than Liverpool have managed, and they are still five points behind them. The other column is where the two part ways.\n\nThey sit 8th with 28 points, and have now conceded exactly as many goals as they have points."
+    },
+    {
+      "layer": "model",
+      "heading": "Even odds do not promise an even game",
+      "text": "The forecast expected 1.5 goals from each side. Aston Villa went a little over that with 2, and Liverpool went far beyond it with 5.\n\nThe likeliest single score was 1–1, at only 12%. Win, draw and loss figures describe who is likelier to come out ahead. They are silent on how wide the gap will be, and this match is a fair illustration of the difference."
+    },
+    {
+      "layer": "model",
+      "heading": "How the forecast was graded",
+      "text": "Its Brier score is 0.61, where lower is better. That is only slightly better than splitting the chances evenly between the three outcomes, which is about what a forecast this cautious can earn.\n\nIt joins the public record with the rest. Nothing here is betting advice."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Score, Aston Villa v Liverpool",
+      "value": "2–5"
+    },
+    {
+      "label": "Probability Radar AI gave the actual result",
+      "value": "37%"
+    },
+    {
+      "label": "Probability of a Aston Villa win (Radar AI)",
+      "value": "38%"
+    },
+    {
+      "label": "Probability of a draw (Radar AI)",
+      "value": "26%"
+    },
+    {
+      "label": "Probability of a Liverpool win (Radar AI)",
+      "value": "37%"
+    },
+    {
+      "label": "Aston Villa expected goals (Radar AI)",
+      "value": "1.5"
+    },
+    {
+      "label": "Liverpool expected goals (Radar AI)",
+      "value": "1.5"
+    },
+    {
+      "label": "Score Radar AI rated most likely",
+      "value": "1–1 (12%)"
+    },
+    {
+      "label": "Brier score of the locked forecast",
+      "value": "0.61"
+    },
+    {
+      "label": "Aston Villa league position after the match",
+      "value": "8"
+    },
+    {
+      "label": "Aston Villa points after the match",
+      "value": "28"
+    },
+    {
+      "label": "Aston Villa matches played after the match",
+      "value": "18"
+    },
+    {
+      "label": "Aston Villa goals scored after the match",
+      "value": "33"
+    },
+    {
+      "label": "Aston Villa goals conceded after the match",
+      "value": "28"
+    },
+    {
+      "label": "Liverpool league position before the match",
+      "value": "5"
+    },
+    {
+      "label": "Liverpool league position after the match",
+      "value": "4"
+    },
+    {
+      "label": "Liverpool points after the match",
+      "value": "33"
+    },
+    {
+      "label": "Liverpool matches played after the match",
+      "value": "18"
+    },
+    {
+      "label": "Liverpool goals scored after the match",
+      "value": "29"
+    },
+    {
+      "label": "Liverpool goals conceded after the match",
+      "value": "19"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What was the score in Aston Villa v Liverpool?",
+      "a": "Liverpool won 5–2 at Aston Villa."
+    },
+    {
+      "q": "Who did Radar AI favour?",
+      "a": "Barely anyone: Aston Villa 38%, Liverpool 37%, the draw 26%."
+    },
+    {
+      "q": "Where are Liverpool in the table now?",
+      "a": "They are 4th, with 33 points from 18 matches."
+    }
+  ],
+  "seo_title": "Aston Villa 2–5 Liverpool: result against the forecast",
+  "seo_description": "Aston Villa 2–5 Liverpool. Radar AI had the sides at 38% and 37%. League positions, goals columns and how the locked forecast was graded.",
+  "focus": "Aston Villa Liverpool result",
+  "sources": "football-data.org | https://www.football-data.org/\nMatch preview | https://lucas-sport.radarss.workers.dev/en/news/aston-villa-liverpool-preview-30-12-2026\nHow Sports Finance Radar calculates | https://lucas-sport.radarss.workers.dev/en/how-it-works"
+}

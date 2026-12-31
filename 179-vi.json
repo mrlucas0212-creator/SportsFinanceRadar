@@ -1,0 +1,136 @@
+{
+  "kind": "recap",
+  "match_id": 179,
+  "lang": "vi",
+  "slug": "ket-qua-aston-villa-liverpool-31-12-2026",
+  "title": "Aston Villa 2–5 Liverpool: cửa 37% và năm bàn của đội khách",
+  "summary": "Radar AI gần như không chọn được bên nào: 38% cho Aston Villa, 37% cho Liverpool. Liverpool thắng và lên hạng 4.",
+  "answer_box": "Aston Villa thua Liverpool 2–5. Radar AI cho Aston Villa thắng 38%, Liverpool thắng 37%, hoà 26%. Sau trận, Liverpool đứng thứ 4 với 33 điểm, Aston Villa đứng thứ 8 với 28 điểm.",
+  "sections": [
+    {
+      "layer": "model",
+      "heading": "Kết quả Aston Villa – Liverpool: hai cửa sát nhau, một tỉ số cách xa",
+      "text": "Trước giờ bóng lăn, Radar AI, hệ thống dự báo của trang, khoá ba con số: Aston Villa 38%, Liverpool 37%, hoà 26%. Nói cách khác, đây là trận mà dự báo không nghiêng hẳn về bên nào.\n\nKết quả rơi vào cửa đứng thứ hai. Với hai cửa sát nhau như vậy, thứ nhất hay thứ hai gần như không mang ý nghĩa gì."
+    },
+    {
+      "layer": "model",
+      "heading": "Dự báo sát nhau không có nghĩa là tỉ số sẽ sát nhau",
+      "text": "Bàn kỳ vọng của mỗi đội đều là 1,5. Aston Villa ghi 2 bàn, hơn mức ấy một chút. Liverpool ghi 5 bàn, vượt rất xa.\n\nTỉ số được cho là dễ xảy ra nhất là 1–1, cũng chỉ có 12%. Phần còn lại chia cho rất nhiều tỉ số khác. Ba con số thắng, hoà, thua cho biết bên nào dễ thắng hơn, không cho biết thắng cách biệt bao nhiêu."
+    },
+    {
+      "layer": "data",
+      "heading": "Liverpool lên hạng 4",
+      "text": "Liverpool bước vào trận ở hạng 5 và nay đứng thứ 4, với 33 điểm sau 18 trận. Họ đã ghi 29 bàn cả mùa, trong đó 5 bàn đến từ riêng trận này.\n\nCột bàn thua của họ là 19, ít hơn Aston Villa."
+    },
+    {
+      "layer": "data",
+      "heading": "Aston Villa: ghi nhiều, thủng lưới cũng nhiều",
+      "text": "Aston Villa có 28 điểm và đứng thứ 8. Họ đã ghi 33 bàn, nhiều hơn cả Liverpool, nhưng để thủng lưới 28 bàn, trong đó 5 bàn ở trận này.\n\nHai cột bàn thắng và bàn thua của họ vì thế khá gần nhau, còn của Liverpool thì cách nhau rõ hơn."
+    },
+    {
+      "layer": "model",
+      "heading": "Dự đoán được chấm bao nhiêu điểm",
+      "text": "Điểm Brier là 0,61. Điểm này càng gần không càng tốt; 0,61 chỉ nhỉnh hơn cách chia đều cho ba khả năng một chút, đúng với một dự báo không nghiêng về bên nào.\n\nMột trận không nói được dự báo hay hay dở. Bài chỉ dùng số liệu trang đang giữ và không phải lời khuyên đặt cược."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Tỉ số Aston Villa – Liverpool",
+      "value": "2–5"
+    },
+    {
+      "label": "Xác suất Radar AI dành cho kết quả đã xảy ra",
+      "value": "37%"
+    },
+    {
+      "label": "Xác suất Aston Villa thắng (Radar AI)",
+      "value": "38%"
+    },
+    {
+      "label": "Xác suất hoà (Radar AI)",
+      "value": "26%"
+    },
+    {
+      "label": "Xác suất Liverpool thắng (Radar AI)",
+      "value": "37%"
+    },
+    {
+      "label": "Bàn kỳ vọng của Aston Villa (Radar AI)",
+      "value": "1,5"
+    },
+    {
+      "label": "Bàn kỳ vọng của Liverpool (Radar AI)",
+      "value": "1,5"
+    },
+    {
+      "label": "Tỉ số Radar AI cho là dễ xảy ra nhất",
+      "value": "1–1 (12%)"
+    },
+    {
+      "label": "Điểm Brier của dự đoán đã khoá",
+      "value": "0,61"
+    },
+    {
+      "label": "Hạng của Aston Villa sau trận",
+      "value": "8"
+    },
+    {
+      "label": "Điểm của Aston Villa sau trận",
+      "value": "28"
+    },
+    {
+      "label": "Số trận đã đá của Aston Villa sau trận",
+      "value": "18"
+    },
+    {
+      "label": "Bàn thắng của Aston Villa sau trận",
+      "value": "33"
+    },
+    {
+      "label": "Bàn thua của Aston Villa sau trận",
+      "value": "28"
+    },
+    {
+      "label": "Hạng của Liverpool trước trận",
+      "value": "5"
+    },
+    {
+      "label": "Hạng của Liverpool sau trận",
+      "value": "4"
+    },
+    {
+      "label": "Điểm của Liverpool sau trận",
+      "value": "33"
+    },
+    {
+      "label": "Số trận đã đá của Liverpool sau trận",
+      "value": "18"
+    },
+    {
+      "label": "Bàn thắng của Liverpool sau trận",
+      "value": "29"
+    },
+    {
+      "label": "Bàn thua của Liverpool sau trận",
+      "value": "19"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Aston Villa – Liverpool tỉ số bao nhiêu?",
+      "a": "Liverpool thắng 5–2 trên sân Aston Villa."
+    },
+    {
+      "q": "Radar AI nghiêng về đội nào?",
+      "a": "Gần như không nghiêng về đội nào: Aston Villa 38%, Liverpool 37%, hoà 26%."
+    },
+    {
+      "q": "Liverpool đứng thứ mấy sau trận?",
+      "a": "Thứ 4, với 33 điểm sau 18 trận."
+    }
+  ],
+  "seo_title": "Kết quả Aston Villa – Liverpool 2–5: Liverpool lên hạng 4",
+  "seo_description": "Aston Villa thua Liverpool 2–5. Radar AI cho hai đội gần bằng nhau, 38% và 37%. Thứ hạng, bàn thắng bàn thua và điểm chấm của dự đoán.",
+  "focus": "kết quả Aston Villa Liverpool",
+  "sources": "football-data.org | https://www.football-data.org/\nBài nhận định trước trận | https://lucas-sport.radarss.workers.dev/vi/tin-tuc/nhan-dinh-aston-villa-liverpool-31-12-2026\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}

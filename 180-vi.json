@@ -1,0 +1,144 @@
+{
+  "kind": "recap",
+  "match_id": 180,
+  "lang": "vi",
+  "slug": "ket-qua-ipswich-chelsea-31-12-2026",
+  "title": "Ipswich 0–4 Chelsea: 12 trận chưa thắng, 4 trận chưa ghi bàn",
+  "summary": "Kết quả trùng khả năng Radar AI đánh giá cao nhất, 60% cho Chelsea. Ipswich Town đứng cuối bảng với 13 điểm.",
+  "answer_box": "Ipswich Town thua Chelsea 0–4. Radar AI cho Chelsea thắng 60%, hoà 22%, Ipswich Town thắng 19%. Sau trận, Ipswich Town đứng thứ 20 với 13 điểm, Chelsea đứng thứ 7 với 29 điểm.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Ipswich – Chelsea: hai chuỗi trận cùng dài thêm",
+      "text": "Ipswich Town đã 12 trận liền không thắng, và cả 4 trận gần nhất đều không ghi được bàn nào.\n\nSau 18 trận họ có 13 điểm và đứng thứ 20, vị trí cuối cùng của bảng. Họ đã ghi 18 bàn, tức trung bình mỗi trận một bàn, và để thủng lưới 39 bàn, hơn gấp đôi số bàn ghi được."
+    },
+    {
+      "layer": "data",
+      "heading": "Chelsea lên hạng 7",
+      "text": "Chelsea bước vào trận ở hạng 8 và nay đứng thứ 7, với 29 điểm. Họ có 37 bàn thắng, trong đó 4 bàn đến từ trận này.\n\nCột bàn thua của Chelsea là 30. Con số ấy không nhỏ so với 37 bàn ghi được, nên một trận giữ sạch lưới là điều đáng ghi lại với họ."
+    },
+    {
+      "layer": "model",
+      "heading": "Kết quả trùng với khả năng được đánh giá cao nhất",
+      "text": "Radar AI, hệ thống dự báo của trang, khoá dự đoán trước giờ bóng lăn: Chelsea 60%, hoà 22%, Ipswich Town 19%.\n\nCửa 60% đã xảy ra. Điều đó không chứng minh dự báo đúng: cứ mười trận có con số như vậy thì vẫn có khoảng bốn trận đội được đánh giá cao hơn không thắng."
+    },
+    {
+      "layer": "model",
+      "heading": "Đúng bên thắng, chưa đúng khoảng cách",
+      "text": "Bàn kỳ vọng của Chelsea là 2,1 và của Ipswich Town là 1,1. Thực tế Chelsea ghi 4 bàn, gần gấp đôi, còn đội chủ nhà không có bàn nào.\n\nTỉ số Radar AI cho là dễ xảy ra nhất là 1–1, với 10%. Một tỉ số riêng lẻ luôn có phần trăm thấp, nên con số này không trái với việc Chelsea được đánh giá cao hơn: cửa thắng của họ gom nhiều tỉ số lại."
+    },
+    {
+      "layer": "model",
+      "heading": "Điểm chấm: 0,24",
+      "text": "Điểm Brier của dự đoán là 0,24. Điểm này càng gần không càng tốt, nên đây là một điểm khá tốt. Nó được ghi vào bảng điểm công khai cùng những lần bị chấm kém.\n\nBài chỉ dùng số liệu trang đang giữ và không phải lời khuyên đặt cược."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Tỉ số Ipswich Town – Chelsea",
+      "value": "0–4"
+    },
+    {
+      "label": "Xác suất Radar AI dành cho kết quả đã xảy ra",
+      "value": "60%"
+    },
+    {
+      "label": "Xác suất Ipswich Town thắng (Radar AI)",
+      "value": "19%"
+    },
+    {
+      "label": "Xác suất hoà (Radar AI)",
+      "value": "22%"
+    },
+    {
+      "label": "Xác suất Chelsea thắng (Radar AI)",
+      "value": "60%"
+    },
+    {
+      "label": "Bàn kỳ vọng của Ipswich Town (Radar AI)",
+      "value": "1,1"
+    },
+    {
+      "label": "Bàn kỳ vọng của Chelsea (Radar AI)",
+      "value": "2,1"
+    },
+    {
+      "label": "Tỉ số Radar AI cho là dễ xảy ra nhất",
+      "value": "1–1 (10%)"
+    },
+    {
+      "label": "Điểm Brier của dự đoán đã khoá",
+      "value": "0,24"
+    },
+    {
+      "label": "Hạng của Ipswich Town sau trận",
+      "value": "20"
+    },
+    {
+      "label": "Điểm của Ipswich Town sau trận",
+      "value": "13"
+    },
+    {
+      "label": "Số trận đã đá của Ipswich Town sau trận",
+      "value": "18"
+    },
+    {
+      "label": "Bàn thắng của Ipswich Town sau trận",
+      "value": "18"
+    },
+    {
+      "label": "Bàn thua của Ipswich Town sau trận",
+      "value": "39"
+    },
+    {
+      "label": "Chuỗi chưa thắng của Ipswich Town sau trận",
+      "value": "12"
+    },
+    {
+      "label": "Chuỗi không ghi bàn của Ipswich Town sau trận",
+      "value": "4"
+    },
+    {
+      "label": "Hạng của Chelsea trước trận",
+      "value": "8"
+    },
+    {
+      "label": "Hạng của Chelsea sau trận",
+      "value": "7"
+    },
+    {
+      "label": "Điểm của Chelsea sau trận",
+      "value": "29"
+    },
+    {
+      "label": "Số trận đã đá của Chelsea sau trận",
+      "value": "18"
+    },
+    {
+      "label": "Bàn thắng của Chelsea sau trận",
+      "value": "37"
+    },
+    {
+      "label": "Bàn thua của Chelsea sau trận",
+      "value": "30"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Ipswich – Chelsea tỉ số bao nhiêu?",
+      "a": "Chelsea thắng 4–0 trên sân Ipswich Town."
+    },
+    {
+      "q": "Ipswich đã bao nhiêu trận chưa thắng?",
+      "a": "12 trận, tính cả trận này. Trong 4 trận gần nhất họ không ghi bàn."
+    },
+    {
+      "q": "Radar AI dự đoán trận này thế nào?",
+      "a": "Chelsea thắng 60%, hoà 22%, Ipswich Town thắng 19%."
+    }
+  ],
+  "seo_title": "Kết quả Ipswich – Chelsea 0–4: Chelsea lên hạng 7",
+  "seo_description": "Ipswich Town thua Chelsea 0–4. Radar AI cho Chelsea thắng 60%. Chuỗi trận của Ipswich, thứ hạng hai đội và điểm chấm của dự đoán đã khoá.",
+  "focus": "kết quả Ipswich Chelsea",
+  "sources": "football-data.org | https://www.football-data.org/\nBài nhận định trước trận | https://lucas-sport.radarss.workers.dev/vi/tin-tuc/nhan-dinh-ipswich-chelsea-31-12-2026\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}

@@ -1,0 +1,140 @@
+{
+  "kind": "recap",
+  "match_id": 177,
+  "lang": "en",
+  "slug": "man-united-sunderland-result-30-12-2026",
+  "title": "Man United 2–0 Sunderland: level on points, places swapped",
+  "summary": "Man United climb from 17th to 15th and finish level with Sunderland on 17 points. Radar AI had made them 52% favourites.",
+  "answer_box": "Man United 2–0 Sunderland. Radar AI had Man United at 52%, with the draw and a Sunderland win at 24% each. Both sides now have 17 points: Man United are 15th and Sunderland 16th.",
+  "sections": [
+    {
+      "layer": "model",
+      "heading": "Man United v Sunderland: a modest favourite wins",
+      "text": "The forecast on this site comes from Radar AI and is locked before kick-off. It gave Man United 52% and split the rest evenly, 24% for the draw and 24% for Sunderland.\n\nA 52% favourite is barely more likely to win than not. This one did, and that is all a single result can show."
+    },
+    {
+      "layer": "data",
+      "heading": "Seventeen points each, one goal between them",
+      "text": "Man United began the match 17th, two places below Sunderland. They end it 15th, with Sunderland 16th.\n\nBoth have 17 points from 18 matches. Goal difference decides the order, and Man United are ahead by a single goal."
+    },
+    {
+      "layer": "data",
+      "heading": "Same points, very different columns",
+      "text": "Man United have scored 25 and conceded 35. Sunderland have scored 16 and conceded 27.\n\nPut simply, there are more goals in Man United matches at both ends. Sunderland score less and give away less. What the two share is a negative balance: each has conceded well over what it has scored."
+    },
+    {
+      "layer": "model",
+      "heading": "Expected goals were close for one side only",
+      "text": "Man United were expected to score 1.8 and scored 2, about as near as a whole number allows. Sunderland were expected to score 1.2 and did not score.\n\nThe likeliest exact score, 1–1 at 11%, did not come in. With a chance that small, missing is the normal outcome."
+    },
+    {
+      "layer": "model",
+      "heading": "The forecast earns a Brier score of 0.35",
+      "text": "On this scale lower is better, and 0.35 beats the grade that an even three-way split would have received.\n\nIt was a careful forecast rather than a bold one, so the reward is moderate too. The score is filed on the public record with every other locked forecast, good or bad.\n\nNothing here is betting advice."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Score, Man United v Sunderland",
+      "value": "2–0"
+    },
+    {
+      "label": "Probability Radar AI gave the actual result",
+      "value": "52%"
+    },
+    {
+      "label": "Probability of a Man United win (Radar AI)",
+      "value": "52%"
+    },
+    {
+      "label": "Probability of a draw (Radar AI)",
+      "value": "24%"
+    },
+    {
+      "label": "Probability of a Sunderland win (Radar AI)",
+      "value": "24%"
+    },
+    {
+      "label": "Man United expected goals (Radar AI)",
+      "value": "1.8"
+    },
+    {
+      "label": "Sunderland expected goals (Radar AI)",
+      "value": "1.2"
+    },
+    {
+      "label": "Score Radar AI rated most likely",
+      "value": "1–1 (11%)"
+    },
+    {
+      "label": "Brier score of the locked forecast",
+      "value": "0.35"
+    },
+    {
+      "label": "Man United league position before the match",
+      "value": "17"
+    },
+    {
+      "label": "Man United league position after the match",
+      "value": "15"
+    },
+    {
+      "label": "Man United points after the match",
+      "value": "17"
+    },
+    {
+      "label": "Man United matches played after the match",
+      "value": "18"
+    },
+    {
+      "label": "Man United goals scored after the match",
+      "value": "25"
+    },
+    {
+      "label": "Man United goals conceded after the match",
+      "value": "35"
+    },
+    {
+      "label": "Sunderland league position before the match",
+      "value": "15"
+    },
+    {
+      "label": "Sunderland league position after the match",
+      "value": "16"
+    },
+    {
+      "label": "Sunderland points after the match",
+      "value": "17"
+    },
+    {
+      "label": "Sunderland matches played after the match",
+      "value": "18"
+    },
+    {
+      "label": "Sunderland goals scored after the match",
+      "value": "16"
+    },
+    {
+      "label": "Sunderland goals conceded after the match",
+      "value": "27"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What was the score in Man United v Sunderland?",
+      "a": "Man United won 2–0."
+    },
+    {
+      "q": "Why are Man United above Sunderland on the same points?",
+      "a": "Their goal difference is better by one."
+    },
+    {
+      "q": "What chance did Radar AI give Man United?",
+      "a": "52%, with 24% for the draw and 24% for Sunderland."
+    }
+  ],
+  "seo_title": "Man United 2–0 Sunderland: result against the forecast",
+  "seo_description": "Man United 2–0 Sunderland. Both teams have 17 points and Man United move up to 15th. Radar AI had them at 52%; see how the forecast was graded.",
+  "focus": "Man United Sunderland result",
+  "sources": "football-data.org | https://www.football-data.org/\nMatch preview | https://lucas-sport.radarss.workers.dev/en/news/man-united-sunderland-preview-30-12-2026\nHow Sports Finance Radar calculates | https://lucas-sport.radarss.workers.dev/en/how-it-works"
+}

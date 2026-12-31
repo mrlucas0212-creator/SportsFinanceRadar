@@ -1,0 +1,135 @@
+{
+  "kind": "recap",
+  "match_id": 176,
+  "lang": "vi",
+  "slug": "ket-qua-newcastle-nottingham-31-12-2026",
+  "title": "Newcastle 2–2 Nottingham: trận hoà Radar AI cho 25%",
+  "summary": "Hoà là khả năng Radar AI đánh giá thấp nhất trong ba. Newcastle giữ nguyên hạng 9, Nottingham lên hạng 13.",
+  "answer_box": "Newcastle hoà Nottingham 2–2. Radar AI cho Newcastle thắng 48%, Nottingham thắng 27%, hoà 25%. Sau trận, Newcastle đứng thứ 9 với 26 điểm, Nottingham đứng thứ 13 với 19 điểm.",
+  "sections": [
+    {
+      "layer": "model",
+      "heading": "Kết quả Newcastle – Nottingham so với dự đoán đã khoá",
+      "text": "Radar AI là hệ thống dự báo của trang, và mọi dự đoán đều khoá trước giờ bóng lăn. Ở trận này, Newcastle được 48%, Nottingham 27%, còn hoà là 25%.\n\nHoà đứng cuối trong ba khả năng, nhưng chỉ kém cửa Nottingham thắng một chút. Chuyện có 25% thì xảy ra khoảng một lần trong bốn, nên đây là kết quả ít được chờ đợi chứ không phải chuyện lạ."
+    },
+    {
+      "layer": "model",
+      "heading": "Vì sao tỉ số dễ xảy ra nhất lại là một trận hoà",
+      "text": "Nhìn bảng dữ kiện sẽ thấy một điều tưởng như ngược nhau: tỉ số Radar AI cho là dễ xảy ra nhất là 1–1, với 11%, trong khi cửa hoà lại thấp nhất.\n\nHai con số trả lời hai câu hỏi khác nhau. Một tỉ số cụ thể chỉ là một mảnh nhỏ. Cửa Newcastle thắng gom mọi tỉ số có Newcastle nhiều bàn hơn, nên cộng lại vẫn lớn hơn nhiều so với cửa hoà."
+    },
+    {
+      "layer": "model",
+      "heading": "Bàn thắng nhiều hơn mức kỳ vọng ở cả hai bên",
+      "text": "Bàn kỳ vọng của Newcastle là 1,7, của Nottingham là 1,3. Mỗi đội ghi được 2 bàn, đều cao hơn con số ấy, và phần vượt lên của đội khách lớn hơn.\n\nĐiểm Brier của dự đoán là 0,87. Điểm này càng gần không càng tốt, và 0,87 kém hơn cả cách chia đều cho ba khả năng. Nó vẫn nằm trong bảng điểm công khai như mọi dự đoán khác."
+    },
+    {
+      "layer": "data",
+      "heading": "Một điểm thay đổi gì trên bảng xếp hạng",
+      "text": "Newcastle bước vào trận ở hạng 9 và rời trận vẫn ở hạng 9, với 26 điểm sau 18 trận. Họ đã ghi 28 bàn và để thủng lưới 25 bàn.\n\nNottingham nhích từ hạng 14 lên hạng 13, có 19 điểm. Cột bàn thua của họ cũng là 25, bằng đúng Newcastle. Khác biệt nằm ở cột bàn thắng: 19 so với 28.\n\nBài chỉ dùng số liệu trang đang giữ và không phải lời khuyên đặt cược."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Tỉ số Newcastle – Nottingham",
+      "value": "2–2"
+    },
+    {
+      "label": "Xác suất Radar AI dành cho kết quả đã xảy ra",
+      "value": "25%"
+    },
+    {
+      "label": "Xác suất Newcastle thắng (Radar AI)",
+      "value": "48%"
+    },
+    {
+      "label": "Xác suất hoà (Radar AI)",
+      "value": "25%"
+    },
+    {
+      "label": "Xác suất Nottingham thắng (Radar AI)",
+      "value": "27%"
+    },
+    {
+      "label": "Bàn kỳ vọng của Newcastle (Radar AI)",
+      "value": "1,7"
+    },
+    {
+      "label": "Bàn kỳ vọng của Nottingham (Radar AI)",
+      "value": "1,3"
+    },
+    {
+      "label": "Tỉ số Radar AI cho là dễ xảy ra nhất",
+      "value": "1–1 (11%)"
+    },
+    {
+      "label": "Điểm Brier của dự đoán đã khoá",
+      "value": "0,87"
+    },
+    {
+      "label": "Hạng của Newcastle trước trận",
+      "value": "9"
+    },
+    {
+      "label": "Hạng của Newcastle sau trận",
+      "value": "9"
+    },
+    {
+      "label": "Điểm của Newcastle sau trận",
+      "value": "26"
+    },
+    {
+      "label": "Số trận đã đá của Newcastle sau trận",
+      "value": "18"
+    },
+    {
+      "label": "Bàn thắng của Newcastle sau trận",
+      "value": "28"
+    },
+    {
+      "label": "Bàn thua của Newcastle sau trận",
+      "value": "25"
+    },
+    {
+      "label": "Hạng của Nottingham trước trận",
+      "value": "14"
+    },
+    {
+      "label": "Hạng của Nottingham sau trận",
+      "value": "13"
+    },
+    {
+      "label": "Điểm của Nottingham sau trận",
+      "value": "19"
+    },
+    {
+      "label": "Số trận đã đá của Nottingham sau trận",
+      "value": "18"
+    },
+    {
+      "label": "Bàn thắng của Nottingham sau trận",
+      "value": "19"
+    },
+    {
+      "label": "Bàn thua của Nottingham sau trận",
+      "value": "25"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Newcastle – Nottingham tỉ số bao nhiêu?",
+      "a": "Hai đội hoà 2–2."
+    },
+    {
+      "q": "Radar AI dự đoán trận này thế nào?",
+      "a": "Newcastle thắng 48%, hoà 25%, Nottingham thắng 27%."
+    },
+    {
+      "q": "Sau trận, hai đội đứng thứ mấy?",
+      "a": "Newcastle đứng thứ 9 với 26 điểm, Nottingham đứng thứ 13 với 19 điểm."
+    }
+  ],
+  "seo_title": "Kết quả Newcastle – Nottingham 2–2: hoà ở cửa 25%",
+  "seo_description": "Newcastle hoà Nottingham 2–2. Radar AI cho hoà 25%, thấp nhất trong ba khả năng. Thứ hạng hai đội và điểm chấm của dự đoán đã khoá.",
+  "focus": "kết quả Newcastle Nottingham",
+  "sources": "football-data.org | https://www.football-data.org/\nBài nhận định trước trận | https://lucas-sport.radarss.workers.dev/vi/tin-tuc/nhan-dinh-newcastle-nottingham-31-12-2026\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}

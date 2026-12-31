@@ -1,0 +1,144 @@
+{
+  "kind": "recap",
+  "match_id": 180,
+  "lang": "en",
+  "slug": "ipswich-chelsea-result-30-12-2026",
+  "title": "Ipswich 0–4 Chelsea: bottom side go 4 matches without a goal",
+  "summary": "Chelsea were 60% with Radar AI and won by four. Ipswich Town are 20th and have not won in 12 matches.",
+  "answer_box": "Ipswich Town 0–4 Chelsea. Radar AI had Chelsea at 60%, the draw at 22% and Ipswich Town at 19%. Ipswich Town are 20th with 13 points; Chelsea are 7th with 29.",
+  "sections": [
+    {
+      "layer": "model",
+      "heading": "Ipswich v Chelsea went the way the numbers leaned",
+      "text": "Radar AI, which produces the forecasts on this site, locked in Chelsea at 60%, the draw at 22% and Ipswich Town at 19%.\n\nThe likeliest result happened. That is worth recording and not worth boasting about: with a 60% favourite, something else should still happen about four times in ten."
+    },
+    {
+      "layer": "model",
+      "heading": "The margin was another matter",
+      "text": "Chelsea were expected to score 2.1 goals and got 4. Ipswich Town were expected to score 1.1 and got none.\n\nThe single likeliest score, 1–1 at 10%, was nowhere near. Any exact score carries a small number, since the chances are spread over dozens of them. The forecast had the right winner and a far closer game."
+    },
+    {
+      "layer": "data",
+      "heading": "Ipswich Town: two runs, both getting longer",
+      "text": "It is now 12 matches without a win for Ipswich Town, and 4 in a row without a goal.\n\nThey are 20th, the last place in the table, with 13 points from 18 matches. They have scored 18 goals, an average of one a match, and conceded 39."
+    },
+    {
+      "layer": "data",
+      "heading": "Chelsea move up to 7th",
+      "text": "Chelsea climbed from 8th to 7th and have 29 points. Their 37 goals include the 4 from this match.\n\nThey have let in 30 at the other end, so a match with nothing conceded is a welcome entry in that column."
+    },
+    {
+      "layer": "model",
+      "heading": "A Brier score of 0.24",
+      "text": "Lower is better on this measure, and 0.24 is a good grade. It comes from putting most of the weight on the outcome that followed.\n\nThe poor grades are published in the same place as the good ones. One match says little about the system; the full list says more.\n\nNothing here is betting advice."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Score, Ipswich Town v Chelsea",
+      "value": "0–4"
+    },
+    {
+      "label": "Probability Radar AI gave the actual result",
+      "value": "60%"
+    },
+    {
+      "label": "Probability of a Ipswich Town win (Radar AI)",
+      "value": "19%"
+    },
+    {
+      "label": "Probability of a draw (Radar AI)",
+      "value": "22%"
+    },
+    {
+      "label": "Probability of a Chelsea win (Radar AI)",
+      "value": "60%"
+    },
+    {
+      "label": "Ipswich Town expected goals (Radar AI)",
+      "value": "1.1"
+    },
+    {
+      "label": "Chelsea expected goals (Radar AI)",
+      "value": "2.1"
+    },
+    {
+      "label": "Score Radar AI rated most likely",
+      "value": "1–1 (10%)"
+    },
+    {
+      "label": "Brier score of the locked forecast",
+      "value": "0.24"
+    },
+    {
+      "label": "Ipswich Town league position after the match",
+      "value": "20"
+    },
+    {
+      "label": "Ipswich Town points after the match",
+      "value": "13"
+    },
+    {
+      "label": "Ipswich Town matches played after the match",
+      "value": "18"
+    },
+    {
+      "label": "Ipswich Town goals scored after the match",
+      "value": "18"
+    },
+    {
+      "label": "Ipswich Town goals conceded after the match",
+      "value": "39"
+    },
+    {
+      "label": "Ipswich Town winless run after the match",
+      "value": "12"
+    },
+    {
+      "label": "Ipswich Town run without scoring after the match",
+      "value": "4"
+    },
+    {
+      "label": "Chelsea league position before the match",
+      "value": "8"
+    },
+    {
+      "label": "Chelsea league position after the match",
+      "value": "7"
+    },
+    {
+      "label": "Chelsea points after the match",
+      "value": "29"
+    },
+    {
+      "label": "Chelsea matches played after the match",
+      "value": "18"
+    },
+    {
+      "label": "Chelsea goals scored after the match",
+      "value": "37"
+    },
+    {
+      "label": "Chelsea goals conceded after the match",
+      "value": "30"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What was the score in Ipswich v Chelsea?",
+      "a": "Chelsea won 4–0 at Ipswich Town."
+    },
+    {
+      "q": "How long since Ipswich Town won a league match?",
+      "a": "They have gone 12 matches without a win, and have not scored in the last 4."
+    },
+    {
+      "q": "What did Radar AI forecast?",
+      "a": "Chelsea 60%, the draw 22%, Ipswich Town 19%."
+    }
+  ],
+  "seo_title": "Ipswich 0–4 Chelsea: result against the forecast",
+  "seo_description": "Ipswich Town 0–4 Chelsea. Radar AI had Chelsea at 60%. Ipswich have gone 12 matches without a win; see the table and how the forecast was graded.",
+  "focus": "Ipswich Chelsea result",
+  "sources": "football-data.org | https://www.football-data.org/\nMatch preview | https://lucas-sport.radarss.workers.dev/en/news/ipswich-chelsea-preview-30-12-2026\nHow Sports Finance Radar calculates | https://lucas-sport.radarss.workers.dev/en/how-it-works"
+}

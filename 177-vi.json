@@ -1,0 +1,140 @@
+{
+  "kind": "recap",
+  "match_id": 177,
+  "lang": "vi",
+  "slug": "ket-qua-man-united-sunderland-31-12-2026",
+  "title": "Man United 2–0 Sunderland: bằng điểm, đổi chỗ trên bảng",
+  "summary": "Hai đội cùng có 17 điểm sau trận. Man United lên hạng 15, Sunderland xuống hạng 16.",
+  "answer_box": "Man United thắng Sunderland 2–0. Radar AI cho Man United thắng 52%, hoà 24%, Sunderland thắng 24%. Sau trận, Man United đứng thứ 15 và Sunderland đứng thứ 16, cùng 17 điểm.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Man United – Sunderland: cùng 17 điểm, khác thứ hạng",
+      "text": "Man United bước vào trận ở hạng 17, Sunderland ở hạng 15. Sau trận, Man United đứng thứ 15 còn Sunderland lùi xuống thứ 16.\n\nCả hai đều có 17 điểm sau 18 trận. Bằng điểm thì xét hiệu số bàn thắng bại, và Man United hơn đúng một bàn."
+    },
+    {
+      "layer": "data",
+      "heading": "Hai cách để có cùng số điểm",
+      "text": "Man United ghi 25 bàn và để thủng lưới 35 bàn. Sunderland ghi 16 bàn và để thủng lưới 27 bàn.\n\nNghĩa là trận của Man United có nhiều bàn thắng hơn ở cả hai phía sân. Sunderland ghi ít hơn hẳn nhưng cũng thua ít bàn hơn. Hai con đường khác nhau dẫn tới cùng một số điểm, và cả hai đội đều đang để thủng lưới nhiều hơn ghi được."
+    },
+    {
+      "layer": "model",
+      "heading": "Radar AI nghiêng về Man United, ở mức vừa phải",
+      "text": "Radar AI là hệ thống dự báo của trang; dự đoán được khoá trước giờ bóng lăn. Man United được 52%, hoà 24%, Sunderland thắng cũng 24%.\n\n52% chỉ hơn một nửa một chút. Kết quả trùng với cửa cao nhất, nhưng nếu trận này đá lại nhiều lần theo đúng con số ấy, gần một nửa số lần Man United sẽ không thắng."
+    },
+    {
+      "layer": "model",
+      "heading": "Số bàn gần với kỳ vọng ở một bên",
+      "text": "Bàn kỳ vọng của Man United là 1,8, và họ ghi 2 bàn. Phía Sunderland, con số là 1,2 mà không có bàn nào thành thật.\n\nTỉ số được cho là dễ xảy ra nhất là 1–1, với 11%. Tỉ số thật không trùng, điều thường gặp với một khả năng nhỏ như vậy."
+    },
+    {
+      "layer": "model",
+      "heading": "Dự đoán được chấm 0,35",
+      "text": "Điểm Brier càng gần không càng tốt. 0,35 là một điểm khá, tốt hơn cách chia đều cho ba khả năng.\n\nNó được ghi vào bảng điểm công khai cùng mọi dự đoán khác, vì chỉ một danh sách dài mới nói được dự báo tốt hay chưa.\n\nBài chỉ dùng số liệu trang đang giữ và không phải lời khuyên đặt cược."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Tỉ số Man United – Sunderland",
+      "value": "2–0"
+    },
+    {
+      "label": "Xác suất Radar AI dành cho kết quả đã xảy ra",
+      "value": "52%"
+    },
+    {
+      "label": "Xác suất Man United thắng (Radar AI)",
+      "value": "52%"
+    },
+    {
+      "label": "Xác suất hoà (Radar AI)",
+      "value": "24%"
+    },
+    {
+      "label": "Xác suất Sunderland thắng (Radar AI)",
+      "value": "24%"
+    },
+    {
+      "label": "Bàn kỳ vọng của Man United (Radar AI)",
+      "value": "1,8"
+    },
+    {
+      "label": "Bàn kỳ vọng của Sunderland (Radar AI)",
+      "value": "1,2"
+    },
+    {
+      "label": "Tỉ số Radar AI cho là dễ xảy ra nhất",
+      "value": "1–1 (11%)"
+    },
+    {
+      "label": "Điểm Brier của dự đoán đã khoá",
+      "value": "0,35"
+    },
+    {
+      "label": "Hạng của Man United trước trận",
+      "value": "17"
+    },
+    {
+      "label": "Hạng của Man United sau trận",
+      "value": "15"
+    },
+    {
+      "label": "Điểm của Man United sau trận",
+      "value": "17"
+    },
+    {
+      "label": "Số trận đã đá của Man United sau trận",
+      "value": "18"
+    },
+    {
+      "label": "Bàn thắng của Man United sau trận",
+      "value": "25"
+    },
+    {
+      "label": "Bàn thua của Man United sau trận",
+      "value": "35"
+    },
+    {
+      "label": "Hạng của Sunderland trước trận",
+      "value": "15"
+    },
+    {
+      "label": "Hạng của Sunderland sau trận",
+      "value": "16"
+    },
+    {
+      "label": "Điểm của Sunderland sau trận",
+      "value": "17"
+    },
+    {
+      "label": "Số trận đã đá của Sunderland sau trận",
+      "value": "18"
+    },
+    {
+      "label": "Bàn thắng của Sunderland sau trận",
+      "value": "16"
+    },
+    {
+      "label": "Bàn thua của Sunderland sau trận",
+      "value": "27"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Man United – Sunderland tỉ số bao nhiêu?",
+      "a": "Man United thắng 2–0."
+    },
+    {
+      "q": "Vì sao Man United xếp trên Sunderland khi bằng điểm?",
+      "a": "Hai đội cùng 17 điểm, và Man United hơn một bàn ở hiệu số bàn thắng bại."
+    },
+    {
+      "q": "Radar AI dự đoán trận này thế nào?",
+      "a": "Man United thắng 52%, hoà 24%, Sunderland thắng 24%."
+    }
+  ],
+  "seo_title": "Kết quả Man United – Sunderland 2–0: lên hạng 15",
+  "seo_description": "Man United thắng Sunderland 2–0. Hai đội cùng 17 điểm, Man United lên hạng 15. Radar AI cho cửa này 52% và điểm chấm của dự đoán đã khoá.",
+  "focus": "kết quả Man United Sunderland",
+  "sources": "football-data.org | https://www.football-data.org/\nBài nhận định trước trận | https://lucas-sport.radarss.workers.dev/vi/tin-tuc/nhan-dinh-man-united-sunderland-31-12-2026\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}
