@@ -1,16 +1,19 @@
 "use client";
 
 import Link from "@/components/Link";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState, useSyncExternalStore, type MouseEvent } from "react";
+import { createPortal } from "react-dom";
 import { crest } from "@/components/Crest";
 import { LiveDot, useLive, useLiveAll } from "@/components/Live";
 import type { Locale } from "@/lib/i18n";
 import { useFavourite } from "@/components/Favourite";
 import { useNow } from "@/components/useNow";
-import { boardFor, dayIn, dayStrip, HOME_TEXT, PLAYING, trimBoard, verdict, type BoardFilter, type BoardGroup, type BoardMatch, type BoardState } from "@/lib/home-text";
+import { boardFor, dayIn, dayStrip, HOME_TEXT, opensPeek, PEEK_SLOT, PLAYING, trimBoard, verdict, type BoardFilter, type BoardGroup, type BoardMatch, type BoardState } from "@/lib/home-text";
 import { LIVE_TEXT, liveView } from "@/lib/live";
 
 const HOME_ZONE = "Asia/Ho_Chi_Minh";
+/** Chỉ tải khi có người bấm một trận. */
+const MatchPeek = lazy(() => import("@/components/MatchPeek").then((x) => ({ default: x.MatchPeek })));
 const never = () => () => {};
 /** Ngày cuối tuần có hơn ba mươi trận: hiện chừng này trước, phần còn lại mở bằng một nút. */
 const FIRST = 9;
@@ -74,6 +77,22 @@ export function HomeBoard({ groups, today, locale }: { groups: BoardGroup[]; tod
   const [picked, setPicked] = useState<string | null>(null);
   const [picking, setFilter] = useState<BoardFilter>("all");
   const [open, setOpen] = useState(false);
+  const [peek, setPeek] = useState<{ id: number; slot: HTMLElement } | null>(null);
+  useEffect(() => {
+    if (!peek) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setPeek(null); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [peek]);
+  const looking = peek && groups.flatMap((g) => g.matches.map((m) => ({ m, league: g.name }))).find((x) => x.m.id === peek.id);
+  /** Màn hình rộng: bấm lần đầu mở xem nhanh ở cột phải, bấm lại đúng trận đó thì sang trang trận. */
+  const onPick = (e: MouseEvent, id: number) => {
+    const slot = document.getElementById(PEEK_SLOT);
+    if (!slot || peek?.id === id || !opensPeek(e) || !window.matchMedia("(min-width: 80rem)").matches) return;
+    e.preventDefault();
+    slot.scrollTop = 0;
+    setPeek({ id, slot });
+  };
   const mine = useFavourite();
   const clockNow = useNow();
   const strip = dayStrip(now);
@@ -122,7 +141,7 @@ export function HomeBoard({ groups, today, locale }: { groups: BoardGroup[]; tod
           <ul>
             {g.matches.map((m) => (
               <li key={m.id} className={`border-b border-neutral-200 last:border-b-0 ${mine && (m.home.slug === mine || m.away.slug === mine) ? "shadow-[inset_3px_0_0_var(--c-accent)]" : ""}`}>
-                {m.href ? <Link href={m.href} className="block px-4 py-3 hover:bg-neutral-50"><Row m={m} locale={locale} time={clock(m)} clockNow={clockNow} /></Link> : <div className="px-4 py-3"><Row m={m} locale={locale} time={clock(m)} clockNow={clockNow} /></div>}
+                {m.href ? <Link href={m.href} onClick={(e) => onPick(e, m.id)} className={`block px-4 py-3 hover:bg-neutral-50 ${peek?.id === m.id ? "xl:bg-neutral-100" : ""}`}><Row m={m} locale={locale} time={clock(m)} clockNow={clockNow} /></Link> : <div className="px-4 py-3"><Row m={m} locale={locale} time={clock(m)} clockNow={clockNow} /></div>}
               </li>
             ))}
           </ul>
@@ -130,6 +149,7 @@ export function HomeBoard({ groups, today, locale }: { groups: BoardGroup[]; tod
       ))}
       {rest > 0 && <button type="button" onClick={() => setOpen(true)} className="min-h-12 w-full border-t border-neutral-200 font-semibold hover:bg-neutral-50 hover:text-accent">{text.showMore(rest)}</button>}
       <p className="border-t border-neutral-200 px-4 py-2.5 text-xs text-neutral-600">{text.delay}</p>
+      {peek && looking && createPortal(<Suspense fallback={null}><MatchPeek key={peek.id} m={looking.m} league={looking.league} time={clock(looking.m)} locale={locale} onClose={() => setPeek(null)} /></Suspense>, peek.slot)}
     </section>
   );
 }
