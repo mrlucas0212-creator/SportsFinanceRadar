@@ -50,7 +50,7 @@ import { luckTable } from "@/lib/scoreboard-view";
 
 const SHOWN = 10;
 /** Menu ngữ cảnh của trang giải và trang đội. */
-const JUMP = {
+export const JUMP = {
   vi: { board: "Lịch và kết quả", progress: "Số trận đã đá", label: "Các phần của trang", matches: "Lịch đấu", forecast: "Dự báo", whatIf: "Giả sử", numbers: "Phong độ", squad: "Cầu thủ" },
   en: { board: "Fixtures and results", progress: "Matches played", label: "On this page", matches: "Fixtures", forecast: "Forecast", whatIf: "What if", numbers: "Form", squad: "Squad" },
 } as const;
@@ -193,7 +193,7 @@ export function Form({ form, locale }: { form: Result[]; locale: Locale }) {
   return <ResultList form={form} text={footballText(locale).result} />;
 }
 
-function Matches({ title, matches, league, locale, teamId, said, cup = null }: { /** Bỏ trống khi nơi gọi đã có tiêu đề. */ title?: string; /** Dự đoán đã khoá, để hiện thanh xác suất dưới mỗi trận. */ said?: Awaited<ReturnType<typeof getPredictions>>; matches: Match[]; league: League; locale: Locale; teamId?: number; /** Cúp châu Âu có trận nằm trong danh sách. */ cup?: Awaited<ReturnType<typeof getCupOfTeam>> }) {
+function Matches({ matches, league, locale, teamId, said, cup = null }: { /** Dự đoán đã khoá, để hiện thanh xác suất dưới mỗi trận. */ said?: Awaited<ReturnType<typeof getPredictions>>; matches: Match[]; league: League; locale: Locale; teamId?: number; /** Cúp châu Âu có trận nằm trong danh sách. */ cup?: Awaited<ReturnType<typeof getCupOfTeam>> }) {
   const text = footballText(locale);
   const inCup = new Set(cup?.matches);
   const teamOf = (id: number) => (league.teams.find((t) => t.id === id) ?? cup?.teams.find((t) => t.id === id))!;
@@ -212,7 +212,6 @@ function Matches({ title, matches, league, locale, teamId, said, cup = null }: {
   };
   return (
     <div>
-      {title && <h2 className="text-xl font-bold">{title}</h2>}
       {matches.length === 0 && <p className="mt-3">{text.none}</p>}
       <ol className="mt-3 border-t border-neutral-200">
         {matches.map((m) => {
@@ -223,10 +222,10 @@ function Matches({ title, matches, league, locale, teamId, said, cup = null }: {
                 <LocalTime iso={m.kickoff_at} confirmed={m.kickoff_confirmed} locale={locale} time={m.status !== "finished"} />
                 {roundOf(m) && <> · {roundOf(m)}</>}
               </p>
-              <div className="mt-1 grid grid-cols-[1fr_auto_1fr_auto] items-center gap-x-3">
+              <div className="mt-1 grid grid-cols-[1fr_auto_1fr_auto] items-center gap-x-1.5 wrap-break-word text-sm min-[24rem]:gap-x-2 min-[24rem]:text-[0.9375rem] sm:gap-x-3 sm:text-base">
                 {name(m.home_team_id)}
                 <Link href={matchPath(locale, m)} aria-label={text.matchLink(teamName(m.home_team_id), teamName(m.away_team_id))}
-                  className="min-w-14 rounded bg-neutral-100 px-2 py-1 text-center font-bold tabular-nums hover:bg-neutral-900 hover:text-white">
+                  className="min-w-11 rounded sm:min-w-14 bg-neutral-100 px-2 py-1 text-center font-bold tabular-nums hover:bg-neutral-900 hover:text-white">
                   <LiveScore id={m.id} iso={m.kickoff_at} confirmed={m.kickoff_confirmed} done={m.status === "finished"}>
                     {m.home_score !== null ? `${m.home_score}–${m.away_score}` : m.status === "scheduled" ? <ByKickoff iso={m.kickoff_at} confirmed={m.kickoff_confirmed} before={text.versus} after={text.awaiting} /> : text.live}
                   </LiveScore>
@@ -244,7 +243,7 @@ function Matches({ title, matches, league, locale, teamId, said, cup = null }: {
 }
 
 /** Xác suất Radar AI đã khoá, một dòng dưới trận; trận đã xong thì thêm đúng hay sai. Cùng cách trình bày với trang chủ. */
-function Said({ p, match: m, locale }: { p: { p_home: number; p_draw: number; p_away: number } | null | undefined; match: Match; locale: Locale }) {
+export function Said({ p, match: m, locale }: { p: { p_home: number; p_draw: number; p_away: number } | null | undefined; match: Match; locale: Locale }) {
   if (!p) return null;
   const text = HOME_TEXT[locale], pct = [p.p_home, p.p_draw, p.p_away].map((x) => Math.round(x * 100)) as [number, number, number];
   const told = m.status === "finished" && m.home_score !== null && m.away_score !== null ? verdict([p.p_home, p.p_draw, p.p_away], [m.home_score, m.away_score]) : null;
@@ -291,6 +290,8 @@ export async function TeamView({ locale, slug }: { locale: Locale; slug: string 
   const cup = await getCupOfTeam(team.id);
   // Hai danh sách trận tính cả cúp; bảng, phong độ và câu "trận tới ở giải" chỉ theo giải.
   const { upcoming, results } = schedule([...league.matches, ...(cup?.matches ?? [])], team.id);
+  const [soon, latest] = [upcoming.slice(0, 5), results.slice(0, 5)];
+  const [said, profile] = await Promise.all([getPredictions([...soon, ...latest].map((m) => m.id).sort((a, b) => a - b)), teamProfile(league, team.id, locale)]);
   const table = standings(league.teams, league.matches, league.tiebreakers);
   const row = table.find((r) => r.team_id === team.id)!;
   const fit = strengthPoints(league.teams, league.matches)?.points.find((p) => p.team_id === team.id);
@@ -323,46 +324,59 @@ export async function TeamView({ locale, slug }: { locale: Locale; slug: string 
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
       <Crumbs locale={locale} trail={[{ name: nameOf(league, locale), path: leaguePath(locale, league.key) }, { name: team.name, path: teamPath(locale, team.slug) }]} />
-      <h1 className="mt-1 text-4xl font-bold">{team.name}</h1>
-      {aliases.length > 0 && <p className="mt-1 text-neutral-600">{text.aliases(aliases)}</p>}
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-lg">
-        <p>{text.position(row.rank, row.points, row.played)}</p>
-        <Form form={row.form} locale={locale} />
-      </div>
-      <AsOf league={league} locale={locale} />
-      <FavouriteButton slug={team.slug} locale={locale} />
-      <p className="mt-2">
-        {/* Tệp tải về, không phải trang: dùng thẻ a thường để Next.js không tải trước. */}
-        <a href={calendarPath(locale, team.slug)} className="underline hover:no-underline">
-          {calendarLinkText(locale)}
-        </a>
-      </p>
-      {team.founded && <p className="mt-2 text-neutral-600">{text.founded(team.founded)}</p>}
-      {team.venue && <p className="mt-2 text-neutral-600">{text.venue(team.venue.name, team.venue.capacity === null ? null : team.venue.capacity.toLocaleString(locale === "vi" ? "vi-VN" : "en-GB"))}</p>}
-      {story.length > 1 && (
-        <section aria-labelledby="tom-tat-doi" className="mt-8 max-w-3xl border-l-4 border-neutral-900 pl-4">
-          <h2 id="tom-tat-doi" className="text-sm font-bold uppercase">
-            {teamStoryLabels(locale).label}
-          </h2>
-          <p className="mt-2 text-lg">{story.join(" ")}</p>
-          <p className="mt-2 text-sm text-neutral-600">{teamStoryLabels(locale).note}</p>
+      <div className="cards">
+        <header className="lg-hero">
+          <div className="flex items-start gap-4">
+            <span className="shrink-0">{crest(team, "xl")}</span>
+            <div className="min-w-0">
+              <h1 className="wrap-anywhere text-[1.375rem] font-bold min-[24rem]:text-2xl min-[27rem]:text-3xl sm:text-4xl">{team.name}</h1>
+              {aliases.length > 0 && <p className="mt-1 text-neutral-600">{text.aliases(aliases)}</p>}
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 sm:text-lg">
+                <p>{text.position(row.rank, row.points, row.played)}</p>
+                <Form form={row.form} locale={locale} />
+              </div>
+              <AsOf league={league} locale={locale} />
+            </div>
+          </div>
+          <div className="text-sm lg:border-l lg:border-neutral-200 lg:pl-6">
+            <FavouriteButton slug={team.slug} locale={locale} />
+            <p>
+              {/* Tệp tải về, không phải trang: dùng thẻ a thường để Next.js không tải trước. */}
+              <a href={calendarPath(locale, team.slug)} className="inline-flex min-h-11 items-center underline hover:no-underline">
+                {calendarLinkText(locale)}
+              </a>
+            </p>
+            {team.founded && <p className="text-neutral-600">{text.founded(team.founded)}</p>}
+            {team.venue && <p className="mt-1 text-neutral-600">{text.venue(team.venue.name, team.venue.capacity === null ? null : team.venue.capacity.toLocaleString(locale === "vi" ? "vi-VN" : "en-GB"))}</p>}
+          </div>
+        </header>
+        {story.length > 1 && (
+          <section aria-labelledby="tom-tat-doi" className={profile.sentences.length > 1 ? "lg:col-span-6" : ""}>
+            <h2 id="tom-tat-doi" className="text-sm font-bold uppercase">
+              {teamStoryLabels(locale).label}
+            </h2>
+            <p className="mt-2 max-w-4xl sm:text-lg">{story.join(" ")}</p>
+            <p className="mt-2 text-sm text-neutral-600">{teamStoryLabels(locale).note}</p>
+          </section>
+        )}
+        <TeamProfile league={league} teamId={team.id} locale={locale} className={story.length > 1 ? "lg:col-span-6" : ""} />
+        <PageJump label={jump.label} items={[[true, "lich-dau", jump.matches], [row.played >= 3, "vi-tri", jump.numbers], [squad.length > 0, "doi-hinh", jump.squad]]} />
+        <section aria-labelledby="lich-dau" className="lg:col-span-6">
+          <h2 id="lich-dau" className="scroll-mt-16 text-xl font-bold">{text.upcoming}</h2>
+          <Matches matches={soon} league={league} cup={cup} locale={locale} teamId={team.id} said={said} />
+          <p className="mt-2"><Link href={teamFixturesPath(locale, league.key, team.slug)} className="inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline">{FIXTURES_TEXT[locale].moreTeam} →</Link></p>
         </section>
-      )}
-      <PageJump label={jump.label} items={[[true, "lich-dau", jump.matches], [true, "phong-do", jump.numbers], [squad.length > 0, "doi-hinh", jump.squad]]} />
-      <TeamProfile league={league} teamId={team.id} locale={locale} />
-      <ArticlesAbout locale={locale} about={{ team_id: team.id }} name={team.name} />
-      <div id="lich-dau" className="mt-10 grid scroll-mt-14 gap-12 lg:grid-cols-2">
-        <Matches title={text.upcoming} matches={upcoming.slice(0, 5)} league={league} cup={cup} locale={locale} teamId={team.id} />
-        <Matches title={text.results} matches={results.slice(0, 5)} league={league} cup={cup} locale={locale} teamId={team.id} />
-      </div>
-      <p className="mt-4"><Link href={teamFixturesPath(locale, league.key, team.slug)} className="inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline">{FIXTURES_TEXT[locale].moreTeam} →</Link></p>
-      <div id="phong-do" className="scroll-mt-4">
+        <section aria-labelledby="ket-qua" className="lg:col-span-6">
+          <h2 id="ket-qua" className="text-xl font-bold">{text.results}</h2>
+          <Matches matches={latest} league={league} cup={cup} locale={locale} teamId={team.id} said={said} />
+        </section>
+        <ArticlesAbout locale={locale} about={{ team_id: team.id }} name={team.name} />
         <RankSection league={league} teamId={team.id} locale={locale} />
+        <TeamIndex league={league} teamId={team.id} locale={locale} />
         <Strength league={league} locale={locale} teamId={team.id} />
+        <Scorers league={league} locale={locale} teamId={team.id} />
+        {squad.length > 0 && <Squad squad={squad} locale={locale} />}
       </div>
-      <TeamIndex league={league} teamId={team.id} locale={locale} />
-      <Scorers league={league} locale={locale} teamId={team.id} />
-      {squad.length > 0 && <Squad squad={squad} locale={locale} />}
       <Notes league={league} locale={locale} />
     </>
   );
@@ -391,8 +405,8 @@ function RankSection({ league, teamId, locale }: { league: League; teamId: numbe
   const zones = rankZones(league, locale);
   const note = europeNote(locale, league.europe, league.conference_by_league_cup);
   return (
-    <section aria-labelledby="vi-tri" className="mt-12 max-w-3xl">
-      <h2 id="vi-tri" className="text-xl font-bold">{text.title}</h2>
+    <section aria-labelledby="vi-tri" className="lg:col-span-6">
+      <h2 id="vi-tri" className="scroll-mt-16 text-xl font-bold">{text.title}</h2>
       <p className="mt-2">{text.summary(Math.min(...ranks), Math.max(...ranks), ranks.at(-1)!)}</p>
       <div className="mt-4">
         <RankChart points={points} size={league.teams.length} zones={zones} label={text.title} help={text.help} first={text.first} last={text.last(steps.length)} />
