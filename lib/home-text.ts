@@ -26,13 +26,18 @@ export const HOME_TEXT = {
 
 export type HomeText = (typeof HOME_TEXT)[Locale];
 
-export type BoardTeam = { name: string; /** Để nhận ra đội người đọc đã chọn; đội không có trang riêng thì null. */ slug: string | null; code: string | null; crest: string | null };
-export type BoardMatch = { id: number; iso: string; confirmed: boolean; done: boolean; home: BoardTeam; away: BoardTeam; score: [number, number] | null; href: string | null; p: [number, number, number] | null };
+export type BoardTeam = { name: string; /** Để nhận ra đội người đọc đã chọn; đội không có trang riêng thì null. */ slug: string | null; code: string | null; crest: string | null; /** Hạng hiện tại ở giải trong nước. */ rank?: number; /** Năm trận gần nhất, cũ trước: chuỗi W, D, L. */ form?: string };
+export type BoardMatch = { id: number; iso: string; confirmed: boolean; done: boolean; home: BoardTeam; away: BoardTeam; score: [number, number] | null; href: string | null; p: [number, number, number] | null; /** Tỉ số có khả năng cao nhất trong bản đã khoá: chủ, khách, xác suất. */ likely?: [number, number, number]; /** Bài nhận định đã đăng. */ article?: string | null };
 /** Đối chiếu dự đoán đã khoá với kết quả: `outcome` là 0 chủ nhà, 1 hoà, 2 khách; đúng khi đó là khả năng Radar AI cho cao nhất, cùng cách tính với Bảng điểm. */
 export function verdict(p: readonly [number, number, number], [home, away]: readonly [number, number]): { outcome: 0 | 1 | 2; hit: boolean } {
   const outcome = home > away ? 0 : home === away ? 1 : 2;
   return { outcome, hit: p[outcome] >= Math.max(...p) };
 }
+
+/** Mã của chỗ đặt bảng xem nhanh ở cột phải; cột này chỉ có từ bề ngang 1280px. */
+export const PEEK_SLOT = "xem-nhanh";
+/** Bấm một trận: chỉ cú bấm chuột trái bình thường mới mở xem nhanh. Bàn phím, trình đọc màn hình (`detail` = 0) và mở thẻ mới vẫn đi tới trang trận như mọi liên kết. */
+export const opensPeek = (e: { button: number; detail: number; metaKey: boolean; ctrlKey: boolean; shiftKey: boolean; altKey: boolean }) => e.button === 0 && e.detail > 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
 
 export type BoardGroup = { key: string; name: string; href: string; emblem: string; matches: BoardMatch[] };
 
