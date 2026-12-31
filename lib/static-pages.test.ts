@@ -2,12 +2,17 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { SECURITY, ttlOf } from "./edge-cache.ts";
-import { fileOf, homeScript, planFiles, PREFETCH_RULES, staticPaths } from "./static-pages.ts";
+import { DATA_FILES, fileOf, homeScript, planFiles, PREFETCH_RULES, staticPaths } from "./static-pages.ts";
 
 test("chỉ phát tĩnh trang VI và EN đã dựng xong, không phải trang ban biên tập hay quản trị", () => {
   const routes = Object.fromEntries(["/vi", "/en/scoreboard", "/vi/tran-dau/a-b-1", "/vi/tin-tuc", "/en/knowledge/x", "/vi/quan-tri", "/sitemap.xml", "/_not-found", "/vi/../x"].map((p) => [p, {}]));
   assert.deepEqual(staticPaths({ routes: { ...routes, "/vi/mat": {} } }, (p) => (p === "/vi/mat" ? 404 : 200)), ["/en/scoreboard", "/vi", "/vi/tran-dau/a-b-1"]);
   assert.equal(fileOf("/vi/bang-diem"), "vi/bang-diem.html");
+});
+
+test("danh sách tìm kiếm có tệp dựng sẵn cho từng ngôn ngữ", () => {
+  assert.deepEqual(DATA_FILES, ["/tim-kiem.vi.json", "/tim-kiem.en.json"]);
+  for (const f of DATA_FILES) assert.match(readFileSync(`app${f}/route.ts`, "utf8"), /force-static/);
 });
 
 test("tệp tĩnh mang đủ tiêu đề bảo mật như trang qua Worker", () => {

@@ -1,11 +1,14 @@
 import { DEFAULT_LOCALE, LOCALES, type Locale } from "./i18n.ts";
+import type { SportKey } from "./sports.ts";
 
 /** Tìm kiếm chạy trong trình duyệt trên một danh sách nhỏ dựng sẵn; không gửi từ khoá về máy chủ. Hàm thuần. */
 export type SearchKind = "league" | "team" | "term" | "series" | "article" | "knowledge";
-export type SearchItem = { kind: SearchKind; name: string; /** Tên gọi khác, mỗi tên một phần tử: mã ba chữ, tên ngắn, biệt danh. */ aliases?: string[]; /** Dòng phụ: giải của đội, nhóm thuật ngữ. */ sub?: string; /** Nội dung để tìm trong: tóm tắt bài, lời giải thích thuật ngữ. Khớp ở đây xếp sau mọi kiểu khớp tên. */ text?: string; href: string; crest?: string | null; code?: string | null };
+export type SearchItem = { kind: SearchKind; name: string; /** Tên gọi khác, mỗi tên một phần tử: mã ba chữ, tên ngắn, biệt danh. */ aliases?: string[]; /** Dòng phụ: giải của đội, nhóm thuật ngữ. */ sub?: string; /** Nội dung để tìm trong: tóm tắt bài, lời giải thích thuật ngữ. Khớp ở đây xếp sau mọi kiểu khớp tên. */ text?: string; href: string; crest?: string | null; code?: string | null; /** Giải của môn khác: vẽ biểu tượng môn thay cho biểu trưng. */ sport?: SportKey };
 
 const PATHS: Record<Locale, string> = { vi: "/vi/tim-kiem", en: "/en/search" };
 export const searchPath = (locale: Locale) => PATHS[locale];
+/** Danh sách để tìm, trang tìm kiếm tải khi mở. Tệp tĩnh. */
+export const searchFile = (locale: Locale) => `/tim-kiem.${locale}.json`;
 export const searchAlternates = (locale: Locale) => ({
   canonical: PATHS[locale],
   languages: { ...Object.fromEntries(LOCALES.map((l) => [l, PATHS[l]])), "x-default": PATHS[DEFAULT_LOCALE] },
@@ -62,6 +65,9 @@ export const SEARCH_TEXT = {
     placeholder: "Ví dụ: Arsenal, MU, sân nhà, tỉ giá",
     hint: "Gõ ít nhất hai chữ. Không cần gõ dấu. Việc tìm chạy ngay trên máy của bạn.",
     none: "Không tìm thấy mục nào khớp.",
+    loading: "Đang tải danh sách tìm kiếm…",
+    failed: "Chưa tải được danh sách tìm kiếm.",
+    retry: "Thử lại",
     count: (n: number) => `${n} kết quả`,
     kind: { league: "Giải đấu", team: "Đội bóng", term: "Thuật ngữ", series: "Tài chính", article: "Bài viết", knowledge: "Kiến thức" },
     leagues: "Tất cả giải đấu",
@@ -75,6 +81,9 @@ export const SEARCH_TEXT = {
     placeholder: "For example: Arsenal, Spurs, home advantage, exchange rate",
     hint: "Type at least two letters. The search runs on your own device.",
     none: "Nothing matches.",
+    loading: "Loading the search list…",
+    failed: "The search list did not load.",
+    retry: "Try again",
     count: (n: number) => `${n} result${n === 1 ? "" : "s"}`,
     kind: { league: "Competition", team: "Team", term: "Glossary", series: "Finance", article: "Article", knowledge: "Knowledge" },
     leagues: "All competitions",

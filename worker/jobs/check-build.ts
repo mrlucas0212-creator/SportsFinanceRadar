@@ -4,8 +4,11 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, sep } from "node:path";
 import { gzipSync } from "node:zlib";
+import { DATA_FILES } from "../../lib/static-pages.ts";
 import { brokenLinks, overBudget, type BuiltPage } from "../../lib/built-pages.ts";
 
+/** Danh sách tìm kiếm chỉ tải ở trang tìm kiếm, sau khi trang đã hiện, nên được rộng hơn trang. */
+const LIST_LIMIT = 150;
 const root = join(".next", "server", "app"), warn = process.argv.includes("--warn");
 if (!existsSync(root)) throw new Error("Chưa có bản dựng: chạy `npm run build` trước.");
 const sizes = new Map<string, number>();
@@ -30,7 +33,9 @@ console.log(`Đã soát ${pages.length} trang dựng sẵn. Nặng nhất:`);
 top("HTML", (p) => Buffer.byteLength(p.html));
 top("HTML sau nén", (p) => p.html_gz);
 top("JS sau nén", (p) => (p.path.endsWith("/quan-tri") ? 0 : p.js_gz));
-const problems = [...overBudget(pages), ...brokenLinks(pages)];
+const lists = DATA_FILES.map((path) => ({ path, size: gzipSync(readFileSync(join(root, `${path.slice(1)}.body`))).length }));
+for (const l of lists) console.log(`  ${l.path} sau nén: ${Math.round(l.size / 1000)} KB`);
+const problems = [...overBudget(pages), ...brokenLinks(pages), ...lists.filter((l) => l.size > LIST_LIMIT * 1000).map((l) => `${l.path}: sau nén ${Math.round(l.size / 1000)} KB, ngân sách ${LIST_LIMIT} KB`)];
 // Một lỗi ở khung trang sẽ lặp lại ở mọi trang: in vừa đủ để thấy, kèm tổng số.
 for (const p of problems.slice(0, 20)) console.log(`::${warn ? "warning" : "error"}::${p}`);
 if (problems.length > 20) console.log(`… và ${problems.length - 20} vấn đề nữa.`);

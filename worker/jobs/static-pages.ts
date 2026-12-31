@@ -2,7 +2,7 @@
 //   npm run static:pages
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { dirname, join, sep } from "node:path";
-import { fileOf, planFiles, staticPaths, type Prerendered } from "../../lib/static-pages.ts";
+import { DATA_FILES, fileOf, planFiles, staticPaths, type Prerendered } from "../../lib/static-pages.ts";
 
 const from = join(".next", "server", "app"), to = join(".open-next", "assets"), cache = join(".open-next", "cache");
 if (!existsSync(to) || !existsSync(cache)) throw new Error("Chưa có bản dựng của OpenNext: chạy `npx opennextjs-cloudflare build` trước.");
@@ -16,6 +16,8 @@ for (const p of paths) {
   mkdirSync(dirname(file), { recursive: true });
   cpSync(join(from, fileOf(p)), file);
 }
+// Thiếu thì dừng: đặt lên mà không có tệp này là ô tìm kiếm im lặng ở mọi trang.
+for (const p of DATA_FILES) cpSync(join(from, `${p.slice(1)}.body`), join(to, p.slice(1)));
 // Kho đệm của OpenNext được chép vào cùng chỗ lúc triển khai. Trang đã phát tĩnh thì không cần bản thứ hai ở đó.
 const build = join(cache, readFileSync(join(".next", "BUILD_ID"), "utf8").trim());
 const served = new Set(paths.map((p) => `${p}.cache`));
