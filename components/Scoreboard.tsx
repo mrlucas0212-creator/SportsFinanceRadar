@@ -10,8 +10,10 @@ import type { Locale } from "@/lib/i18n";
 import { matchPath } from "@/lib/match-view";
 import { glossaryPath, termById } from "@/lib/glossary";
 import { methodPath } from "@/lib/method-text";
-import { CELL_MIN, EVEN_BRIER, breakdown, cupSplit, duelVerdict, lockedBins, type Bin, HIT_RATE_MIN, luckTable, modelHealth, retroScore, scoreboardAlternates, scoreboardText, upsets, scoreboardPath } from "@/lib/scoreboard-view";
+import { CELL_MIN, EVEN_BRIER, breakdown, cupSplit, duelVerdict, lockedBins, type Bin, HIT_RATE_MIN, luckTable, modelHealth, retroScore, scoreboardAlternates, scoreboardText, sportScores, upsets, scoreboardPath } from "@/lib/scoreboard-view";
 import { LEDGER_URL } from "@/lib/site";
+import { getSportLeagues } from "@/lib/sports-data";
+import { sportInfo, sportPath, type SportKey } from "@/lib/sports";
 import { stakePercent } from "@/lib/stakes-view";
 import { summaryText } from "@/lib/summary-view";
 import { correctionsPath, correctionsText } from "@/lib/corrections-view";
@@ -60,10 +62,11 @@ export async function ScoreboardView({ locale }: { locale: Locale }) {
   const text = scoreboardText(locale);
   // Kiểm lại, hiệu chuẩn và kết quả bất ngờ tính gộp mọi giải; điểm kỳ vọng thì theo từng giải.
   const leagues = await getLeagues();
-  const [answers, totals, groups, locked, perLeague] = await Promise.all([getAnswers(), getScoreTotals(), getScoreGroups(), getLockedCalibration(), Promise.all(leagues.map((l) => getExpectations(l.season_id)))]);
+  const [answers, totals, groups, locked, others, perLeague] = await Promise.all([getAnswers(), getScoreTotals(), getScoreGroups(), getLockedCalibration(), getSportLeagues(), Promise.all(leagues.map((l) => getExpectations(l.season_id)))]);
   const split = breakdown(groups, "model");
   const lockedCalibration = lockedBins(locked.bins, "model");
   const duel = duelVerdict(locked.duel);
+  const sports = sportScores(others);
   const leagueName = (key: string) => LEAGUES.find((l) => l.key === key)?.name[locale] ?? (key === "champions-league" ? CUP_NAME : key);
   const weekOf = (day: string) => new Intl.DateTimeFormat(locale === "vi" ? "vi-VN" : "en-GB", { timeZone: "UTC", day: "numeric", month: locale === "vi" ? "numeric" : "short" }).format(new Date(day));
   const matches = leagues.flatMap((l) => l.matches);
@@ -170,6 +173,38 @@ export async function ScoreboardView({ locale }: { locale: Locale }) {
           <Link href={methodPath(locale)} className="underline">{summaryText(locale).method}</Link>
         </p>
       </section>
+
+      {sports.length > 0 && (
+        <section aria-labelledby="mon-khac" className="mt-12">
+          <h2 id="mon-khac" className="text-xl font-bold">{text.sports.title}</h2>
+          <p className="mt-2 max-w-3xl">{text.sports.intro}</p>
+          <div className="mt-4 grid max-w-5xl gap-x-10 gap-y-8 lg:grid-cols-2">
+            {sports.map((s) => (
+              <div key={s.sport}>
+                <h3 className="font-bold"><Link href={sportPath(locale, s.sport as SportKey)} className="hover:underline">{sportInfo(s.sport)!.name[locale]}</Link></h3>
+                {s.n >= HIT_RATE_MIN && <p className="mt-1 text-sm text-neutral-600">{text.sports.versus(fixed(s.brier, 3, locale), fixed(s.even, 3, locale))}</p>}
+                <table className="mt-2 w-full text-left tabular-nums">
+                  <thead className="border-b border-neutral-300 text-sm text-neutral-600">
+                    <tr><th scope="col" className="py-2 pr-2 font-semibold">{text.sports.league}</th><th scope="col" className="px-2 py-2 text-right font-semibold">{text.matchesCol}</th><th scope="col" className="py-2 pl-2 text-right font-semibold">{text.sports.hits}</th></tr>
+                  </thead>
+                  <tbody>
+                    {s.leagues.map((l) => (
+                      <tr key={l.league.slug} className="border-b border-neutral-200">
+                        <th scope="row" className="py-2 pr-2 font-semibold"><Link href={sportPath(locale, l.league.sport, l.league.slug)} className="hover:underline">{locale === "vi" ? l.league.name_vi : l.league.name_en}</Link></th>
+                        <td className="px-2 py-2 text-right">{l.n}</td><td className="py-2 pl-2 text-right">{l.hit}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  {s.leagues.length > 1 && (
+                    <tfoot><tr className="font-bold"><th scope="row" className="py-2 pr-2">{text.sports.total}</th><td className="px-2 py-2 text-right">{s.n}</td><td className="py-2 pl-2 text-right">{s.hit}{s.n >= HIT_RATE_MIN && ` (${stakePercent(s.hit / s.n)})`}</td></tr></tfoot>
+                  )}
+                </table>
+              </div>
+            ))}
+          </div>
+          <p className="mt-3 max-w-3xl text-sm text-neutral-600">{text.sports.note}</p>
+        </section>
+      )}
 
       <PicksBoard answers={answers} locale={locale} />
 
