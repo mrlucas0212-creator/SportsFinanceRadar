@@ -11,6 +11,7 @@ export const methodAlternates = (locale: Locale) => ({
 export type Section = { id: string; title: string; body: string[]; points?: string[] };
 type Text = {
   title: string;
+  metaTitle: string;
   description: string;
   lead: string;
   link: string;
@@ -24,6 +25,7 @@ const num = (x: number, locale: Locale) => x.toLocaleString(locale === "vi" ? "v
 const TEXT: Record<Locale, Text> = {
   vi: {
     title: "Cách tính",
+    metaTitle: "Cách tính: Radar AI dựa vào đâu, còn yếu ở đâu",
     description: "Sports Finance Radar tính sức mạnh đội bóng, xác suất trận đấu, dự báo cả mùa và bài đọc ngày như thế nào, và tự chấm điểm ra sao.",
     lead: "Trang này nói mỗi con số trên Sports Finance Radar có nghĩa gì, dựa trên điều gì và còn yếu ở đâu. Chi tiết cách tính là tài sản riêng của chúng tôi; thứ chúng tôi công khai là kết quả: mọi dự đoán được khoá trước trận và chấm điểm cho ai cũng xem được.",
     link: "Cách tính",
@@ -126,6 +128,7 @@ const TEXT: Record<Locale, Text> = {
   },
   en: {
     title: "How it works",
+    metaTitle: "How Radar AI works, and where it falls short",
     description: "How Sports Finance Radar works out team strength, match probabilities, season forecasts and day readings, and how it scores itself.",
     lead: "This page says what each number on Sports Finance Radar means, what it is based on and where it is still weak. The detailed method is our own work and stays private; what we make public is the outcome: every forecast is locked before kick-off and scored where anyone can see.",
     link: "How it works",

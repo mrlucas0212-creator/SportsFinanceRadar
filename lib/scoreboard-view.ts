@@ -192,6 +192,7 @@ export function cupSplit(groups: readonly ScoreGroup[], source: string): { key: 
 type Words = {
   domestic: string;
   title: string;
+  metaTitle: string;
   description: string;
   intro: string;
   officialTitle: string;
@@ -226,7 +227,7 @@ type Words = {
 
 const WORDS: Record<Locale, Words> = {
   vi: {
-    title: "Bảng điểm", domestic: "Giải trong nước",
+    title: "Bảng điểm", metaTitle: "Bảng điểm: Radar AI dự đoán đúng tới đâu", domestic: "Giải trong nước",
     description: "Sports Finance Radar chấm công khai dự đoán của chính mình: Radar AI đúng tới đâu, bài đọc huyền học đúng tới đâu, kết quả nào bất ngờ nhất.",
     intro: "Mọi dự đoán trên Sports Finance Radar đều được chấm với kết quả thật. Trang này đăng cả khi con số không đẹp.",
     officialTitle: "Dự đoán đã khoá",
@@ -264,7 +265,7 @@ const WORDS: Record<Locale, Words> = {
     none: "Chưa đủ trận để chấm.",
   },
   en: {
-    title: "Scoreboard", domestic: "Domestic leagues",
+    title: "Scoreboard", metaTitle: "Scoreboard: how accurate is Radar AI", domestic: "Domestic leagues",
     description: "Sports Finance Radar scores its own forecasts in public: how well Radar AI does, how well the mystic reading does, and which results were the biggest surprises.",
     intro: "Every forecast on Sports Finance Radar is scored against the real result. This page is published even when the numbers are unflattering.",
     officialTitle: "Locked forecasts",

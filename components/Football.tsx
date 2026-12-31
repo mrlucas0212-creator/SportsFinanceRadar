@@ -4,11 +4,11 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { shownAliases } from "@/lib/aliases";
 import { leagueLd, teamLd } from "@/lib/schema";
 import { jsonLd } from "@/lib/text";
-import { SEARCH_TEXT } from "@/lib/search";
 import { CUP_NAME, cupRound } from "@/lib/cup-view";
 import { calendarLinkText, calendarPath, teamCalendar } from "@/lib/calendar";
 import type { Metadata } from "next";
 import { PageJump } from "@/components/PageJump";
+import { Crumbs } from "@/components/Crumbs";
 import Link from "@/components/Link";
 import { getKnowledge } from "@/lib/kb";
 import { isRanking, kbPath, rulesEntry } from "@/lib/kb-view";
@@ -68,6 +68,14 @@ export async function leagueMetadata(locale: Locale, key: LeagueKey): Promise<Me
   return { title: page.title, description: page.description, alternates: alternatesOf(locale, (l) => leaguePath(l, key)), ...social(locale, page, { league: key }) };
 }
 
+/** Số trên trang gồm tới trận nào: người đọc và máy trích dẫn biết ngay bảng này còn mới không. */
+function AsOf({ league, locale }: { league: League; locale: Locale }) {
+  const last = schedule(league.matches).results[0];
+  if (!last) return null;
+  const name = (id: number) => league.teams.find((t) => t.id === id)!.short_name;
+  return <p className="mt-2 text-sm text-neutral-600">{footballText(locale).asOf} <Link href={matchPath(locale, last)} className="underline">{name(last.home_team_id)} {last.home_score}–{last.away_score} {name(last.away_team_id)}</Link>, <LocalTime iso={last.kickoff_at} confirmed={last.kickoff_confirmed} locale={locale} time={false} />.</p>;
+}
+
 export async function LeagueView({ locale, leagueKey }: { locale: Locale; leagueKey: LeagueKey }) {
   const jump = JUMP[locale];
   const text = footballText(locale);
@@ -92,13 +100,15 @@ export async function LeagueView({ locale, leagueKey }: { locale: Locale; league
   const table = standings(league.teams, league.matches, league.tiebreakers);
   const ld = leagueLd({ name: SITE_NAME, url: SITE_URL }, {
     name: nameOf(league, locale), path: leaguePath(locale, league.key), season: text.leagueIntro(league.season),
-    teams: league.teams.map((t) => ({ name: t.name, path: teamPath(locale, t.slug) })), home: { name: SEARCH_TEXT[locale].nav.home, path: `/${locale}` },
+    teams: league.teams.map((t) => ({ name: t.name, path: teamPath(locale, t.slug) })),
   });
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
+      <Crumbs locale={locale} trail={[{ name: nameOf(league, locale), path: leaguePath(locale, league.key) }]} />
       <h1 className="text-3xl font-bold">{nameOf(league, locale)}</h1>
       <p className="mt-3 text-lg">{text.leagueIntro(league.season)}</p>
+      <AsOf league={league} locale={locale} />
       {story.length > 1 && (
         <section aria-labelledby="tom-tat-giai" className="mt-8 max-w-3xl border-l-4 border-neutral-900 pl-4">
           <h2 id="tom-tat-giai" className="text-sm font-bold uppercase">
@@ -273,23 +283,20 @@ export async function TeamView({ locale, slug }: { locale: Locale; slug: string 
   const aliases = shownAliases(team.slug, locale, team.name);
   const ld = teamLd({ name: SITE_NAME, url: SITE_URL }, {
     name: team.name, path: teamPath(locale, team.slug), aliases, crest: team.crest, venue: team.venue?.name,
-    league: { name: nameOf(league, locale), path: leaguePath(locale, league.key) }, home: { name: SEARCH_TEXT[locale].nav.home, path: `/${locale}` },
+    league: { name: nameOf(league, locale), path: leaguePath(locale, league.key) },
   });
   const jump = JUMP[locale];
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
-      <p className="text-sm">
-        <Link href={leaguePath(locale, league.key)} className="font-semibold hover:underline">
-          {nameOf(league, locale)}
-        </Link>
-      </p>
+      <Crumbs locale={locale} trail={[{ name: nameOf(league, locale), path: leaguePath(locale, league.key) }, { name: team.name, path: teamPath(locale, team.slug) }]} />
       <h1 className="mt-1 text-4xl font-bold">{team.name}</h1>
       {aliases.length > 0 && <p className="mt-1 text-neutral-600">{text.aliases(aliases)}</p>}
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-lg">
         <p>{text.position(row.rank, row.points, row.played)}</p>
         <Form form={row.form} locale={locale} />
       </div>
+      <AsOf league={league} locale={locale} />
       <FavouriteButton slug={team.slug} locale={locale} />
       <p className="mt-2">
         {/* Tệp tải về, không phải trang: dùng thẻ a thường để Next.js không tải trước. */}

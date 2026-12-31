@@ -12,6 +12,8 @@ type FootballText = {
   /** Khi kho mới có mục thể thức của giải, chưa có mục điều lệ xếp hạng. */
   formatLink: string;
   leagueIntro: (season: string) => string;
+  /** Đứng trước tên trận gần nhất đã có trong số liệu. */
+  asOf: string;
   /** Tiêu đề thẻ trang: nêu thứ người đọc tìm (bảng xếp hạng, lịch, dự báo). */
   leagueTitle: (name: string, season: string) => string;
   teamTitle: (name: string, season: string) => string;
@@ -74,6 +76,7 @@ const TEXT: Record<Locale, FootballText> = {
     rulesLink: "Đọc điều lệ xếp hạng đầy đủ.",
     formatLink: "Đọc thêm về thể thức của giải.",
     tiebreakers: { goal_diff: "hiệu số", goals_for: "bàn thắng", wins: "số trận thắng", head_to_head_points: "điểm đối đầu", head_to_head_goal_diff: "hiệu số đối đầu", head_to_head_away_goals: "bàn sân khách khi đối đầu", away_goals: "bàn sân khách", away_wins: "số trận thắng sân khách", opponent_points: "tổng điểm của các đối thủ", opponent_goal_diff: "tổng hiệu số của các đối thủ", opponent_goals_for: "tổng bàn thắng của các đối thủ", head_to_head_goals_for: "bàn thắng đối đầu" },
+    asOf: "Số liệu tính tới trận",
     leagueIntro: (s) => `Mùa ${s}: bảng xếp hạng, trận sắp tới và kết quả mới nhất.`,
     leagueTitle: (name, s) => `${name} ${s}: bảng xếp hạng, lịch, dự báo`,
     teamTitle: (name, s) => `${name} ${s}: lịch, kết quả, thứ hạng`,
@@ -139,6 +142,7 @@ const TEXT: Record<Locale, FootballText> = {
     rulesLink: "Read the full ranking rules.",
     formatLink: "Read more about the format.",
     tiebreakers: { goal_diff: "goal difference", goals_for: "goals scored", wins: "wins", head_to_head_points: "head-to-head points", head_to_head_goal_diff: "head-to-head goal difference", head_to_head_away_goals: "head-to-head away goals", away_goals: "away goals", away_wins: "away wins", opponent_points: "opponents' combined points", opponent_goal_diff: "opponents' combined goal difference", opponent_goals_for: "opponents' combined goals", head_to_head_goals_for: "head-to-head goals" },
+    asOf: "Figures include results up to",
     leagueIntro: (s) => `The ${s} season: table, upcoming matches and latest results.`,
     leagueTitle: (name, s) => `${name} ${s}: table, fixtures, forecast`,
     teamTitle: (name, s) => `${name} ${s}: fixtures, results, table`,

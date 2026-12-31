@@ -89,7 +89,7 @@ export const signedPoints = (change: number) => {
 
 export const QUESTION_TEXT = {
   vi: {
-    nav: "Dự báo", title: "Dự báo cả mùa", layer: "Radar AI",
+    nav: "Dự báo", title: "Dự báo cả mùa", metaTitle: "Dự báo cả mùa: vô địch, top 4, xuống hạng", layer: "Radar AI",
     description: "Đội nào vô địch, vào top 4, xuống hạng ở năm giải hàng đầu châu Âu: xác suất từ mô phỏng phần còn lại của mùa, cập nhật sau mỗi vòng đấu.",
     intro: "Mỗi câu hỏi là một trang: xác suất của từng đội, con số đã đổi ra sao theo thời gian và những trận vừa đá trong khoảng đó. Mọi con số do Sports Finance Radar tính từ mô phỏng, không phải tỷ lệ cược.",
     kinds: { title: "Vô địch", top4: "Top 4", relegation: "Xuống hạng" } as Record<QuestionKind, string>,
@@ -111,7 +111,7 @@ export const QUESTION_TEXT = {
     empty: "Chưa có lần mô phỏng nào để hiện.",
   },
   en: {
-    nav: "Forecasts", title: "Season forecasts", layer: "Radar AI",
+    nav: "Forecasts", title: "Season forecasts", metaTitle: "Season forecasts: title, top four, relegation", layer: "Radar AI",
     description: "Who wins the title, finishes in the top four or goes down in Europe's five biggest leagues: probabilities from simulating the rest of the season, updated after every round.",
     intro: "Each question has its own page: every team's probability, how it has moved over time and the matches played in between. Every number is computed by Sports Finance Radar from simulations. These are not betting odds.",
     kinds: { title: "Title", top4: "Top four", relegation: "Relegation" } as Record<QuestionKind, string>,

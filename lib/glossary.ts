@@ -331,13 +331,13 @@ export const termById = (id: string) => TERMS.find((t) => t.id === id);
 
 const TEXT = {
   vi: {
-    title: "Thuật ngữ", description: "Giải thích ngắn gọn các khái niệm dùng trên Sports Finance Radar: xác suất, điểm Brier, Radar Index, lãi suất thực và hơn thế.",
+    title: "Thuật ngữ", metaTitle: "Thuật ngữ dự báo, bóng đá và tài chính", termTitle: (term: string) => `${term} là gì?`, description: "Giải thích ngắn gọn các khái niệm dùng trên Sports Finance Radar: xác suất, điểm Brier, Radar Index, lãi suất thực và hơn thế.",
     lead: "Mỗi con số trên Sports Finance Radar đều có cách tính. Đây là nơi giải thích các khái niệm đứng sau chúng, bằng lời thường.",
     groups: { forecast: "Dự đoán và chấm điểm", football: "Bóng đá", finance: "Tài chính" } as Record<Group, string>,
     example: "Ví dụ", related: "Xem thêm", see: "Xem thuật ngữ này được dùng ở đâu", back: "Tất cả thuật ngữ",
   },
   en: {
-    title: "Glossary", description: "Short explanations of the ideas used on Sports Finance Radar: probability, the Brier score, the Radar Index, real interest rates and more.",
+    title: "Glossary", metaTitle: "Glossary of forecasting, football and finance", termTitle: (term: string) => `${term}: meaning, explained`, description: "Short explanations of the ideas used on Sports Finance Radar: probability, the Brier score, the Radar Index, real interest rates and more.",
     lead: "Every number on Sports Finance Radar has a method behind it. This is where the ideas behind those numbers are explained in plain words.",
     groups: { forecast: "Forecasting and scoring", football: "Football", finance: "Finance" } as Record<Group, string>,
     example: "Example", related: "See also", see: "See where this term is used", back: "All terms",

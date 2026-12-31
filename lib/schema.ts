@@ -22,7 +22,7 @@ export function siteLd(site: Site, o: { locale: string; description: string; log
   };
 }
 
-export function teamLd(site: Site, o: { name: string; path: string; /** Đúng những tên đang hiện trên trang. */ aliases?: string[]; crest?: string | null; venue?: string | null; league: Crumb; home: Crumb }) {
+export function teamLd(site: Site, o: { name: string; path: string; /** Đúng những tên đang hiện trên trang. */ aliases?: string[]; crest?: string | null; venue?: string | null; league: Crumb }) {
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -33,26 +33,24 @@ export function teamLd(site: Site, o: { name: string; path: string; /** Đúng n
         ...(o.venue && { location: { "@type": "StadiumOrArena", name: o.venue } }),
         memberOf: { "@type": "SportsOrganization", name: o.league.name, url: `${site.url}${o.league.path}` },
       },
-      breadcrumbLd(site, [o.home, o.league, { name: o.name, path: o.path }]),
     ],
   };
 }
 
-export function leagueLd(site: Site, o: { name: string; path: string; season: string; teams: { name: string; path: string }[]; home: Crumb }) {
+export function leagueLd(site: Site, o: { name: string; path: string; season: string; teams: { name: string; /** Đội chưa có trang riêng thì không khai địa chỉ. */ path?: string }[] }) {
   return {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "SportsOrganization", name: o.name, sport: "Soccer", url: `${site.url}${o.path}`, description: o.season,
-        member: o.teams.map((t) => ({ "@type": "SportsTeam", name: t.name, url: `${site.url}${t.path}` })),
+        member: o.teams.map((t) => ({ "@type": "SportsTeam", name: t.name, ...(t.path && { url: `${site.url}${t.path}` }) })),
       },
-      breadcrumbLd(site, [o.home, { name: o.name, path: o.path }]),
     ],
   };
 }
 
 /** Một chuỗi số tài chính: bộ dữ liệu có nguồn, giai đoạn và lần cập nhật. Số mẫu thì không khai (gọi hàm này chỉ khi số đến từ cơ sở dữ liệu). */
-export function datasetLd(site: Site, o: { name: string; description: string; path: string; sources: { name: string; url: string }[]; first: string; last: string; updated: string; unit: string; list: Crumb; home: Crumb }) {
+export function datasetLd(site: Site, o: { name: string; description: string; path: string; sources: { name: string; url: string }[]; first: string; last: string; updated: string; unit: string }) {
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -61,7 +59,14 @@ export function datasetLd(site: Site, o: { name: string; description: string; pa
         creator: o.sources.map((s) => ({ "@type": "Organization", name: s.name, url: s.url })),
         publisher: { "@type": "Organization", name: site.name, url: site.url },
       },
-      breadcrumbLd(site, [o.home, o.list, { name: o.name, path: o.path }]),
     ],
+  };
+}
+
+/** Cả bộ thuật ngữ, mỗi mục một định nghĩa ngắn đúng như trên trang. */
+export function termSetLd(site: Site, o: { name: string; description: string; path: string; locale: string; terms: { name: string; short: string; path: string }[] }) {
+  return {
+    "@context": "https://schema.org", "@type": "DefinedTermSet", name: `${site.name}: ${o.name}`, description: o.description, url: `${site.url}${o.path}`, inLanguage: o.locale,
+    hasDefinedTerm: o.terms.map((t) => ({ "@type": "DefinedTerm", name: t.name, description: t.short, url: `${site.url}${t.path}` })),
   };
 }

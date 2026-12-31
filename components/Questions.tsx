@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BACKTEST_TEXT, SEASON_BACKTEST } from "@/lib/season-backtest";
+import { Crumbs } from "@/components/Crumbs";
 import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { crest } from "@/components/Crest";
@@ -18,13 +19,9 @@ import { daysBetween, KINDS, movers, MOVERS_SHOWN, percent, playedBetween, QUEST
 import { getBoard, getQuestions, type Board } from "@/lib/questions";
 import { getFedQuestions } from "@/lib/fed-questions";
 import { getInflationQuestions } from "@/lib/inflation-questions";
-import { breadcrumbLd } from "@/lib/schema";
 import { scoreboardPath } from "@/lib/scoreboard-view";
-import { SEARCH_TEXT } from "@/lib/search";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { THRESHOLD_INDICATORS, THRESHOLD_TEXT } from "@/lib/threshold-view";
 import { social } from "@/lib/social";
-import { jsonLd } from "@/lib/text";
 
 type Entry = { question: Question; league: League; board: Board; list: Line[] };
 
@@ -109,7 +106,7 @@ const alternates = (locale: Locale, q?: Question) => ({
 
 export function questionsMetadata(locale: Locale): Metadata {
   const text = QUESTION_TEXT[locale];
-  const page = { title: text.title, description: text.description, path: questionPath(locale) };
+  const page = { title: text.metaTitle, description: text.description, path: questionPath(locale) };
   return { title: page.title, description: page.description, alternates: alternates(locale), ...social(locale, page) };
 }
 
@@ -205,10 +202,9 @@ export async function QuestionsIndex({ locale }: { locale: Locale }) {
   const finance = (threshold ? THRESHOLD_INDICATORS.length : 0) + (fed ? 1 : 0) + (inflation ? 1 : 0);
   const cup = await cupCard(locale);
   const groups = KINDS.map((kind) => ({ kind, items: [...entries.filter((e) => e.question.kind === kind).map((e) => cardOf(locale, e)), ...(kind === "title" && cup ? [cup] : [])] })).filter((g) => g.items.length > 0);
-  const crumbs = [{ name: SEARCH_TEXT[locale].nav.home, path: `/${locale}` }, { name: text.title, path: questionPath(locale) }];
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbLd({ name: SITE_NAME, url: SITE_URL }, crumbs)) }} />
+      <Crumbs locale={locale} trail={[{ name: text.title, path: questionPath(locale) }]} />
       <p className="flex items-center gap-2 text-sm font-bold uppercase text-accent"><span aria-hidden="true" className="size-2 rounded-sm bg-accent" />{text.layer}</p>
       <h1 className="mt-1 text-4xl font-bold">{text.title}</h1>
       <p className="mt-3 max-w-3xl text-lg">{text.intro}</p>
@@ -293,15 +289,10 @@ export async function QuestionPage({ locale, slug }: { locale: Locale; slug: str
   const moved = movers(list, MOVERS_SHOWN, board.iterations).map((m) => ({ ...m, split: splitOf(board.moved.get(`${question.kind}:${m.team_id}`), m, board.before) }));
   const days = span(board);
   const leagueName = leagueInfo(league.key).name[locale];
-  const crumbs = [{ name: SEARCH_TEXT[locale].nav.home, path: `/${locale}` }, { name: text.title, path: questionPath(locale) }, { name: question.title[locale], path: questionPath(locale, question) }];
   const day = (iso: string) => new Date(iso).toLocaleDateString(locale === "vi" ? "vi-VN" : "en-GB", { day: "numeric", month: "numeric", year: "numeric", timeZone: "UTC" });
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbLd({ name: SITE_NAME, url: SITE_URL }, crumbs)) }} />
-      <nav aria-label="Breadcrumb" className="mb-3 text-sm text-neutral-600">
-        <Link href={`/${locale}`} className="hover:underline">{SEARCH_TEXT[locale].nav.home}</Link> <span aria-hidden="true">›</span>{" "}
-        <Link href={questionPath(locale)} className="hover:underline">{text.title}</Link>
-      </nav>
+      <Crumbs locale={locale} trail={[{ name: text.title, path: questionPath(locale) }, { name: question.title[locale], path: questionPath(locale, question) }]} />
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
         <span className="flex items-center gap-2 font-bold uppercase text-accent"><span aria-hidden="true" className="size-2 rounded-sm bg-accent" />{text.layer}</span>
         <Link href={leaguePath(locale, league.key)} className="flex items-center gap-1.5 text-neutral-600 hover:underline">{crest({ crest: leagueInfo(league.key).emblem }, "sm", true)}{leagueName} {league.season}</Link>

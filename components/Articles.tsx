@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Crumbs } from "@/components/Crumbs";
 import Link from "@/components/Link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ARTICLE_TEXT, articleAlternates, articleLd, articlePath, figuresAsOf, authorAlternates, authorPath, formatDay, listAlternates, type Article, type NewsItem } from "@/lib/article-view";
@@ -30,19 +31,6 @@ import { matchPath, outcomeOf } from "@/lib/match-view";
 export const FILTER_PARAM: Record<Locale, string> = { vi: "muc", en: "topic" };
 /** Đọc đồng hồ ở máy chủ: trang này dựng theo từng lượt xem. */
 const requestTime = () => Date.now();
-
-const crumbs = (locale: Locale, last: string, middle = true) => {
-  const text = ARTICLE_TEXT[locale];
-  return (
-    <nav aria-label="Breadcrumb" className="text-sm text-neutral-600">
-      <ol className="flex flex-wrap gap-x-2">
-        <li><Link href={`/${locale}`} className="hover:underline">{text.home}</Link> ›</li>
-        {middle && <li><Link href={articlePath(locale)} className="hover:underline">{text.title}</Link> ›</li>}
-        <li aria-current="page" className="min-w-0 truncate">{last}</li>
-      </ol>
-    </nav>
-  );
-};
 
 type RawPage = string | string[] | undefined;
 /** Trang thứ mấy, đọc từ đường dẫn; viết sai dạng thì 404. */
@@ -99,7 +87,7 @@ export async function ArticlesIndex({ locale, filter, page: raw }: { locale: Loc
   );
   return (
     <div>
-      {crumbs(locale, text.title, false)}
+      <Crumbs locale={locale} trail={[{ name: text.title, path: articlePath(locale) }]} />
       <h1 className="mt-2 font-display text-3xl font-semibold">{page > 1 ? words.titled(text.title, page) : text.title}</h1>
       <p className="mt-2 max-w-prose text-neutral-700">{text.description}</p>
       {filters.length > 0 && <nav aria-label={words.filter} className="-mx-4 mt-5 overflow-x-auto px-4 [scrollbar-width:none]"><ul className="flex gap-2">{chip(null, words.every, all.length)}{filters.map((f) => chip(f.key, f.label, f.count))}</ul></nav>}
@@ -165,7 +153,7 @@ export function ArticleView({ article: a, preview = false }: { article: Article;
   return (
     <article className="mx-auto max-w-2xl">
       {!preview && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(articleLd(a, { name: SITE_NAME, url: SITE_URL }, photoOf(a) ?? cardImage(manifest as CardManifest, a.lang, shareOf(a)))) }} />}
-      {crumbs(locale, a.title)}
+      <Crumbs locale={locale} trail={[{ name: text.title, path: articlePath(locale) }, { name: a.title, path: articlePath(locale, a.slug) }]} ld={false} />
       <p className="mt-4 text-sm font-semibold uppercase tracking-wide text-accent">{text.kind[a.kind]}</p>
       <h1 className="mt-1 font-display text-3xl font-semibold leading-tight sm:text-4xl">{a.title}</h1>
       <p className="mt-3 text-sm text-neutral-600">
@@ -305,7 +293,7 @@ export async function AuthorView({ locale, slug, page: raw }: { locale: Locale; 
   return (
     <div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
-      {crumbs(locale, author.name)}
+      <Crumbs locale={locale} trail={[{ name: text.title, path: articlePath(locale) }, { name: author.name, path: authorPath(locale, slug) }]} />
       <h1 className="mt-2 font-display text-3xl font-semibold">{author.name}</h1>
       {bio && <p className="mt-3 max-w-prose text-lg text-neutral-700">{bio}</p>}
       <h2 className="mt-8 font-display text-xl font-semibold">{text.articlesBy(author.name)}</h2>

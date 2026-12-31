@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Crumbs } from "@/components/Crumbs";
 import Link from "@/components/Link";
 import { LocalTime } from "@/components/LocalTime";
 import { CORRECTIONS_LIMIT, getCorrections } from "@/lib/corrections";
@@ -7,10 +8,6 @@ import { getChampionsLeague, getLeagues } from "@/lib/football";
 import type { Locale } from "@/lib/i18n";
 import { matchPath } from "@/lib/match-view";
 import { scoreboardPath } from "@/lib/scoreboard-view";
-import { breadcrumbLd } from "@/lib/schema";
-import { SEARCH_TEXT } from "@/lib/search";
-import { jsonLd } from "@/lib/text";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { pageMeta } from "@/lib/social";
 
 export function correctionsMetadata(locale: Locale): Metadata {
@@ -27,7 +24,7 @@ export async function CorrectionsView({ locale }: { locale: Locale }) {
   const counts = tally(rows);
   return (
     <article>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@context": "https://schema.org", ...breadcrumbLd({ name: SITE_NAME, url: SITE_URL }, [{ name: SEARCH_TEXT[locale].nav.home, path: `/${locale}` }, { name: text.title, path: correctionsPath(locale) }]) }) }} />
+      <Crumbs locale={locale} trail={[{ name: text.title, path: correctionsPath(locale) }]} />
       <h1 className="text-3xl font-bold">{text.title}</h1>
       <p className="mt-3 max-w-3xl text-lg">{text.intro}</p>
       <p className="mt-3 max-w-3xl">

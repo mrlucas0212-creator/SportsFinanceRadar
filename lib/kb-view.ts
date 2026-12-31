@@ -47,7 +47,7 @@ export const KB_KINDS: KbHit["kind"][] = ["insight", "method", "rule", "history"
 
 export const KB_TEXT = {
   vi: {
-    title: "Kiến thức", description: "Những điều Sports Finance Radar rút ra từ số liệu và từ tài liệu đã đọc, mỗi mục có nguồn dẫn và mức độ tin.",
+    title: "Kiến thức", metaTitle: "Kiến thức bóng đá và dự báo, có dẫn nguồn", description: "Những điều Sports Finance Radar rút ra từ số liệu và từ tài liệu đã đọc, mỗi mục có nguồn dẫn và mức độ tin.",
     lead: "Mỗi mục là một điều đã được kiểm: tự đo trên số liệu của trang, hoặc ghi lại từ một tài liệu có tên. Mục nào cũng nói rõ nguồn và mức độ tin, và được sửa khi có bằng chứng mới.",
     empty: "Các mục đầu tiên đang được duyệt và sẽ có ở đây sớm.",
     kind: { insight: "Rút ra từ số liệu", method: "Phương pháp", rule: "Điều lệ", history: "Lịch sử", glossary: "Thuật ngữ" },
@@ -56,7 +56,7 @@ export const KB_TEXT = {
     source: "Nguồn", own: "Số liệu và phép đo của Sports Finance Radar", updated: "Cập nhật", valid: "Áp dụng", from: "từ", to: "tới", topics: "Chủ đề", related: "Cùng chủ đề", reading: "Đọc thêm để hiểu con số", sport: "Luật và thể thức",
   },
   en: {
-    title: "Knowledge", description: "What Sports Finance Radar has learned from data and from named sources, each entry with its source and a confidence level.",
+    title: "Knowledge", metaTitle: "Football and forecasting knowledge, with sources", description: "What Sports Finance Radar has learned from data and from named sources, each entry with its source and a confidence level.",
     lead: "Each entry is something that has been checked: measured on this site's own data, or noted from a named source. Every entry states its source and how confident we are, and is revised when new evidence arrives.",
     empty: "The first entries are under review and will appear here soon.",
     kind: { insight: "From the data", method: "Method", rule: "Rules", history: "History", glossary: "Glossary" },

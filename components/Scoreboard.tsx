@@ -1,5 +1,6 @@
 import { pageMeta } from "@/lib/social";
 import type { Metadata } from "next";
+import { Crumbs } from "@/components/Crumbs";
 import Link from "@/components/Link";
 import { LocalTime } from "@/components/LocalTime";
 import { getAnswers, getExpectations, getLeagues, getLockedCalibration, getScoreGroups, getScoreTotals } from "@/lib/football";
@@ -13,10 +14,6 @@ import { CELL_MIN, EVEN_BRIER, breakdown, cupSplit, duelVerdict, lockedBins, typ
 import { LEDGER_URL } from "@/lib/site";
 import { stakePercent } from "@/lib/stakes-view";
 import { summaryText } from "@/lib/summary-view";
-import { breadcrumbLd } from "@/lib/schema";
-import { SEARCH_TEXT } from "@/lib/search";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
-import { jsonLd } from "@/lib/text";
 import { correctionsPath, correctionsText } from "@/lib/corrections-view";
 import { CUP_NAME } from "@/lib/cup-view";
 import { PicksBoard } from "@/components/PicksBoard";
@@ -24,7 +21,7 @@ import { CalibrationChart } from "@/components/CalibrationChart";
 
 export function scoreboardMetadata(locale: Locale): Metadata {
   const text = scoreboardText(locale);
-  return pageMeta(locale, text.title, text.description, scoreboardAlternates(locale));
+  return pageMeta(locale, text.metaTitle, text.description, scoreboardAlternates(locale));
 }
 
 const fixed = (x: number, digits: number, locale: Locale) => x.toLocaleString(locale === "vi" ? "vi-VN" : "en-GB", { minimumFractionDigits: digits, maximumFractionDigits: digits });
@@ -80,7 +77,7 @@ export async function ScoreboardView({ locale }: { locale: Locale }) {
   const scored = Math.max(0, ...shown.map((t) => t.scored));
   return (
     <article>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@context": "https://schema.org", ...breadcrumbLd({ name: SITE_NAME, url: SITE_URL }, [{ name: SEARCH_TEXT[locale].nav.home, path: `/${locale}` }, { name: text.title, path: scoreboardPath(locale) }]) }) }} />
+      <Crumbs locale={locale} trail={[{ name: text.title, path: scoreboardPath(locale) }]} />
       <h1 className="text-3xl font-bold">{text.title}</h1>
       <p className="mt-3 max-w-3xl text-lg">{text.intro}</p>
 
