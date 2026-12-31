@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { goalsByTeam, rankScorers } from "./scorers-view.ts";
+import { goalsByTeam, rankScorers, seasonGoals } from "./scorers-view.ts";
 
 const r = (name: string, team_id: number, played: number, goals: number, penalties: number | null) => ({ slug: name, name, team_id, played, goals, penalties, recorded_at: "2026-12-23T00:00:00Z" });
 
@@ -29,4 +29,14 @@ test("mùa trước gộp theo cầu thủ; đường bàn thắng giữ lần c
   const t = goalTimeline([shot("2026-12-27T09:00:00Z", 17, 16), shot("2026-12-23T09:00:00Z", 16, 15), shot("2026-12-27T21:00:00Z", 17, 17), shot("2026-12-28T09:00:00Z", 17, 17), shot("2026-12-30T09:00:00Z", 18, 17)]);
   assert.deepEqual(t, { points: [{ date: "2026-12-23", played: 16, goals: 15 }, { date: "2026-12-27", played: 17, goals: 17 }, { date: "2026-12-30", played: 18, goals: 17 }], ready: false });
   assert.equal(goalTimeline([...Array(4)].map((_, i) => shot(`2027-01-0${i + 1}T09:00:00Z`, 20 + i, 18 + i))).ready, true);
+});
+
+test("bàn thắng qua từng mùa của một cầu thủ: mùa mới trước, không đếm hai lần mùa đang đá", () => {
+  const row = { league: "premier-league", team: null, penalties: null, recorded_at: null };
+  const lines = seasonGoals([
+    { ...row, start: 2024, played: 0, goals: 0 }, { ...row, start: 2026, played: 9, goals: 3 },
+    { ...row, start: 2026, played: 10, goals: 5, recorded_at: "2026-12-30T00:00:00Z" }, { ...row, start: 2025, played: 30, goals: 12 }, { ...row, start: 2025, league: "serie-a", played: 8, goals: 14 },
+  ]);
+  assert.deepEqual(lines.map((l) => [l.label, l.league, l.goals, l.per_match]), [["2026/27", "premier-league", 5, 0.5], ["2025/26", "serie-a", 14, 1.75], ["2025/26", "premier-league", 12, 0.4], ["2024/25", "premier-league", 0, null]]);
+  assert.equal(seasonGoals([{ ...row, start: 1999, played: 1, goals: 1 }])[0]!.label, "1999/00");
 });
