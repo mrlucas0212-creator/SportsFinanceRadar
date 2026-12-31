@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { crest } from "@/components/Crest";
 import { IndexTable } from "@/components/IndexTable";
+import { Crumbs } from "@/components/Crumbs";
 import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { getChampionsLeague, getLeagues, getMatchModel, getSharedIndex } from "@/lib/football";
@@ -12,7 +13,7 @@ import { social } from "@/lib/social";
 
 const TEXT = {
   vi: {
-    layer: "Radar AI", title: "Radar Index châu Âu",
+    layer: "Radar AI", title: "Radar Index châu Âu", metaTitle: "Radar Index: xếp hạng sức mạnh câu lạc bộ châu Âu",
     description: "Xếp hạng sức mạnh các câu lạc bộ của năm giải hàng đầu châu Âu và Champions League trên cùng một thang điểm, kèm dải bất định và sức mạnh trung bình từng giải.",
     intro: (teams: number) => `${teams} câu lạc bộ trên cùng một thang điểm. Radar Index đặt các đội của năm giải quốc nội và Champions League lên cùng một thang, nên so được đội của giải này với đội của giải kia.`,
     asOf: (d: string) => `Chụp đầu ngày ${d} (giờ UTC), gồm các trận đã xong trước đó.`,
@@ -29,7 +30,7 @@ const TEXT = {
     noChange: "–",
   },
   en: {
-    layer: "Radar AI", title: "Radar Index: Europe",
+    layer: "Radar AI", title: "Radar Index: Europe", metaTitle: "Radar Index: European club strength ranking",
     description: "A strength ranking of clubs from Europe's five big leagues and the Champions League on one scale, with uncertainty ranges and the average strength of each league.",
     intro: (teams: number) => `${teams} clubs on one scale. The Radar Index puts clubs from the five domestic leagues and the Champions League on one scale, so a club from one league can be compared with a club from another.`,
     asOf: (d: string) => `Snapshot taken at the start of ${d} (UTC); it includes matches finished before then.`,
@@ -66,7 +67,7 @@ export const hasEuropeIndex = async () => (await load()) !== null;
 export async function indexMetadata(locale: Locale): Promise<Metadata> {
   if (!(await load())) notFound();
   const text = TEXT[locale];
-  const page = { title: text.title, description: text.description, path: INDEX_PATH(locale) };
+  const page = { title: text.metaTitle, description: text.description, path: INDEX_PATH(locale) };
   return { title: page.title, description: page.description, alternates: alternatesOf(locale, INDEX_PATH), ...social(locale, page) };
 }
 
@@ -88,6 +89,7 @@ export async function EuropeIndexView({ locale }: { locale: Locale }) {
   const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : "0");
   return (
     <>
+      <Crumbs locale={locale} trail={[{ name: text.title, path: INDEX_PATH(locale) }]} />
       <p className="text-sm font-bold uppercase text-neutral-600">{text.layer}</p>
       <h1 className="mt-1 text-4xl font-bold">{text.title}</h1>
       <p className="mt-3 max-w-3xl text-lg">{text.intro(rows.length)}</p>

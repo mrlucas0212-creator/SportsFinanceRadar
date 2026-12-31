@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { crest } from "@/components/Crest";
+import { Crumbs } from "@/components/Crumbs";
 import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { LiveScore } from "@/components/Live";
@@ -11,12 +12,15 @@ import { alternatesOf, standings, teamPath, type Match } from "@/lib/football-vi
 import type { Locale } from "@/lib/i18n";
 import { matchPath, percents } from "@/lib/match-view";
 import { QUESTION_TEXT } from "@/lib/question-view";
+import { leagueLd } from "@/lib/schema";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { social } from "@/lib/social";
+import { jsonLd } from "@/lib/text";
 
 
 const TEXT = {
   vi: {
-    layer: "Số liệu",
+    layer: "Số liệu", metaTail: "bảng xếp hạng, lịch, dự báo",
     description: (season: string) => `Bảng xếp hạng vòng phân hạng Champions League ${season}: 36 đội một bảng, ai vào thẳng vòng 1/8, ai đá play-off, ai bị loại; kết quả và lịch từng lượt.`,
     intro: (season: string, each: number, direct: number, playoff: number, teams: number) =>
       `Mùa ${season}: ${teams} đội xếp chung một bảng, mỗi đội đá ${each} trận với ${each} đối thủ khác nhau. Hạng 1–${direct} vào thẳng vòng 1/8, hạng ${direct + 1}–${playoff} đá play-off hai lượt, hạng ${playoff + 1}–${teams} bị loại.`,
@@ -41,7 +45,7 @@ const TEXT = {
     source: (date: string) => `Điều lệ: UEFA, Regulations of the UEFA Champions League, mùa 2026/27 (điều 17–22, phụ lục B), đọc ngày ${date}.`,
   },
   en: {
-    layer: "Data",
+    layer: "Data", metaTail: "table, fixtures, forecast",
     description: (season: string) => `${season} Champions League league-phase table: 36 clubs in one table, who goes straight to the round of 16, who enters the play-offs and who is out, with results and fixtures by matchday.`,
     intro: (season: string, each: number, direct: number, playoff: number, teams: number) =>
       `${season}: ${teams} clubs share one table and each plays ${each} matches against ${each} different opponents. Places 1–${direct} go straight to the round of 16, places ${direct + 1}–${playoff} enter two-legged play-offs, and places ${playoff + 1}–${teams} are eliminated.`,
@@ -72,7 +76,7 @@ const ZONE_STYLE: Record<Zone, string> = { direct: "bg-[#257de0]/10", playoff: "
 export async function cupMetadata(locale: Locale): Promise<Metadata> {
   const cup = await getChampionsLeague();
   if (!cup) notFound();
-  const page = { title: CUP_NAME, description: TEXT[locale].description(cup.season), path: CUP_PATH(locale) };
+  const page = { title: `${CUP_NAME} ${cup.season}: ${TEXT[locale].metaTail}`, description: TEXT[locale].description(cup.season), path: CUP_PATH(locale) };
   return { title: page.title, description: page.description, alternates: alternatesOf(locale, CUP_PATH), ...social(locale, page, { league: "champions-league" }) };
 }
 
@@ -174,6 +178,10 @@ export async function ChampionsLeagueView({ locale }: { locale: Locale }) {
   const label = (id: number) => team(id).short_name;
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(leagueLd({ name: SITE_NAME, url: SITE_URL }, {
+        name: CUP_NAME, path: CUP_PATH(locale), season: text.description(cup.season), teams: cup.teams.map((t) => ({ name: t.name, ...(linked.has(t.slug) && { path: teamPath(locale, t.slug) }) })),
+      })) }} />
+      <Crumbs locale={locale} trail={[{ name: CUP_NAME, path: CUP_PATH(locale) }]} />
       <p className="text-sm font-bold uppercase text-neutral-600">{tested ? `${text.layer} · ${text.model}` : text.layer}</p>
       <h1 className="mt-1 text-4xl font-bold">{CUP_NAME}</h1>
       <p className="mt-3 max-w-3xl text-lg">{text.intro(cup.season, cup.phase.matches_each, cup.phase.direct_to_rank, cup.phase.playoff_to_rank, cup.phase.teams)}</p>

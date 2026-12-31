@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Crumbs } from "@/components/Crumbs";
 import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import type { Locale } from "@/lib/i18n";
@@ -12,7 +13,7 @@ const lead = (body: string) => { const first = body.split(/\n+/)[0]!.trim(); ret
 
 export async function knowledgeMetadata(locale: Locale): Promise<Metadata> {
   const text = KB_TEXT[locale];
-  const meta = pageMeta(locale, text.title, text.description, kbAlternates(locale));
+  const meta = pageMeta(locale, text.metaTitle, text.description, kbAlternates(locale));
   // Trang còn trống thì chưa mời máy tìm kiếm vào.
   return (await getKnowledge(locale)).length > 0 ? meta : { ...meta, robots: { index: false, follow: true } };
 }
@@ -30,6 +31,7 @@ export async function KnowledgeList({ locale }: { locale: Locale }) {
   const all = await getKnowledge(locale);
   return (
     <article className="max-w-3xl">
+      <Crumbs locale={locale} trail={[{ name: text.title, path: kbPath(locale) }]} />
       <h1 className="text-3xl font-bold">{text.title}</h1>
       <p className="mt-3 text-lg">{text.lead}</p>
       {all.length === 0 && <p className="mt-8 text-neutral-700">{text.empty}</p>}
@@ -64,10 +66,7 @@ export async function KnowledgeView({ locale, slug }: { locale: Locale; slug: st
   return (
     <article className="max-w-3xl">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(data) }} />
-      <p className="text-sm">
-        <Link href={kbPath(locale)} className="font-semibold hover:underline">{text.title}</Link>
-        <span className="text-neutral-600"> · {text.kind[entry.kind]}</span>
-      </p>
+      <Crumbs locale={locale} note={text.kind[entry.kind]} trail={[{ name: text.title, path: kbPath(locale) }, { name: entry.title, path: kbPath(locale, slug) }]} />
       <h1 className="mt-1 text-3xl font-bold">{entry.title}</h1>
       {entry.body.split(/\n{2,}/).map((p) => <p key={p} className="mt-4 text-lg leading-relaxed whitespace-pre-line">{p}</p>)}
       <dl className="mt-8 border-l-4 border-neutral-900 pl-4">

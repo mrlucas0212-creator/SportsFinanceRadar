@@ -1,6 +1,7 @@
 import { pageMeta, social } from "@/lib/social";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { Crumbs } from "@/components/Crumbs";
 import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { FedCard, FedSection } from "@/components/FedMeeting";
@@ -15,7 +16,6 @@ import { INFLATION_INDICATOR } from "@/lib/inflation-question";
 import { THRESHOLD_INDICATORS } from "@/lib/threshold-view";
 import { LineChart } from "@/components/LineChart";
 import { datasetLd } from "@/lib/schema";
-import { SEARCH_TEXT } from "@/lib/search";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { jsonLd } from "@/lib/text";
 import { t, type Locale } from "@/lib/i18n";
@@ -128,12 +128,13 @@ async function find(locale: Locale, slug: string) {
 
 export function financeMetadata(locale: Locale): Metadata {
   const text = t(locale).finance;
-  return pageMeta(locale, text.title, text.intro, financeAlternates(locale));
+  return pageMeta(locale, text.metaTitle, text.intro, financeAlternates(locale));
 }
 
 export async function indicatorMetadata(locale: Locale, slug: string): Promise<Metadata> {
   const { indicator: i } = await find(locale, slug);
-  const page = { title: nameOf(i, locale), description: describe(i, locale), path: financePath(locale, i) };
+  const text = t(locale).finance;
+  const page = { title: text.seriesTitle(nameOf(i, locale)), description: describe(i, locale), path: financePath(locale, i) };
   return { title: page.title, description: page.description, alternates: financeAlternates(locale, i), ...social(locale, page, { indicator: i.slug_en }) };
 }
 
@@ -154,6 +155,7 @@ export async function FinanceList({ locale }: { locale: Locale }) {
   const items = await getIndicators();
   return (
     <>
+      <Crumbs locale={locale} trail={[{ name: text.title, path: financePath(locale) }]} />
       <h1 className="text-3xl font-bold">{text.title}</h1>
       <p className="mt-2 mb-8 text-neutral-700">{text.intro}</p>
       {items.length === 0 && <p className="py-12 text-neutral-600">{text.empty}</p>}
@@ -182,15 +184,13 @@ export async function IndicatorView({ locale, slug }: { locale: Locale; slug: st
   // Số mẫu và số chụp sẵn không được khai là bộ dữ liệu: chỉ khai khi số đến từ cơ sở dữ liệu.
   const ld = mode === "live" ? datasetLd({ name: SITE_NAME, url: SITE_URL }, {
     name: nameOf(i, locale), description: describe(i, locale), path: financePath(locale, i), sources: (derived?.sources ?? [i.source]).map((s) => ({ name: s.name, url: s.terms_url })),
-    first: points[0]!.period, last: last.period, updated: fetched_at, unit: i.unit, list: { name: text.title, path: financePath(locale) }, home: { name: SEARCH_TEXT[locale].nav.home, path: `/${locale}` },
+    first: points[0]!.period, last: last.period, updated: fetched_at, unit: i.unit,
   }) : null;
   return (
     <article className="mx-auto max-w-3xl">
       {ld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />}
+      <Crumbs locale={locale} trail={[{ name: text.title, path: financePath(locale) }, { name: nameOf(i, locale), path: financePath(locale, i) }]} />
       <Notice mode={mode} locale={locale} />
-      <Link href={financePath(locale)} className="font-semibold text-accent hover:underline">
-        {text.title}
-      </Link>
       <h1 className="mt-2 text-3xl leading-tight font-bold sm:text-4xl">{nameOf(i, locale)}</h1>
       <p className="mt-3 text-lg text-neutral-700">{describe(i, locale)}</p>
       <div className="mt-8 flex flex-wrap items-end gap-x-10 gap-y-4">

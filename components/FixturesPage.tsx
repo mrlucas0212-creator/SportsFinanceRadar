@@ -1,19 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Notes } from "@/components/Football";
-import Link from "@/components/Link";
+import { Crumbs } from "@/components/Crumbs";
 import { SeasonFixtures } from "@/components/SeasonFixtures";
 import { getLeague } from "@/lib/football";
 import { alternatesOf } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
 import { leagueInfo, leaguePath, type LeagueKey } from "@/lib/leagues";
 import { MATCHES } from "@/lib/match-view";
-import { breadcrumbLd } from "@/lib/schema";
-import { SEARCH_TEXT } from "@/lib/search";
 import { currentRound, FIXTURES_TEXT, fixturesPath, packFixture, roundId, roundsOf } from "@/lib/season-fixtures";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { social } from "@/lib/social";
-import { jsonLd } from "@/lib/text";
 
 const load = async (key: LeagueKey) => {
   const league = await getLeague(key);
@@ -32,13 +28,9 @@ export async function FixturesView({ locale, leagueKey }: { locale: Locale; leag
   const { league, rounds, done } = await load(leagueKey);
   const text = FIXTURES_TEXT[locale], name = leagueInfo(leagueKey).name[locale];
   const now = currentRound(rounds, new Date().getTime());
-  const crumbs = [{ name: SEARCH_TEXT[locale].nav.home, path: `/${locale}` }, { name, path: leaguePath(locale, leagueKey) }, { name: text.crumb, path: fixturesPath(locale, leagueKey) }];
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@context": "https://schema.org", ...breadcrumbLd({ name: SITE_NAME, url: SITE_URL }, crumbs) }) }} />
-      <p className="text-sm">
-        <Link href={leaguePath(locale, leagueKey)} className="inline-flex min-h-11 items-center font-semibold hover:underline">{name}</Link>
-      </p>
+      <Crumbs locale={locale} trail={[{ name, path: leaguePath(locale, leagueKey) }, { name: text.crumb, path: fixturesPath(locale, leagueKey) }]} />
       <h1 className="text-3xl font-bold">{text.title(name, league.season)}</h1>
       <p className="mt-3 text-lg">{text.intro(league.matches.length, done)}</p>
       <SeasonFixtures locale={locale} base={MATCHES[locale]} current={now === null ? null : roundId(locale, now)}

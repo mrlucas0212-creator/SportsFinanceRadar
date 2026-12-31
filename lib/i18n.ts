@@ -20,6 +20,8 @@ const vi = {
   backHome: "Về trang chủ",
   finance: {
     title: "Tài chính",
+    metaTitle: "Lãi suất, lạm phát, tỷ giá: số mới nhất",
+    seriesTitle: (name: string) => `${name}: mới nhất và lịch sử`,
     articles: "Nhận định",
     intro: "Con số mới nhất từ nguồn chính thức, kèm ngày và nơi công bố.",
     empty: "Chưa có chỉ số nào được mở.",
@@ -59,6 +61,8 @@ const DICTIONARY: Record<Locale, typeof vi> = {
     backHome: "Back to home",
     finance: {
       title: "Finance",
+      metaTitle: "Interest rates, inflation and exchange rates",
+      seriesTitle: (name: string) => `${name}: latest and history`,
       articles: "Commentary",
       intro: "The latest figures from official sources, with dates and who published them.",
       empty: "No indicators are open yet.",

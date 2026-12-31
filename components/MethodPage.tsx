@@ -1,12 +1,13 @@
 import { pageMeta } from "@/lib/social";
 import type { Metadata } from "next";
+import { Crumbs } from "@/components/Crumbs";
 import { getMatchModel } from "@/lib/football";
 import type { Locale } from "@/lib/i18n";
-import { methodAlternates, methodText } from "@/lib/method-text";
+import { methodAlternates, methodPath, methodText } from "@/lib/method-text";
 
 export function methodMetadata(locale: Locale): Metadata {
   const text = methodText(locale);
-  return pageMeta(locale, text.title, text.description, methodAlternates(locale));
+  return pageMeta(locale, text.metaTitle, text.description, methodAlternates(locale));
 }
 
 /** Trang giải thích cách tính. Chữ là tĩnh; riêng số liệu kiểm lại đọc từ phiên bản mô hình đang dùng. */
@@ -36,6 +37,7 @@ export async function MethodPage({ locale }: { locale: Locale }) {
   );
   return (
     <article className="max-w-3xl">
+      <Crumbs locale={locale} trail={[{ name: text.title, path: methodPath(locale) }]} />
       <h1 className="text-3xl font-bold">{text.title}</h1>
       <p className="mt-3 text-lg">{text.lead}</p>
       <nav aria-label={text.title} className="mt-6 flex flex-wrap gap-x-4 gap-y-1 text-sm">

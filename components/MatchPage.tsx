@@ -1,6 +1,7 @@
 import { ProbabilityBar } from "@/components/ProbabilityBar";
 import type { Metadata } from "next";
 import { PageJump } from "@/components/PageJump";
+import { Crumbs } from "@/components/Crumbs";
 import Link from "@/components/Link";
 import { getKnowledge } from "@/lib/kb";
 import { KB_TEXT, kbPath, readingFor } from "@/lib/kb-view";
@@ -21,9 +22,7 @@ import { compareSides } from "@/lib/match-compare";
 import { strengthPoints } from "@/lib/table-view";
 import { before, brier, matchPath, meetings, outcomeOf, pastSummary, restDays, shareOf, sideSummary, type Shares } from "@/lib/match-view";
 import { FIXTURES_TEXT, fixturesPath, roundId } from "@/lib/season-fixtures";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
-import { breadcrumbLd } from "@/lib/schema";
-import { SEARCH_TEXT } from "@/lib/search";
+import { SITE_URL } from "@/lib/site";
 import { social } from "@/lib/social";
 import { cupMatchMetadata, CupMatchView } from "@/components/CupMatchPage";
 import { crest } from "@/components/Crest";
@@ -141,20 +140,12 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
     ...(home.venue && { location: { "@type": "StadiumOrArena", name: home.venue.name } }),
     superEvent: { "@type": "SportsEvent", name: leagueInfo(league.key).name[locale], url: `${SITE_URL}${leaguePath(locale, league.key)}` },
   };
-  const crumbs = { "@context": "https://schema.org", ...breadcrumbLd({ name: SITE_NAME, url: SITE_URL }, [
-    { name: SEARCH_TEXT[locale].nav.home, path: `/${locale}` }, { name: leagueInfo(league.key).name[locale], path: leaguePath(locale, league.key) }, { name: text.title({ home: home.name, away: away.name }), path: matchPath(locale, match) },
-  ]) };
 
   return (
     <article>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(event).replace(/</g, "\\u003c") }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs).replace(/</g, "\\u003c") }} />
-      <p className="text-sm">
-        <Link href={leaguePath(locale, league.key)} className="font-semibold hover:underline">
-          {leagueInfo(league.key).name[locale]}
-        </Link>
-        {match.round && <> · {football.round(match.round)}</>}
-      </p>
+      <Crumbs locale={locale} note={match.round && football.round(match.round)}
+        trail={[{ name: leagueInfo(league.key).name[locale], path: leaguePath(locale, league.key) }, { name: text.title({ home: home.name, away: away.name }), path: matchPath(locale, match) }]} />
       <h1 className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-x-4 text-2xl font-bold sm:text-4xl">
         <Link href={teamPath(locale, home.slug)} className="text-right hover:underline">
           {home.name}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ArticlesAbout } from "@/components/Articles";
 import { crest } from "@/components/Crest";
+import { Crumbs } from "@/components/Crumbs";
 import Link from "@/components/Link";
 import { LiveAnnounce, LiveScore, LiveStatus } from "@/components/Live";
 import { ByKickoff, LocalTime } from "@/components/LocalTime";
@@ -20,9 +21,8 @@ import { leagueInfo } from "@/lib/leagues";
 import { matchStory, storyLabels } from "@/lib/match-story";
 import { matchText } from "@/lib/match-text";
 import { before, brier, matchPath, meetings, outcomeOf, shareOf, sideSummary } from "@/lib/match-view";
-import { breadcrumbLd } from "@/lib/schema";
-import { SEARCH_TEXT } from "@/lib/search";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { jsonLd } from "@/lib/text";
+import { SITE_URL } from "@/lib/site";
 import { social } from "@/lib/social";
 
 function pick(locale: Locale, cup: CupLeague, slug: string) {
@@ -85,15 +85,11 @@ export async function CupMatchView({ locale, cup, slug }: { locale: Locale; cup:
     sport: "Soccer", homeTeam: sportsTeam(home), awayTeam: sportsTeam(away), ...(venue && { location: { "@type": "StadiumOrArena", name: venue.name } }),
     superEvent: { "@type": "SportsEvent", name: CUP_NAME, url: `${SITE_URL}${CUP_PATH(locale)}` },
   };
-  const crumbs = { "@context": "https://schema.org", ...breadcrumbLd({ name: SITE_NAME, url: SITE_URL }, [{ name: SEARCH_TEXT[locale].nav.home, path: `/${locale}` }, { name: CUP_NAME, path: CUP_PATH(locale) }, { name: title, path: matchPath(locale, match) }]) };
 
   return (
     <article>
-      {[event, crumbs].map((ld) => <script key={ld === event ? "event" : "crumbs"} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />)}
-      <p className="text-sm">
-        <Link href={CUP_PATH(locale)} className="font-semibold hover:underline">{CUP_NAME}</Link>
-        {round && <> · {round}</>}
-      </p>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(event) }} />
+      <Crumbs locale={locale} note={round} trail={[{ name: CUP_NAME, path: CUP_PATH(locale) }, { name: title, path: matchPath(locale, match) }]} />
       <h1 className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-x-4 text-2xl font-bold sm:text-4xl">
         <span className="text-right">{teamName(home)}</span>
         <span className="tabular-nums"><LiveScore {...live}>{score ? `${score[0]}–${score[1]}` : "–"}</LiveScore></span>

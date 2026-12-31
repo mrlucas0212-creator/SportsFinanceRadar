@@ -1,5 +1,6 @@
 import { pageMeta } from "@/lib/social";
 import type { Metadata } from "next";
+import { Crumbs } from "@/components/Crumbs";
 import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { athleteAlternates, athletePath, athleteText } from "@/lib/athlete-text";
@@ -124,11 +125,7 @@ export async function AthleteView({ locale, slug }: { locale: Locale; slug: stri
   return (
     <article>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(person) }} />
-      <p className="text-sm">
-        <Link href={athletePath(locale)} className="font-semibold hover:underline">
-          {text.title}
-        </Link>
-      </p>
+      <Crumbs locale={locale} trail={[{ name: text.title, path: athletePath(locale) }, { name: profile.name, path: athletePath(locale, slug) }]} />
       <h1 className="mt-1 text-4xl font-bold">{profile.name}</h1>
 
       <section aria-labelledby="so-lieu" className="mt-10">

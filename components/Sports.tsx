@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { CSSProperties, ReactNode } from "react";
+import { Crumbs } from "@/components/Crumbs";
 import Link from "@/components/Link";
 import { ChanceBar, Shield, SportBoard } from "@/components/SportBoard";
 import { SportField, SportIcon } from "@/components/SportField";
@@ -10,12 +11,9 @@ import type { Locale } from "@/lib/i18n";
 import { getKnowledge } from "@/lib/kb";
 import { KB_TEXT, kbPath, sportReading } from "@/lib/kb-view";
 import { LEAGUES, leaguePath } from "@/lib/leagues";
-import { breadcrumbLd } from "@/lib/schema";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { pageMeta } from "@/lib/social";
 import { SPORT_TEXT, seasonLabel } from "@/lib/sport-text";
 import { pickSpotlight, sportBySlug, sportInfo, sportPath, SPORTS, type Game, type SportKey } from "@/lib/sports";
-import { jsonLd } from "@/lib/text";
 import { getGamesAround, getSportLeague, getSportLeagues, tagOf, type LeagueData, type LeagueRow } from "@/lib/sports-data";
 
 const hueOf = (sport: SportKey) => { const [d, l] = sportInfo(sport)!.hue; return { "--sp-d": d, "--sp-l": l } as CSSProperties; };
@@ -23,16 +21,6 @@ const builtAt = () => Date.now();
 const nameOf = (locale: Locale, l: LeagueRow) => (locale === "vi" ? l.name_vi : l.name_en);
 const num = (locale: Locale, v: number, digits = 1) => new Intl.NumberFormat(locale === "vi" ? "vi-VN" : "en-GB", { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(v);
 const percent = (locale: Locale, v: number) => `${num(locale, v * 100)}%`;
-
-function Crumbs({ locale, trail }: { locale: Locale; trail: { name: string; path: string }[] }) {
-  const all = [{ name: SPORT_TEXT[locale].home, path: `/${locale}` }, ...trail];
-  return (
-    <>
-      <nav aria-label="Breadcrumb" className="mb-3 text-sm text-neutral-600"><ol className="flex flex-wrap items-center gap-x-2">{all.map((c, i) => <li key={c.path}>{i === all.length - 1 ? <span aria-current="page">{c.name}</span> : <><Link href={c.path} className="inline-flex min-h-11 items-center hover:text-accent">{c.name}</Link><span aria-hidden="true" className="ml-2">/</span></>}</li>)}</ol></nav>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@context": "https://schema.org", ...breadcrumbLd({ name: SITE_NAME, url: SITE_URL }, all) }) }} />
-    </>
-  );
-}
 
 function Hero({ sport, title, children, aside }: { sport: SportKey; title: string; children: ReactNode; aside?: ReactNode }) {
   return (
