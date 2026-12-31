@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Match, Team } from "./football-view.ts";
-import { before, brier, matchPath, meetings, outcomeOf, percents, rangeRows, restDays, shareOf, sideSummary } from "./match-view.ts";
+import { after, before, brier, matchPath, meetings, outcomeOf, percents, rangeRows, rankSettled, restDays, shareOf, sideSummary } from "./match-view.ts";
 
 // Đội và tỉ số giả.
 const teams: Team[] = [1, 2, 3].map((id) => ({ id, slug: `d${id}`, name: `Đội ${id}`, short_name: `D${id}` }));
@@ -46,6 +46,23 @@ test("số liệu trước trận không được dùng kết quả của chính
   assert.deepEqual(sideSummary(teams, prior, 2, false).venue, { won: 0, drawn: 0, lost: 1 });
   assert.deepEqual(meetings(prior, 2, 1).map((m) => m.kickoff_at.slice(8, 10)), ["03", "01"]);
   assert.equal(sideSummary(teams, [], 1, true).rank, null);
+});
+
+test("hạng trước trận không tính trận cùng tối còn đang đá; hạng sau trận chỉ chắc khi các trận muộn hơn không làm đổi", () => {
+  const at = (g: Match, time: string): Match => ({ ...g, kickoff_at: `2027-01-20T${time}:00Z` });
+  const early = at(game(1, 2, 20, [1, 0]), "17:30"), overlap = at(game(2, 3, 20, [5, 0]), "19:30"), target = at(game(1, 3, 20, [0, 1]), "20:15"), late = at(game(2, 1, 20, [6, 0]), "21:00");
+  const all = [early, overlap, target, late];
+  assert.deepEqual(before(all, target), [early]);
+  assert.deepEqual(before(all, overlap), [early], "xong đúng hai giờ trước thì được tính");
+  assert.deepEqual(after(all, target), [early, overlap, target]);
+  const rank = (id: number) => (played: Match[]) => sideSummary(teams, played, id, true).rank;
+  assert.equal(rankSettled([early, overlap, target], target, rank(1)), true, "không còn trận nào sau đó");
+  // Đội 1 và 3 cùng ba điểm; trận muộn đội 1 thua đậm nên tụt xuống sau đội 3.
+  assert.equal(rank(1)(after(all, target)), 2);
+  assert.equal(rankSettled(all, target, rank(1)), false);
+  assert.equal(rankSettled(all, target, rank(2)), true, "đội 2 đứng đầu cả trước lẫn sau trận muộn");
+  assert.equal(rankSettled([...all.slice(0, 3), { ...late, status: "scheduled", home_score: null, away_score: null }], target, rank(2)), false, "trận muộn chưa đá thì chưa biết");
+  assert.equal(rankSettled([...all.slice(0, 3), { ...late, status: "postponed", home_score: null, away_score: null }], target, rank(2)), true);
 });
 
 test("kết quả và đường dẫn theo ngôn ngữ", () => {

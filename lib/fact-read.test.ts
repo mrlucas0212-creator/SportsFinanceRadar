@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { doneBy, matchMoments, matchNumbers, teamMoments, type Audited } from "./article-audit.ts";
+import { matchMoments, matchNumbers, teamMoments, type Audited } from "./article-audit.ts";
+import { doneBy } from "./match-view.ts";
 import { namesOf, readFact } from "./fact-read.ts";
 import { factStates } from "./fact-suggest.ts";
 import type { Match, Team } from "./football-view.ts";

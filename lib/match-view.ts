@@ -41,8 +41,28 @@ export function brier(p: Shares, outcome: Outcome): number {
 }
 export const shareOf = (p: Shares, outcome: Outcome) => (outcome === "home" ? p.p_home : outcome === "draw" ? p.p_draw : p.p_away);
 
-/** Các trận của mùa đã xong trước giờ bóng lăn của `m`: trang trận chỉ được dùng những gì biết trước trận. */
-export const before = (matches: Match[], m: Match) => matches.filter((x) => x.status === "finished" && x.kickoff_at < m.kickoff_at);
+/** Trận coi như đã có kết quả hai giờ sau giờ bóng lăn: CSDL không ghi lúc kết quả về. */
+const LENGTH = 2 * 3_600_000;
+export const doneBy = (matches: readonly Match[], at: string) => matches.filter((m) => m.status === "finished" && Date.parse(m.kickoff_at) + LENGTH <= Date.parse(at));
+
+/** Các trận của mùa đã đá xong trước giờ bóng lăn của `m`: trang trận chỉ được dùng những gì biết trước trận. Trận bóng lăn sớm hơn 45 phút thì lúc đó còn đang đá, không được tính. */
+export const before = (matches: readonly Match[], m: Match) => doneBy(matches, m.kickoff_at);
+
+/** Các trận đã có kết quả khi `m` vừa hết giờ. */
+export const after = (matches: readonly Match[], m: Match) => matches.filter((x) => x.status === "finished" && x.kickoff_at <= m.kickoff_at);
+
+const EVENING = 8 * 3_600_000;
+/**
+ * Hạng lúc `m` hết giờ có còn đúng khi các trận cùng ngày đá xong không. Trận bóng lăn sau đó mà chưa có kết quả thì chưa biết: coi là chưa chắc.
+ * `rankOf` xếp bảng từ các trận đưa vào.
+ */
+export function rankSettled(matches: readonly Match[], m: Match, rankOf: (played: Match[]) => number | null): boolean {
+  const end = Date.parse(m.kickoff_at) + EVENING;
+  const later = matches.filter((x) => x.kickoff_at > m.kickoff_at && Date.parse(x.kickoff_at) <= end && x.status !== "postponed" && x.status !== "cancelled");
+  if (later.length === 0) return true;
+  const now = after(matches, m);
+  return later.every((x) => x.status === "finished") && rankOf(now) === rankOf([...now, ...later]);
+}
 
 export type Side = {
   rank: number | null;

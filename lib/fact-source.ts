@@ -6,6 +6,7 @@ import { matchFacts, recapFacts, sideFacts, type Fact } from "./fact-suggest";
 import { getExpectations, getFavourites, getPastMeetings, getPredictions, getRatings, getStakeRuns, type League } from "./football";
 import { standings, type Match } from "./football-view";
 import type { Locale } from "./i18n";
+import { after, before, rankSettled } from "./match-view";
 import { scenarios, scoreGrid } from "./score-grid";
 import { leagueFeaturesBefore, standoutFacts, standouts, topicsOf } from "./team-features";
 
@@ -54,9 +55,12 @@ export async function siteBefore(locale: Locale, league: League, match: Match, p
 /** Sau trận. Tính tới đúng giờ đá của trận này: mở lại bài sau nhiều vòng vẫn ra cùng số. null khi trận chưa có kết quả. */
 export async function siteAfter(locale: Locale, league: League, match: Match, forecast: Locked): Promise<Site | null> {
   if (match.status !== "finished" || match.home_score === null || match.away_score === null) return null;
-  const prior = league.matches.filter((m) => m.status === "finished" && m.kickoff_at < match.kickoff_at);
-  const then = league.matches.filter((m) => m.status === "finished" && m.kickoff_at <= match.kickoff_at);
-  const pair = (id: number) => ({ before: sideFactsOf(league, prior, id), after: sideFactsOf(league, then, id) });
+  const prior = before(league.matches, match), then = after(league.matches, match);
+  const pair = (id: number) => {
+    const now = sideFactsOf(league, then, id);
+    // Trận khác cùng tối còn làm đổi hạng thì không gợi ý "hạng sau trận": người đọc mở bảng hôm sau sẽ thấy số khác.
+    return { before: sideFactsOf(league, prior, id), after: rankSettled(league.matches, match, (played) => sideFactsOf(league, played, id).rank) ? now : { ...now, rank: null } };
+  };
   return { facts: recapFacts(locale, { home: match.home_score, away: match.away_score }, pair(match.home_team_id), pair(match.away_team_id), forecast), topics: [], numbers: matchNumbers(league, then, match, forecast, true, await getPastMeetings(match.home_team_id, match.away_team_id)) };
 }
 

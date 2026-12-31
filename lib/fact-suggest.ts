@@ -67,6 +67,7 @@ export const resultOf = (s: Score): Outcome => (s.home > s.away ? "home" : s.hom
 /**
  * Dữ kiện cho bài sau trận: kết quả, dự đoán đã khoá được chấm ra sao, và hai đội đổi thế nào.
  * Số "sau trận" chỉ tính các trận tới đúng giờ đá của trận này, nên tuần sau mở lại vẫn ra số cũ và đối chiếu được.
+ * `after.rank` là null khi một trận muộn hơn cùng tối làm đổi hạng: dòng đó không được gợi ý.
  */
 export function recapFacts(locale: Locale, score: Score, home: { before: SideFacts; after: SideFacts }, away: { before: SideFacts; after: SideFacts }, forecast: LockedForecast | null): Fact[] {
   const w = WORDS[locale];
