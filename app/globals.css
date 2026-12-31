@@ -206,6 +206,26 @@ body:has(.admin-root) main { max-width: 82rem; padding-block: 1rem; }
 .round-strip a:hover { color: var(--color-accent); }
 .round-strip a[data-now] { color: var(--color-accent); box-shadow: inset 0 -3px var(--color-accent); }
 
+/* Trang giải dạng thẻ: mỗi mục là một thẻ, xếp trên lưới 12 cột từ màn hình rộng. Mục tự khai bề ngang bằng `lg:col-span-*`; không khai thì chiếm cả hàng. */
+.cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.cards > section, .lg-hero { min-width: 0; margin-top: 0; padding: 1rem; border: 1px solid var(--c-200); border-radius: 1rem; background: var(--c-surface); box-shadow: var(--card-shadow); }
+.cards > nav { margin-top: 0; }
+.cards .bg-page { background: var(--c-surface); }
+.lg-hero { --sp: var(--c-data); display: grid; gap: 1rem; background: radial-gradient(90% 160% at 100% 0%, color-mix(in srgb, var(--c-data) 16%, transparent), transparent 70%), var(--c-surface); }
+@media (min-width: 40rem) { .cards > section, .lg-hero { padding: 1.5rem; } }
+@media (min-width: 64rem) {
+  .cards { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .cards > :not([class*="lg:col-span-"]) { grid-column: 1 / -1; }
+  .lg-hero { grid-template-columns: minmax(0, 1fr) 18rem; }
+}
+/* Bảng số cạnh biểu đồ: từ màn hình rộng thì luôn mở, vì chỗ đó vốn trống. Trình duyệt cũ vẫn bấm để mở như trên điện thoại. */
+@supports selector(::details-content) {
+  @media (min-width: 64rem) {
+    .open-wide::details-content { content-visibility: visible; block-size: auto; }
+    .open-wide > summary { display: none; }
+  }
+}
+
 /* Đa môn. Mỗi môn một sắc `--sp`; chữ vẫn dùng màu chữ của trang. */
 .sp-hero, .sp-card, .sp-tiles a, .sp-leagues a, .sp-panel { --sp: var(--sp-d, var(--c-accent)); }
 :root[data-theme="light"] :is(.sp-hero, .sp-card, .sp-tiles a, .sp-leagues a, .sp-panel) { --sp: var(--sp-l, var(--c-accent)); }

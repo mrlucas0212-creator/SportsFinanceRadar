@@ -36,6 +36,8 @@ import type { Locale } from "@/lib/i18n";
 import { goalsByTeam, rankScorers, pastBySlug } from "@/lib/scorers-view";
 import { rankHistory, strengthPoints, venueStandings } from "@/lib/table-view";
 import { RankChart, StrengthChart, type RankZone } from "@/components/TableCharts";
+import { Tabs } from "@/components/TableCharts";
+import { HOME_TEXT, verdict } from "@/lib/home-text";
 import { ResultBadge, ResultList, ScorerTable, SeasonOddsRows, StandingsTabs, type StandingRow, type TeamLink } from "@/components/LeagueTables";
 import { matchPath } from "@/lib/match-view";
 import { FIXTURES_TEXT, fixturesPath, teamFixturesPath } from "@/lib/season-fixtures";
@@ -49,8 +51,8 @@ import { luckTable } from "@/lib/scoreboard-view";
 const SHOWN = 10;
 /** Menu ngữ cảnh của trang giải và trang đội. */
 const JUMP = {
-  vi: { label: "Các phần của trang", matches: "Lịch đấu", forecast: "Dự báo", whatIf: "Giả sử", numbers: "Phong độ", squad: "Cầu thủ" },
-  en: { label: "On this page", matches: "Fixtures", forecast: "Forecast", whatIf: "What if", numbers: "Form", squad: "Squad" },
+  vi: { board: "Lịch và kết quả", progress: "Số trận đã đá", label: "Các phần của trang", matches: "Lịch đấu", forecast: "Dự báo", whatIf: "Giả sử", numbers: "Phong độ", squad: "Cầu thủ" },
+  en: { board: "Fixtures and results", progress: "Matches played", label: "On this page", matches: "Fixtures", forecast: "Forecast", whatIf: "What if", numbers: "Form", squad: "Squad" },
 } as const;
 
 const nameOf = (league: Pick<League, "key">, locale: Locale) => leagueInfo(league.key).name[locale];
@@ -91,7 +93,8 @@ export async function LeagueView({ locale, leagueKey }: { locale: Locale; league
   const { upcoming, results } = schedule(league.matches);
   const now = new Date().getTime();
   const open = upcoming.filter((m) => m.status === "scheduled" && Date.parse(m.kickoff_at) > now);
-  const [forecast, { stakes }, scorers] = await Promise.all([getSeasonForecast(league.season_id), getMatchStakes(open.map((m) => m.id)), getScorers(league.season_id)]);
+  const [soon, latest] = [upcoming.slice(0, SHOWN), results.slice(0, SHOWN)];
+  const [forecast, { stakes }, scorers, said] = await Promise.all([getSeasonForecast(league.season_id), getMatchStakes(open.map((m) => m.id)), getScorers(league.season_id), getPredictions([...soon, ...latest].map((m) => m.id).sort((a, b) => a - b))]);
   // Mục điều lệ đã đăng của giải này, nếu có ở ngôn ngữ đang xem: người đọc bấm sang để đọc đủ suất châu Âu, xuống hạng, play-off.
   const rules = rulesEntry(await getKnowledge(locale), leagueInfo(leagueKey).name[locale], locale);
   const topScorer = rankScorers(scorers, goalsByTeam(league.matches), 1)[0];
@@ -106,41 +109,54 @@ export async function LeagueView({ locale, leagueKey }: { locale: Locale; league
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
       <Crumbs locale={locale} trail={[{ name: nameOf(league, locale), path: leaguePath(locale, league.key) }]} />
-      <h1 className="text-3xl font-bold">{nameOf(league, locale)}</h1>
-      <p className="mt-3 text-lg">{text.leagueIntro(league.season)}</p>
-      <AsOf league={league} locale={locale} />
-      {story.length > 1 && (
-        <section aria-labelledby="tom-tat-giai" className="mt-8 max-w-3xl border-l-4 border-neutral-900 pl-4">
-          <h2 id="tom-tat-giai" className="text-sm font-bold uppercase">
-            {leagueStoryLabels(locale).label}
+      <div className="cards">
+        <header className="lg-hero">
+          <div className="flex items-start gap-4">
+            {crest({ crest: leagueInfo(leagueKey).emblem }, "xl", true)}
+            <div className="min-w-0">
+              <h1 className="text-3xl font-bold sm:text-4xl">{nameOf(league, locale)}</h1>
+              <p className="mt-2">{text.leagueIntro(league.season)}</p>
+              <AsOf league={league} locale={locale} />
+            </div>
+          </div>
+          <div className="sp-progress mt-0! w-full self-center"><p><span>{jump.progress}</span><b className="tabular-nums">{results.length}/{league.matches.length}</b></p><span aria-hidden="true"><i style={{ width: `${(results.length / Math.max(1, league.matches.length)) * 100}%` }} /></span></div>
+        </header>
+        {story.length > 1 && (
+          <section aria-labelledby="tom-tat-giai">
+            <h2 id="tom-tat-giai" className="text-sm font-bold uppercase">
+              {leagueStoryLabels(locale).label}
+            </h2>
+            <p className="mt-2 max-w-4xl sm:text-lg">{story.join(" ")}</p>
+            <p className="mt-2 text-sm text-neutral-600">{leagueStoryLabels(locale).note}</p>
+          </section>
+        )}
+        <PageJump label={jump.label} items={[
+          [true, "bang", text.table], [true, "lich-dau", jump.matches], [Boolean(forecast), "ca-mua", jump.forecast], [nextRound(league.matches, now).length > 0, "gia-su", jump.whatIf],
+        ]} />
+        <section aria-labelledby="bang" className="@container lg:col-span-7 xl:col-span-8">
+          <h2 id="bang" className="scroll-mt-16 text-xl font-bold">
+            {text.table}
           </h2>
-          <p className="mt-2 text-lg">{story.join(" ")}</p>
-          <p className="mt-2 text-sm text-neutral-600">{leagueStoryLabels(locale).note}</p>
+          <StandingsTabs label={text.views.label} labels={[text.views.all, text.views.home, text.views.away]} teams={Object.fromEntries(league.teams.map((t) => [t.id, { name: t.short_name, href: teamPath(locale, t.slug), crest: t.crest, code: t.code }]))}
+            tables={[table, venueStandings(league.teams, league.matches, "home"), venueStandings(league.teams, league.matches, "away")].map((rows) => rows.map(packStanding))}
+            form={Object.fromEntries(table.map((r) => [r.team_id, r.form]))} head={text.columns} results={text.result} zones={rankZones(league, locale)} />
+          <p className="mt-3 text-sm text-neutral-600">{text.tableNote((league.tiebreakers ?? DEFAULT_ORDER).map((t) => text.tiebreakers[t]).join(locale === "vi" ? ", rồi " : ", then "), league.teams.flatMap((t) => (t.deducted ? [{ name: t.short_name, points: t.deducted }] : [])))} {text.views.venueNote}{rules && <> <Link href={kbPath(locale, rules.slug)} className="font-semibold underline">{isRanking(rules, locale) ? text.rulesLink : text.formatLink}</Link></>}</p>
         </section>
-      )}
-      <PageJump label={jump.label} items={[
-        [true, "lich-dau", jump.matches], [Boolean(forecast), "ca-mua", jump.forecast], [true, "bang", text.table], [nextRound(league.matches, now).length > 0, "gia-su", jump.whatIf],
-      ]} />
-      <div id="lich-dau" className="mt-8 grid scroll-mt-14 gap-12 lg:grid-cols-2">
-        <Matches title={text.upcoming} matches={upcoming.slice(0, SHOWN)} league={league} locale={locale} />
-        <Matches title={text.results} matches={results.slice(0, SHOWN)} league={league} locale={locale} />
+        <section aria-labelledby="lich-dau" className="lg:col-span-5 xl:col-span-4">
+          <h2 id="lich-dau" className="scroll-mt-16 text-xl font-bold">{jump.board}</h2>
+          <Tabs label={jump.board} labels={[text.upcoming, text.results]}>
+            <Matches matches={soon} league={league} locale={locale} said={said} />
+            <Matches matches={latest} league={league} locale={locale} said={said} />
+          </Tabs>
+          <p className="mt-2"><Link href={fixturesPath(locale, league.key)} className="inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline">{FIXTURES_TEXT[locale].more(league.matches.length)} →</Link></p>
+        </section>
+        <TopStakes matches={open} stakes={stakes} teams={league.teams} locale={locale} />
+        {forecast && <SeasonOddsTable forecast={forecast} league={league} locale={locale} />}
+        <SeasonOutlook league={league} locale={locale} />
+        <Scorers league={league} locale={locale} />
+        <WhatIfSection league={league} now={now} locale={locale} />
+        <Strength league={league} locale={locale} />
       </div>
-      <p className="mt-4"><Link href={fixturesPath(locale, league.key)} className="inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline">{FIXTURES_TEXT[locale].more(league.matches.length)} →</Link></p>
-      <TopStakes matches={open} stakes={stakes} teams={league.teams} locale={locale} />
-      {forecast && <SeasonOddsTable forecast={forecast} league={league} locale={locale} />}
-      <SeasonOutlook league={league} locale={locale} />
-      <Scorers league={league} locale={locale} />
-      <section aria-labelledby="bang" className="mt-12">
-        <h2 id="bang" className="scroll-mt-16 text-xl font-bold">
-          {text.table}
-        </h2>
-        <StandingsTabs label={text.views.label} labels={[text.views.all, text.views.home, text.views.away]} teams={Object.fromEntries(league.teams.map((t) => [t.id, linkOf(locale, t)]))}
-          tables={[table, venueStandings(league.teams, league.matches, "home"), venueStandings(league.teams, league.matches, "away")].map((rows) => rows.map(packStanding))}
-          form={Object.fromEntries(table.map((r) => [r.team_id, r.form]))} head={text.columns} results={text.result} />
-        <p className="mt-3 text-sm text-neutral-600">{text.tableNote((league.tiebreakers ?? DEFAULT_ORDER).map((t) => text.tiebreakers[t]).join(locale === "vi" ? ", rồi " : ", then "), league.teams.flatMap((t) => (t.deducted ? [{ name: t.short_name, points: t.deducted }] : [])))} {text.views.venueNote}{rules && <> <Link href={kbPath(locale, rules.slug)} className="font-semibold underline">{isRanking(rules, locale) ? text.rulesLink : text.formatLink}</Link></>}</p>
-      </section>
-      <WhatIfSection league={league} now={now} locale={locale} />
-      <Strength league={league} locale={locale} />
       <Notes league={league} locale={locale} />
     </>
   );
@@ -177,26 +193,26 @@ export function Form({ form, locale }: { form: Result[]; locale: Locale }) {
   return <ResultList form={form} text={footballText(locale).result} />;
 }
 
-function Matches({ title, matches, league, locale, teamId, cup = null }: { title: string; matches: Match[]; league: League; locale: Locale; teamId?: number; /** Cúp châu Âu có trận nằm trong danh sách. */ cup?: Awaited<ReturnType<typeof getCupOfTeam>> }) {
+function Matches({ title, matches, league, locale, teamId, said, cup = null }: { /** Bỏ trống khi nơi gọi đã có tiêu đề. */ title?: string; /** Dự đoán đã khoá, để hiện thanh xác suất dưới mỗi trận. */ said?: Awaited<ReturnType<typeof getPredictions>>; matches: Match[]; league: League; locale: Locale; teamId?: number; /** Cúp châu Âu có trận nằm trong danh sách. */ cup?: Awaited<ReturnType<typeof getCupOfTeam>> }) {
   const text = footballText(locale);
   const inCup = new Set(cup?.matches);
   const teamOf = (id: number) => (league.teams.find((t) => t.id === id) ?? cup?.teams.find((t) => t.id === id))!;
   const teamName = (id: number) => teamOf(id).name;
   const roundOf = (m: Match) => (inCup.has(m) ? [CUP_NAME, cupRound(locale, m)].filter(Boolean).join(", ") : m.round && text.round(m.round));
-  const name = (id: number, align: string): ReactNode => {
+  const name = (id: number): ReactNode => {
     const team = teamOf(id);
     // Đối thủ ở cúp có thể không có trang đội: chỉ ghi tên, trang trận dẫn tiếp.
     return id === teamId || !league.teams.includes(team) ? (
-      <span className={`inline-flex items-center gap-1.5 ${id === teamId ? "font-bold" : ""} ${align}`}>{crest(team, "sm")}{team.short_name}</span>
+      <span className={`inline-flex items-center gap-1.5 ${id === teamId ? "font-bold" : ""}`}>{crest(team, "sm")}{team.short_name}</span>
     ) : (
-      <Link href={teamPath(locale, team.slug)} className={`inline-flex items-center gap-1.5 hover:underline ${align}`}>
+      <Link href={teamPath(locale, team.slug)} className="inline-flex items-center gap-1.5 hover:underline">
         {crest(team, "sm")}{team.short_name}
       </Link>
     );
   };
   return (
-    <section>
-      <h2 className="text-xl font-bold">{title}</h2>
+    <div>
+      {title && <h2 className="text-xl font-bold">{title}</h2>}
       {matches.length === 0 && <p className="mt-3">{text.none}</p>}
       <ol className="mt-3 border-t border-neutral-200">
         {matches.map((m) => {
@@ -208,21 +224,38 @@ function Matches({ title, matches, league, locale, teamId, cup = null }: { title
                 {roundOf(m) && <> · {roundOf(m)}</>}
               </p>
               <div className="mt-1 grid grid-cols-[1fr_auto_1fr_auto] items-center gap-x-3">
-                {name(m.home_team_id, "text-right")}
+                {name(m.home_team_id)}
                 <Link href={matchPath(locale, m)} aria-label={text.matchLink(teamName(m.home_team_id), teamName(m.away_team_id))}
                   className="min-w-14 rounded bg-neutral-100 px-2 py-1 text-center font-bold tabular-nums hover:bg-neutral-900 hover:text-white">
                   <LiveScore id={m.id} iso={m.kickoff_at} confirmed={m.kickoff_confirmed} done={m.status === "finished"}>
                     {m.home_score !== null ? `${m.home_score}–${m.away_score}` : m.status === "scheduled" ? <ByKickoff iso={m.kickoff_at} confirmed={m.kickoff_confirmed} before={text.versus} after={text.awaiting} /> : text.live}
                   </LiveScore>
                 </Link>
-                {name(m.away_team_id, "")}
+                {name(m.away_team_id)}
                 {result ? <ResultBadge result={result} text={text.result} /> : <span />}
               </div>
+              {said && <Said p={said.get(m.id)?.model} match={m} locale={locale} />}
             </li>
           );
         })}
       </ol>
-    </section>
+    </div>
+  );
+}
+
+/** Xác suất Radar AI đã khoá, một dòng dưới trận; trận đã xong thì thêm đúng hay sai. Cùng cách trình bày với trang chủ. */
+function Said({ p, match: m, locale }: { p: { p_home: number; p_draw: number; p_away: number } | null | undefined; match: Match; locale: Locale }) {
+  if (!p) return null;
+  const text = HOME_TEXT[locale], pct = [p.p_home, p.p_draw, p.p_away].map((x) => Math.round(x * 100)) as [number, number, number];
+  const told = m.status === "finished" && m.home_score !== null && m.away_score !== null ? verdict([p.p_home, p.p_draw, p.p_away], [m.home_score, m.away_score]) : null;
+  return (
+    <p className="mt-1.5 flex items-center justify-center gap-2 text-xs text-neutral-600">
+      <span className={`font-bold whitespace-nowrap ${told && !told.hit ? "" : "text-accent"}`}>{told ? (told.hit ? `✓ ${text.right}` : `✕ ${text.wrong}`) : text.model}</span>
+      <span role="img" aria-label={text.locked(...pct)} className="flex h-1.5 w-24 gap-0.5 overflow-hidden rounded-full">
+        {(["bg-accent", "bg-neutral-400", "bg-neutral-900"] as const).map((tone, i) => <span key={tone} className={tone} style={{ width: `${pct[i]}%` }} />)}
+      </span>
+      <span aria-hidden="true" className="tabular-nums">{pct.map((n, i) => <span key={i}>{i > 0 && " · "}<span className={told?.outcome === i ? "font-bold text-neutral-900 underline underline-offset-2" : ""}>{n}</span></span>)}</span>
+    </p>
   );
 }
 
@@ -335,6 +368,14 @@ export async function TeamView({ locale, slug }: { locale: Locale; slug: string 
   );
 }
 
+/** Các nhóm hạng theo điều lệ, dùng cho biểu đồ vị trí và vạch màu ở bảng xếp hạng. */
+function rankZones(league: League, locale: Locale): RankZone[] {
+  const columns = footballText(locale).season.columns, band = europeBand(league.europe);
+  const zones = league.zones.flatMap((z): RankZone[] => (z.key === "top4" ? [{ from: 1, to: z.to, label: columns.top4, tone: "up" }] : z.key === "relegation" ? [{ from: z.from, to: z.to, label: columns.relegation, tone: "down" }] : []));
+  if (band) zones.push({ ...band, label: europeLabel(locale), tone: "mid" });
+  return zones.sort((a, b) => a.from - b.from);
+}
+
 /** Hạng của đội sau từng trận đã đá. Cần ít nhất ba trận mới vẽ. */
 function RankSection({ league, teamId, locale }: { league: League; teamId: number; locale: Locale }) {
   const text = footballText(locale).rank;
@@ -347,10 +388,7 @@ function RankSection({ league, teamId, locale }: { league: League; teamId: numbe
     read: text.read(s.n, new Date(s.date).toLocaleDateString(tag, { day: "numeric", month: "numeric", timeZone: "Asia/Ho_Chi_Minh" }), s.result, s.score, name(s.opponent_id), s.at_home, s.rank, s.points),
   }));
   const ranks = steps.map((s) => s.rank);
-  const columns = footballText(locale).season.columns;
-  const zones = league.zones.flatMap((z): RankZone[] => (z.key === "top4" ? [{ from: 1, to: z.to, label: columns.top4, tone: "up" }] : z.key === "relegation" ? [{ from: z.from, to: z.to, label: columns.relegation, tone: "down" }] : []));
-  const band = europeBand(league.europe);
-  if (band) zones.push({ ...band, label: europeLabel(locale), tone: "mid" });
+  const zones = rankZones(league, locale);
   const note = europeNote(locale, league.europe, league.conference_by_league_cup);
   return (
     <section aria-labelledby="vi-tri" className="mt-12 max-w-3xl">
@@ -380,7 +418,7 @@ function Strength({ league, locale, teamId }: { league: League; locale: Locale; 
       <h2 id={id} className="text-xl font-bold">{teamId === undefined ? text.title : text.teamTitle}</h2>
       <div className="mt-3">
         <StrengthChart dots={dots} highlight={teamId} label={text.title} help={text.help} axisX={text.axisX} axisY={text.axisY} corners={text.corners}>
-          <details className="mt-3 max-w-xl">
+          <details className="open-wide mt-3 max-w-xl lg:mt-0">
             <summary className="cursor-pointer py-1 underline">{text.table}</summary>
             <table className="mt-2 w-full text-neutral-900 tabular-nums">
               <thead className="border-b border-neutral-900 text-left">
@@ -500,7 +538,7 @@ async function SeasonOddsTable({ forecast, league, locale }: { forecast: SeasonF
   const number = (x: number, digits = 0) => x.toLocaleString(locale === "vi" ? "vi-VN" : "en-GB", { minimumFractionDigits: digits, maximumFractionDigits: digits });
   const odds = [...forecast.teams].sort((a, b) => (b.mean_points ?? 0) - (a.mean_points ?? 0)).flatMap((r) => {
     const team = league.teams.find((t) => t.id === r.team_id);
-    return team ? [{ ...linkOf(locale, team), mean: r.mean_points === null ? "–" : number(r.mean_points, 1), title: r.title, top4: r.top4, relegation: r.relegation }] : [];
+    return team ? [{ ...linkOf(locale, { name: team.short_name, slug: team.slug }), mean: r.mean_points === null ? "–" : number(r.mean_points, 1), title: r.title, top4: r.top4, relegation: r.relegation }] : [];
   });
   const names = new Map(league.teams.map((t) => [t.id, t.name]));
   // Mỗi biểu đồ theo năm đội đang có xác suất cao nhất; đội dưới 1% không đáng một đường.
@@ -513,6 +551,8 @@ async function SeasonOddsTable({ forecast, league, locale }: { forecast: SeasonF
         {text.title}
       </h2>
       <p className="mt-2 max-w-3xl text-sm text-neutral-600">{text.intro(number(forecast.iterations))}</p>
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-x-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+      <div>
       <SeasonOddsRows rows={odds} head={{ team: columns.team, ...text.columns }} />
       <p className="mt-3 max-w-3xl text-sm text-neutral-600">
         {text.note} {text.updated}: <LocalTime iso={forecast.as_of} locale={locale} />.{" "}
@@ -520,6 +560,8 @@ async function SeasonOddsTable({ forecast, league, locale }: { forecast: SeasonF
           {methodText(locale).link}
         </Link>
       </p>
+      </div>
+      <div>
       {races.map(({ kind, race }) => race && (
         <div key={kind} className="mt-8 max-w-3xl">
           <h3 className="mb-3 font-bold">{text.races[kind]}</h3>
@@ -531,6 +573,8 @@ async function SeasonOddsTable({ forecast, league, locale }: { forecast: SeasonF
           {text.backfilled(new Date(backfilled).toLocaleDateString(locale === "vi" ? "vi-VN" : "en-GB", { day: "numeric", month: "numeric", year: "numeric", timeZone: "UTC" }))}
         </p>
       )}
+      </div>
+      </div>
     </section>
   );
 }

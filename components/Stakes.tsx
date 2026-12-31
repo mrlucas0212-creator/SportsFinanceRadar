@@ -22,7 +22,7 @@ export function TopStakes({ matches, stakes, teams, locale }: { matches: Match[]
       <ol className="mt-4 grid gap-4 lg:grid-cols-3">
         {ranked.map(({ match, lines }) => (
           <ByKickoff key={match.id} iso={match.kickoff_at} confirmed={match.kickoff_confirmed} after={null} before={
-          <li className="border border-neutral-300 p-4">
+          <li className="rounded-xl border border-neutral-200 bg-neutral-50 p-4">
             <Link href={matchPath(locale, match)} className="font-bold hover:underline">
               {team(match.home_team_id).short_name} – {team(match.away_team_id).short_name}
             </Link>
