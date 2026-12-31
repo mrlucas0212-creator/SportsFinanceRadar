@@ -1,6 +1,7 @@
 // Kiểm trang thật từ bên ngoài: tình trạng dữ liệu còn tươi và các trang chính mở được. Có vấn đề thì thoát mã 1 để GitHub báo đỏ và gửi thư.
 import type { AuditFile } from "../../lib/article-audit.ts";
 import { kbParity } from "../../lib/kb-parity.ts";
+import { DATA_FILES } from "../../lib/static-pages.ts";
 import { judge, watch, type Status } from "../../lib/status.ts";
 
 const site = (process.env.SITE_URL ?? "https://lucas-sport.radarss.workers.dev").replace(/\/$/, "");
@@ -33,6 +34,16 @@ for (const path of PAGES) {
       if (!/<h1[\s>]/.test(res.text)) problems.push(`${path} không có tiêu đề chính.`);
       if (/Application error|Internal Server Error/i.test(res.text)) problems.push(`${path} hiện trang lỗi.`);
     }
+  } catch (e) {
+    problems.push(`${path}: ${e instanceof Error ? e.message : String(e)}`);
+  }
+}
+
+// Ô tìm kiếm lấy danh sách từ hai tệp này: hỏng thì trang vẫn mở nhưng tìm gì cũng không ra.
+for (const path of DATA_FILES) {
+  try {
+    const res = await get(path), list = res.status === 200 ? (JSON.parse(res.text) as unknown[]) : [];
+    if (list.length < 100) problems.push(`${path} trả mã ${res.status}, ${list.length} mục.`);
   } catch (e) {
     problems.push(`${path}: ${e instanceof Error ? e.message : String(e)}`);
   }

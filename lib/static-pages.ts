@@ -3,6 +3,8 @@
  * và khi hết hạn thì tệp tĩnh vẫn mở được. Chỉ trang dựng theo lượt xem (bài viết, kho tri thức, trận chưa dựng sẵn) mới còn qua Worker.
  */
 import { ttlOf } from "./edge-cache.ts";
+import { LOCALES } from "./i18n.ts";
+import { searchFile } from "./search.ts";
 
 export type Prerendered = { routes: Record<string, unknown> };
 
@@ -30,6 +32,9 @@ export function staticPaths(manifest: Prerendered, statusOf: (path: string) => n
     .filter((path) => /^\/(vi|en)(\/[a-z0-9-]+)*$/.test(path) && ttlOf(path) === page && statusOf(path) === 200)
     .sort();
 }
+
+/** Tệp dữ liệu dựng sẵn cũng phát tĩnh. Trang tìm kiếm tải tệp này mỗi lần mở, nên không để nó tính vào hạn của Worker. */
+export const DATA_FILES = LOCALES.map(searchFile);
 
 /** Tệp đặt trang lên, theo cách Cloudflare tìm: `/vi/bang-diem` → `vi/bang-diem.html`. */
 export const fileOf = (path: string) => `${path.slice(1)}.html`;
