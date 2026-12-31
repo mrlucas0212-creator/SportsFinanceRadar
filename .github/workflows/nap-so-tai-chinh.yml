@@ -48,6 +48,8 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          # Nút dừng: đặt ở thẻ Variables hay Secrets đều được (cách làm ở worker/jobs/articles.ts).
+          DUNG_BAI_MAY: ${{ vars.DUNG_BAI_MAY || secrets.DUNG_BAI_MAY }}
         run: npm run -s articles -- import-finance bai-tai-chinh
   # Job riêng để chỉ nó có quyền ghi repo.
   ledger:

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -17,7 +17,7 @@ const article = (match_id: number, lang: string) => ({
 });
 type Row = { kind?: string; match_id: number; lang: string; status: string };
 
-async function runImport(files: Record<string, unknown>, rows: Row[]) {
+async function runImport(files: Record<string, unknown>, rows: Row[], stop = "", command = "import") {
   const dir = mkdtempSync(join(tmpdir(), "bai-cho-")), asked: string[] = [];
   for (const [name, body] of Object.entries(files)) writeFileSync(join(dir, name), typeof body === "string" ? body : JSON.stringify(body));
   const server = createServer((req, res) => {
@@ -38,7 +38,7 @@ async function runImport(files: Record<string, unknown>, rows: Row[]) {
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
   const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   try {
-    const out = await new Promise<string>((done, fail) => execFile(process.execPath, ["--experimental-strip-types", JOB, "import", dir], { env: { ...process.env, SUPABASE_URL: url, SITE_URL: url, SUPABASE_SERVICE_ROLE_KEY: "khoa-gia" } }, (e, stdout, stderr) => (e ? fail(new Error(stdout + stderr)) : done(stdout))));
+    const out = await new Promise<string>((done, fail) => execFile(process.execPath, ["--experimental-strip-types", JOB, command, dir], { env: { ...process.env, SUPABASE_URL: url, SITE_URL: url, SUPABASE_SERVICE_ROLE_KEY: "khoa-gia", DUNG_BAI_MAY: stop } }, (e, stdout, stderr) => (e ? fail(new Error(stdout + stderr)) : done(stdout))));
     return { out: out.replaceAll(`${dir}/`, ""), asked };
   } finally { server.close(); rmSync(dir, { recursive: true, force: true }); }
 }
@@ -66,4 +66,21 @@ test("nhập bài sau trận: bài nhận định của cùng trận không ch�
   // Trận 1 trong máy chủ giả chưa đá: cổng của bài sau trận chặn đúng lý do.
   assert.match(out, /^::warning::1-vi\.json: KHÔNG QUA\n {2}- trận ở trạng thái scheduled, chưa viết được bài sau trận/m);
   assert.ok(!asked.some((p) => p.includes("/rpc/")));
+});
+
+test("nút dừng bài máy: đặt DUNG_BAI_MAY thì không đọc, không gửi gì; để trống hay false thì chạy như thường", async () => {
+  const files = { "1-vi.json": article(1, "vi") };
+  for (const command of ["import", "import-finance"]) for (const stop of ["true", "TRUE ", "1", "co"]) {
+    const { out, asked } = await runImport(files, [], stop, command);
+    assert.match(out, /^::warning::Đang dừng bài máy soạn/, `${command} ${stop}`);
+    assert.deepEqual(asked, []);
+  }
+  for (const stop of ["", "false", "0"]) assert.ok((await runImport(files, [], stop)).asked.length > 0, stop);
+});
+
+test("nút dừng có mặt ở mọi bước workflow tự đăng bài", () => {
+  const dir = join(import.meta.dirname, "../../.github/workflows");
+  const steps = readdirSync(dir).flatMap((f) => readFileSync(join(dir, f), "utf8").split(/\n {6}- /).filter((step) => /articles -- import/.test(step)));
+  assert.equal(steps.length, 2);
+  for (const step of steps) assert.match(step, /DUNG_BAI_MAY: \$\{\{ vars\.DUNG_BAI_MAY \|\| secrets\.DUNG_BAI_MAY \}\}/);
 });
