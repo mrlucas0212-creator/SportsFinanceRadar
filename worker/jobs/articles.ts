@@ -1,4 +1,4 @@
-// Bài do máy soạn: xếp hàng trận cần bài, kiểm tệp bài, nhập vào hàng chờ duyệt.
+// Bài do máy soạn: xếp hàng trận cần bài, kiểm tệp bài, đăng bài qua cổng.
 //   npm run articles -- queue [thư-mục-bài-chờ]   trận sắp đá chưa có bài nhận định (chỉ đọc, khoá công khai)
 //   npm run articles -- queue-recap [thư-mục]     trận vừa xong đáng có bài sau trận (chỉ đọc, khoá công khai)
 //   npm run articles -- check <tệp.json>…         chạy đúng cổng mà lượt nhập sẽ chạy (chỉ đọc, khoá công khai)
@@ -25,6 +25,13 @@ import { buildIndicators, fromDb } from "../../lib/indicator-load.ts";
 import { financePayload, gate, gateFinance, LEAD_HOURS, machinePayload, parseFinance, parseIncoming, RECAP_DAYS, toDraft, type Incoming } from "../../lib/machine-article.ts";
 
 const [command, ...args] = process.argv.slice(2);
+// Nút dừng bài máy: đặt `DUNG_BAI_MAY` ở Settings → Secrets and variables → Actions là không bài mới nào tự lên web, kể cả bài đã nằm sẵn ở nhánh chờ.
+// Chỉ để trống, `false`, `0` hay `no` mới là không dừng: gõ gì khác, kể cả gõ nhầm, đều dừng cho chắc.
+const stop = (process.env.DUNG_BAI_MAY ?? "").trim().toLowerCase();
+if (command?.startsWith("import") && !["", "false", "0", "no"].includes(stop)) {
+  console.log("::warning::Đang dừng bài máy soạn (DUNG_BAI_MAY): không đăng bài nào. Muốn đăng lại thì xoá biến đó.");
+  process.exit(0);
+}
 const url = process.env.SUPABASE_URL, key = command?.startsWith("import") ? process.env.SUPABASE_SERVICE_ROLE_KEY : (process.env.SUPABASE_ANON_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY);
 const site = (process.env.SITE_URL ?? "https://lucas-sport.radarss.workers.dev").replace(/\/$/, "");
 if (!url || !key) throw new Error("Thiếu SUPABASE_URL hoặc khoá Supabase");
