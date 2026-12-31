@@ -1,0 +1,156 @@
+{
+  "kind": "recap",
+  "match_id": 174,
+  "lang": "en",
+  "slug": "fulham-arsenal-result-30-12-2026",
+  "title": "Fulham 1–2 Arsenal: leaders stretch unbeaten run to 13",
+  "summary": "Arsenal win by a single goal and stay top on 41 points. For Fulham it is a fourth defeat in a row.",
+  "answer_box": "Fulham 1–2 Arsenal. Radar AI had Arsenal at 70%, the draw at 18% and Fulham at 12%. Arsenal are 1st with 41 points from 18 matches; Fulham are 18th with 13.",
+  "sections": [
+    {
+      "layer": "model",
+      "heading": "Fulham v Arsenal: a strong favourite and a narrow win",
+      "text": "Radar AI, which makes the forecasts on this site, had Arsenal at 70% when its numbers were locked before kick-off. The draw was at 18% and Fulham at 12%.\n\nArsenal won, by one goal. A high percentage says a win is likely. It does not say the win will be comfortable."
+    },
+    {
+      "layer": "model",
+      "heading": "The actual score was rated just below the likeliest one",
+      "text": "The likeliest exact score was 0–2, at 11%. The actual one, 1–2, was rated 10%, one percentage point lower.\n\nExpected goals told a similar story: 2.4 for Arsenal, who scored 2, and 0.9 for Fulham, who scored 1."
+    },
+    {
+      "layer": "data",
+      "heading": "Arsenal: 13 unbeaten, 41 points",
+      "text": "Arsenal were 1st before the match and are 1st after it. Their record over 18 matches reads 31 goals scored and 16 conceded.\n\nThe unbeaten run now covers 13 of those 18 matches."
+    },
+    {
+      "layer": "data",
+      "heading": "Fulham: ten without a win, four straight defeats",
+      "text": "Fulham remain 18th with 13 points. They have lost 4 in a row and gone 10 matches without winning.\n\nTheir 16 goals scored equal the number Arsenal have conceded. They have let in 29 themselves."
+    },
+    {
+      "layer": "model",
+      "heading": "Why a Brier score of 0.14 needs context",
+      "text": "Lower is better, so 0.14 is a very good mark. It comes from putting 70% on the side that won, in a match between 1st and 18th.\n\nOne match is too few to judge the forecasts by. These figures are for following the forecasts, never a tip for a bet."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Score, Fulham v Arsenal",
+      "value": "1–2"
+    },
+    {
+      "label": "Probability Radar AI gave the actual result",
+      "value": "70%"
+    },
+    {
+      "label": "Probability of a Fulham win (Radar AI)",
+      "value": "12%"
+    },
+    {
+      "label": "Probability of a draw (Radar AI)",
+      "value": "18%"
+    },
+    {
+      "label": "Probability of a Arsenal win (Radar AI)",
+      "value": "70%"
+    },
+    {
+      "label": "Fulham expected goals (Radar AI)",
+      "value": "0.9"
+    },
+    {
+      "label": "Arsenal expected goals (Radar AI)",
+      "value": "2.4"
+    },
+    {
+      "label": "Score Radar AI rated most likely",
+      "value": "0–2 (11%)"
+    },
+    {
+      "label": "Probability of a 1–2 score (Radar AI)",
+      "value": "10%"
+    },
+    {
+      "label": "Brier score of the locked forecast",
+      "value": "0.14"
+    },
+    {
+      "label": "Fulham league position before the match",
+      "value": "18"
+    },
+    {
+      "label": "Fulham league position after the match",
+      "value": "18"
+    },
+    {
+      "label": "Fulham points after the match",
+      "value": "13"
+    },
+    {
+      "label": "Fulham matches played after the match",
+      "value": "18"
+    },
+    {
+      "label": "Fulham goals scored after the match",
+      "value": "16"
+    },
+    {
+      "label": "Fulham goals conceded after the match",
+      "value": "29"
+    },
+    {
+      "label": "Fulham losing run after the match",
+      "value": "4"
+    },
+    {
+      "label": "Fulham winless run after the match",
+      "value": "10"
+    },
+    {
+      "label": "Arsenal league position before the match",
+      "value": "1"
+    },
+    {
+      "label": "Arsenal league position after the match",
+      "value": "1"
+    },
+    {
+      "label": "Arsenal points after the match",
+      "value": "41"
+    },
+    {
+      "label": "Arsenal matches played after the match",
+      "value": "18"
+    },
+    {
+      "label": "Arsenal goals scored after the match",
+      "value": "31"
+    },
+    {
+      "label": "Arsenal goals conceded after the match",
+      "value": "16"
+    },
+    {
+      "label": "Arsenal unbeaten run after the match",
+      "value": "13"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What was the score in Fulham v Arsenal?",
+      "a": "Arsenal won 2–1 at Fulham."
+    },
+    {
+      "q": "How long is the Arsenal unbeaten run?",
+      "a": "13 matches, including this win."
+    },
+    {
+      "q": "How long have Fulham gone without a win?",
+      "a": "10 matches, and they have lost the last 4."
+    }
+  ],
+  "seo_title": "Fulham 1–2 Arsenal: result against the forecast",
+  "seo_description": "Fulham 1–2 Arsenal. The leaders are unbeaten in 13 and have 41 points. Radar AI had them at 70%; see how close the forecast score was.",
+  "focus": "Fulham Arsenal result",
+  "sources": "football-data.org | https://www.football-data.org/\nMatch preview | https://lucas-sport.radarss.workers.dev/en/news/fulham-arsenal-preview-30-12-2026\nHow Sports Finance Radar calculates | https://lucas-sport.radarss.workers.dev/en/how-it-works"
+}

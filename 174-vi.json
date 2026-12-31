@@ -1,0 +1,156 @@
+{
+  "kind": "recap",
+  "match_id": 174,
+  "lang": "vi",
+  "slug": "ket-qua-fulham-arsenal-31-12-2026",
+  "title": "Fulham 1–2 Arsenal: đội đầu bảng bất bại 13 trận",
+  "summary": "Arsenal có 41 điểm sau 18 trận. Fulham thua trận thứ tư liên tiếp và đã 10 trận chưa thắng.",
+  "answer_box": "Fulham thua Arsenal 1–2. Radar AI cho Arsenal thắng 70%, hoà 18%, Fulham thắng 12%. Sau trận, Arsenal đứng đầu bảng với 41 điểm, Fulham đứng thứ 18 với 13 điểm.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Fulham – Arsenal: hai chuỗi trận đi về hai hướng",
+      "text": "Arsenal đã 13 trận liền không thua. Fulham thì 10 trận liền không thắng, trong đó 4 trận gần nhất đều thua.\n\nCả hai chuỗi đều dài thêm sau trận này. Thứ hạng thì không đổi: Arsenal vẫn hạng 1, Fulham vẫn hạng 18."
+    },
+    {
+      "layer": "data",
+      "heading": "Khoảng cách nằm ở cả hai đầu sân",
+      "text": "Sau 18 trận, Arsenal ghi 31 bàn và thủng lưới 16 bàn. Fulham ghi 16 bàn và thủng lưới 29 bàn.\n\nĐặt cạnh nhau sẽ thấy số bàn Fulham ghi được bằng đúng số bàn Arsenal để thua. Về điểm, Arsenal có 41 còn Fulham có 13, tức hơn gấp ba lần."
+    },
+    {
+      "layer": "model",
+      "heading": "Radar AI cho Arsenal 70%: cao, nhưng không phải chắc chắn",
+      "text": "Dự đoán của Radar AI, hệ thống dự báo của trang, được khoá trước giờ bóng lăn: Arsenal 70%, hoà 18%, Fulham 12%.\n\n70% là con số cao, nhưng vẫn chừa lại khoảng ba phần mười cho hai kết quả kia. Tỉ số chỉ cách nhau một bàn cho thấy đội được đánh giá cao hơn hẳn vẫn có thể thắng với khoảng cách hẹp."
+    },
+    {
+      "layer": "model",
+      "heading": "Tỉ số 1–2 không nằm quá xa dự báo",
+      "text": "Tỉ số được cho là dễ xảy ra nhất là 0–2, với 11%. Tỉ số thật, 1–2, được 10%, chỉ kém một chút.\n\nBàn kỳ vọng của Arsenal là 2,4 và họ ghi 2 bàn. Fulham có bàn kỳ vọng 0,9 và ghi 1 bàn. Cả hai con số đều gần với thực tế."
+    },
+    {
+      "layer": "model",
+      "heading": "Một điểm chấm tốt, và cách đọc nó",
+      "text": "Điểm Brier của trận này là 0,14; càng gần không thì càng tốt. Điểm đẹp đến từ việc đặt phần lớn khả năng vào đúng đội thắng.\n\nĐây mới là một trận, lại là đội đầu bảng gặp đội hạng 18, nên chưa đủ để khen dự báo. Các con số ở đây để theo dõi và chấm điểm, không dùng để đặt cược."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Tỉ số Fulham – Arsenal",
+      "value": "1–2"
+    },
+    {
+      "label": "Xác suất Radar AI dành cho kết quả đã xảy ra",
+      "value": "70%"
+    },
+    {
+      "label": "Xác suất Fulham thắng (Radar AI)",
+      "value": "12%"
+    },
+    {
+      "label": "Xác suất hoà (Radar AI)",
+      "value": "18%"
+    },
+    {
+      "label": "Xác suất Arsenal thắng (Radar AI)",
+      "value": "70%"
+    },
+    {
+      "label": "Bàn kỳ vọng của Fulham (Radar AI)",
+      "value": "0,9"
+    },
+    {
+      "label": "Bàn kỳ vọng của Arsenal (Radar AI)",
+      "value": "2,4"
+    },
+    {
+      "label": "Tỉ số Radar AI cho là dễ xảy ra nhất",
+      "value": "0–2 (11%)"
+    },
+    {
+      "label": "Xác suất tỉ số 1–2 (Radar AI)",
+      "value": "10%"
+    },
+    {
+      "label": "Điểm Brier của dự đoán đã khoá",
+      "value": "0,14"
+    },
+    {
+      "label": "Hạng của Fulham trước trận",
+      "value": "18"
+    },
+    {
+      "label": "Hạng của Fulham sau trận",
+      "value": "18"
+    },
+    {
+      "label": "Điểm của Fulham sau trận",
+      "value": "13"
+    },
+    {
+      "label": "Số trận đã đá của Fulham sau trận",
+      "value": "18"
+    },
+    {
+      "label": "Bàn thắng của Fulham sau trận",
+      "value": "16"
+    },
+    {
+      "label": "Bàn thua của Fulham sau trận",
+      "value": "29"
+    },
+    {
+      "label": "Chuỗi thua liên tiếp của Fulham sau trận",
+      "value": "4"
+    },
+    {
+      "label": "Chuỗi chưa thắng của Fulham sau trận",
+      "value": "10"
+    },
+    {
+      "label": "Hạng của Arsenal trước trận",
+      "value": "1"
+    },
+    {
+      "label": "Hạng của Arsenal sau trận",
+      "value": "1"
+    },
+    {
+      "label": "Điểm của Arsenal sau trận",
+      "value": "41"
+    },
+    {
+      "label": "Số trận đã đá của Arsenal sau trận",
+      "value": "18"
+    },
+    {
+      "label": "Bàn thắng của Arsenal sau trận",
+      "value": "31"
+    },
+    {
+      "label": "Bàn thua của Arsenal sau trận",
+      "value": "16"
+    },
+    {
+      "label": "Chuỗi bất bại của Arsenal sau trận",
+      "value": "13"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Fulham – Arsenal tỉ số bao nhiêu?",
+      "a": "Arsenal thắng 2–1 trên sân Fulham."
+    },
+    {
+      "q": "Arsenal đã bất bại bao nhiêu trận?",
+      "a": "13 trận, tính cả trận thắng Fulham."
+    },
+    {
+      "q": "Fulham đang đứng thứ mấy?",
+      "a": "Thứ 18, với 13 điểm sau 18 trận."
+    }
+  ],
+  "seo_title": "Kết quả Fulham – Arsenal 1–2: Arsenal giữ ngôi đầu",
+  "seo_description": "Fulham thua Arsenal 1–2. Arsenal bất bại 13 trận, có 41 điểm. Radar AI cho họ thắng 70%; xem thứ hạng, bàn thắng và điểm chấm dự đoán.",
+  "focus": "kết quả Fulham Arsenal",
+  "sources": "football-data.org | https://www.football-data.org/\nBài nhận định trước trận | https://lucas-sport.radarss.workers.dev/vi/tin-tuc/nhan-dinh-fulham-arsenal-31-12-2026\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}
