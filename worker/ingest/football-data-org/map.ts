@@ -14,7 +14,7 @@ export type FdoMatch = {
   season: { startDate: string };
   homeTeam: Team;
   awayTeam: Team;
-  score: { duration: string; fullTime: Goals; regularTime?: Goals; extraTime?: Goals };
+  score: { duration: string; fullTime: Goals; halfTime?: Goals; regularTime?: Goals; extraTime?: Goals };
 };
 
 export type FdoTeam = Team & { shortName?: string | null; tla?: string | null; crest?: string | null; squad: { id: number; name: string; position: string | null; dateOfBirth: string | null; nationality: string | null }[] };
@@ -46,6 +46,7 @@ export function mapMatch(x: FdoMatch): NormalizedMatch {
   // Trận có hiệp phụ: `fullTime` của nguồn gộp cả luân lưu, nên phải dựng lại từ từng phần.
   const regular = x.score.duration === "REGULAR" ? pair(x.score.fullTime) : pair(x.score.regularTime);
   const extra = pair(x.score.extraTime) ?? { home: 0, away: 0 };
+  const half = pair(x.score.halfTime);
   const played = status !== "scheduled" && status !== "postponed" && status !== "cancelled";
   const score = played && regular ? { home: regular.home + extra.home, away: regular.away + extra.away } : null;
   if (status === "finished" && !score) throw new Error(`Thiếu tỉ số ở ${where} dù đã kết thúc`);
@@ -64,7 +65,7 @@ export function mapMatch(x: FdoMatch): NormalizedMatch {
     status,
     minute: null, // gói miễn phí không có phút thi đấu
     score,
-    score_90: status === "finished" ? regular : null,
+    score_90: status === "finished" && regular ? { ...regular, ...(half ? { half } : {}) } : null,
   };
 }
 

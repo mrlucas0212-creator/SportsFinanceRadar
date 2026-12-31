@@ -233,3 +233,10 @@ test("đội đang đá hoặc chưa có kết quả thì trận sau của độ
   await s.run({ window_hours: 96 });
   assert.deepEqual(locked(s), [2, 3, 4]);
 });
+
+test("mùa hiện tại: tỉ số hiệp một trong cơ sở dữ liệu được đưa cho engine, trận không có thì bỏ trống", async () => {
+  const { currentSeason } = await import("./predict-matches.ts");
+  const base = { kickoff_at: "2026-08-21T19:00:00Z", status: "finished", home_team_id: 1, away_team_id: 2, home_score: 2, away_score: 1 };
+  const season = currentSeason([{ ...base, id: 1, extra: { score_90: { home: 2, away: 1, half: { home: 0, away: 1 } } } }, { ...base, id: 2, home_team_id: 3, away_team_id: 4, extra: { score_90: { home: 2, away: 1 } } }]);
+  assert.deepEqual(season.matches.map((m) => [m.home_half, m.away_half]), [[0, 1], [undefined, undefined]]);
+});

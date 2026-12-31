@@ -124,3 +124,10 @@ test("nguồn lỗi máy chủ: hỏi lại đúng một lần, có qua cửa gi
   await assert.rejects(make(0).matchesBySeason("CL", "2026"), /500/);
   assert.equal(asked, 5);
 });
+
+test("tỉ số hiệp một đi kèm tỉ số 90 phút khi nguồn có; không có thì không thêm gì", () => {
+  const withHalf = mapMatch(match({ score: { duration: "REGULAR", fullTime: { home: 3, away: 0 }, halfTime: { home: 1, away: 0 } } }));
+  assert.deepEqual(withHalf.score_90, { home: 3, away: 0, half: { home: 1, away: 0 } });
+  assert.deepEqual(mapMatch(match({ score: { duration: "REGULAR", fullTime: { home: 3, away: 0 }, halfTime: { home: null, away: null } } })).score_90, { home: 3, away: 0 });
+  assert.equal(mapMatch(match({ status: "IN_PLAY", score: { duration: "REGULAR", fullTime: { home: 1, away: 0 }, halfTime: { home: 1, away: 0 } } })).score_90, null, "trận chưa xong không có tỉ số 90 phút");
+});
