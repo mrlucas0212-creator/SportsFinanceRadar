@@ -23,6 +23,19 @@ test("mỗi môn một dạng tỉ số, ra cùng một dạng, chủ nhà luôn
   assert.deepEqual([cricket.hs, cricket.as, cricket.note, cricket.at], [110, 111, { cr: ["110/5", "111/4"], ov: [null, "8.4/10"], win: "away", fmt: "T10" }, "2026-12-27T14:30:00.000Z"]);
 });
 
+test("hiệp phụ và luân lưu nguồn tính vào tỉ số cuối: thêm một cột cho đủ, môn khác giữ nguyên", () => {
+  const nhl = game({ description: "Finished", score: { current: "5 - 4", firstPeriod: "0 - 0", secondPeriod: "4 - 0", thirdPeriod: "0 - 4", overtimePeriod: "0 - 0" } })!;
+  assert.deepEqual([nhl.periods.at(-1), nhl.note], [[1, 0], { ot: true, so: true }]);
+  const extra = game({ description: "Finished after extra time", score: { current: "32 - 37", firstHalf: "11 - 15", secondHalf: "17 - 13" } })!;
+  assert.deepEqual([extra.periods.at(-1), extra.note], [[4, 9], { ot: true }]);
+  const seven = game({ description: "Finished after penalties", score: { current: "34 - 29", firstHalf: "17 - 15", secondHalf: "13 - 12" } })!;
+  assert.deepEqual([seven.periods.at(-1), seven.note], [[4, 2], { so: true }]);
+  const football = game({ description: "Finished after penalties", score: { current: "1 - 1", penalties: "4 - 2", firstHalf: "0 - 1", secondHalf: "1 - 0" } })!;
+  assert.deepEqual([football.periods.length, football.note], [2, { pen: [4, 2] }]);
+  // Thiếu một hiệp mà không có dấu hiệu đá thêm: lỗi của nguồn, không đoán.
+  assert.equal(game({ description: "Finished", score: { current: "3 - 1", firstPeriod: "1 - 0", secondPeriod: "1 - 1" } })!.periods.length, 2);
+});
+
 test("không bịa: thiếu tỉ số, thiếu đội, trước mùa thì bỏ; chưa đá thì không có tỉ số", () => {
   assert.equal(game({ description: "Finished", score: { current: null } }), null);
   assert.equal(game({ description: "Final", score: "1 - 0" }, { round: "preseason" }), null);

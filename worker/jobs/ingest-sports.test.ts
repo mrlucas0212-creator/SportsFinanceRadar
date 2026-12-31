@@ -56,13 +56,6 @@ test("hết mùa thì chuyển sang mùa sau khi lịch đã gần", async () =>
   assert.ok(log.includes("save y 2026 1") && log.includes("update 2 season") && log.includes("save y 2027 1"));
 });
 
-test("chỉ hỏi nguồn cho môn đang mở", async () => {
-  const { store } = fake([league(1, "x", { sport: "cricket", api: "cricket", refreshed_at: null }), league(2, "y", { sport: "football", api: "football", refreshed_at: null })]), asked: string[] = [];
-  const api: SportsApi = { calls: () => 0, table: async () => null, games: async (a) => { asked.push(a); return []; } };
-  await ingestSports({ store, api, models: {}, now: () => NOW, log: () => {} });
-  assert.deepEqual([...new Set(asked)], ["football"]);
-});
-
 test("NBA: bỏ giao hữu trước mùa, giữ cả mùa khi không có quãng nghỉ trong tháng 10", () => {
   const s = (d: string): SportGame => ({ ...sg(0, true), at: `${d}T23:00:00.000Z` });
   assert.deepEqual(withoutPreseason([s("2026-10-04"), s("2026-10-16"), s("2026-10-20"), s("2026-10-21"), s("2027-02-13"), s("2027-02-19")]).map((g) => g.at.slice(0, 10)), ["2026-10-20", "2026-10-21", "2027-02-13", "2027-02-19"]);

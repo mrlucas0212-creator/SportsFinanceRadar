@@ -33,8 +33,8 @@ const pack = (g: GameRow, slug: string): Game => ({
   q: g.q ? [Number(g.q.home), Number(g.q.draw), Number(g.q.away)] : null,
 });
 
-/** Trận quanh lúc này của các giải: mặc định từ hôm qua tới ngày kia. Giải thứ hạng cao đứng trước khi phải cắt bớt. */
-export async function getGamesAround(leagues: readonly LeagueRow[], now: number, back = 30, ahead = 48, max = 400): Promise<Game[]> {
+/** Trận quanh lúc này của các giải: mặc định từ hôm qua tới ngày kia. */
+export async function getGamesAround(leagues: readonly LeagueRow[], now: number, back = 30, ahead = 48, max = 800): Promise<Game[]> {
   if (!db || leagues.length === 0) return [];
   const slug = new Map(leagues.map((l) => [l.id, l.slug])), iso = (h: number) => new Date(now + h * 3_600_000).toISOString();
   const { data, error } = await db.from("sport_games").select(GAME).in("league_id", [...slug.keys()]).gte("starts_at", iso(-back)).lte("starts_at", iso(ahead)).neq("status", "cancelled").order("starts_at").order("id").limit(max).overrideTypes<GameRow[], { merge: false }>();

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { formOf, hit, inWindow, lead, mark, periodName, pickSpotlight, SPORTS, sportPath, winner } from "./sports.ts";
+import { columnNames, formOf, hit, inWindow, lead, mark, nearest, periodName, pickSpotlight, SPORTS, sportPath, winner } from "./sports.ts";
 
 test("đường dẫn từng môn không trùng nhau ở mỗi ngôn ngữ", () => {
   for (const l of ["vi", "en"] as const) assert.equal(new Set(SPORTS.map((s) => sportPath(l, s.key))).size, SPORTS.length);
@@ -19,6 +19,12 @@ test("đường dẫn điểm: cộng dồn, bóng chuyền cộng theo séc", (
 test("tên hiệp, chữ viết tắt", () => {
   assert.deepEqual([periodName("vi", "basketball", 0), periodName("en", "basketball", 4), periodName("en", "ice-hockey", 2), periodName("vi", "volleyball", 4), periodName("vi", "baseball", 9)], ["H1", "OT", "P3", "S5", "10"]);
   assert.deepEqual([mark(["Sacramento Kings", "SAC"]), mark(["Real Madrid", null]), mark(["Färjestad", null]), mark(["Đà Nẵng", null])], ["SAC", "RM", "FAR", "DN"]);
+});
+test("cột cuối là luân lưu khi có cờ; trang tổng giữ trận gần lúc này nhất", () => {
+  const p = [[0, 0], [1, 1], [0, 0], [0, 0], [1, 0]] as [number, number][];
+  assert.deepEqual([columnNames("vi", "ice-hockey", { p, n: { ot: true, so: true } }), columnNames("en", "ice-hockey", { p, n: null }).at(-1)], [["H1", "H2", "H3", "HP", "LL"], "OT"]);
+  const at = (h: number) => ({ at: new Date(h * 3_600_000).toISOString() });
+  assert.deepEqual(nearest([at(0), at(20), at(30), at(50)], 28 * 3_600_000, 2), [at(20), at(30)]);
 });
 test("phong độ năm trận cuối, cũ trước mới sau", () => {
   const f = formOf([{ home: 1, away: 2, at: "2026-01-02", result: 2 }, { home: 1, away: 2, at: "2026-01-01", result: 0 }, { home: 2, away: 1, at: "2026-01-03", result: 1 }]);
