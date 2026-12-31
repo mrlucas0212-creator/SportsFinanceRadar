@@ -1,0 +1,139 @@
+{
+  "match_id": 188,
+  "lang": "en",
+  "slug": "bournemouth-aston-villa-preview-2-1-2027",
+  "title": "Bournemouth v Aston Villa preview: a dead heat on the numbers",
+  "summary": "Radar AI gives each side 37%. Aston Villa bring the goals and a strong away record; Bournemouth bring home advantage and a fresh 2–0 win.",
+  "answer_box": "Radar AI cannot split them: Bournemouth 37%, draw 26%, Aston Villa 37%. The most likely single score is 1–1, at 12%. Kick-off is 17:30 UTC on 2/1.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Aston Villa: goals at both ends",
+      "text": "Aston Villa have scored 33 and conceded 28 this season. Their last five say the same thing louder: 3 wins, 1 draw and 1 defeat, 15–8 on aggregate, with a 2–5 loss the most recent of them.\n\nThey travel well, with 4 wins, 3 draws and 1 defeat away from home."
+    },
+    {
+      "layer": "data",
+      "heading": "Bournemouth: a win to build on",
+      "text": "Bournemouth won their last match 2–0. It was the only win of the last five, alongside 1 draw and 3 defeats.\n\nAt home they have been hard to beat rather than dominant: 3 wins, 4 draws and 2 defeats. In the table they are 2 points behind the visitors."
+    },
+    {
+      "layer": "model",
+      "heading": "What Radar AI says about Bournemouth v Aston Villa",
+      "text": "Aston Villa have the higher Radar Index, 1,576 to 1,535. Home advantage cancels that out exactly enough to leave both on 37%, with expected goals of 1.5 each. Either way, there is a 63% chance that a given side does not win.\n\nA 2–1 win is rated 8% in both directions. Both teams scoring is a 60% chance, and a goalless game 6%."
+    },
+    {
+      "layer": "model",
+      "heading": "Top 4 hopes",
+      "text": "Aston Villa's chance of a top 4 finish in Radar AI's season simulation is 22% after a win, 13% after a draw and 7% after a defeat. Bournemouth's is 10%, 5% and 2%."
+    },
+    {
+      "layer": "data",
+      "heading": "What to watch",
+      "text": "Bournemouth have not beaten Aston Villa in the last six league meetings: 3 Aston Villa wins and 3 draws. The latest finished 1–1."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Kick-off (UTC)",
+      "value": "17:30, 2/1"
+    },
+    {
+      "label": "Probabilities from Radar AI: Bournemouth, draw, Aston Villa",
+      "value": "37%; 26%; 37%"
+    },
+    {
+      "label": "Chance of Bournemouth not winning",
+      "value": "63%"
+    },
+    {
+      "label": "Chance of Aston Villa not winning",
+      "value": "63%"
+    },
+    {
+      "label": "Most likely scores: draw 1–1, Bournemouth win 2–1, Aston Villa win 2–1",
+      "value": "12%; 8%; 8%"
+    },
+    {
+      "label": "Both teams to score; goalless",
+      "value": "60%; 6%"
+    },
+    {
+      "label": "Expected goals: Bournemouth, Aston Villa",
+      "value": "1.5; 1.5"
+    },
+    {
+      "label": "Radar Index: Bournemouth, Aston Villa",
+      "value": "1,535; 1,576"
+    },
+    {
+      "label": "Aston Villa top 4 if win, draw, defeat",
+      "value": "22%; 13%; 7%"
+    },
+    {
+      "label": "Bournemouth top 4 if win, draw, defeat",
+      "value": "10%; 5%; 2%"
+    },
+    {
+      "label": "Gap in points between the two teams",
+      "value": "2"
+    },
+    {
+      "label": "Bournemouth at home: won, drawn, lost",
+      "value": "3; 4; 2"
+    },
+    {
+      "label": "Bournemouth in their last five matches",
+      "value": "won 1, drew 1, lost 3"
+    },
+    {
+      "label": "Bournemouth's last match",
+      "value": "won 2–0"
+    },
+    {
+      "label": "Aston Villa goals scored",
+      "value": "33"
+    },
+    {
+      "label": "Aston Villa goals conceded",
+      "value": "28"
+    },
+    {
+      "label": "Aston Villa away: won, drawn, lost",
+      "value": "4; 3; 1"
+    },
+    {
+      "label": "Aston Villa in their last five matches",
+      "value": "won 3, drew 1, lost 1, aggregate 15–8"
+    },
+    {
+      "label": "Aston Villa's last match",
+      "value": "lost 2–5"
+    },
+    {
+      "label": "Last six meetings",
+      "value": "Aston Villa won 3, drew 3"
+    },
+    {
+      "label": "Most recent meeting",
+      "value": "drew 1–1"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What time does Bournemouth v Aston Villa kick off?",
+      "a": "17:30 UTC on 2/1."
+    },
+    {
+      "q": "Who is favoured in Bournemouth v Aston Villa?",
+      "a": "Neither. Radar AI has both teams at 37% and the draw at 26%."
+    },
+    {
+      "q": "When did Bournemouth last beat Aston Villa?",
+      "a": "Not in the last six league meetings, which brought 3 Aston Villa wins and 3 draws."
+    }
+  ],
+  "seo_title": "Bournemouth v Aston Villa preview and score forecast",
+  "seo_description": "Radar AI: Bournemouth 37%, draw 26%, Aston Villa 37%. Aston Villa have won 3 of the last six meetings and drawn the others.",
+  "focus": "Bournemouth Aston Villa preview",
+  "sources": "football-data.org | https://www.football-data.org/\nHow Sports Finance Radar calculates | https://lucas-sport.radarss.workers.dev/en/how-it-works"
+}

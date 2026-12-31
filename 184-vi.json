@@ -1,0 +1,155 @@
+{
+  "match_id": 184,
+  "lang": "vi",
+  "slug": "nhan-dinh-arsenal-ipswich-2-1-2027",
+  "title": "Nhận định Arsenal – Ipswich: đội đầu bảng gặp đội cuối bảng",
+  "summary": "Arsenal bất bại 13 trận và chưa thua trên sân nhà; Ipswich Town 12 trận chưa thắng, 4 trận liền không ghi bàn. Radar AI cho Arsenal 90% khả năng thắng.",
+  "answer_box": "Radar AI nghiêng hẳn về Arsenal: 90% khả năng thắng, hoà 7%, Ipswich Town thắng 3%. Tỉ số dễ xảy ra nhất là Arsenal thắng 3–0, ở mức 12%. Trận đá lúc 22:00 ngày 2/1, giờ Việt Nam.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Arsenal gần như không mất điểm trên sân nhà",
+      "text": "Arsenal dẫn đầu với 41 điểm sau 18 trận. Trên sân nhà họ thắng 7, hoà 1, thua 0, trung bình 2,75 điểm mỗi trận, cao nhất giải.\n\nHọ đang bất bại 13 trận. Năm trận gần nhất là thắng 3, hoà 2, tổng tỉ số 11–6."
+    },
+    {
+      "layer": "data",
+      "heading": "Ipswich Town bế tắc ở cả hai đầu sân",
+      "text": "Ipswich Town đứng cuối bảng với 13 điểm và đã 12 trận chưa thắng. Họ không ghi bàn trong 4 trận liền; tính cả mùa, tỉ lệ trận không ghi bàn là 44%.\n\nHàng thủ cũng không đỡ được: 2,17 bàn thua mỗi trận, sạch lưới ở 6% số trận. Trên sân khách họ thắng 1, hoà 1, thua 7. Trận gần nhất, họ thua 0–4."
+    },
+    {
+      "layer": "model",
+      "heading": "Radar AI đánh giá trận Arsenal – Ipswich Town",
+      "text": "Radar Index là 1.725 cho Arsenal và 1.319 cho Ipswich Town. Khoảng cách ấy cộng với lợi thế sân nhà đưa khả năng thắng của Arsenal lên 90%; phần còn lại, 10%, là khả năng Arsenal không thắng.\n\nBàn kỳ vọng là 3,6 cho chủ nhà và 0,6 cho đội khách. Ba tỉ số được Radar AI đánh giá cao nhất đều là Arsenal thắng và giữ sạch lưới: 3–0 ở mức 12%, 4–0 và 2–0 cùng ở mức 10%."
+    },
+    {
+      "layer": "model",
+      "heading": "Ipswich Town có ghi được bàn không?",
+      "text": "Radar AI cho 44% khả năng cả hai đội cùng ghi bàn. Con số này không thấp với một đội đang tịt ngòi, và nó khớp với việc Arsenal đã để thua 6 bàn trong năm trận gần nhất, dù vẫn không thua trận nào."
+    },
+    {
+      "layer": "data",
+      "heading": "Điều đáng theo dõi",
+      "text": "Hai lần gặp nhau ở giải mà trang có, Arsenal đều thắng và không để thủng lưới: 1–0 trên sân nhà, 4–0 trên sân Ipswich Town. Đội khách đang chờ bàn thắng đầu tiên sau 4 trận."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Giờ đá (giờ Việt Nam)",
+      "value": "22:00, 2/1"
+    },
+    {
+      "label": "Xác suất theo Radar AI: Arsenal, hoà, Ipswich Town",
+      "value": "90%; 7%; 3%"
+    },
+    {
+      "label": "Khả năng Arsenal không thắng",
+      "value": "10%"
+    },
+    {
+      "label": "Tỉ số dễ xảy ra nhất: Arsenal thắng 3–0, Arsenal thắng 4–0, Arsenal thắng 2–0",
+      "value": "12%; 10%; 10%"
+    },
+    {
+      "label": "Cả hai cùng ghi bàn; không có bàn thắng",
+      "value": "44%; 2%"
+    },
+    {
+      "label": "Bàn kỳ vọng: Arsenal, Ipswich Town",
+      "value": "3,6; 0,6"
+    },
+    {
+      "label": "Radar Index: Arsenal, Ipswich Town",
+      "value": "1.725; 1.319"
+    },
+    {
+      "label": "Hạng của Arsenal",
+      "value": "1"
+    },
+    {
+      "label": "Điểm của Arsenal",
+      "value": "41"
+    },
+    {
+      "label": "Số trận đã đá của Arsenal",
+      "value": "18"
+    },
+    {
+      "label": "Chuỗi bất bại của Arsenal",
+      "value": "13"
+    },
+    {
+      "label": "Arsenal trên sân nhà: thắng, hoà, thua",
+      "value": "7; 1; 0"
+    },
+    {
+      "label": "Điểm mỗi trận sân nhà của Arsenal",
+      "value": "2,75"
+    },
+    {
+      "label": "Thứ hạng trong giải: điểm mỗi trận sân nhà của Arsenal",
+      "value": "1"
+    },
+    {
+      "label": "Arsenal trong năm trận gần nhất",
+      "value": "thắng 3, hoà 2, tổng tỉ số 11–6"
+    },
+    {
+      "label": "Hạng của Ipswich Town",
+      "value": "20"
+    },
+    {
+      "label": "Điểm của Ipswich Town",
+      "value": "13"
+    },
+    {
+      "label": "Chuỗi chưa thắng của Ipswich Town",
+      "value": "12"
+    },
+    {
+      "label": "Chuỗi không ghi bàn của Ipswich Town",
+      "value": "4"
+    },
+    {
+      "label": "Tỉ lệ trận không ghi bàn của Ipswich Town (%)",
+      "value": "44%"
+    },
+    {
+      "label": "Bàn thua mỗi trận của Ipswich Town",
+      "value": "2,17"
+    },
+    {
+      "label": "Tỉ lệ trận sạch lưới của Ipswich Town (%)",
+      "value": "6%"
+    },
+    {
+      "label": "Ipswich Town trên sân khách: thắng, hoà, thua",
+      "value": "1; 1; 7"
+    },
+    {
+      "label": "Trận gần nhất của Ipswich Town",
+      "value": "thua 0–4"
+    },
+    {
+      "label": "Hai lần gặp nhau mà trang có",
+      "value": "Arsenal thắng 1–0, Arsenal thắng 4–0"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Arsenal gặp Ipswich đá lúc mấy giờ?",
+      "a": "Trận đấu bắt đầu lúc 22:00 ngày 2/1 theo giờ Việt Nam."
+    },
+    {
+      "q": "Radar AI dự đoán trận Arsenal – Ipswich thế nào?",
+      "a": "Arsenal thắng 90%, hoà 7%, Ipswich Town thắng 3%. Tỉ số dễ xảy ra nhất là Arsenal thắng 3–0 với 12%."
+    },
+    {
+      "q": "Ipswich đã bao lâu chưa thắng?",
+      "a": "Ipswich Town đã 12 trận chưa thắng ở giải và không ghi bàn trong 4 trận gần nhất."
+    }
+  ],
+  "seo_title": "Nhận định Arsenal – Ipswich 2/1, dự đoán tỉ số",
+  "seo_description": "Radar AI cho Arsenal 90% thắng, hoà 7%, Ipswich 3%. Arsenal bất bại 13 trận, Ipswich 12 trận chưa thắng.",
+  "focus": "nhận định Arsenal Ipswich",
+  "sources": "football-data.org | https://www.football-data.org/\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}

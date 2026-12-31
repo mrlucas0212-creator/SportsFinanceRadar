@@ -1,0 +1,167 @@
+{
+  "match_id": 182,
+  "lang": "en",
+  "slug": "brighton-man-united-preview-2-1-2027",
+  "title": "Brighton v Man United preview: can the visitors end their wait on the road?",
+  "summary": "Man United have yet to win away in the league, and Brighton Hove own its best defence. Radar AI still leaves a 45% chance that the hosts fail to win.",
+  "answer_box": "Radar AI rates a Brighton Hove win at 55%, the draw at 23% and a Man United win at 22%. The most likely single score is 1–1, at 11%. Kick-off is 12:30 UTC on 2/1.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Man United's away problem",
+      "text": "Man United have 0 wins, 3 draws and 6 defeats away from home, and 0.33 points per away match is the lowest in the league.\n\nOverall results have picked up. They have won 3 and lost 2 of the last five, 10–6 on aggregate, and won their last match 2–0."
+    },
+    {
+      "layer": "data",
+      "heading": "The meanest defence in the league, and the sharpest attack",
+      "text": "Brighton Hove concede 0.67 goals per match and score 2.06. Both are league-best figures, and so is a 61% clean-sheet rate.\n\nAt home it is 6 wins, 1 draw and 1 defeat. They are unbeaten in 6 and sit 3rd on 34 points."
+    },
+    {
+      "layer": "model",
+      "heading": "How Radar AI sees Brighton Hove v Man United",
+      "text": "The Radar Index has it 1,583 to 1,493, a gap that looks modest next to 34 points against 17. Man United are 9.6 points short of what Radar AI's ratings would have expected, while Brighton Hove are 5.5 ahead.\n\nExpected goals are 1.9 and 1.1. Behind the 1–1 draw come a 2–1 Brighton Hove win at 10% and a 2–0 Brighton Hove win at 9%. Both teams scoring is a 58% chance."
+    },
+    {
+      "layer": "model",
+      "heading": "What it means for the top 4",
+      "text": "In Radar AI's season simulation, Brighton Hove finish in the top 4 in 70% of runs after a win, 57% after a draw and 48% after a defeat."
+    },
+    {
+      "layer": "data",
+      "heading": "What to watch",
+      "text": "This fixture has not produced a draw in the last six league meetings; each side won 3. Man United took the most recent one 3–0, at Brighton Hove's ground."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Kick-off (UTC)",
+      "value": "12:30, 2/1"
+    },
+    {
+      "label": "Probabilities from Radar AI: Brighton Hove, draw, Man United",
+      "value": "55%; 23%; 22%"
+    },
+    {
+      "label": "Chance of Brighton Hove not winning",
+      "value": "45%"
+    },
+    {
+      "label": "Most likely scores: draw 1–1, Brighton Hove win 2–1, Brighton Hove win 2–0",
+      "value": "11%; 10%; 9%"
+    },
+    {
+      "label": "Both teams to score; goalless",
+      "value": "58%; 5%"
+    },
+    {
+      "label": "Expected goals: Brighton Hove, Man United",
+      "value": "1.9; 1.1"
+    },
+    {
+      "label": "Radar Index: Brighton Hove, Man United",
+      "value": "1,583; 1,493"
+    },
+    {
+      "label": "Brighton Hove points against Radar AI's expectation",
+      "value": "5.5"
+    },
+    {
+      "label": "Man United points against Radar AI's expectation",
+      "value": "-9.6"
+    },
+    {
+      "label": "Brighton Hove top 4 if win, draw, defeat",
+      "value": "70%; 57%; 48%"
+    },
+    {
+      "label": "Brighton Hove league position",
+      "value": "3"
+    },
+    {
+      "label": "Brighton Hove points",
+      "value": "34"
+    },
+    {
+      "label": "Brighton Hove goals scored per match",
+      "value": "2.06"
+    },
+    {
+      "label": "League rank: Brighton Hove goals scored per match",
+      "value": "1"
+    },
+    {
+      "label": "Brighton Hove goals conceded per match",
+      "value": "0.67"
+    },
+    {
+      "label": "League rank: Brighton Hove goals conceded per match",
+      "value": "1"
+    },
+    {
+      "label": "Brighton Hove clean-sheet rate (%)",
+      "value": "61%"
+    },
+    {
+      "label": "League rank: Brighton Hove clean-sheet rate (%)",
+      "value": "1"
+    },
+    {
+      "label": "Brighton Hove unbeaten run",
+      "value": "6"
+    },
+    {
+      "label": "Brighton Hove at home: won, drawn, lost",
+      "value": "6; 1; 1"
+    },
+    {
+      "label": "Man United points",
+      "value": "17"
+    },
+    {
+      "label": "Man United points per away match",
+      "value": "0.33"
+    },
+    {
+      "label": "League rank: Man United points per away match",
+      "value": "20"
+    },
+    {
+      "label": "Man United away: won, drawn, lost",
+      "value": "0; 3; 6"
+    },
+    {
+      "label": "Man United in their last five matches",
+      "value": "won 3, lost 2, aggregate 10–6"
+    },
+    {
+      "label": "Man United's last match",
+      "value": "won 2–0"
+    },
+    {
+      "label": "Last six meetings",
+      "value": "Brighton Hove won 3, Man United won 3"
+    },
+    {
+      "label": "Most recent meeting",
+      "value": "Man United won 3–0"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What time does Brighton v Man United kick off?",
+      "a": "12:30 UTC on 2/1."
+    },
+    {
+      "q": "Who is favoured in Brighton v Man United?",
+      "a": "Brighton Hove, at 55% on Radar AI's numbers. The draw is 23% and Man United 22%."
+    },
+    {
+      "q": "Have Man United won away in the league this season?",
+      "a": "No. Their away record is 0 wins, 3 draws and 6 defeats."
+    }
+  ],
+  "seo_title": "Brighton v Man United preview and score forecast",
+  "seo_description": "Radar AI: Brighton 55%, draw 23%, Man United 22%. Brighton have the league's best defence; Man United are winless away.",
+  "focus": "Brighton Man United preview",
+  "sources": "football-data.org | https://www.football-data.org/\nHow Sports Finance Radar calculates | https://lucas-sport.radarss.workers.dev/en/how-it-works"
+}

@@ -1,0 +1,139 @@
+{
+  "match_id": 185,
+  "lang": "vi",
+  "slug": "nhan-dinh-sunderland-hull-city-2-1-2027",
+  "title": "Nhận định Sunderland – Hull City: cách 8 điểm, xác suất sát nhau",
+  "summary": "Nhận định Sunderland Hull City: đội khách hơn 8 điểm nhưng vừa thua 0–5. Radar AI chỉ nghiêng nhẹ về đội khách: 40%, so với 35% cho Sunderland.",
+  "answer_box": "Radar AI nghiêng nhẹ về đội khách: Sunderland thắng 35%, hoà 26%, Hull City thắng 40%. Tỉ số dễ xảy ra nhất là hoà 1–1, ở mức 12%. Trận đá lúc 22:00 ngày 2/1, giờ Việt Nam.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Sunderland khó ghi bàn, nhưng đang khá hơn",
+      "text": "Sunderland ghi 0,89 bàn mỗi trận và không ghi bàn ở 39% số trận. Trên sân nhà họ thắng 2, hoà 3, thua 3.\n\nNăm trận gần nhất cho thấy chiều hướng tốt hơn: thắng 2, hoà 2, thua 1, tổng tỉ số 7–6. Dù vậy, trận mới nhất họ thua 0–2."
+    },
+    {
+      "layer": "data",
+      "heading": "Hull City cần đứng dậy sau trận thua 0–5",
+      "text": "Hull City có 25 điểm sau 18 trận, hơn đối thủ 8 điểm. Nhưng họ vừa thua 0–5, và năm trận gần nhất là thắng 2, hoà 1, thua 2, tổng tỉ số 6–8.\n\nTrên sân khách, họ thắng 3, hoà 1, thua 4."
+    },
+    {
+      "layer": "model",
+      "heading": "Radar AI đánh giá trận Sunderland – Hull City",
+      "text": "Radar Index, thước đo sức mạnh hai đội, là 1.480 cho Hull City và 1.420 cho Sunderland. Lợi thế sân nhà kéo hai bên lại gần nhau: 35% cho Sunderland, 40% cho Hull City, hoà 26%; các số đã làm tròn. Khả năng Hull City không thắng là 60%.\n\nBàn kỳ vọng là 1,4 cho chủ nhà và 1,5 cho đội khách. Sau tỉ số hoà 1–1 là Hull City thắng 2–1 ở mức 9% và Sunderland thắng 2–1 ở mức 8%. Khả năng cả hai đội cùng ghi bàn là 60%."
+    },
+    {
+      "layer": "model",
+      "heading": "Trận đấu nặng ký hơn với Sunderland",
+      "text": "Mô phỏng cả mùa của Radar AI cho Sunderland 16% khả năng xuống hạng nếu thắng, 27% nếu hoà và 35% nếu thua. Giữa thắng và thua trận này, rủi ro ấy tăng hơn gấp đôi."
+    },
+    {
+      "layer": "data",
+      "heading": "Điều đáng theo dõi",
+      "text": "Hull City đang có nhiều hơn 6,7 điểm so với kỳ vọng của Radar AI, tức bảng điểm đẹp hơn mức hệ thống đánh giá. Họ tới sân Sunderland ngay sau trận thua 0–5."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Giờ đá (giờ Việt Nam)",
+      "value": "22:00, 2/1"
+    },
+    {
+      "label": "Xác suất theo Radar AI: Sunderland, hoà, Hull City",
+      "value": "35%; 26%; 40%"
+    },
+    {
+      "label": "Khả năng Hull City không thắng",
+      "value": "60%"
+    },
+    {
+      "label": "Tỉ số dễ xảy ra nhất: hoà 1–1, Hull City thắng 2–1, Sunderland thắng 2–1",
+      "value": "12%; 9%; 8%"
+    },
+    {
+      "label": "Cả hai cùng ghi bàn; không có bàn thắng",
+      "value": "60%; 6%"
+    },
+    {
+      "label": "Bàn kỳ vọng: Sunderland, Hull City",
+      "value": "1,4; 1,5"
+    },
+    {
+      "label": "Radar Index: Sunderland, Hull City",
+      "value": "1.420; 1.480"
+    },
+    {
+      "label": "Sunderland xuống hạng nếu thắng, hoà, thua",
+      "value": "16%; 27%; 35%"
+    },
+    {
+      "label": "Điểm của Hull City so với kỳ vọng của Radar AI",
+      "value": "6,7"
+    },
+    {
+      "label": "Điểm của Sunderland",
+      "value": "17"
+    },
+    {
+      "label": "Khoảng cách điểm giữa hai đội",
+      "value": "8"
+    },
+    {
+      "label": "Bàn thắng mỗi trận của Sunderland",
+      "value": "0,89"
+    },
+    {
+      "label": "Tỉ lệ trận không ghi bàn của Sunderland (%)",
+      "value": "39%"
+    },
+    {
+      "label": "Sunderland trên sân nhà: thắng, hoà, thua",
+      "value": "2; 3; 3"
+    },
+    {
+      "label": "Sunderland trong năm trận gần nhất",
+      "value": "thắng 2, hoà 2, thua 1, tổng tỉ số 7–6"
+    },
+    {
+      "label": "Trận gần nhất của Sunderland",
+      "value": "thua 0–2"
+    },
+    {
+      "label": "Điểm của Hull City",
+      "value": "25"
+    },
+    {
+      "label": "Số trận đã đá của Hull City",
+      "value": "18"
+    },
+    {
+      "label": "Hull City trên sân khách: thắng, hoà, thua",
+      "value": "3; 1; 4"
+    },
+    {
+      "label": "Hull City trong năm trận gần nhất",
+      "value": "thắng 2, hoà 1, thua 2, tổng tỉ số 6–8"
+    },
+    {
+      "label": "Trận gần nhất của Hull City",
+      "value": "thua 0–5"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Sunderland gặp Hull City đá lúc mấy giờ?",
+      "a": "Trận đấu bắt đầu lúc 22:00 ngày 2/1 theo giờ Việt Nam."
+    },
+    {
+      "q": "Radar AI dự đoán trận Sunderland – Hull City thế nào?",
+      "a": "Sunderland thắng 35%, hoà 26%, Hull City thắng 40%. Tỉ số dễ xảy ra nhất là hoà 1–1 với 12%."
+    },
+    {
+      "q": "Kết quả trận này ảnh hưởng thế nào tới khả năng xuống hạng của Sunderland?",
+      "a": "Theo Radar AI, khả năng xuống hạng của Sunderland là 16% nếu thắng, 27% nếu hoà và 35% nếu thua."
+    }
+  ],
+  "seo_title": "Nhận định Sunderland – Hull City 2/1, dự đoán tỉ số",
+  "seo_description": "Radar AI: Sunderland 35%, hoà 26%, Hull City 40%. Hull City hơn 8 điểm nhưng vừa thua 0–5; Sunderland cần điểm để trụ hạng.",
+  "focus": "nhận định Sunderland Hull City",
+  "sources": "football-data.org | https://www.football-data.org/\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}

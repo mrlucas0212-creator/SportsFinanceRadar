@@ -1,0 +1,147 @@
+{
+  "match_id": 184,
+  "lang": "en",
+  "slug": "arsenal-ipswich-preview-2-1-2027",
+  "title": "Arsenal v Ipswich preview: first against last, and a goal drought to break",
+  "summary": "Ipswich Town have gone 4 matches without scoring and 12 without winning. Next they visit an Arsenal side unbeaten in 13, with Radar AI at 90% for the home win.",
+  "answer_box": "Arsenal are 90% to win on Radar AI's numbers, with the draw at 7% and Ipswich Town at 3%. The most likely single score is a 3–0 Arsenal win, at 12%. Kick-off is 15:00 UTC on 2/1.",
+  "sections": [
+    {
+      "layer": "model",
+      "heading": "The forecast: as one-sided as the table",
+      "text": "Radar AI's strength rating, the Radar Index, puts Arsenal on 1,725 and Ipswich Town on 1,319. Expected goals follow the same line, 3.6 to 0.6.\n\nAfter 3–0 at 12% come a 4–0 Arsenal win and a 2–0 Arsenal win, both at 10%. The chance of Arsenal not winning is 10%."
+    },
+    {
+      "layer": "data",
+      "heading": "Ipswich Town: no goals, no wins",
+      "text": "Ipswich Town are 20th with 13 points. They have not scored in 4 matches, and the last one was a 0–4 defeat. Over the season they have drawn a blank in 44% of games while conceding 2.17 goals per match.\n\nTheir away record is 1 win, 1 draw and 7 defeats."
+    },
+    {
+      "layer": "data",
+      "heading": "Arsenal: 13 unbeaten, but not watertight lately",
+      "text": "Arsenal lead the league on 41 points. At home they have won 7, drawn 1 and lost 0, for a league-best 2.75 points per match.\n\nThe last five brought 3 wins and 2 draws, 11–6 on aggregate. Those goals conceded offer the visitors an opening."
+    },
+    {
+      "layer": "model",
+      "heading": "Will both teams score in Arsenal v Ipswich Town?",
+      "text": "Radar AI makes it a 44% chance, so a goal for the visitors would be no great shock even if a point would be."
+    },
+    {
+      "layer": "data",
+      "heading": "What to watch",
+      "text": "This site holds two league meetings between them. Arsenal won both without conceding: 1–0 at home and 4–0 at Ipswich Town."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Kick-off (UTC)",
+      "value": "15:00, 2/1"
+    },
+    {
+      "label": "Probabilities from Radar AI: Arsenal, draw, Ipswich Town",
+      "value": "90%; 7%; 3%"
+    },
+    {
+      "label": "Chance of Arsenal not winning",
+      "value": "10%"
+    },
+    {
+      "label": "Most likely scores: Arsenal win 3–0, Arsenal win 4–0, Arsenal win 2–0",
+      "value": "12%; 10%; 10%"
+    },
+    {
+      "label": "Both teams to score; goalless",
+      "value": "44%; 2%"
+    },
+    {
+      "label": "Expected goals: Arsenal, Ipswich Town",
+      "value": "3.6; 0.6"
+    },
+    {
+      "label": "Radar Index: Arsenal, Ipswich Town",
+      "value": "1,725; 1,319"
+    },
+    {
+      "label": "Arsenal league position",
+      "value": "1"
+    },
+    {
+      "label": "Arsenal points",
+      "value": "41"
+    },
+    {
+      "label": "Arsenal unbeaten run",
+      "value": "13"
+    },
+    {
+      "label": "Arsenal at home: won, drawn, lost",
+      "value": "7; 1; 0"
+    },
+    {
+      "label": "Arsenal points per home match",
+      "value": "2.75"
+    },
+    {
+      "label": "League rank: Arsenal points per home match",
+      "value": "1"
+    },
+    {
+      "label": "Arsenal in their last five matches",
+      "value": "won 3, drew 2, aggregate 11–6"
+    },
+    {
+      "label": "Ipswich Town league position",
+      "value": "20"
+    },
+    {
+      "label": "Ipswich Town points",
+      "value": "13"
+    },
+    {
+      "label": "Ipswich Town winless run",
+      "value": "12"
+    },
+    {
+      "label": "Ipswich Town run without scoring",
+      "value": "4"
+    },
+    {
+      "label": "Ipswich Town share of matches without scoring (%)",
+      "value": "44%"
+    },
+    {
+      "label": "Ipswich Town goals conceded per match",
+      "value": "2.17"
+    },
+    {
+      "label": "Ipswich Town away: won, drawn, lost",
+      "value": "1; 1; 7"
+    },
+    {
+      "label": "Ipswich Town's last match",
+      "value": "lost 0–4"
+    },
+    {
+      "label": "The two meetings this site holds",
+      "value": "Arsenal won 1–0, Arsenal won 4–0"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What time does Arsenal v Ipswich kick off?",
+      "a": "15:00 UTC on 2/1."
+    },
+    {
+      "q": "Who is favoured in Arsenal v Ipswich?",
+      "a": "Arsenal, at 90% on Radar AI's numbers. The draw is 7% and Ipswich Town 3%."
+    },
+    {
+      "q": "When did Ipswich last win in the league?",
+      "a": "They are on a run of 12 matches without a win and have not scored in the last 4."
+    }
+  ],
+  "seo_title": "Arsenal v Ipswich preview and score forecast",
+  "seo_description": "Radar AI: Arsenal 90%, draw 7%, Ipswich 3%. Arsenal are unbeaten in 13; Ipswich are winless in 12 and scoreless in 4.",
+  "focus": "Arsenal Ipswich preview",
+  "sources": "football-data.org | https://www.football-data.org/\nHow Sports Finance Radar calculates | https://lucas-sport.radarss.workers.dev/en/how-it-works"
+}

@@ -1,0 +1,135 @@
+{
+  "match_id": 185,
+  "lang": "en",
+  "slug": "sunderland-hull-city-preview-2-1-2027",
+  "title": "Sunderland v Hull City preview: how do the visitors respond to a 0–5?",
+  "summary": "Hull City travel on the back of a 0–5 defeat, yet Radar AI still has them just ahead: 40% to Sunderland's 35%. The hosts have more riding on it.",
+  "answer_box": "Radar AI leans slightly to the visitors: Sunderland 35%, draw 26%, Hull City 40%. The most likely single score is 1–1, at 12%. Kick-off is 15:00 UTC on 2/1.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Hull City after the heavy defeat",
+      "text": "A 0–5 loss last time out dented a decent season. Hull City have 25 points from 18 matches, 6.7 more than Radar AI's ratings would have expected.\n\nThe last five read 2 wins, 1 draw and 2 defeats, 6–8 on aggregate. Away from home they have won 3, drawn 1 and lost 4."
+    },
+    {
+      "layer": "model",
+      "heading": "Why Sunderland need this one",
+      "text": "Radar AI's season simulation gives Sunderland a 16% chance of going down if they win, 27% if they draw and 35% if they lose."
+    },
+    {
+      "layer": "data",
+      "heading": "Sunderland's trouble is scoring",
+      "text": "Sunderland average 0.89 goals per match and have failed to score in 39% of their games. The home record is 2 wins, 3 draws and 3 defeats.\n\nThere has been some lift: 2 wins, 2 draws and 1 defeat in the last five, though the latest was a 0–2 loss."
+    },
+    {
+      "layer": "model",
+      "heading": "What Radar AI says about Sunderland v Hull City",
+      "text": "Hull City rate higher on the Radar Index, 1,480 to 1,420, and playing at home brings Sunderland most of the way back. The chance of Hull City not winning is 60%.\n\nExpected goals are 1.4 and 1.5. A 2–1 Hull City win is rated 9% and a 2–1 Sunderland win 8%. Both teams scoring is a 60% chance; a goalless game is 6%."
+    },
+    {
+      "layer": "data",
+      "heading": "What to watch",
+      "text": "The table has 8 points between them; the forecast has far less. Sunderland's search for goals meets a defence that has just let in five."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Kick-off (UTC)",
+      "value": "15:00, 2/1"
+    },
+    {
+      "label": "Probabilities from Radar AI: Sunderland, draw, Hull City",
+      "value": "35%; 26%; 40%"
+    },
+    {
+      "label": "Chance of Hull City not winning",
+      "value": "60%"
+    },
+    {
+      "label": "Most likely scores: draw 1–1, Hull City win 2–1, Sunderland win 2–1",
+      "value": "12%; 9%; 8%"
+    },
+    {
+      "label": "Both teams to score; goalless",
+      "value": "60%; 6%"
+    },
+    {
+      "label": "Expected goals: Sunderland, Hull City",
+      "value": "1.4; 1.5"
+    },
+    {
+      "label": "Radar Index: Sunderland, Hull City",
+      "value": "1,420; 1,480"
+    },
+    {
+      "label": "Sunderland relegation if win, draw, defeat",
+      "value": "16%; 27%; 35%"
+    },
+    {
+      "label": "Hull City points against Radar AI's expectation",
+      "value": "6.7"
+    },
+    {
+      "label": "Gap in points between the two teams",
+      "value": "8"
+    },
+    {
+      "label": "Sunderland goals scored per match",
+      "value": "0.89"
+    },
+    {
+      "label": "Sunderland share of matches without scoring (%)",
+      "value": "39%"
+    },
+    {
+      "label": "Sunderland at home: won, drawn, lost",
+      "value": "2; 3; 3"
+    },
+    {
+      "label": "Sunderland in their last five matches",
+      "value": "won 2, drew 2, lost 1"
+    },
+    {
+      "label": "Sunderland's last match",
+      "value": "lost 0–2"
+    },
+    {
+      "label": "Hull City points",
+      "value": "25"
+    },
+    {
+      "label": "Hull City matches played",
+      "value": "18"
+    },
+    {
+      "label": "Hull City away: won, drawn, lost",
+      "value": "3; 1; 4"
+    },
+    {
+      "label": "Hull City in their last five matches",
+      "value": "won 2, drew 1, lost 2, aggregate 6–8"
+    },
+    {
+      "label": "Hull City's last match",
+      "value": "lost 0–5"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What time does Sunderland v Hull City kick off?",
+      "a": "15:00 UTC on 2/1."
+    },
+    {
+      "q": "Who is favoured in Sunderland v Hull City?",
+      "a": "Hull City, narrowly: 40% on Radar AI's numbers, with Sunderland at 35% and the draw at 26%."
+    },
+    {
+      "q": "What does the result mean for Sunderland's relegation chances?",
+      "a": "Radar AI puts them at 16% after a win, 27% after a draw and 35% after a defeat."
+    }
+  ],
+  "seo_title": "Sunderland v Hull City preview and score forecast",
+  "seo_description": "Radar AI: Sunderland 35%, draw 26%, Hull City 40%. Hull City come off a 0–5 defeat; Sunderland need points to stay up.",
+  "focus": "Sunderland Hull City preview",
+  "sources": "football-data.org | https://www.football-data.org/\nHow Sports Finance Radar calculates | https://lucas-sport.radarss.workers.dev/en/how-it-works"
+}

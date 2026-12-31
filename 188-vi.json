@@ -1,0 +1,155 @@
+{
+  "match_id": 188,
+  "lang": "vi",
+  "slug": "nhan-dinh-bournemouth-aston-villa-3-1-2027",
+  "title": "Nhận định Bournemouth – Aston Villa: hai đội cùng 37% cơ hội",
+  "summary": "Bournemouth và Aston Villa cùng có 37% khả năng thắng theo Radar AI, bàn kỳ vọng cũng bằng nhau. Khác biệt nằm ở phong độ và hàng công.",
+  "answer_box": "Radar AI không nghiêng về bên nào: Bournemouth thắng 37%, hoà 26%, Aston Villa thắng 37%. Tỉ số dễ xảy ra nhất là hoà 1–1, ở mức 12%. Trận đá lúc 00:30 ngày 3/1, giờ Việt Nam.",
+  "sections": [
+    {
+      "layer": "model",
+      "heading": "Radar AI đánh giá trận Bournemouth – Aston Villa",
+      "text": "Hai đội cùng có 37% khả năng thắng và cùng có bàn kỳ vọng 1,5. Aston Villa nhỉnh hơn về Radar Index, 1.576 so với 1.535, nhưng Bournemouth được đá sân nhà. Mỗi đội vì thế đều có 63% khả năng không thắng.\n\nSau tỉ số hoà 1–1 là Bournemouth thắng 2–1 và Aston Villa thắng 2–1, cùng ở mức 8%. Khả năng cả hai đội cùng ghi bàn là 60%."
+    },
+    {
+      "layer": "data",
+      "heading": "Aston Villa ghi nhiều hơn, đi xa cũng tốt hơn",
+      "text": "Aston Villa có 33 bàn sau 18 trận, còn Bournemouth có 24. Trên sân khách, Aston Villa thắng 4, hoà 3, thua 1.\n\nNăm trận gần nhất họ thắng 3, hoà 1, thua 1, tổng tỉ số 15–8. Nhưng trận mới nhất họ thua 2–5."
+    },
+    {
+      "layer": "data",
+      "heading": "Bournemouth vừa tìm lại chiến thắng",
+      "text": "Bournemouth thắng 2–0 ở trận gần nhất. Trước đó họ có quãng khó khăn: tính cả trận thắng ấy, năm trận gần nhất là thắng 1, hoà 1, thua 3, tổng tỉ số 4–8.\n\nTrên sân nhà, họ thắng 3, hoà 4, thua 2. Họ để thua 23 bàn, ít hơn con số 28 của đội khách."
+    },
+    {
+      "layer": "model",
+      "heading": "Suất top 4 còn xa với cả hai",
+      "text": "Theo mô phỏng cả mùa của Radar AI, khả năng Aston Villa vào top 4 là 22% nếu thắng, 13% nếu hoà và 7% nếu thua. Với Bournemouth, ba con số ấy là 10%, 5% và 2%."
+    },
+    {
+      "layer": "data",
+      "heading": "Lịch sử đối đầu nghiêng về Aston Villa",
+      "text": "Sáu lần gặp nhau gần nhất ở giải, Aston Villa thắng 3, hoà 3; Bournemouth chưa thắng lần nào. Lần gần nhất hai đội hoà 1–1, đúng tỉ số Radar AI đánh giá cao nhất cho trận này."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Giờ đá (giờ Việt Nam)",
+      "value": "00:30, 3/1"
+    },
+    {
+      "label": "Xác suất theo Radar AI: Bournemouth, hoà, Aston Villa",
+      "value": "37%; 26%; 37%"
+    },
+    {
+      "label": "Khả năng Bournemouth không thắng",
+      "value": "63%"
+    },
+    {
+      "label": "Khả năng Aston Villa không thắng",
+      "value": "63%"
+    },
+    {
+      "label": "Tỉ số dễ xảy ra nhất: hoà 1–1, Bournemouth thắng 2–1, Aston Villa thắng 2–1",
+      "value": "12%; 8%; 8%"
+    },
+    {
+      "label": "Cả hai cùng ghi bàn; không có bàn thắng",
+      "value": "60%; 6%"
+    },
+    {
+      "label": "Bàn kỳ vọng: Bournemouth, Aston Villa",
+      "value": "1,5; 1,5"
+    },
+    {
+      "label": "Radar Index: Bournemouth, Aston Villa",
+      "value": "1.535; 1.576"
+    },
+    {
+      "label": "Aston Villa vào top 4 nếu thắng, hoà, thua",
+      "value": "22%; 13%; 7%"
+    },
+    {
+      "label": "Bournemouth vào top 4 nếu thắng, hoà, thua",
+      "value": "10%; 5%; 2%"
+    },
+    {
+      "label": "Điểm của Bournemouth",
+      "value": "26"
+    },
+    {
+      "label": "Bàn thắng của Bournemouth",
+      "value": "24"
+    },
+    {
+      "label": "Bàn thua của Bournemouth",
+      "value": "23"
+    },
+    {
+      "label": "Bournemouth trên sân nhà: thắng, hoà, thua",
+      "value": "3; 4; 2"
+    },
+    {
+      "label": "Bournemouth trong năm trận gần nhất",
+      "value": "thắng 1, hoà 1, thua 3, tổng tỉ số 4–8"
+    },
+    {
+      "label": "Trận gần nhất của Bournemouth",
+      "value": "thắng 2–0"
+    },
+    {
+      "label": "Điểm của Aston Villa",
+      "value": "28"
+    },
+    {
+      "label": "Số trận đã đá của Aston Villa",
+      "value": "18"
+    },
+    {
+      "label": "Bàn thắng của Aston Villa",
+      "value": "33"
+    },
+    {
+      "label": "Bàn thua của Aston Villa",
+      "value": "28"
+    },
+    {
+      "label": "Aston Villa trên sân khách: thắng, hoà, thua",
+      "value": "4; 3; 1"
+    },
+    {
+      "label": "Aston Villa trong năm trận gần nhất",
+      "value": "thắng 3, hoà 1, thua 1, tổng tỉ số 15–8"
+    },
+    {
+      "label": "Trận gần nhất của Aston Villa",
+      "value": "thua 2–5"
+    },
+    {
+      "label": "Sáu lần gặp nhau gần nhất",
+      "value": "Aston Villa thắng 3, hoà 3"
+    },
+    {
+      "label": "Lần gặp nhau gần nhất",
+      "value": "hoà 1–1"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bournemouth gặp Aston Villa đá lúc mấy giờ?",
+      "a": "Trận đấu bắt đầu lúc 00:30 ngày 3/1 theo giờ Việt Nam."
+    },
+    {
+      "q": "Radar AI dự đoán trận Bournemouth – Aston Villa thế nào?",
+      "a": "Mỗi đội 37% khả năng thắng, hoà 26%. Tỉ số dễ xảy ra nhất là hoà 1–1 với 12%."
+    },
+    {
+      "q": "Bournemouth và Aston Villa đối đầu gần đây ra sao?",
+      "a": "Sáu lần gặp nhau gần nhất ở giải, Aston Villa thắng 3 và hai đội hoà 3."
+    }
+  ],
+  "seo_title": "Nhận định Bournemouth – Aston Villa 3/1, dự đoán tỉ số",
+  "seo_description": "Radar AI cho mỗi đội 37% khả năng thắng, hoà 26%. Aston Villa thua 1 trận sân khách, Bournemouth vừa thắng 2–0.",
+  "focus": "nhận định Bournemouth Aston Villa",
+  "sources": "football-data.org | https://www.football-data.org/\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}
