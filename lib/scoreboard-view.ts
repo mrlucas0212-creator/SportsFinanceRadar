@@ -156,6 +156,19 @@ export const CELL_MIN = 20;
 /** Brier của người đoán đều ba kết quả. */
 export const EVEN_BRIER = 2 / 3;
 export type ScoreCell = { key: string; scored: number; brier: number | null; hit_rate: number | null };
+export type SportRecord = { n: number; hit: number; brier: number };
+export type SportScore<L> = SportRecord & { sport: string; /** Điểm Brier khi đoán đều mọi kết quả: ba kết quả ở bóng đá, hai ở môn không có hoà. */ even: number; leagues: (SportRecord & { league: L })[] };
+const NO_DRAW = new Set(["basketball", "volleyball"]);
+
+/** Gộp số chấm của từng giải theo môn, giữ thứ tự môn đưa vào; giải nhiều trận đứng trước. Môn chưa có trận nào được chấm thì bỏ. */
+export function sportScores<L extends { sport: string; radar: { record: SportRecord | null } | null }>(leagues: readonly L[]): SportScore<L>[] {
+  return [...new Set(leagues.map((l) => l.sport))].flatMap((sport) => {
+    const rows = leagues.flatMap((league) => { const r = league.radar?.record; return league.sport === sport && r && r.n > 0 ? [{ league, n: r.n, hit: r.hit, brier: r.brier }] : []; }).sort((a, b) => b.n - a.n);
+    const n = rows.reduce((sum, r) => sum + r.n, 0);
+    return n === 0 ? [] : [{ sport, even: NO_DRAW.has(sport) ? 1 / 2 : EVEN_BRIER, n, hit: rows.reduce((sum, r) => sum + r.hit, 0), brier: rows.reduce((sum, r) => sum + r.brier * r.n, 0) / n, leagues: rows }];
+  });
+}
+
 const cells = (groups: readonly ScoreGroup[], by: (g: ScoreGroup) => string): ScoreCell[] => {
   const sum = new Map<string, { scored: number; brier: number; hits: number }>();
   for (const g of groups) {
@@ -197,6 +210,7 @@ type Words = {
   intro: string;
   officialTitle: string;
   lockedCalibration: string; lockedCalibrationIntro: string; duelTitle: string; duel: (n: number, model: string, mystic: string, gap: string, margin: string, clear: boolean, modelAhead: boolean) => string;
+  sports: { title: string; intro: string; league: string; hits: string; total: string; versus: (brier: string, even: string) => string; note: string };
   byLeague: string; byWeek: string; leagueCol: string; weekCol: string; matchesCol: string; vsEven: string; notEnough: (min: number) => string; breakdownNote: string;
   officialIntro: string;
   officialEmpty: string;
@@ -235,6 +249,11 @@ const WORDS: Record<Locale, Words> = {
     lockedCalibrationIntro: "Cùng phép so như phần kiểm lại bên dưới, nhưng chỉ trên các xác suất đã khoá trước giờ bóng lăn.",
     duelTitle: "Radar AI so với bài đọc ngày, trên cùng trận",
     duel: (n, model, mystic, gap, margin, clear, modelAhead) => `Trên ${n} trận cả hai cùng được chấm: Radar AI ${model}, bài đọc ngày ${mystic}. Chênh lệch ${gap} ± ${margin} (khoảng tin cậy 95%). ${clear ? (modelAhead ? "Radar AI tốt hơn rõ ràng." : "Bài đọc ngày tốt hơn rõ ràng.") : "Chưa phân biệt được hai bên: khoảng này còn chứa 0."}`,
+    sports: {
+      title: "Các giải và môn khác", intro: "Dự đoán khoá trước giờ đấu ở các giải bóng đá ngoài bảng trên, bóng rổ và bóng chuyền. Chấm sau mỗi trận, chỉ tính mùa đang diễn ra của từng giải.",
+      league: "Giải", hits: "Đoán đúng", total: "Cộng", versus: (b, e) => `Brier ${b}; đoán đều các kết quả thì được ${e}.`,
+      note: "Không gộp với bảng trên: bóng rổ và bóng chuyền không có hoà nên dễ đoán trúng hơn bóng đá. Dưới một trăm trận thì chưa đủ để kết luận.",
+    },
     byLeague: "Radar AI theo giải", byWeek: "Radar AI theo tuần", leagueCol: "Giải", weekCol: "Tuần từ", matchesCol: "Trận", vsEven: "So với đoán đều",
     notEnough: (min) => `chưa đủ ${min} trận`,
     breakdownNote: "Số âm ở cột cuối nghĩa là tốt hơn người đoán đều ba kết quả. Một giải hay một tuần ít trận thì con số dao động mạnh; đừng kết luận từ một dòng.",
@@ -273,6 +292,11 @@ const WORDS: Record<Locale, Words> = {
     lockedCalibrationIntro: "The same comparison as the retrospective check below, but only on probabilities locked before kick-off.",
     duelTitle: "Radar AI against the day reading, on the same matches",
     duel: (n, model, mystic, gap, margin, clear, modelAhead) => `On ${n} matches where both were scored: Radar AI ${model}, day reading ${mystic}. Difference ${gap} ± ${margin} (95% confidence interval). ${clear ? (modelAhead ? "Radar AI is clearly better." : "The day reading is clearly better.") : "The two cannot be told apart yet: the interval still includes 0."}`,
+    sports: {
+      title: "Other leagues and sports", intro: "Forecasts locked before the start in football leagues outside the table above, basketball and volleyball. Each is scored after the match and covers only that league's current season.",
+      league: "League", hits: "Right calls", total: "Total", versus: (b, e) => `Brier ${b}; an even guess across the results scores ${e}.`,
+      note: "Kept apart from the table above: basketball and volleyball have no draws, so they are easier to call than football. Fewer than a hundred matches is too few to draw conclusions.",
+    },
     byLeague: "Radar AI by league", byWeek: "Radar AI by week", leagueCol: "League", weekCol: "Week of", matchesCol: "Matches", vsEven: "Against an even guess",
     notEnough: (min) => `fewer than ${min} matches`,
     breakdownNote: "A negative number in the last column means better than guessing all three results evenly. A league or week with few matches swings a lot; do not read much into a single row.",

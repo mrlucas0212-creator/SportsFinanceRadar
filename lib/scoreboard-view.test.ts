@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Match } from "./football-view.ts";
-import { duelVerdict, lockedBins, type LockedBin, BREAKDOWN_MIN, CELL_MIN, breakdown, cupSplit, type ScoreGroup, favourites, luckTable, modelHealth, retroScore, scoreboardPath, trackRecord, upsets } from "./scoreboard-view.ts";
+import { duelVerdict, lockedBins, type LockedBin, BREAKDOWN_MIN, CELL_MIN, breakdown, cupSplit, type ScoreGroup, favourites, luckTable, modelHealth, retroScore, scoreboardPath, sportScores, trackRecord, upsets } from "./scoreboard-view.ts";
 
 // Trận và xác suất là giả.
 const m = (id: number, home: number, away: number, hs: number, as: number): Match => ({ id, round: "1", kickoff_at: new Date(Date.UTC(2026, 8, 1) + id * 86_400_000).toISOString(), kickoff_confirmed: true, status: "finished", home_team_id: home, away_team_id: away, home_score: hs, away_score: as, slug_vi: `t${id}`, slug_en: `t${id}` });
@@ -99,4 +99,12 @@ test("tách cúp khỏi giải trong nước: chưa có trận cúp thì không 
   assert.deepEqual(cupSplit([g("la-liga", 10, 6, 5)], "model"), []);
   const out = cupSplit([g("la-liga", 10, 6, 5), g("serie-a", 10, 5, 6), g("champions-league", 4, 3, 1), g("champions-league", 9, 9, 9, "mystic")], "model");
   assert.deepEqual(out, [{ key: "domestic", scored: 20, brier: 0.55, hit_rate: 0.55 }, { key: "cup", scored: 4, brier: 0.75, hit_rate: 0.25 }]);
+});
+
+test("số chấm các môn khác: gộp theo môn, Brier theo số trận, bỏ môn chưa chấm trận nào", () => {
+  const l = (sport: string, slug: string, record: { n: number; hit: number; brier: number } | null) => ({ sport, slug, radar: { record } });
+  const out = sportScores([l("football", "a", { n: 6, hit: 3, brier: 0.5 }), l("basketball", "b", { n: 10, hit: 6, brier: 0.4 }), l("basketball", "c", { n: 30, hit: 24, brier: 0.2 }), l("basketball", "d", null), l("volleyball", "e", null)]);
+  assert.deepEqual(out.map((s) => [s.sport, s.n, s.hit, s.even, s.leagues.map((x) => x.league.slug)]), [["football", 6, 3, 2 / 3, ["a"]], ["basketball", 40, 30, 0.5, ["c", "b"]]]);
+  assert.ok(Math.abs(out[1]!.brier - 0.25) < 1e-9);
+  assert.deepEqual(sportScores([{ sport: "football", radar: null }]), []);
 });
