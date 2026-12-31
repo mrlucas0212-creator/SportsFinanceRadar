@@ -124,6 +124,14 @@ test("trận vừa xong: đã đăng nhận định đứng đầu, rồi kết 
   assert.equal(list[0]!.reason, "2–1. Kết quả trùng với khả năng Radar AI đánh giá cao nhất (50%).");
 });
 
+test("trận của đội đông người theo dõi: luôn vào hàng chờ và đứng trước, dù kết quả không bất ngờ", () => {
+  const input = { now, matches: [won(20), won(21), won(22), won(23)], items: [told(1, 20), told(2, 21)], forecasts: new Map([[20, said(0.3)], [21, said(0.7)], [22, said(0.6)], [23, said(0.6)]]) };
+  assert.deepEqual(recapIdeas(input, 1).map((x) => x.match.id), [20]);
+  const list = recapIdeas({ ...input, important: new Set([21, 22]) });
+  assert.deepEqual(list.map((x) => [x.match.id, x.promised]), [[21, true], [22, false], [20, true]]);
+  assert.deepEqual(recapIdeas({ ...input, important: new Set([21, 22]) }, 1).map((x) => x.match.id), [21]);
+});
+
 test("trận có hiệp phụ: chấm theo tỉ số 90 phút, vẫn ghi tỉ số cuối", () => {
   const [x] = recapIdeas({ now, matches: [won(20, { ninety: { home: 1, away: 1 } })], items: [told(1, 20)], forecasts: new Map([[20, said(0.5)]]) });
   assert.equal(x!.got, 0.25);
