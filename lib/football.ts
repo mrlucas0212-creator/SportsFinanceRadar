@@ -27,11 +27,11 @@ const SOURCE = "football-data-org";
 export type Position = "goalkeeper" | "defender" | "midfielder" | "forward";
 /** `born` rỗng với người chưa đủ 18 tuổi; khi đó `minor_age` là số tuổi. Cả hai rỗng khi nguồn không có ngày sinh. */
 import type { PastResult } from "./match-view";
-import type { PastSeason, ScorerRow } from "./scorers-view";
+import type { SeasonGoals, PastSeason, ScorerRow } from "./scorers-view";
 export type SquadPlayer = { slug: string; name: string; born: string | null; minor_age: number | null; position: Position | null };
 /** `tiebreakers`: thứ tự khi bằng điểm theo điều lệ đã khai báo; null khi mùa chưa có điều lệ. */
 export type League = { key: LeagueKey; season_id: number; season: string; teams: Team[]; matches: Match[]; attribution: string; tiebreakers: Tiebreaker[] | null; /** Các nhóm hạng theo điều lệ (vô địch, top 4, xuống hạng); rỗng khi mùa chưa có điều lệ. */ zones: { key: string; from: number; to: number }[]; /** Suất Europa League, Conference League theo bảng phân suất của UEFA; rỗng khi chưa khai báo. */ europe: EuropePlace[]; conference_by_league_cup: boolean };
-export type PlayerRow = SquadPlayer & { born_source: string | null; team: Team | null; attribution: string };
+export type PlayerRow = SquadPlayer & { /** Các mùa có tên trong danh sách ghi bàn của nguồn. */ seasons: SeasonGoals[]; born_source: string | null; team: Team | null; attribution: string };
 
 type TeamCols = { id: number; slug_en: string; name_en: string; short_name: string | null; code?: string | null; crest_url?: string | null; founded_on: string | null; venue: { name: string; capacity: number | null } | null };
 
@@ -299,6 +299,26 @@ export const getScorers = cache(async (seasonId: number): Promise<ScorerRow[]> =
   return data.map((r) => ({ slug: r.player.slug, name: r.player.full_name, team_id: r.team_id, played: r.played, goals: r.goals, penalties: r.penalties, recorded_at: r.recorded_at }));
 });
 
+/** Số bàn của một cầu thủ theo từng mùa: mùa đang đá và các mùa đã nạp. Hai bảng này chỉ có người nằm trong danh sách ghi bàn của nguồn, nên thiếu dòng không có nghĩa là không ghi bàn. */
+async function getSeasonGoals(playerId: number): Promise<SeasonGoals[]> {
+  if (!db) return [];
+  type Cols = { played: number; goals: number; penalties: number | null; team: { slug_en: string; name_en: string; short_name: string | null } | null };
+  const team = "team:teams(slug_en,name_en,short_name)";
+  const [now, past] = await Promise.all([
+    db.from("current_player_season_stats").select(`played,goals,penalties,recorded_at,season:seasons!inner(start_date,competition:competitions!inner(slug_en)),${team}`).eq("player_id", playerId).limit(20)
+      .overrideTypes<(Cols & { recorded_at: string; season: { start_date: string; competition: { slug_en: string } } })[], { merge: false }>(),
+    db.from("player_past_seasons").select(`played,goals,penalties,season_year,competition:competitions!inner(slug_en),${team}`).eq("player_id", playerId).limit(40)
+      .overrideTypes<(Cols & { season_year: number; competition: { slug_en: string } })[], { merge: false }>(),
+  ]);
+  if (now.error) fail("số bàn mùa này của cầu thủ", now.error.message);
+  if (past.error) fail("số bàn các mùa của cầu thủ", past.error.message);
+  const base = (r: Cols) => ({ played: Number(r.played), goals: Number(r.goals), penalties: r.penalties, team: r.team && { name: String(r.team.short_name ?? r.team.name_en), slug: String(r.team.slug_en) } });
+  return [
+    ...now.data.map((r) => ({ ...base(r), start: Number(r.season.start_date.slice(0, 4)), league: r.season.competition.slug_en, recorded_at: r.recorded_at })),
+    ...past.data.map((r) => ({ ...base(r), start: Number(r.season_year), league: r.competition.slug_en, recorded_at: null })),
+  ];
+}
+
 export const getPlayer = cache(async (slug: string): Promise<PlayerRow | null> => {
   if (!db) return null;
   // Không tải lịch đấu các giải: trang cầu thủ dựng theo lượt xem, chỉ cần nguồn, cầu thủ và đội hiện tại (ba truy vấn nhỏ).
@@ -310,15 +330,16 @@ export const getPlayer = cache(async (slug: string): Promise<PlayerRow | null> =
   if (player.error) fail("cầu thủ", player.error.message);
   if (!source.data || !player.data) return null;
   const data = player.data;
-  const [squad, births] = await Promise.all([
+  const [squad, births, seasons] = await Promise.all([
     db.from("season_squads").select("team:teams!inner(id,slug_en,name_en,short_name)").eq("player_id", data.id).eq("is_current", true).order("first_seen_at", { ascending: false }).limit(1)
       .overrideTypes<{ team: { id: number; slug_en: string; name_en: string; short_name: string | null } }[], { merge: false }>(),
     getBirths(db, [data.id]),
+    getSeasonGoals(data.id),
   ]);
   if (squad.error) fail("đội của cầu thủ", squad.error.message);
   const t = squad.data[0]?.team;
   const team: Team | null = t ? { id: Number(t.id), slug: String(t.slug_en), name: String(t.name_en), short_name: String(t.short_name ?? t.name_en), founded: null, venue: null } : null;
-  return { ...toPlayer(data, births), born_source: data.birth_date_source, team, attribution: String(source.data.attribution) };
+  return { ...toPlayer(data, births), born_source: data.birth_date_source, seasons, team, attribution: String(source.data.attribution) };
 });
 
 /** Mọi cầu thủ đang có trong đội hình mùa này, cho sitemap. PostgREST trả tối đa 1.000 dòng mỗi lượt. */
