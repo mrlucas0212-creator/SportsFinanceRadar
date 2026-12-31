@@ -1,7 +1,7 @@
 import { namesOf, type Forecast, type Meeting, type SideNumbers, type SiteNumbers } from "./fact-read.ts";
 import type { SideFacts } from "./fact-suggest.ts";
 import { standings, type Match, type Team } from "./football-view.ts";
-import { restDays, sideSummary, type PastResult } from "./match-view.ts";
+import { after, before, doneBy, restDays, sideSummary, type PastResult } from "./match-view.ts";
 import { currentRuns } from "./streaks.ts";
 import { isTimed } from "./team-features.ts";
 import type { Tiebreaker } from "../packages/engine/rules/league.ts";
@@ -14,10 +14,6 @@ export type AuditIssue = { kind: "number" | "text"; where: string; text: string 
 export type ArticleAudit = { id: number; slug: string; lang: "vi" | "en"; updated_at: string; matched: number; manual: number; issues: AuditIssue[]; /** Sự kiện bài nói như chuyện sắp tới; qua giờ đó thì lời văn đã cũ. */ events?: ArticleEvent[] };
 export type ArticleEvent = { at: string; what: string };
 export type AuditFile = { built_at: string; articles: ArticleAudit[] };
-
-/** Trận coi như đã có kết quả hai giờ sau giờ bóng lăn: CSDL không ghi lúc kết quả về. */
-const LENGTH = 2 * 3_600_000;
-export const doneBy = (matches: readonly Match[], at: string) => matches.filter((m) => m.status === "finished" && Date.parse(m.kickoff_at) + LENGTH <= Date.parse(at));
 
 export function sideFactsOf(table: Table, prior: Match[], teamId: number): SideFacts {
   const row = standings(table.teams, prior, table.tiebreakers).find((r) => r.team_id === teamId)!;
@@ -56,15 +52,14 @@ const playedBy = (matches: readonly Match[], teamId: number) => matches.filter((
  * thì số cũ làm người đọc hiểu nhầm, nên chỉ nhận số mới.
  */
 export function matchMoments(matches: Match[], match: Match, article: Audited, now: number): Moment[] {
-  const prior = matches.filter((m) => m.status === "finished" && m.kickoff_at < match.kickoff_at);
+  const prior = before(matches, match);
   const kicked = Date.parse(match.kickoff_at) <= now, written = [article.published_at, article.updated_at];
   if (article.kind === "preview" || match.status !== "finished") {
     const past = written.filter((t) => t < match.kickoff_at).map((t): Moment => ({ prior: doneBy(prior, t), at: t }));
     const same = (list: Match[]) => [match.home_team_id, match.away_team_id].every((id) => playedBy(list, id) === playedBy(prior, id));
     return [{ prior, at: match.kickoff_at }, ...past.filter((m) => kicked || same(m.prior))];
   }
-  const after = matches.filter((m) => m.status === "finished" && m.kickoff_at <= match.kickoff_at);
-  return [{ prior: after, at: match.kickoff_at }, { prior, at: match.kickoff_at }, ...written.map((t) => ({ prior: doneBy(matches, t), at: t }))];
+  return [{ prior: after(matches, match), at: match.kickoff_at }, { prior, at: match.kickoff_at }, ...written.map((t) => ({ prior: doneBy(matches, t), at: t }))];
 }
 
 /** Bài gắn đội: bài giải thích phải luôn đúng với hôm nay; các loại khác nói về lúc viết. */
