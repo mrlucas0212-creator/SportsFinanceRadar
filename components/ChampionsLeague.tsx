@@ -126,7 +126,7 @@ export async function ChampionsLeagueView({ locale }: { locale: Locale }) {
             <p className="text-sm text-neutral-600">
               <LocalTime iso={m.kickoff_at} confirmed={m.kickoff_confirmed} locale={locale} time={m.status !== "finished"} />
             </p>
-            <div className="mt-1 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-2 wrap-anywhere text-[0.9375rem] sm:gap-x-3 sm:text-base">
+            <div className="mt-1 grid grid-cols-[1fr_auto_1fr] items-center gap-x-1.5 wrap-break-word text-sm min-[24rem]:gap-x-2 min-[24rem]:text-[0.9375rem]">
               <span>{name(m.home_team_id, true)}</span>
               <Link href={matchPath(locale, m)} aria-label={footballText(locale).matchLink(team(m.home_team_id).name, team(m.away_team_id).name)} className="min-w-11 rounded sm:min-w-14 bg-neutral-100 px-2 py-1 text-center font-bold tabular-nums hover:bg-neutral-200"><LiveScore id={m.id} iso={m.kickoff_at} confirmed={m.kickoff_confirmed} done={m.status === "finished"}>{m.home_score !== null ? `${m.home_score}–${m.away_score}` : "–"}</LiveScore></Link>
               <span>{name(m.away_team_id, true)}</span>

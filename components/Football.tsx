@@ -222,7 +222,7 @@ function Matches({ matches, league, locale, teamId, said, cup = null }: { /** Dá
                 <LocalTime iso={m.kickoff_at} confirmed={m.kickoff_confirmed} locale={locale} time={m.status !== "finished"} />
                 {roundOf(m) && <> Â· {roundOf(m)}</>}
               </p>
-              <div className="mt-1 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto] items-center gap-x-2 wrap-anywhere text-[0.9375rem] sm:gap-x-3 sm:text-base">
+              <div className="mt-1 grid grid-cols-[1fr_auto_1fr_auto] items-center gap-x-1.5 wrap-break-word text-sm min-[24rem]:gap-x-2 min-[24rem]:text-[0.9375rem] sm:gap-x-3 sm:text-base">
                 {name(m.home_team_id)}
                 <Link href={matchPath(locale, m)} aria-label={text.matchLink(teamName(m.home_team_id), teamName(m.away_team_id))}
                   className="min-w-11 rounded sm:min-w-14 bg-neutral-100 px-2 py-1 text-center font-bold tabular-nums hover:bg-neutral-900 hover:text-white">
@@ -329,7 +329,7 @@ export async function TeamView({ locale, slug }: { locale: Locale; slug: string 
           <div className="flex items-start gap-4">
             <span className="shrink-0">{crest(team, "xl")}</span>
             <div className="min-w-0">
-              <h1 className="wrap-anywhere text-2xl font-bold min-[25rem]:text-3xl sm:text-4xl">{team.name}</h1>
+              <h1 className="wrap-anywhere text-[1.375rem] font-bold min-[24rem]:text-2xl min-[27rem]:text-3xl sm:text-4xl">{team.name}</h1>
               {aliases.length > 0 && <p className="mt-1 text-neutral-600">{text.aliases(aliases)}</p>}
               <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 sm:text-lg">
                 <p>{text.position(row.rank, row.points, row.played)}</p>
