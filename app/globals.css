@@ -208,7 +208,7 @@ body:has(.admin-root) main { max-width: 82rem; padding-block: 1rem; }
 
 /* Trang giải dạng thẻ: mỗi mục là một thẻ, xếp trên lưới 12 cột từ màn hình rộng. Mục tự khai bề ngang bằng `lg:col-span-*`; không khai thì chiếm cả hàng. */
 .cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-.cards > section, .lg-hero { min-width: 0; margin-top: 0; padding: 1rem; border: 1px solid var(--c-200); border-radius: 1rem; background: var(--c-surface); box-shadow: var(--card-shadow); }
+.cards > section, .lg-hero { min-width: 0; max-width: none; margin-top: 0; padding: 1rem; border: 1px solid var(--c-200); border-radius: 1rem; background: var(--c-surface); box-shadow: var(--card-shadow); }
 .cards > nav { margin-top: 0; }
 .cards .bg-page { background: var(--c-surface); }
 .lg-hero { --sp: var(--c-data); display: grid; gap: 1rem; background: radial-gradient(90% 160% at 100% 0%, color-mix(in srgb, var(--c-data) 16%, transparent), transparent 70%), var(--c-surface); }

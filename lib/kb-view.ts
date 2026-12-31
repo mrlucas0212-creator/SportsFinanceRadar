@@ -135,7 +135,7 @@ export const TOPIC_EN: Record<string, string> = {
   "sân nhà": "home advantage", "ngày nghỉ": "rest days", "lịch thi đấu": "fixtures", "may rủi": "luck", "Radar AI": "Radar AI", "phòng ngự": "defence", "tấn công": "attack",
   "phong độ": "form", "hoà": "draws", "hiệu chuẩn": "calibration", "Brier": "Brier", "giới hạn": "limits", "dữ liệu": "data", "lãi suất": "interest rates", "lạm phát": "inflation",
   "tỉ giá": "exchange rates", "ECB": "ECB", "Fed": "Fed", "SOFR": "SOFR", "điều lệ": "rules", "xếp hạng": "standings", "sân trung lập": "neutral venue",
-  "thể thức": "format", "luật thi đấu": "laws of the game", "bóng đá": "football", "bóng rổ": "basketball", "bóng chuyền": "volleyball", "số liệu": "statistics", "thay người": "substitutions", "hiệp phụ": "extra time",
+  "thể thức": "format", "luật thi đấu": "laws of the game", "bóng đá": "football", "bóng rổ": "basketball", "bóng chuyền": "volleyball", "khúc côn cầu": "ice hockey", "bóng bầu dục Mỹ": "American football", "bóng chày": "baseball", "bóng ném": "handball", "số liệu": "statistics", "thay người": "substitutions", "hiệp phụ": "extra time",
 };
 /** Chủ đề (thẻ tiếng Việt) ở ngôn ngữ của mục kho cần tìm. Thẻ chưa có bản dịch thì giữ nguyên. */
 export const topicIn = (topic: string, locale: string): string => (locale === "en" ? TOPIC_EN[topic] ?? topic : topic);
@@ -154,6 +154,12 @@ const STARTERS = [
   "fiba-basketball-four-ten-minute-quarters", "basketball-24-seconds-and-the-14-second-reset",
   "bong-chuyen-diem-set-va-tran", "bong-chuyen-thay-nguoi-libero-va-hoi-y",
   "volleyball-points-sets-and-matches", "volleyball-three-touches-substitutions-and-the-libero",
+  "khuc-con-cau-ba-hiep-va-cach-ghi-ban", "khuc-con-cau-hiep-phu-luan-luu-viet-vi-nhl", "ice-hockey-three-periods-and-scoring", "nhl-overtime-shootout-offside-and-icing",
+  "bong-bau-duc-my-bon-hiep-va-cach-tinh-diem", "bong-bau-duc-my-bon-luot-tan-cong-va-hiep-phu-nfl", "american-football-four-quarters-and-scoring", "nfl-four-downs-and-overtime",
+  "bong-chay-chin-hiep-va-cach-ghi-diem", "bong-chay-hiep-phu-va-dong-ho-nem-bong", "baseball-nine-innings-and-how-runs-score", "mlb-extra-innings-and-the-pitch-timer",
+  "cricket-t20-dien-ra-the-nao", "cricket-doc-ti-so-va-super-over", "t20-cricket-how-a-match-works", "cricket-reading-a-score-and-the-super-over",
+  "bong-nem-tran-dau-va-cach-ghi-ban", "bong-nem-hai-phut-the-va-nem-7-met", "handball-how-a-match-works-and-scoring", "handball-suspensions-cards-and-seven-metre-throws",
+  "rugby-tran-dau-va-cach-tinh-diem", "rugby-chuyen-bong-the-scrum-va-lineout", "rugby-how-a-match-works-and-scoring", "rugby-forward-passes-cards-scrum-and-lineout",
 ];
 const starter = (slug: string) => { const i = STARTERS.indexOf(slug); return i < 0 ? STARTERS.length : i; };
 export function sportReading<T extends Pick<KbEntry, "slug" | "tags">>(entries: readonly T[], sport: string, league: string | null, names: readonly string[], limit = 6): T[] {

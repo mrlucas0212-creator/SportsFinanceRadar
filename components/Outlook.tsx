@@ -149,18 +149,18 @@ export async function teamProfile(league: League, teamId: number, locale: Locale
   return { sentences, schedule };
 }
 
-export async function TeamProfile({ league, teamId, locale }: { league: League; teamId: number; locale: Locale }) {
+export async function TeamProfile({ league, teamId, locale, className = "" }: { league: League; teamId: number; locale: Locale; className?: string }) {
   const { sentences, schedule } = await teamProfile(league, teamId, locale);
   const text = summaryText(locale);
   const labels = teamStoryLabels(locale);
   const team = (id: number) => league.teams.find((t) => t.id === id);
   if (sentences.length < 2) return null;
   return (
-    <section aria-labelledby="ho-so" className="mt-8 max-w-3xl">
+    <section aria-labelledby="ho-so" className={className}>
       <h2 id="ho-so" className="text-xl font-bold">
         {labels.label}
       </h2>
-      <p className="mt-2 text-lg">{sentences.join(" ")}</p>
+      <p className="mt-2">{sentences.join(" ")}</p>
       {schedule && schedule.fixtures.length > 0 && (
         <>
           <h3 className="mt-4 font-bold">{text.next}</h3>
@@ -193,7 +193,7 @@ export async function TeamIndex({ league, teamId, locale }: { league: League; te
   if (!last || series.length < 3) return null;
   const first = history[0]!;
   return (
-    <section aria-labelledby="radar-index" className="mt-12">
+    <section aria-labelledby="radar-index" className="lg:col-span-6">
       <h2 id="radar-index" className="text-xl font-bold">
         {text.indexTitle}
       </h2>

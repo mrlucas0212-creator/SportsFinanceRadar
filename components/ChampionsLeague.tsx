@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { JUMP, Said } from "@/components/Football";
+import { PageJump } from "@/components/PageJump";
+import { Tabs } from "@/components/TableCharts";
 import { crest } from "@/components/Crest";
 import { Crumbs } from "@/components/Crumbs";
 import Link from "@/components/Link";
@@ -10,9 +13,10 @@ import { getChampionsLeague, getLeagues, getMatchModel, getPredictions, getSeaso
 import { footballText } from "@/lib/football-text";
 import { alternatesOf, standings, teamPath, type Match } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
-import { matchPath, percents } from "@/lib/match-view";
+import { matchPath } from "@/lib/match-view";
 import { QUESTION_TEXT } from "@/lib/question-view";
 import { leagueLd } from "@/lib/schema";
+import { CUP_EMBLEM } from "@/lib/leagues";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { social } from "@/lib/social";
 import { jsonLd } from "@/lib/text";
@@ -20,7 +24,7 @@ import { jsonLd } from "@/lib/text";
 
 const TEXT = {
   vi: {
-    layer: "Số liệu", metaTail: "bảng xếp hạng, lịch, dự báo",
+    metaTail: "bảng xếp hạng, lịch, dự báo",
     description: (season: string) => `Bảng xếp hạng vòng phân hạng Champions League ${season}: 36 đội một bảng, ai vào thẳng vòng 1/8, ai đá play-off, ai bị loại; kết quả và lịch từng lượt.`,
     intro: (season: string, each: number, direct: number, playoff: number, teams: number) =>
       `Mùa ${season}: ${teams} đội xếp chung một bảng, mỗi đội đá ${each} trận với ${each} đối thủ khác nhau. Hạng 1–${direct} vào thẳng vòng 1/8, hạng ${direct + 1}–${playoff} đá play-off hai lượt, hạng ${playoff + 1}–${teams} bị loại.`,
@@ -37,15 +41,14 @@ const TEXT = {
     stages: { last16: "Vòng 1/8", quarter: "Tứ kết", semi: "Bán kết", final: "Chung kết", title: "Vô địch" },
     others: (n: number) => `Xem ${n} đội còn lại`,
     titleNote: (date: string) => `Tính ngày ${date}, từ kết quả đã có, các trận còn lại và sơ đồ nhánh đấu trong điều lệ UEFA. Mỗi cột là cơ hội tới được chặng đó. Radar AI chưa biết chấn thương và đội hình; đội ngoài năm giải lớn có ít dữ liệu hơn nên con số kém chắc hơn. Khi giải kết thúc, các con số đã công bố sẽ được chấm điểm.`,
-    model: "Radar AI", said: (h: number, d: number, a: number) => `Chủ nhà thắng ${h}% · hoà ${d}% · khách thắng ${a}%`,
-    lockedAt: "Khoá lúc",
+    model: "Radar AI",
     modelNote: (b: { matches: number; seasons: string; accuracy: number; baseline_accuracy: number; brier: number; baseline_brier: number }) =>
       `Radar AI khoá dự đoán trong 96 giờ trước giờ bóng lăn và không sửa sau đó. Sức mạnh đội là Radar Index tính chung một bảng cho năm giải quốc nội và Champions League, nên trận cúp chính là cầu nối giữa các giải. Kiểm lại trên ${b.matches} trận Champions League ${b.seasons}: đoán đúng kết quả ${Math.round(b.accuracy * 100)}% (luôn chọn chủ nhà: ${Math.round(b.baseline_accuracy * 100)}%), điểm Brier ${b.brier.toFixed(3).replace(".", ",")} so với ${b.baseline_brier.toFixed(3).replace(".", ",")} của mốc tần suất; càng thấp càng tốt. Đội ngoài năm giải có ít trận hơn nên Index của họ kém chắc hơn.`,
     noModel: "Trang này chỉ có lớp Số liệu. Radar AI của Sports Finance Radar chưa dự đoán các trận liên giải vì chưa có thước đo sức mạnh giữa các giải đã qua kiểm lại.",
     source: (date: string) => `Điều lệ: UEFA, Regulations of the UEFA Champions League, mùa 2026/27 (điều 17–22, phụ lục B), đọc ngày ${date}.`,
   },
   en: {
-    layer: "Data", metaTail: "table, fixtures, forecast",
+    metaTail: "table, fixtures, forecast",
     description: (season: string) => `${season} Champions League league-phase table: 36 clubs in one table, who goes straight to the round of 16, who enters the play-offs and who is out, with results and fixtures by matchday.`,
     intro: (season: string, each: number, direct: number, playoff: number, teams: number) =>
       `${season}: ${teams} clubs share one table and each plays ${each} matches against ${each} different opponents. Places 1–${direct} go straight to the round of 16, places ${direct + 1}–${playoff} enter two-legged play-offs, and places ${playoff + 1}–${teams} are eliminated.`,
@@ -62,8 +65,7 @@ const TEXT = {
     stages: { last16: "Last 16", quarter: "Quarter-final", semi: "Semi-final", final: "Final", title: "Winner" },
     others: (n: number) => `Show the other ${n} clubs`,
     titleNote: (date: string) => `Computed on ${date} from results so far, the remaining matches and the bracket in the UEFA regulations. Each column is the chance of reaching that stage. Radar AI does not know about injuries or line-ups, and clubs outside the five big leagues have less data, so their numbers are less certain. When the competition ends, the published numbers will be scored.`,
-    model: "Radar AI", said: (h: number, d: number, a: number) => `Home win ${h}% · draw ${d}% · away win ${a}%`,
-    lockedAt: "Locked",
+    model: "Radar AI",
     modelNote: (b: { matches: number; seasons: string; accuracy: number; baseline_accuracy: number; brier: number; baseline_brier: number }) =>
       `Radar AI locks its forecast within 96 hours of kick-off and never edits it afterwards. Team strength is the Radar Index computed in one table across the five domestic leagues and the Champions League, so the cup matches themselves link the leagues. Backtested on ${b.matches} Champions League matches (${b.seasons}): it picked the right result ${Math.round(b.accuracy * 100)}% of the time (always picking the home side: ${Math.round(b.baseline_accuracy * 100)}%), with a Brier score of ${b.brier.toFixed(3)} against ${b.baseline_brier.toFixed(3)} for the frequency baseline; lower is better. Clubs outside the five leagues have fewer matches, so their Index is less certain.`,
     noModel: "This page is the Data layer only. Radar AI does not yet predict cross-league matches: it has no tested measure of strength between leagues.",
@@ -83,7 +85,7 @@ export async function cupMetadata(locale: Locale): Promise<Metadata> {
 export async function ChampionsLeagueView({ locale }: { locale: Locale }) {
   const cup = await getChampionsLeague();
   if (!cup) notFound();
-  const text = TEXT[locale];
+  const text = TEXT[locale], jump = JUMP[locale];
   const names = footballText(locale).tiebreakers;
   const phaseMatches = cup.matches.filter(isLeaguePhase);
   const table = standings(cup.teams, phaseMatches, cup.tiebreakers);
@@ -117,46 +119,31 @@ export async function ChampionsLeagueView({ locale }: { locale: Locale }) {
     .sort((a, b) => b.top24! - a.top24! || b.top8! - a.top8! || (b.mean_points ?? 0) - (a.mean_points ?? 0));
   const formatDay = (iso: string) => new Intl.DateTimeFormat(locale === "vi" ? "vi-VN" : "en-GB", { timeZone: "UTC", day: "numeric", month: locale === "vi" ? "numeric" : "long", year: "numeric" }).format(new Date(iso));
   const date = locale === "vi" ? "23/12/2026" : "23 December 2026";
-  const said = (id: number) => {
-    const p = predictions.get(id)?.model;
-    if (!p) return null;
-    const [h, d, a] = percents([p.p_home, p.p_draw, p.p_away]) as [number, number, number];
-    return (
-      <p className="mt-2 text-center text-sm">
-        <span className="mr-2 font-bold uppercase text-neutral-600">{text.model}</span>
-        {text.said(h, d, a)}
-        <span className="block text-neutral-600">({text.lockedAt} <LocalTime iso={p.locked_at} confirmed locale={locale} time />)</span>
-      </p>
-    );
-  };
-  const list = (title: string, matches: Match[]) => (
-    <section>
-      <h2 className="text-xl font-bold">{title}</h2>
-      <ol className="mt-3 border-t border-neutral-200">
+  const list = (matches: Match[]) => (
+      <ol className="mt-3 grid gap-x-8 border-t border-neutral-200 md:grid-cols-2 xl:grid-cols-3">
         {matches.map((m) => (
           <li key={m.id} className="border-b border-neutral-200 py-3">
             <p className="text-sm text-neutral-600">
               <LocalTime iso={m.kickoff_at} confirmed={m.kickoff_confirmed} locale={locale} time={m.status !== "finished"} />
             </p>
-            <div className="mt-1 grid grid-cols-[1fr_auto_1fr] items-center gap-x-3">
-              <span className="text-right">{name(m.home_team_id, true)}</span>
-              <Link href={matchPath(locale, m)} aria-label={footballText(locale).matchLink(team(m.home_team_id).name, team(m.away_team_id).name)} className="min-w-14 rounded bg-neutral-100 px-2 py-1 text-center font-bold tabular-nums hover:bg-neutral-200"><LiveScore id={m.id} iso={m.kickoff_at} confirmed={m.kickoff_confirmed} done={m.status === "finished"}>{m.home_score !== null ? `${m.home_score}–${m.away_score}` : "–"}</LiveScore></Link>
+            <div className="mt-1 grid grid-cols-[1fr_auto_1fr] items-center gap-x-1.5 wrap-break-word text-sm min-[24rem]:gap-x-2 min-[24rem]:text-[0.9375rem]">
+              <span>{name(m.home_team_id, true)}</span>
+              <Link href={matchPath(locale, m)} aria-label={footballText(locale).matchLink(team(m.home_team_id).name, team(m.away_team_id).name)} className="min-w-11 rounded sm:min-w-14 bg-neutral-100 px-2 py-1 text-center font-bold tabular-nums hover:bg-neutral-200"><LiveScore id={m.id} iso={m.kickoff_at} confirmed={m.kickoff_confirmed} done={m.status === "finished"}>{m.home_score !== null ? `${m.home_score}–${m.away_score}` : "–"}</LiveScore></Link>
               <span>{name(m.away_team_id, true)}</span>
             </div>
-            {said(m.id)}
+            <Said p={predictions.get(m.id)?.model} match={m} locale={locale} />
           </li>
         ))}
       </ol>
-    </section>
   );
   // Điện thoại: ba chặng cuối; màn rộng thêm vòng 1/8 và tứ kết.
-  const wide = (s: (typeof stages)[number]) => (s === "last16" || s === "quarter" ? "hidden sm:table-cell" : "");
+  const wide = (s: (typeof stages)[number]) => (s === "last16" || s === "quarter" ? "hidden @[34rem]:table-cell" : "");
   const raceTable = (rows: typeof race, offset: number) => (
     <table aria-labelledby="vo-dich-c1" className="w-full border-collapse text-left tabular-nums">
       <thead>
         <tr className="border-b border-neutral-300 text-sm text-neutral-600">
           <th scope="col" className="py-2 pr-2 font-semibold">{text.cols.team}</th>
-          {stages.map((s) => <th key={s} scope="col" className={`w-[4.75rem] py-2 pl-2 text-right font-semibold sm:w-24 ${wide(s)}`}>{text.stages[s]}</th>)}
+          {stages.map((s) => <th key={s} scope="col" className={`w-[4.75rem] py-2 pl-2 text-right font-semibold ${wide(s)}`}>{text.stages[s]}</th>)}
         </tr>
       </thead>
       <tbody>
@@ -182,13 +169,21 @@ export async function ChampionsLeagueView({ locale }: { locale: Locale }) {
         name: CUP_NAME, path: CUP_PATH(locale), season: text.description(cup.season), teams: cup.teams.map((t) => ({ name: t.name, ...(linked.has(t.slug) && { path: teamPath(locale, t.slug) }) })),
       })) }} />
       <Crumbs locale={locale} trail={[{ name: CUP_NAME, path: CUP_PATH(locale) }]} />
-      <p className="text-sm font-bold uppercase text-neutral-600">{tested ? `${text.layer} · ${text.model}` : text.layer}</p>
-      <h1 className="mt-1 text-4xl font-bold">{CUP_NAME}</h1>
-      <p className="mt-3 max-w-3xl text-lg">{text.intro(cup.season, cup.phase.matches_each, cup.phase.direct_to_rank, cup.phase.playoff_to_rank, cup.phase.teams)}</p>
-      <p className="mt-2 max-w-3xl">{text.progress(phaseMatches.filter((m) => m.status === "finished").length, phaseMatches.length, complete.length, days.length)}</p>
+      <div className="cards">
+      <header className="lg-hero">
+        <div className="flex items-start gap-4">
+          {crest({ crest: CUP_EMBLEM }, "xl", true)}
+          <div className="min-w-0">
+            <h1 className="text-3xl font-bold sm:text-4xl">{CUP_NAME}</h1>
+            <p className="mt-2 max-w-3xl">{text.intro(cup.season, cup.phase.matches_each, cup.phase.direct_to_rank, cup.phase.playoff_to_rank, cup.phase.teams)}</p>
+          </div>
+        </div>
+        <div className="sp-progress mt-0! w-full self-center"><p>{text.progress(phaseMatches.length - left, phaseMatches.length, complete.length, days.length)}</p><span aria-hidden="true"><i style={{ width: `${((phaseMatches.length - left) / Math.max(1, phaseMatches.length)) * 100}%` }} /></span></div>
+      </header>
+      <PageJump label={jump.label} items={[[Boolean(forecast) && race.length > 0, "vo-dich", jump.forecast], [Boolean(next ?? last), "lich-dau", jump.matches], [true, "bang-c1", text.table]]} />
 
       {forecast && race.length > 0 && (
-        <section id="vo-dich" aria-labelledby="vo-dich-c1" className="mt-10 max-w-3xl scroll-mt-24">
+        <section id="vo-dich" aria-labelledby="vo-dich-c1" className={`@container scroll-mt-24 ${groups.length > 0 ? "lg:col-span-7" : ""}`}>
           <p className="flex items-center gap-2 text-sm font-bold uppercase text-accent"><span aria-hidden="true" className="size-2 rounded-sm bg-accent" />{text.model}</p>
           <h2 id="vo-dich-c1" className="mt-1 text-2xl font-bold">{QUESTION_TEXT[locale].cupTitle(cup.season)}</h2>
           {race.length > 2 && <p className="mt-2">{text.titleLead(race.slice(0, 3).map((t) => `${label(t.team_id)} ${chance(t.title)}`).join(", "), race[0]!.title >= 2 * race[1]!.title)}</p>}
@@ -203,20 +198,46 @@ export async function ChampionsLeagueView({ locale }: { locale: Locale }) {
         </section>
       )}
 
-      <section aria-labelledby="bang-c1" className="mt-10">
-        <h2 id="bang-c1" className="text-xl font-bold">{text.table}</h2>
+      {groups.length > 0 && (
+        <section aria-labelledby="play-off-c1" className={forecast && race.length > 0 ? "lg:col-span-5" : ""}>
+          <h2 id="play-off-c1" className="text-xl font-bold">{text.pairs}</h2>
+          <ul className="mt-3 border-t border-neutral-200">
+            {groups.map((g) => (
+              <li key={g.seeded[0]!.team_id} className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-neutral-200 py-3">
+                {name(g.seeded[0]!.team_id, true)} {text.or} {name(g.seeded[1]!.team_id, true)}
+                <span className="text-neutral-600">{text.versus}</span>
+                {name(g.unseeded[0]!.team_id, true)} {text.or} {name(g.unseeded[1]!.team_id, true)}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-sm text-neutral-600">{text.pairsNote}</p>
+        </section>
+      )}
+
+      {(next || last) && (
+        <section aria-labelledby="lich-dau">
+          <h2 id="lich-dau" className="scroll-mt-16 text-xl font-bold">{jump.board}</h2>
+          <Tabs label={jump.board} labels={[...(next ? [text.fixtures(next.round)] : []), ...(last ? [text.results(last.round)] : [])]}>
+            {next && list(next.matches.filter((m) => m.status !== "finished"))}
+            {last && list(last.matches.filter((m) => m.status === "finished"))}
+          </Tabs>
+        </section>
+      )}
+
+      <section aria-labelledby="bang-c1" className={`@container ${forecast && odds.length > 0 ? "lg:col-span-7" : ""}`}>
+        <h2 id="bang-c1" className="scroll-mt-16 text-xl font-bold">{text.table}</h2>
         {/* Điện thoại: chỉ giữ hạng, đội, số trận, hiệu số, điểm để không phải cuộn ngang; màn rộng hiện đủ cột. Vùng của bảng là dòng tiêu đề, không phải cột. */}
-        <table aria-labelledby="bang-c1" className="mt-3 w-full border-collapse text-left tabular-nums">
+        <table aria-labelledby="bang-c1" className="mt-3 w-full border-collapse text-left text-[0.9375rem] sm:text-base tabular-nums">
           <thead>
             <tr className="border-b border-neutral-300 text-sm text-neutral-600">
-              <th scope="col" className="w-10 py-2 pr-2 font-semibold">{text.cols.rank}</th>
+              <th scope="col" className="w-9 py-2 pr-1.5 font-semibold">{text.cols.rank}</th>
               <th scope="col" className="py-2 pr-2 font-semibold">{text.cols.team}</th>
-              <th scope="col" className="px-2 py-2 text-right font-semibold">{text.cols.played}</th>
-              <th scope="col" className="hidden px-2 py-2 text-right font-semibold sm:table-cell"><abbr title={text.colsLong.won} className="no-underline">{text.cols.won}</abbr></th>
-              <th scope="col" className="hidden px-2 py-2 text-right font-semibold sm:table-cell"><abbr title={text.colsLong.drawn} className="no-underline">{text.cols.drawn}</abbr></th>
-              <th scope="col" className="hidden px-2 py-2 text-right font-semibold sm:table-cell"><abbr title={text.colsLong.lost} className="no-underline">{text.cols.lost}</abbr></th>
-              <th scope="col" className="hidden px-2 py-2 text-right font-semibold sm:table-cell"><abbr title={text.colsLong.goals} className="no-underline">{text.cols.goals}</abbr></th>
-              <th scope="col" className="px-2 py-2 text-right font-semibold"><abbr title={text.colsLong.diff} className="no-underline">{text.cols.diff}</abbr></th>
+              <th scope="col" className="px-1.5 py-2 text-right font-semibold">{text.cols.played}</th>
+              <th scope="col" className="hidden px-1.5 py-2 text-right font-semibold @[34rem]:table-cell"><abbr title={text.colsLong.won} className="no-underline">{text.cols.won}</abbr></th>
+              <th scope="col" className="hidden px-1.5 py-2 text-right font-semibold @[34rem]:table-cell"><abbr title={text.colsLong.drawn} className="no-underline">{text.cols.drawn}</abbr></th>
+              <th scope="col" className="hidden px-1.5 py-2 text-right font-semibold @[34rem]:table-cell"><abbr title={text.colsLong.lost} className="no-underline">{text.cols.lost}</abbr></th>
+              <th scope="col" className="hidden px-1.5 py-2 text-right font-semibold @[34rem]:table-cell"><abbr title={text.colsLong.goals} className="no-underline">{text.cols.goals}</abbr></th>
+              <th scope="col" className="px-1.5 py-2 text-right font-semibold"><abbr title={text.colsLong.diff} className="no-underline">{text.cols.diff}</abbr></th>
               <th scope="col" className="py-2 pl-2 text-right font-semibold">{text.cols.points}</th>
             </tr>
           </thead>
@@ -234,15 +255,15 @@ export async function ChampionsLeagueView({ locale }: { locale: Locale }) {
                 <tr key={r.team_id} className="border-b border-neutral-200">
                   <td className="py-2 pr-2">{r.rank}</td>
                   <th scope="row" className="py-2 pr-2 font-semibold">
-                    <span className="sm:hidden">{name(r.team_id, true)}</span>
-                    <span className="hidden sm:inline">{name(r.team_id)}</span>
+                    <span className="@[40rem]:hidden">{name(r.team_id, true)}</span>
+                    <span className="hidden @[40rem]:inline">{name(r.team_id)}</span>
                   </th>
-                  <td className="px-2 py-2 text-right">{r.played}</td>
-                  <td className="hidden px-2 py-2 text-right sm:table-cell">{r.won}</td>
-                  <td className="hidden px-2 py-2 text-right sm:table-cell">{r.drawn}</td>
-                  <td className="hidden px-2 py-2 text-right sm:table-cell">{r.lost}</td>
-                  <td className="hidden whitespace-nowrap px-2 py-2 text-right sm:table-cell">{r.gf}–{r.ga}</td>
-                  <td className="whitespace-nowrap px-2 py-2 text-right">{diff > 0 ? "+" : diff < 0 ? "−" : ""}{Math.abs(diff)}</td>
+                  <td className="px-1.5 py-2 text-right">{r.played}</td>
+                  <td className="hidden px-1.5 py-2 text-right @[34rem]:table-cell">{r.won}</td>
+                  <td className="hidden px-1.5 py-2 text-right @[34rem]:table-cell">{r.drawn}</td>
+                  <td className="hidden px-1.5 py-2 text-right @[34rem]:table-cell">{r.lost}</td>
+                  <td className="hidden whitespace-nowrap px-1.5 py-2 text-right @[34rem]:table-cell">{r.gf}–{r.ga}</td>
+                  <td className="whitespace-nowrap px-1.5 py-2 text-right">{diff > 0 ? "+" : diff < 0 ? "−" : ""}{Math.abs(diff)}</td>
                   <td className="py-2 pl-2 text-right font-bold">{r.points}</td>
                 </tr>,
               ];
@@ -252,24 +273,8 @@ export async function ChampionsLeagueView({ locale }: { locale: Locale }) {
         <p className="mt-3 max-w-3xl text-sm text-neutral-600">{text.order((cup.tiebreakers ?? []).map((t) => names[t]).join(", "))}</p>
       </section>
 
-      {groups.length > 0 && (
-        <section aria-labelledby="play-off-c1" className="mt-12 max-w-3xl">
-          <h2 id="play-off-c1" className="text-xl font-bold">{text.pairs}</h2>
-          <ul className="mt-3 border-t border-neutral-200">
-            {groups.map((g) => (
-              <li key={g.seeded[0]!.team_id} className="border-b border-neutral-200 py-3">
-                {name(g.seeded[0]!.team_id, true)} {text.or} {name(g.seeded[1]!.team_id, true)}
-                <span className="mx-2 text-neutral-600">{text.versus}</span>
-                {name(g.unseeded[0]!.team_id, true)} {text.or} {name(g.unseeded[1]!.team_id, true)}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-3 text-sm text-neutral-600">{text.pairsNote}</p>
-        </section>
-      )}
-
       {forecast && odds.length > 0 && (
-        <section aria-labelledby="co-hoi-c1" className="mt-12 max-w-3xl">
+        <section aria-labelledby="co-hoi-c1" className="@container lg:col-span-5">
           <p className="text-sm font-bold uppercase text-neutral-600">{text.model}</p>
           <h2 id="co-hoi-c1" className="mt-1 text-xl font-bold">{text.odds}</h2>
           <table aria-labelledby="co-hoi-c1" className="mt-3 w-full border-collapse text-left tabular-nums">
@@ -278,7 +283,7 @@ export async function ChampionsLeagueView({ locale }: { locale: Locale }) {
                 <th scope="col" className="py-2 pr-2 font-semibold">{text.cols.team}</th>
                 <th scope="col" className="px-2 py-2 text-right font-semibold">{text.oddsCols.top8(cup.phase.direct_to_rank)}</th>
                 <th scope="col" className="px-2 py-2 text-right font-semibold">{text.oddsCols.top24(cup.phase.playoff_to_rank)}</th>
-                <th scope="col" className="hidden py-2 pl-2 text-right font-semibold sm:table-cell">{text.oddsCols.points}</th>
+                <th scope="col" className="hidden py-2 pl-2 text-right font-semibold @[26rem]:table-cell">{text.oddsCols.points}</th>
               </tr>
             </thead>
             <tbody>
@@ -287,7 +292,7 @@ export async function ChampionsLeagueView({ locale }: { locale: Locale }) {
                   <th scope="row" className="py-2 pr-2 font-semibold">{name(t.team_id, true)}</th>
                   <td className="px-2 py-2 text-right">{chance(t.top8!)}</td>
                   <td className="px-2 py-2 text-right font-bold">{chance(t.top24!)}</td>
-                  <td className="hidden py-2 pl-2 text-right sm:table-cell">{t.mean_points === null ? "–" : t.mean_points.toFixed(1).replace(".", locale === "vi" ? "," : ".")}</td>
+                  <td className="hidden py-2 pl-2 text-right @[26rem]:table-cell">{t.mean_points === null ? "–" : t.mean_points.toFixed(1).replace(".", locale === "vi" ? "," : ".")}</td>
                 </tr>
               ))}
             </tbody>
@@ -296,9 +301,6 @@ export async function ChampionsLeagueView({ locale }: { locale: Locale }) {
         </section>
       )}
 
-      <div className="mt-12 grid gap-10 md:grid-cols-2">
-        {next && list(text.fixtures(next.round), next.matches.filter((m) => m.status !== "finished"))}
-        {last && list(text.results(last.round), last.matches.filter((m) => m.status === "finished"))}
       </div>
 
       <footer className="mt-12 max-w-3xl border-t border-neutral-200 pt-4 text-sm text-neutral-600">
