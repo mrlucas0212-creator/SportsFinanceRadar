@@ -59,7 +59,7 @@ function useReplay(board: Board): { clock: number | null; toggle: () => void } {
   return { clock, toggle: clock === null ? start : stop };
 }
 
-function Icon({ t, className = "size-4" }: { t: EventType; className?: string }) {
+export function Icon({ t, className = "size-4" }: { t: EventType; className?: string }) {
   if (t === "yellow" || t === "red") return <svg viewBox="0 0 16 16" aria-hidden="true" className={className}><rect x="3.5" y="1" width="9" height="14" rx="1.5" fill={t === "red" ? "#ff4d4d" : "#ffd23f"} /></svg>;
   if (t === "sub") return <svg viewBox="0 0 16 16" aria-hidden="true" className={className} fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 13V3M2 6l3-3 3 3" stroke="#5ee0a0" /><path d="M11 3v10M8 10l3 3 3-3" stroke="#ff8a8a" /></svg>;
   if (t === "var") return <svg viewBox="0 0 16 16" aria-hidden="true" className={className} fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="1.5" y="3" width="13" height="8.5" rx="1.2" /><path d="M5 14.2h6" /></svg>;
@@ -188,7 +188,7 @@ function Moments({ detail, board, upTo, text }: { detail: MatchDetail; board: Bo
   );
 }
 
-function Stats({ detail, home, away, locale }: { detail: MatchDetail; home: Team; away: Team; locale: Locale }) {
+export function Stats({ detail, home, away, locale }: { detail: MatchDetail; home: Team; away: Team; locale: Locale }) {
   const text = DETAIL_TEXT[locale], stats = detail.stats!;
   const show = (k: string, n: number) => (k === "possession" || k === "accuracy" ? text.percent(n) : n.toLocaleString(locale === "vi" ? "vi-VN" : "en-GB", k === "xg" ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : {}));
   return (

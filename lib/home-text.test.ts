@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { boardFor, countdown, dayIn, dayStrip, pickSpot, trimBoard, verdict, type BoardFilter, type BoardGroup, type BoardState, type SpotMatch } from "./home-text.ts";
+import { boardFor, countdown, dayIn, dayStrip, opensPeek, pickSpot, trimBoard, verdict, type BoardFilter, type BoardGroup, type BoardState, type SpotMatch } from "./home-text.ts";
 
 const t = { name: "A", slug: null, code: null, crest: null };
 const m = (id: number, iso: string, done = false, confirmed = true) => ({ id, iso, confirmed, done, home: t, away: t, score: null, href: null, p: null });
@@ -74,4 +74,10 @@ test("đối chiếu dự đoán với kết quả: đúng khi khả năng cao n
   assert.deepEqual(verdict([0.51, 0.24, 0.25], [2, 0]), { outcome: 0, hit: true });
   assert.deepEqual(verdict([0.51, 0.24, 0.25], [1, 1]), { outcome: 1, hit: false });
   assert.deepEqual(verdict([0.4, 0.2, 0.4], [0, 1]), { outcome: 2, hit: true });
+});
+
+test("xem nhanh: chỉ cú bấm chuột trái thường; bàn phím và mở thẻ mới vẫn tới trang trận", () => {
+  const click = { button: 0, detail: 1, metaKey: false, ctrlKey: false, shiftKey: false, altKey: false };
+  assert.equal(opensPeek(click), true);
+  for (const other of [{ detail: 0 }, { button: 1 }, { metaKey: true }, { ctrlKey: true }, { shiftKey: true }, { altKey: true }]) assert.equal(opensPeek({ ...click, ...other }), false);
 });
