@@ -21,7 +21,7 @@ export type DbMatch = {
   home_score: number | null;
   away_score: number | null;
   /** `extra.score_90`: tỉ số sau 90 phút, khác tỉ số cuối khi trận có hiệp phụ. */
-  extra?: { score_90?: { home: number; away: number } | null } | null;
+  extra?: { score_90?: { home: number; away: number; half?: { home: number; away: number } } | null } | null;
 };
 export type PredictionRow = {
   match_id: number;
@@ -84,6 +84,9 @@ const shares = (p: { p_home: number; p_draw: number; p_away: number }) => {
   return { p_home, p_draw, p_away: round6(1 - p_home - p_draw) };
 };
 
+/** Tỉ số hiệp một, khi có, đi kèm trận đưa cho engine. */
+const halves = (half: { home: number; away: number } | undefined) => (half ? { home_half: half.home, away_half: half.away } : {});
+
 /** Các mùa trước, lấy thẳng từ nguồn và không lưu: đội đã rời giải không có trong bảng đội. */
 export async function loadPast(
   store: Pick<PredictStore, "teamKeys">,
@@ -100,7 +103,7 @@ export async function loadPast(
     const got = (await provider.matchesBySeason(c.code, year)).data;
     const matches: RatedMatch[] = got.flatMap((m) =>
       m.status === "finished" && m.score_90
-        ? [{ match_id: nextId--, kickoff_at: m.kickoff_at, home_team_id: teamId(m.home.key), away_team_id: teamId(m.away.key), home_score: m.score_90.home, away_score: m.score_90.away, neutral: false }]
+        ? [{ match_id: nextId--, kickoff_at: m.kickoff_at, home_team_id: teamId(m.home.key), away_team_id: teamId(m.away.key), home_score: m.score_90.home, away_score: m.score_90.away, neutral: false, ...halves(m.score_90.half) }]
         : [],
     );
     if (matches.length === 0) throw new Error(`Nguồn không trả trận nào của mùa ${year}`);
@@ -117,7 +120,7 @@ export function currentSeason(all: DbMatch[]): SeasonHistory {
     matches: all.flatMap((m) =>
       // Mô hình học theo tỉ số 90 phút, như các mùa cũ đọc từ nhà cung cấp (`score_90`).
       m.status === "finished" && m.home_score !== null && m.away_score !== null
-        ? [{ match_id: m.id, kickoff_at: m.kickoff_at, home_team_id: m.home_team_id, away_team_id: m.away_team_id, home_score: m.extra?.score_90?.home ?? m.home_score, away_score: m.extra?.score_90?.away ?? m.away_score, neutral: false }]
+        ? [{ match_id: m.id, kickoff_at: m.kickoff_at, home_team_id: m.home_team_id, away_team_id: m.away_team_id, home_score: m.extra?.score_90?.home ?? m.home_score, away_score: m.extra?.score_90?.away ?? m.away_score, neutral: false, ...halves(m.extra?.score_90?.half) }]
         : [],
     ),
   };

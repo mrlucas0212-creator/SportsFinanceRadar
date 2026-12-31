@@ -20,7 +20,7 @@ export type NormalizedMatch = {
   /** Tỉ số cuối, tính cả hiệp phụ, không tính luân lưu. */
   score: { home: number; away: number } | null;
   /** Tỉ số sau 90 phút: đầu vào của Radar Index và mô hình. */
-  score_90: { home: number; away: number } | null;
+  score_90: { home: number; away: number; /** Tỉ số hiệp một, khi nguồn có. Đi cùng tỉ số 90 phút để không cần cột riêng. */ half?: { home: number; away: number } } | null;
 };
 
 export type NormalizedEvent = {
