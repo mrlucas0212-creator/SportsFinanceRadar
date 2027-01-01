@@ -34,7 +34,15 @@ const POSITION: Record<string, NormalizedSquad["players"][number]["position"]> =
 
 const pair = (g: Goals | undefined) => (!g || g.home === null || g.away === null ? null : { home: g.home, away: g.away });
 
-export function mapMatch(x: FdoMatch): NormalizedMatch {
+/**
+ * Giờ bóng lăn đã tin được chưa. TIMED trở đi là giờ thật. SCHEDULED có hai nghĩa: phần lớn giải trả 00:00 UTC làm giờ tạm,
+ * riêng Championship để nhãn này cả mùa dù đã có giờ cụ thể (đo 1/1/2027: 12 trận trong ngày khớp nguồn thứ hai).
+ * Giờ cụ thể chỉ tin trong hai tuần tới: xa hơn thì trận còn có thể dời theo lịch truyền hình.
+ */
+const SOON = 14 * 86_400_000;
+const timeKnown = (x: FdoMatch, kickoff: number, now: number) => x.status !== "SCHEDULED" || (kickoff % 86_400_000 !== 0 && kickoff - now < SOON);
+
+export function mapMatch(x: FdoMatch, now = Date.now()): NormalizedMatch {
   const where = `trận ${x.id}`;
   const status = STATUS[x.status];
   if (!status) throw new Error(`Trạng thái lạ "${x.status}" ở ${where}`);
@@ -60,8 +68,7 @@ export function mapMatch(x: FdoMatch): NormalizedMatch {
     away: { key: String(x.awayTeam.id), name: x.awayTeam.name ?? "" },
     venue: null,
     kickoff_at: new Date(kickoff).toISOString(),
-    // SCHEDULED: nguồn mới có ngày dự kiến và trả 00:00 UTC; TIMED trở đi mới là giờ thật.
-    kickoff_confirmed: x.status !== "SCHEDULED",
+    kickoff_confirmed: timeKnown(x, kickoff, now),
     status,
     minute: null, // gói miễn phí không có phút thi đấu
     score,
