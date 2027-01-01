@@ -9,10 +9,10 @@ export type DetailRun = { used: number; done: string[] };
 const PER_RUN = 8;
 
 /** Nguồn hỏng thì dừng lượt này; cơ sở dữ liệu tự giao lại sau. Không bao giờ ném lỗi: chi tiết là phần thêm, không được làm hỏng việc cập nhật tỉ số. */
-export async function runDetails({ next, save, source }: DetailDeps): Promise<DetailRun> {
+export async function runDetails({ next, save, source }: DetailDeps, most = PER_RUN): Promise<DetailRun> {
   const run: DetailRun = { used: 0, done: [] };
   try {
-    for (let i = 0; i < PER_RUN; i++) {
+    for (let i = 0; i < Math.min(most, PER_RUN); i++) {
       const job = await next();
       if (!job) break;
       run.used = job.used;

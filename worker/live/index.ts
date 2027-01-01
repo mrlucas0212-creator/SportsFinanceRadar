@@ -44,36 +44,47 @@ export function boardDeps(env: Env & { HIGHLIGHTLY_KEY: string }): BoardDeps {
   return { next: async () => (await rpc("board_next", {})) as BoardJob[], ask: source.board, save: async (p) => Number(await rpc("board_save", { p })) };
 }
 
-/** Nguồn nhanh: bảng cả giải trước, để bàn vừa vào được hỏi người ghi ngay trong lượt này. Mỗi lượt tối đa 9 + 25 lời gọi, dưới hạn 50 của gói. */
-async function fast(env: Env): Promise<void> {
-  if (!env.HIGHLIGHTLY_KEY) return;
-  const keyed = { ...env, HIGHLIGHTLY_KEY: env.HIGHLIGHTLY_KEY };
-  const board = await runBoard(boardDeps(keyed));
+/** Hạn lời gọi mỗi lần chạy của gói Workers miễn phí. */
+const SUBREQUESTS = 50;
+/** Tính từ lúc bắt đầu lượt trước. Không dùng hai lịch: Cloudflare gọi trễ hơn đầu phút hàng chục giây, và lịch thứ hai tương đương lịch đầu thì không chạy (đo 01/01/2027). */
+export const HALF_MINUTE = 30_000;
+const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
+
+/**
+ * Nguồn nhanh: bảng cả giải trước, để bàn vừa vào được hỏi người ghi ngay trong lượt này. Trả số lời gọi đã dùng.
+ * `spent`: số lời gọi đã dùng trước đó. `again`: còn một lượt nữa, nên chừa phần cho bảng của lượt ấy.
+ */
+async function fast(env: Env & { HIGHLIGHTLY_KEY: string }, spent: number, again: boolean): Promise<number> {
+  const board = await runBoard(boardDeps(env));
   if (board.leagues > 0 || board.error) console.log(JSON.stringify({ board }));
-  const run = await runDetails(detailDeps(keyed));
+  const cost = 2 + board.leagues, used = spent + cost;
+  // Mỗi việc ba lời gọi: nhận việc, hỏi nguồn, ghi. Thêm một lời gọi để biết đã hết việc.
+  const most = Math.floor((SUBREQUESTS - used - (again ? cost : 0) - 1) / 3);
+  const run = most > 0 ? await runDetails(detailDeps(env), most) : { used: 0, done: [] };
   if (run.done.length > 0) console.log(JSON.stringify(run));
+  return used + 3 * run.done.length + 1;
 }
 
-/** Lịch thứ hai trong `wrangler.live.json`: Cloudflare không hẹn được dưới một phút, nên lượt này đợi rồi mới hỏi. Chờ không tốn CPU.
- * Đợi tính từ lúc được gọi, không tính từ `scheduledTime`: Cloudflare gọi trễ hơn đầu phút 34 tới 38 giây (đo 30/12 và 01/01), canh theo đầu phút thì hai lượt dồn vào nhau.
- * Lượt kia hỏi nguồn nhanh khoảng tám giây sau khi được gọi (chờ nhịp của football-data.org), nên đợi 38 giây để hai lượt cách nhau nửa phút.
- */
-export const HALF = "0-59 * * * *";
-export const HALF_WAIT = 38_000;
 const worker = {
-  async scheduled(event: { cron?: string }, env: Env): Promise<void> {
-    if (event.cron === HALF) {
-      await new Promise((done) => setTimeout(done, HALF_WAIT));
-      return fast(env);
-    }
+  async scheduled(_: unknown, env: Env): Promise<void> {
+    // Nguồn chính hỏng thì phần nguồn nhanh vẫn chạy.
+    let failed: unknown, asked = true;
     try {
       const run = await runLive(deps(env));
+      asked = run.asked;
       // Nhật ký chỉ ghi khi có trận, để đọc được độ trễ của nguồn: giờ có thay đổi so với giờ trên sân.
       if (run.asked) console.log(JSON.stringify(run));
-    } finally {
-      // Nguồn chính hỏng thì phần này vẫn chạy.
-      await fast(env);
+    } catch (error) { failed = error; }
+    if (env.HIGHLIGHTLY_KEY) {
+      const keyed = { ...env, HIGHLIGHTLY_KEY: env.HIGHLIGHTLY_KEY }, start = Date.now();
+      const spent = await fast(keyed, 3, asked);
+      // Lượt giữa phút chỉ khi có trận trong giờ. Chờ không tốn CPU; nhịp thật do cơ sở dữ liệu quyết theo số lượt còn lại.
+      if (asked) {
+        await wait(Math.max(0, start + HALF_MINUTE - Date.now()));
+        await fast(keyed, spent, false);
+      }
     }
+    if (failed) throw failed;
   },
 };
 export default worker;
