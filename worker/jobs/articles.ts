@@ -42,7 +42,7 @@ const LANGS = ["vi", "en"] as const;
 /** Xếp hàng viết trước chừng này ngày. Con số Radar AI chỉ có sau khi dự đoán khoá (khoảng 96 giờ trước trận). */
 const AHEAD_DAYS = 7;
 /** Thư mục chờ là dữ liệu từ ngoài: giới hạn số tệp và cỡ tệp mỗi lượt. */
-const MAX_FILES = 60, MAX_BYTES = 100_000;
+const MAX_FILES = 200, MAX_BYTES = 100_000;
 
 async function read<T>(what: string, query: PromiseLike<{ data: T | null; error: { message: string } | null }>): Promise<T> {
   const { data, error } = await query;
