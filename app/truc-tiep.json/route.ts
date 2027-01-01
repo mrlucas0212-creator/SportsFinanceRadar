@@ -6,6 +6,14 @@ import { keyEvents, parseDetail } from "@/lib/match-detail";
 // Trạng thái các trận trong giờ, đọc thẳng cơ sở dữ liệu. Lớp đệm ở máy chủ biên giữ câu trả lời LIVE_TTL giây (lib/edge-cache.ts).
 export const dynamic = "force-dynamic";
 
+type DetailRow = { match_id: number; clock: number | null; clock_at?: string | null; events_at: string; events: unknown };
+/** `clock_at` có từ 0074: bảng tỉ số cả giải cập nhật phút dày hơn sự kiện. Cơ sở dữ liệu chưa có cột thì đọc lại không kèm nó. */
+async function readDetails(from: string) {
+  const ask = (columns: string) => db!.from("match_details").select(columns).gte("events_at", from).limit(200).overrideTypes<DetailRow[], { merge: false }>();
+  const got = await ask("match_id,clock,clock_at,events_at,events");
+  return got.error ? ask("match_id,clock,events_at,events") : got;
+}
+
 export async function GET() {
   const now = Date.now(), { from, to } = liveRange(now);
   const headers = { "Cache-Control": `public, max-age=${LIVE_TTL}`, "X-Robots-Tag": "noindex" };
@@ -17,7 +25,7 @@ export async function GET() {
     // Chưa có bảng (0067) hay đọc lỗi thì chỉ thiếu dòng thời gian, tỉ số vẫn trả.
     db.from("match_moments").select(MOMENT).gte("at", from).order("id").limit(1000).overrideTypes<MomentRow[], { merge: false }>(),
     // Phút thi đấu, người ghi bàn, thẻ đỏ từ nguồn nhanh (0069). Thiếu thì hàng của trận chỉ có tỉ số.
-    db.from("match_details").select("match_id,clock,events_at,events").gte("events_at", from).limit(200).overrideTypes<{ match_id: number; clock: number | null; events_at: string; events: unknown }[], { merge: false }>(),
+    readDetails(from),
   ]);
   if (source.error || rows.error) return new Response(null, { status: 503 });
   const seen = Map.groupBy(moments.data ?? [], (m) => m.match_id);
@@ -25,7 +33,7 @@ export async function GET() {
   const extra = (id: number, status: LiveStatus, score: [number, number] | null) => {
     const row = more.get(id), detail = row && parseDetail({ events: row.events, clock: row.clock });
     if (!row || (status !== "live" && status !== "halftime" && status !== "finished")) return {};
-    return { ...(status === "live" && row.clock !== null && { clock: { m: row.clock, at: row.events_at } }), ...(detail && { key: keyEvents(detail, score, status === "finished") }) };
+    return { ...(status === "live" && row.clock !== null && { clock: { m: row.clock, at: row.clock_at ?? row.events_at } }), ...(detail && { key: keyEvents(detail, score, status === "finished") }) };
   };
   const matches = source.data ? rows.data.map((m) => {
     const id = Number(m.id), score = m.home_score !== null && m.away_score !== null ? [m.home_score, m.away_score] as [number, number] : null;
