@@ -1,0 +1,175 @@
+{
+  "match_id": 2191,
+  "lang": "vi",
+  "slug": "nhan-dinh-west-brom-stoke-1-1-2027",
+  "title": "Nhận định West Brom – Stoke: hạng 4 tiếp hạng 2, cách nhau 2 điểm",
+  "summary": "West Brom kém Stoke 2 điểm và vừa thua 0–6 ở trận gần nhất. Radar AI vẫn nghiêng về chủ nhà với 47%.",
+  "answer_box": "Radar AI cho West Brom thắng 47%, hoà 27%, Stoke thắng 27%. Tỉ số dễ xảy ra nhất là hoà 1–1, ở mức 13%. Trận đá lúc 22:00 ngày 1/1, giờ Việt Nam.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Hai điểm giữa hạng 4 và hạng 2",
+      "text": "Stoke đứng thứ 2 Championship với 45 điểm, West Brom đứng thứ 4 với 43 điểm. Cả hai đã đá 24 trận, nên chủ nhà chỉ cần thắng là vượt lên trên đối thủ này.\n\nHai đội đều đang làm tốt hơn mức Radar AI chờ đợi: Stoke hơn 14,4 điểm, nhiều nhất giải, còn West Brom hơn 8,5 điểm, xếp thứ 2."
+    },
+    {
+      "layer": "data",
+      "heading": "West Brom: hàng thủ tốt, trận gần nhất thì không",
+      "text": "West Brom để thua 1,08 bàn mỗi trận, thuộc mức thấp nhất giải. Con số ấy đã gồm cả trận thua 0–6 vừa rồi.\n\nNăm trận gần nhất, họ thắng 1, hoà 2, thua 2, tổng tỉ số 3–8. Trên sân nhà mùa này, West Brom thắng 6, hoà 4, thua 2."
+    },
+    {
+      "layer": "data",
+      "heading": "Stoke ít khi tịt ngòi",
+      "text": "Stoke chỉ không ghi bàn ở 13% số trận và sạch lưới ở 38% số trận, tỉ lệ sạch lưới cao nhất giải. Họ vừa thắng 3–0 ở trận gần nhất.\n\nNăm trận gần nhất là thắng 2, hoà 1, thua 2, tổng tỉ số 8–7. Trên sân khách, Stoke thắng 6, hoà 2, thua 4."
+    },
+    {
+      "layer": "model",
+      "heading": "Radar AI đánh giá trận West Brom – Stoke",
+      "text": "Radar Index của hai đội là 1.526 và 1.501, khá sát nhau. Chủ nhà được đánh giá cao hơn, nhưng khả năng West Brom không thắng vẫn là 53%.\n\nBàn kỳ vọng là 1,5 cho West Brom và 1,1 cho Stoke. West Brom thắng 1–0 có xác suất 10%, thắng 2–1 là 9%. Khả năng cả hai đội cùng ghi bàn là 53%, còn trận không có bàn thắng là 8%. Các tỉ lệ đã làm tròn."
+    },
+    {
+      "layer": "data",
+      "heading": "Lịch sử đối đầu: nhiều trận hoà",
+      "text": "Sáu lần gặp nhau gần nhất, West Brom thắng 2, hai đội hoà 3 và Stoke thắng 1. Chiến thắng duy nhất ấy của Stoke là lần gặp gần nhất, kết thúc 1–0."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Giờ đá (giờ Việt Nam)",
+      "value": "22:00, 1/1"
+    },
+    {
+      "label": "Xác suất theo Radar AI: West Brom, hoà, Stoke",
+      "value": "47%; 27%; 27%"
+    },
+    {
+      "label": "Khả năng West Brom không thắng",
+      "value": "53%"
+    },
+    {
+      "label": "Tỉ số dễ xảy ra nhất: hoà 1–1, West Brom thắng 1–0, West Brom thắng 2–1",
+      "value": "13%; 10%; 9%"
+    },
+    {
+      "label": "Cả hai cùng ghi bàn; không có bàn thắng",
+      "value": "53%; 8%"
+    },
+    {
+      "label": "Bàn kỳ vọng: West Brom, Stoke",
+      "value": "1,5; 1,1"
+    },
+    {
+      "label": "Radar Index: West Brom, Stoke",
+      "value": "1.526; 1.501"
+    },
+    {
+      "label": "Hạng của West Brom",
+      "value": "4"
+    },
+    {
+      "label": "Điểm của West Brom",
+      "value": "43"
+    },
+    {
+      "label": "Số trận đã đá của West Brom",
+      "value": "24"
+    },
+    {
+      "label": "Hạng của Stoke",
+      "value": "2"
+    },
+    {
+      "label": "Điểm của Stoke",
+      "value": "45"
+    },
+    {
+      "label": "Khoảng cách điểm giữa hai đội",
+      "value": "2"
+    },
+    {
+      "label": "Bàn thua mỗi trận của West Brom",
+      "value": "1,08"
+    },
+    {
+      "label": "Thứ hạng trong giải: bàn thua mỗi trận của West Brom",
+      "value": "1"
+    },
+    {
+      "label": "Điểm của West Brom so với kỳ vọng của Radar AI",
+      "value": "8,5"
+    },
+    {
+      "label": "Thứ hạng trong giải: điểm của West Brom so với kỳ vọng của Radar AI",
+      "value": "2"
+    },
+    {
+      "label": "Điểm của Stoke so với kỳ vọng của Radar AI",
+      "value": "14,4"
+    },
+    {
+      "label": "Thứ hạng trong giải: điểm của Stoke so với kỳ vọng của Radar AI",
+      "value": "1"
+    },
+    {
+      "label": "Tỉ lệ trận sạch lưới của Stoke (%)",
+      "value": "38%"
+    },
+    {
+      "label": "Thứ hạng trong giải: tỉ lệ trận sạch lưới của Stoke (%)",
+      "value": "1"
+    },
+    {
+      "label": "Tỉ lệ trận không ghi bàn của Stoke (%)",
+      "value": "13%"
+    },
+    {
+      "label": "West Brom trên sân nhà: thắng, hoà, thua",
+      "value": "6; 4; 2"
+    },
+    {
+      "label": "Stoke trên sân khách: thắng, hoà, thua",
+      "value": "6; 2; 4"
+    },
+    {
+      "label": "West Brom trong năm trận gần nhất",
+      "value": "thắng 1, hoà 2, thua 2, tổng tỉ số 3–8"
+    },
+    {
+      "label": "Stoke trong năm trận gần nhất",
+      "value": "thắng 2, hoà 1, thua 2, tổng tỉ số 8–7"
+    },
+    {
+      "label": "Trận gần nhất của West Brom",
+      "value": "thua 0–6"
+    },
+    {
+      "label": "Trận gần nhất của Stoke",
+      "value": "thắng 3–0"
+    },
+    {
+      "label": "Sáu lần gặp nhau gần nhất",
+      "value": "West Brom thắng 2, hoà 3, Stoke thắng 1"
+    },
+    {
+      "label": "Lần gặp nhau gần nhất",
+      "value": "Stoke thắng 1–0"
+    }
+  ],
+  "faq": [
+    {
+      "q": "West Brom gặp Stoke đá lúc mấy giờ?",
+      "a": "Trận đấu bắt đầu lúc 22:00 ngày 1/1 theo giờ Việt Nam."
+    },
+    {
+      "q": "Radar AI dự đoán trận West Brom – Stoke thế nào?",
+      "a": "West Brom thắng 47%, hoà 27%, Stoke thắng 27%. Tỉ số dễ xảy ra nhất là hoà 1–1 với 13%."
+    },
+    {
+      "q": "West Brom và Stoke đang đứng thứ mấy?",
+      "a": "Stoke đứng thứ 2 với 45 điểm, West Brom đứng thứ 4 với 43 điểm."
+    }
+  ],
+  "seo_title": "Nhận định West Brom – Stoke 1/1, dự đoán tỉ số",
+  "seo_description": "Radar AI cho West Brom 47% thắng, hoà 27%, Stoke 27%. Hạng 4 gặp hạng 2 Championship, cách nhau 2 điểm.",
+  "focus": "nhận định West Brom Stoke",
+  "sources": "football-data.org | https://www.football-data.org/\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}

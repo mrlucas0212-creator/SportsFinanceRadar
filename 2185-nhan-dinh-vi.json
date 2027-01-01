@@ -1,0 +1,147 @@
+{
+  "match_id": 2185,
+  "lang": "vi",
+  "slug": "nhan-dinh-millwall-wolverhampton-1-1-2027",
+  "title": "Nhận định Millwall – Wolverhampton: kém 14 điểm nhưng ngang cơ hội",
+  "summary": "Wolverhampton hơn Millwall 14 điểm nhưng đã 4 trận chưa thắng. Radar AI chia đều cho hai đội, mỗi bên 36%.",
+  "answer_box": "Radar AI cho Millwall thắng 36%, hoà 28%, Wolverhampton thắng 36%. Tỉ số dễ xảy ra nhất là hoà 1–1, ở mức 13%. Trận đá lúc 19:30 ngày 1/1, giờ Việt Nam.",
+  "sections": [
+    {
+      "layer": "model",
+      "heading": "Radar AI không nghiêng về bên nào",
+      "text": "Radar Index của Wolverhampton là 1.572, cao hơn 1.516 của Millwall. Nhưng Millwall đá trên sân nhà, và phần lợi thế ấy đủ để hai đội có cùng 36% khả năng thắng.\n\nBàn kỳ vọng cũng bằng nhau, 1,3 cho mỗi đội. Millwall thắng 1–0 và Wolverhampton thắng 1–0 đều ở mức 9%."
+    },
+    {
+      "layer": "data",
+      "heading": "Millwall đang có mạch trận tốt",
+      "text": "Millwall bất bại 6 trận. Năm trận gần nhất họ thắng 2, hoà 3, tổng tỉ số 9–6, và vừa thắng 4–2 ở trận gần nhất.\n\nDù vậy họ vẫn ở hạng 16 với 30 điểm. Trên sân nhà, thành tích chia đều: thắng 4, hoà 4, thua 4."
+    },
+    {
+      "layer": "data",
+      "heading": "Wolverhampton thủ tốt nhưng hoà nhiều",
+      "text": "Wolverhampton đứng thứ 3 với 44 điểm. Họ để thua 1,08 bàn mỗi trận, thuộc mức thấp nhất giải, sạch lưới ở 33% số trận và chỉ không ghi bàn ở 13% số trận.\n\nVấn đề nằm ở kết quả gần đây: 4 trận chưa thắng. Năm trận gần nhất là thắng 1, hoà 3, thua 1, tổng tỉ số 5–6. Trên sân khách, họ thắng 5, hoà 4, thua 3."
+    },
+    {
+      "layer": "model",
+      "heading": "Khả năng có bàn thắng",
+      "text": "Radar AI cho khả năng cả hai đội cùng ghi bàn là 54%, và 8% cho một trận không có bàn thắng. Hoà 1–1 đứng đầu danh sách tỉ số với 13%, nên phần lớn khả năng vẫn nằm ở các tỉ số khác."
+    },
+    {
+      "layer": "data",
+      "heading": "Lần gặp gần nhất",
+      "text": "Hai đội hoà 1–1 ở lần gặp nhau gần nhất. Trước trận này, hai đội cách nhau 14 điểm trên bảng xếp hạng."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Giờ đá (giờ Việt Nam)",
+      "value": "19:30, 1/1"
+    },
+    {
+      "label": "Xác suất theo Radar AI: Millwall, hoà, Wolverhampton",
+      "value": "36%; 28%; 36%"
+    },
+    {
+      "label": "Tỉ số dễ xảy ra nhất: hoà 1–1, Millwall thắng 1–0, Wolverhampton thắng 1–0",
+      "value": "13%; 9%; 9%"
+    },
+    {
+      "label": "Cả hai cùng ghi bàn; không có bàn thắng",
+      "value": "54%; 8%"
+    },
+    {
+      "label": "Bàn kỳ vọng: Millwall, Wolverhampton",
+      "value": "1,3; 1,3"
+    },
+    {
+      "label": "Radar Index: Millwall, Wolverhampton",
+      "value": "1.516; 1.572"
+    },
+    {
+      "label": "Hạng của Millwall",
+      "value": "16"
+    },
+    {
+      "label": "Điểm của Millwall",
+      "value": "30"
+    },
+    {
+      "label": "Chuỗi bất bại của Millwall",
+      "value": "6"
+    },
+    {
+      "label": "Hạng của Wolverhampton",
+      "value": "3"
+    },
+    {
+      "label": "Điểm của Wolverhampton",
+      "value": "44"
+    },
+    {
+      "label": "Khoảng cách điểm giữa hai đội",
+      "value": "14"
+    },
+    {
+      "label": "Chuỗi chưa thắng của Wolverhampton",
+      "value": "4"
+    },
+    {
+      "label": "Bàn thua mỗi trận của Wolverhampton",
+      "value": "1,08"
+    },
+    {
+      "label": "Thứ hạng trong giải: bàn thua mỗi trận của Wolverhampton",
+      "value": "1"
+    },
+    {
+      "label": "Tỉ lệ trận sạch lưới của Wolverhampton (%)",
+      "value": "33%"
+    },
+    {
+      "label": "Tỉ lệ trận không ghi bàn của Wolverhampton (%)",
+      "value": "13%"
+    },
+    {
+      "label": "Millwall trên sân nhà: thắng, hoà, thua",
+      "value": "4; 4; 4"
+    },
+    {
+      "label": "Wolverhampton trên sân khách: thắng, hoà, thua",
+      "value": "5; 4; 3"
+    },
+    {
+      "label": "Millwall trong năm trận gần nhất",
+      "value": "thắng 2, hoà 3, tổng tỉ số 9–6"
+    },
+    {
+      "label": "Wolverhampton trong năm trận gần nhất",
+      "value": "thắng 1, hoà 3, thua 1, tổng tỉ số 5–6"
+    },
+    {
+      "label": "Trận gần nhất của Millwall",
+      "value": "thắng 4–2"
+    },
+    {
+      "label": "Lần gặp nhau gần nhất",
+      "value": "hoà 1–1"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Millwall gặp Wolverhampton đá lúc mấy giờ?",
+      "a": "Trận đấu bắt đầu lúc 19:30 ngày 1/1 theo giờ Việt Nam."
+    },
+    {
+      "q": "Radar AI dự đoán trận Millwall – Wolverhampton thế nào?",
+      "a": "Millwall thắng 36%, hoà 28%, Wolverhampton thắng 36%. Tỉ số dễ xảy ra nhất là hoà 1–1 với 13%."
+    },
+    {
+      "q": "Wolverhampton đã bao lâu chưa thắng?",
+      "a": "Wolverhampton đã 4 trận chưa thắng ở giải."
+    }
+  ],
+  "seo_title": "Nhận định Millwall – Wolverhampton 1/1, dự đoán tỉ số",
+  "seo_description": "Radar AI cho Millwall 36% thắng, hoà 28%, Wolverhampton 36%. Hạng 16 tiếp hạng 3 nhưng cơ hội ngang nhau.",
+  "focus": "nhận định Millwall Wolverhampton",
+  "sources": "football-data.org | https://www.football-data.org/\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}
