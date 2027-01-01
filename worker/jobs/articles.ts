@@ -21,6 +21,7 @@ import { articlePath } from "../../lib/article-view.ts";
 import { TERMS } from "../../lib/glossary.ts";
 import type { LockedForecast, Score } from "../../lib/fact-suggest.ts";
 import { isFeatured, LEAGUES } from "../../lib/leagues.ts";
+import { PREVIEW_PICKS, rankPreviews, watchReason } from "../../lib/preview-queue.ts";
 import { inForce } from "../../lib/lock-in-force.ts";
 import { buildIndicators, fromDb } from "../../lib/indicator-load.ts";
 import { financePayload, gate, gateFinance, LEAD_HOURS, machinePayload, parseFinance, parseIncoming, RECAP_DAYS, toDraft, type Incoming } from "../../lib/machine-article.ts";
@@ -112,12 +113,21 @@ if (command === "queue") {
   const have = new Set((await articlesOf(ids)).keys());
   // Bài đã nằm trong thư mục chờ thì coi như đã viết, dù chưa nhập.
   for (const f of args[0] ? filesIn(args[0]) : []) { const p = load(f); if ("article" in p) have.add(keyOf(p.article)); }
-  const locked = new Set((ids.length ? await read("dự đoán", db.from("predictions").select("match_id").eq("source", "model").in("match_id", ids).limit(2000).overrideTypes<{ match_id: number }[], { merge: false }>()) : []).map((p) => Number(p.match_id)));
-  const queue = matches.map((m) => ({
-    match_id: m.id, league: m.season.competition.slug_en, kickoff_at: m.kickoff_at, home: m.home.short_name ?? m.home.name_en, away: m.away.short_name ?? m.away.name_en, radar_ai: locked.has(m.id), important: hasBigTeam(m),
+  type Odds = { match_id: number; p_home: number; p_draw: number; p_away: number; kickoff_at: string; match: { kickoff_at: string } };
+  // Chỉ bản chính thức còn hiệu lực: trận dời ngày thì bản khoá cho ngày cũ không tính.
+  const odds = new Map((ids.length ? inForce(await read("dự đoán", db.from("predictions").select("match_id,p_home,p_draw,p_away,kickoff_at,match:matches!inner(kickoff_at)").eq("source", "model").in("match_id", ids).order("locked_at").limit(2000).overrideTypes<Odds[], { merge: false }>())) : []).map((p) => [Number(p.match_id), p]));
+  const need = matches.filter((m) => LANGS.some((l) => !have.has(keyOf({ match_id: m.id, lang: l }))));
+  // Thứ hạng tính từ mọi trận của mùa, để biết trận nào trang chủ xếp vào "Đáng xem".
+  type Cell = { id: number; season_id: number; round: string | null; kickoff_at: string; status: string; home_team_id: number; away_team_id: number; home_score: number | null; away_score: number | null };
+  const CELL = "id,season_id,round,kickoff_at,status,home_team_id,away_team_id,home_score,away_score";
+  const own = new Map((need.length ? await read("trận cần bài", db.from("matches").select(CELL).in("id", need.map((m) => m.id)).limit(300).overrideTypes<Cell[], { merge: false }>()) : []).map((c) => [c.id, c]));
+  const seasons = new Map(await Promise.all([...new Set([...own.values()].map((c) => c.season_id))].map(async (id) => [id, await read("trận của mùa", db.from("matches").select(CELL).eq("season_id", id).neq("status", "cancelled").order("id").limit(1000).overrideTypes<Cell[], { merge: false }>())] as const)));
+  const watch = (id: number) => { const c = own.get(id), p = odds.get(id); return c ? watchReason(c, seasons.get(c.season_id)!, p ? [p.p_home, p.p_draw, p.p_away] : null) : null; };
+  const queue = rankPreviews(need.map((m) => ({
+    match_id: m.id, league: m.season.competition.slug_en, kickoff_at: m.kickoff_at, home: m.home.short_name ?? m.home.name_en, away: m.away.short_name ?? m.away.name_en, radar_ai: odds.has(m.id), important: hasBigTeam(m), watch: watch(m.id),
     missing: LANGS.filter((l) => !have.has(keyOf({ match_id: m.id, lang: l }))), facts: LANGS.map((l) => `${site}/goi-y-du-kien?match=${m.id}&lang=${l}`),
-  })).filter((q) => q.missing.length > 0);
-  console.log(JSON.stringify({ built_at: new Date(now).toISOString(), note: "radar_ai=false: dự đoán chưa khoá, bài chưa được có lớp mô hình; nên chờ tới khi khoá rồi mới viết.", queue }, null, 2));
+  })));
+  console.log(JSON.stringify({ built_at: new Date(now).toISOString(), note: `pick=true: viết ở lượt này, tối đa ${PREVIEW_PICKS} trận, theo thứ tự trong danh sách. watch: lý do trang chủ xếp trận vào mục Đáng xem (top, bottom, even). important: có đội đông người theo dõi. radar_ai=false: dự đoán chưa khoá, bài chưa được có lớp mô hình; nên chờ tới khi khoá rồi mới viết.`, queue }, null, 2));
 } else if (command === "queue-recap") {
   // Cùng cách chọn với bàn làm việc của trang quản trị, thêm một điều: trận của đội đông người theo dõi luôn có mặt và đứng trước.
   const now = Date.now();

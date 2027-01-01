@@ -3,13 +3,13 @@ import { test } from "node:test";
 import { buildNav, isCurrent, type NavFacts } from "./nav.ts";
 
 const none: NavFacts = { leagues: new Set(), index: false, news: false, knowledge: false, categories: [] };
-const full: NavFacts = { leagues: new Set(["premier-league", "la-liga", "championship", "champions-league"]), index: true, news: true, knowledge: true, categories: [{ slug: "bong-da", name: "Bóng đá" }] };
+const full: NavFacts = { leagues: new Set(["premier-league", "la-liga", "championship", "eredivisie", "champions-league"]), index: true, news: true, knowledge: true, categories: [{ slug: "bong-da", name: "Bóng đá" }] };
 
 test("menu đủ dữ liệu: bốn mục chính, giải có Radar AI đứng riêng, giải chỉ số liệu gập lại", () => {
   const nav = buildNav("vi", full);
   assert.deepEqual(nav.main.map((e) => e.label), ["Trận đấu", "Dự báo", "Tin tức", "Tài chính"]);
-  assert.deepEqual(nav.leagues.map((e) => e.label), ["Ngoại hạng Anh", "La Liga", "Champions League"]);
-  assert.deepEqual(nav.others.map((e) => e.label), ["Championship"]);
+  assert.deepEqual(nav.leagues.map((e) => e.label), ["Ngoại hạng Anh", "La Liga", "Championship", "Champions League"]);
+  assert.deepEqual(nav.others.map((e) => e.label), ["Eredivisie"]);
   assert.deepEqual(nav.explore.map((e) => e.label), ["Radar Index", "Vận động viên", "Lá số fan", "Bảng điểm", "Kiến thức", "Bóng đá"]);
 });
 
