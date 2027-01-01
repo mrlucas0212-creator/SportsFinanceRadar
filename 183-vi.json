@@ -1,0 +1,167 @@
+{
+  "match_id": 183,
+  "lang": "vi",
+  "slug": "nhan-dinh-brentford-crystal-palace-2-1-2027",
+  "title": "Nhận định Brentford – Crystal Palace: đội ít khi tịt ngòi gặp hàng thủ yếu nhất giải",
+  "summary": "Crystal Palace để thua 2,28 bàn mỗi trận, nhiều nhất Ngoại hạng Anh. Radar AI cho Brentford 58% khả năng thắng, nhưng lịch sử đối đầu lại rất cân.",
+  "answer_box": "Radar AI cho Brentford thắng 58%, hoà 22%, Crystal Palace thắng 19%. Hai tỉ số dễ xảy ra nhất là hoà 1–1 và Brentford thắng 2–1, cùng ở mức 10%. Trận đá lúc 22:00 ngày 2/1, giờ Việt Nam.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Brentford hiếm khi rời sân mà không có bàn",
+      "text": "Chỉ 11% số trận của Brentford kết thúc mà họ không ghi bàn, thấp thứ nhì giải. Ở đầu kia, họ giữ sạch lưới 39% số trận, tốt thứ ba.\n\nBrentford đứng thứ 6 với 29 điểm. Trên sân nhà họ thắng 4, hoà 3, thua 2. Năm trận gần nhất là thắng 2, hoà 2, thua 1, tổng tỉ số 7–6."
+    },
+    {
+      "layer": "data",
+      "heading": "Crystal Palace ghi được bàn nhưng không giữ được sân",
+      "text": "Trong năm trận gần nhất, Crystal Palace ghi 8 bàn và thua 9, thành tích thắng 1, hoà 3, thua 1. Trận gần nhất họ thua 0–2.\n\nCả mùa, họ thủng lưới 2,28 bàn mỗi trận và chỉ sạch lưới ở 6% số trận. Họ đứng thứ 19 với 13 điểm; trên sân khách là thắng 1, hoà 3, thua 5."
+    },
+    {
+      "layer": "model",
+      "heading": "Radar AI đánh giá trận Brentford – Crystal Palace",
+      "text": "Radar Index là 1.546 cho Brentford và 1.432 cho Crystal Palace. Bàn kỳ vọng là 2,0 và 1,1. Tỉ số Brentford thắng 2–0 đứng ngay sau hai tỉ số đầu, ở mức 9%.\n\nKhả năng cả hai đội cùng ghi bàn là 58%. Khả năng Brentford không thắng là 42%, nên lợi thế của chủ nhà là rõ nhưng không áp đảo."
+    },
+    {
+      "layer": "model",
+      "heading": "Mỗi đội đá cho một nửa bảng",
+      "text": "Crystal Palace đang kém 8,1 điểm so với kỳ vọng của Radar AI. Khả năng xuống hạng của họ là 30% nếu thắng, 46% nếu hoà và 54% nếu thua trận này.\n\nỞ phía trên, khả năng Brentford vào top 4 là 22% nếu thắng, 12% nếu hoà và 7% nếu thua."
+    },
+    {
+      "layer": "data",
+      "heading": "Đối đầu: không đội nào trên cơ",
+      "text": "Sáu lần gặp nhau gần nhất ở giải, mỗi đội thắng 2 và hai đội hoà 2. Lần gần nhất, hai đội hoà 2–2 trên sân Brentford."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Giờ đá (giờ Việt Nam)",
+      "value": "22:00, 2/1"
+    },
+    {
+      "label": "Xác suất theo Radar AI: Brentford, hoà, Crystal Palace",
+      "value": "58%; 22%; 19%"
+    },
+    {
+      "label": "Khả năng Brentford không thắng",
+      "value": "42%"
+    },
+    {
+      "label": "Tỉ số dễ xảy ra nhất: hoà 1–1, Brentford thắng 2–1, Brentford thắng 2–0",
+      "value": "10%; 10%; 9%"
+    },
+    {
+      "label": "Cả hai cùng ghi bàn; không có bàn thắng",
+      "value": "58%; 5%"
+    },
+    {
+      "label": "Bàn kỳ vọng: Brentford, Crystal Palace",
+      "value": "2,0; 1,1"
+    },
+    {
+      "label": "Radar Index: Brentford, Crystal Palace",
+      "value": "1.546; 1.432"
+    },
+    {
+      "label": "Crystal Palace xuống hạng nếu thắng, hoà, thua",
+      "value": "30%; 46%; 54%"
+    },
+    {
+      "label": "Brentford vào top 4 nếu thắng, hoà, thua",
+      "value": "22%; 12%; 7%"
+    },
+    {
+      "label": "Hạng của Brentford",
+      "value": "6"
+    },
+    {
+      "label": "Điểm của Brentford",
+      "value": "29"
+    },
+    {
+      "label": "Tỉ lệ trận không ghi bàn của Brentford (%)",
+      "value": "11%"
+    },
+    {
+      "label": "Thứ hạng trong giải: tỉ lệ trận không ghi bàn của Brentford (%)",
+      "value": "2"
+    },
+    {
+      "label": "Tỉ lệ trận sạch lưới của Brentford (%)",
+      "value": "39%"
+    },
+    {
+      "label": "Thứ hạng trong giải: tỉ lệ trận sạch lưới của Brentford (%)",
+      "value": "3"
+    },
+    {
+      "label": "Brentford trên sân nhà: thắng, hoà, thua",
+      "value": "4; 3; 2"
+    },
+    {
+      "label": "Brentford trong năm trận gần nhất",
+      "value": "thắng 2, hoà 2, thua 1, tổng tỉ số 7–6"
+    },
+    {
+      "label": "Hạng của Crystal Palace",
+      "value": "19"
+    },
+    {
+      "label": "Điểm của Crystal Palace",
+      "value": "13"
+    },
+    {
+      "label": "Bàn thua mỗi trận của Crystal Palace",
+      "value": "2,28"
+    },
+    {
+      "label": "Thứ hạng trong giải: bàn thua mỗi trận của Crystal Palace",
+      "value": "20"
+    },
+    {
+      "label": "Tỉ lệ trận sạch lưới của Crystal Palace (%)",
+      "value": "6%"
+    },
+    {
+      "label": "Điểm của Crystal Palace so với kỳ vọng của Radar AI",
+      "value": "-8,1"
+    },
+    {
+      "label": "Crystal Palace trên sân khách: thắng, hoà, thua",
+      "value": "1; 3; 5"
+    },
+    {
+      "label": "Crystal Palace trong năm trận gần nhất",
+      "value": "thắng 1, hoà 3, thua 1, tổng tỉ số 8–9"
+    },
+    {
+      "label": "Trận gần nhất của Crystal Palace",
+      "value": "thua 0–2"
+    },
+    {
+      "label": "Sáu lần gặp nhau gần nhất",
+      "value": "Brentford thắng 2, hoà 2, Crystal Palace thắng 2"
+    },
+    {
+      "label": "Lần gặp nhau gần nhất",
+      "value": "hoà 2–2"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Brentford gặp Crystal Palace đá lúc mấy giờ?",
+      "a": "Trận đấu bắt đầu lúc 22:00 ngày 2/1 theo giờ Việt Nam."
+    },
+    {
+      "q": "Radar AI dự đoán trận Brentford – Crystal Palace thế nào?",
+      "a": "Brentford thắng 58%, hoà 22%, Crystal Palace thắng 19%."
+    },
+    {
+      "q": "Brentford và Crystal Palace đối đầu gần đây ra sao?",
+      "a": "Sáu lần gặp nhau gần nhất ở giải, mỗi đội thắng 2 và hai đội hoà 2. Lần gần nhất là trận hoà 2–2."
+    }
+  ],
+  "seo_title": "Nhận định Brentford – Crystal Palace 2/1, dự đoán tỉ số",
+  "seo_description": "Radar AI cho Brentford 58% thắng, hoà 22%, Crystal Palace 19%. Đội khách để thua 2,28 bàn mỗi trận, nhiều nhất giải.",
+  "focus": "nhận định Brentford Crystal Palace",
+  "sources": "football-data.org | https://www.football-data.org/\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}

@@ -1,0 +1,143 @@
+{
+  "match_id": 553,
+  "lang": "en",
+  "slug": "rayo-vallecano-atleti-preview-2-1-2027",
+  "title": "Rayo Vallecano v Atleti preview: strong travellers, but a recent scar",
+  "summary": "Atleti have 8 away wins this season. They also lost 3–0 in the most recent meeting with Rayo Vallecano. Radar AI makes the visitors 53% to win.",
+  "answer_box": "Atleti are 53% to win on Radar AI's numbers, the draw is 25% and Rayo Vallecano are 22%. The most likely single score is 1–1, at 12%. Kick-off is 13:00 UTC on 2/1.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "The last meeting went Rayo Vallecano's way",
+      "text": "Rayo Vallecano won the most recent league meeting 3–0. It stands out, because Atleti won 4 of the last six and the other was a draw."
+    },
+    {
+      "layer": "data",
+      "heading": "Rayo Vallecano: better at home",
+      "text": "At home Rayo Vallecano have 5 wins, 1 draw and 3 defeats. They are 11th with 21 points.\n\nThree wins and 2 defeats from the last five sounds healthy, though the aggregate over those matches is 6–10."
+    },
+    {
+      "layer": "data",
+      "heading": "Atleti: no half measures away",
+      "text": "Atleti have won 8, drawn 0 and lost 2 on their travels, worth 2.40 points per away match. They are 3rd on 38 points and score 2.17 goals per match.\n\nTheir clean-sheet rate of 44% leads the league. Recent matches have been wilder: 13–12 on aggregate over the last five."
+    },
+    {
+      "layer": "model",
+      "heading": "How Radar AI sees Rayo Vallecano v Atleti",
+      "text": "The Radar Index favours Atleti by 1,648 to 1,461. Expected goals are 1.1 for the hosts and 1.7 for the visitors.\n\nA 1–0 Atleti win and a 2–1 Atleti win come next, both at 10%. The chance of Atleti not winning is 47%, and both teams scoring is 54%."
+    },
+    {
+      "layer": "model",
+      "heading": "Top 4 is likely whatever happens here",
+      "text": "Atleti finish in the top 4 in 98% of Radar AI's season simulations after a win here, 95% after a draw and 94% after a defeat."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Kick-off (UTC)",
+      "value": "13:00, 2/1"
+    },
+    {
+      "label": "Probabilities from Radar AI: Rayo Vallecano, draw, Atleti",
+      "value": "22%; 25%; 53%"
+    },
+    {
+      "label": "Chance of Atleti not winning",
+      "value": "47%"
+    },
+    {
+      "label": "Most likely scores: draw 1–1, Atleti win 1–0, Atleti win 2–1",
+      "value": "12%; 10%; 10%"
+    },
+    {
+      "label": "Both teams to score; goalless",
+      "value": "54%; 7%"
+    },
+    {
+      "label": "Expected goals: Rayo Vallecano, Atleti",
+      "value": "1.1; 1.7"
+    },
+    {
+      "label": "Radar Index: Rayo Vallecano, Atleti",
+      "value": "1,461; 1,648"
+    },
+    {
+      "label": "Atleti top 4 if win, draw, defeat",
+      "value": "98%; 95%; 94%"
+    },
+    {
+      "label": "Atleti league position",
+      "value": "3"
+    },
+    {
+      "label": "Atleti points",
+      "value": "38"
+    },
+    {
+      "label": "Atleti points per away match",
+      "value": "2.40"
+    },
+    {
+      "label": "Atleti goals scored per match",
+      "value": "2.17"
+    },
+    {
+      "label": "Atleti clean-sheet rate (%)",
+      "value": "44%"
+    },
+    {
+      "label": "League rank: Atleti clean-sheet rate (%)",
+      "value": "1"
+    },
+    {
+      "label": "Atleti away: won, drawn, lost",
+      "value": "8; 0; 2"
+    },
+    {
+      "label": "Atleti in their last five matches",
+      "value": "won 2, drew 1, lost 2, aggregate 13–12"
+    },
+    {
+      "label": "Rayo Vallecano league position",
+      "value": "11"
+    },
+    {
+      "label": "Rayo Vallecano points",
+      "value": "21"
+    },
+    {
+      "label": "Rayo Vallecano at home: won, drawn, lost",
+      "value": "5; 1; 3"
+    },
+    {
+      "label": "Rayo Vallecano in their last five matches",
+      "value": "won 3, lost 2, aggregate 6–10"
+    },
+    {
+      "label": "Last six meetings",
+      "value": "Rayo Vallecano won 1, drew 1, Atleti won 4"
+    },
+    {
+      "label": "Most recent meeting",
+      "value": "Rayo Vallecano won 3–0"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What time does Rayo Vallecano v Atleti kick off?",
+      "a": "13:00 UTC on 2/1."
+    },
+    {
+      "q": "Who is favoured in Rayo Vallecano v Atleti?",
+      "a": "Atleti, at 53% on Radar AI's numbers. The draw is 25% and Rayo Vallecano 22%."
+    },
+    {
+      "q": "How many away matches have Atleti won this season?",
+      "a": "Atleti have won 8 away league matches, with 0 draws and 2 defeats."
+    }
+  ],
+  "seo_title": "Rayo Vallecano v Atleti preview and score forecast",
+  "seo_description": "Radar AI: Atleti 53%, draw 25%, Rayo Vallecano 22%. Atleti have 8 away wins but lost the last meeting 3–0.",
+  "focus": "Rayo Vallecano Atleti preview",
+  "sources": "football-data.org | https://www.football-data.org/\nHow Sports Finance Radar calculates | https://lucas-sport.radarss.workers.dev/en/how-it-works"
+}

@@ -1,0 +1,147 @@
+{
+  "match_id": 187,
+  "lang": "en",
+  "slug": "nottingham-fulham-preview-2-1-2027",
+  "title": "Nottingham v Fulham preview: can the visitors stop a four-match slide?",
+  "summary": "Fulham have lost 4 in a row and gone 10 without a win, but they have a fine record against Nottingham. Radar AI has the hosts at 47%.",
+  "answer_box": "Radar AI puts Nottingham at 47%, the draw at 25% and Fulham at 28%. The most likely single score is 1–1, at 12%. Kick-off is 15:00 UTC on 2/1.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Fulham's form, and a better record in this fixture",
+      "text": "Fulham have drawn 1 and lost 4 of their last five, 3–13 on aggregate. They average 0.89 goals per match and are 18th on 13 points.\n\nAgainst Nottingham the record is far better: Fulham won 4 of the last six league meetings, Nottingham won 1 and they drew 1. The most recent ended 0–0."
+    },
+    {
+      "layer": "data",
+      "heading": "Nottingham: draws and blanks",
+      "text": "Nottingham have drawn 3 of their last five, winning 1 and losing 1. They go without scoring in 44% of matches and keep a clean sheet in 11%.\n\nHome has been no fortress either, with 3 wins, 2 draws and 3 defeats."
+    },
+    {
+      "layer": "model",
+      "heading": "How Radar AI sees Nottingham v Fulham",
+      "text": "Radar Index ratings of 1,480 and 1,445 describe two sides of similar strength. Expected goals are 1.7 and 1.3.\n\nThe next scores on the list are a 2–1 Nottingham win at 9% and a 1–0 Nottingham win at 8%. Nottingham not winning is a 53% chance, and both teams scoring is 60%."
+    },
+    {
+      "layer": "model",
+      "heading": "The relegation picture",
+      "text": "Fulham go down in 25% of Radar AI's season simulations if they win, 35% if they draw and 46% if they lose. For Nottingham the same three figures are 2%, 5% and 7%."
+    },
+    {
+      "layer": "data",
+      "heading": "What to watch",
+      "text": "Fulham's away record leans on draws: 1 win, 5 draws and 3 defeats. A side 8.9 points short of Radar AI's expectation could use more than another one."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Kick-off (UTC)",
+      "value": "15:00, 2/1"
+    },
+    {
+      "label": "Probabilities from Radar AI: Nottingham, draw, Fulham",
+      "value": "47%; 25%; 28%"
+    },
+    {
+      "label": "Chance of Nottingham not winning",
+      "value": "53%"
+    },
+    {
+      "label": "Most likely scores: draw 1–1, Nottingham win 2–1, Nottingham win 1–0",
+      "value": "12%; 9%; 8%"
+    },
+    {
+      "label": "Both teams to score; goalless",
+      "value": "60%; 6%"
+    },
+    {
+      "label": "Expected goals: Nottingham, Fulham",
+      "value": "1.7; 1.3"
+    },
+    {
+      "label": "Radar Index: Nottingham, Fulham",
+      "value": "1,480; 1,445"
+    },
+    {
+      "label": "Fulham relegated if win, draw, defeat",
+      "value": "25%; 35%; 46%"
+    },
+    {
+      "label": "Nottingham relegated if win, draw, defeat",
+      "value": "2%; 5%; 7%"
+    },
+    {
+      "label": "Nottingham share of matches without scoring (%)",
+      "value": "44%"
+    },
+    {
+      "label": "Nottingham clean-sheet rate (%)",
+      "value": "11%"
+    },
+    {
+      "label": "Nottingham at home: won, drawn, lost",
+      "value": "3; 2; 3"
+    },
+    {
+      "label": "Nottingham in their last five matches",
+      "value": "won 1, drew 3, lost 1, aggregate 6–7"
+    },
+    {
+      "label": "Fulham league position",
+      "value": "18"
+    },
+    {
+      "label": "Fulham points",
+      "value": "13"
+    },
+    {
+      "label": "Fulham losing run",
+      "value": "4"
+    },
+    {
+      "label": "Fulham winless run",
+      "value": "10"
+    },
+    {
+      "label": "Fulham goals scored per match",
+      "value": "0.89"
+    },
+    {
+      "label": "Fulham points against Radar AI's expectation",
+      "value": "-8.9"
+    },
+    {
+      "label": "Fulham away: won, drawn, lost",
+      "value": "1; 5; 3"
+    },
+    {
+      "label": "Fulham in their last five matches",
+      "value": "drew 1, lost 4, aggregate 3–13"
+    },
+    {
+      "label": "Last six meetings",
+      "value": "Nottingham won 1, drew 1, Fulham won 4"
+    },
+    {
+      "label": "Most recent meeting",
+      "value": "drew 0–0"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What time does Nottingham v Fulham kick off?",
+      "a": "15:00 UTC on 2/1."
+    },
+    {
+      "q": "Who is favoured in Nottingham v Fulham?",
+      "a": "Nottingham, at 47% on Radar AI's numbers. The draw is 25% and Fulham 28%."
+    },
+    {
+      "q": "What is Fulham's recent record against Nottingham?",
+      "a": "Fulham won 4 of the last six league meetings, with 1 draw and 1 Nottingham win."
+    }
+  ],
+  "seo_title": "Nottingham v Fulham preview and score forecast",
+  "seo_description": "Radar AI: Nottingham 47%, draw 25%, Fulham 28%. Fulham are winless in 10 but won 4 of the last six meetings.",
+  "focus": "Nottingham Fulham preview",
+  "sources": "football-data.org | https://www.football-data.org/\nHow Sports Finance Radar calculates | https://lucas-sport.radarss.workers.dev/en/how-it-works"
+}

@@ -1,0 +1,134 @@
+{
+  "match_id": 186,
+  "lang": "en",
+  "slug": "liverpool-coventry-preview-2-1-2027",
+  "title": "Liverpool v Coventry preview: a shaky home record meets a leaking defence",
+  "summary": "Liverpool collect more points per match than anyone on the road but have dropped some at home. Radar AI still makes them 79% to beat Coventry City.",
+  "answer_box": "Radar AI makes Liverpool 79% to win, with the draw at 14% and Coventry City at 7%. The most likely single score is a 2–0 Liverpool win, at 11%. Kick-off is 15:00 UTC on 2/1.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Liverpool: the league's best travellers are back home",
+      "text": "No side betters Liverpool's 2.00 points per away match. Home has been less smooth, with 4 wins, 3 draws and 2 defeats.\n\nThey arrive off a 5–2 win. The last five read 2 wins, 2 draws and 1 defeat, 8–7 on aggregate."
+    },
+    {
+      "layer": "data",
+      "heading": "Coventry City's numbers at the back",
+      "text": "Coventry City have let in 16 goals in their last five matches, drawing 1 and losing 4. Over the season they concede 2.22 goals per match and have a clean-sheet rate of 11%.\n\nAway from home they have 1 win, 1 draw and 6 defeats. They are 17th on 16 points and winless in 5."
+    },
+    {
+      "layer": "model",
+      "heading": "How Radar AI sees Liverpool v Coventry City",
+      "text": "Expected goals are 2.8 to 0.8, and the Radar Index stands at 1,615 against 1,337. After 2–0 come a 3–0 Liverpool win at 10% and a 2–1 Liverpool win at 9%.\n\nThere is still a 21% chance that Liverpool do not win, and a 51% chance that both teams score."
+    },
+    {
+      "layer": "model",
+      "heading": "What the result would change",
+      "text": "Coventry City go down in 54% of Radar AI's season simulations after a win here, 69% after a draw and 79% after a defeat.\n\nLiverpool finish in the top 4 in 78% after a win, 64% after a draw and 59% after a defeat."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Kick-off (UTC)",
+      "value": "15:00, 2/1"
+    },
+    {
+      "label": "Probabilities from Radar AI: Liverpool, draw, Coventry City",
+      "value": "79%; 14%; 7%"
+    },
+    {
+      "label": "Chance of Liverpool not winning",
+      "value": "21%"
+    },
+    {
+      "label": "Most likely scores: Liverpool win 2–0, Liverpool win 3–0, Liverpool win 2–1",
+      "value": "11%; 10%; 9%"
+    },
+    {
+      "label": "Both teams to score; goalless",
+      "value": "51%; 3%"
+    },
+    {
+      "label": "Expected goals: Liverpool, Coventry City",
+      "value": "2.8; 0.8"
+    },
+    {
+      "label": "Radar Index: Liverpool, Coventry City",
+      "value": "1,615; 1,337"
+    },
+    {
+      "label": "Coventry City relegated if win, draw, defeat",
+      "value": "54%; 69%; 79%"
+    },
+    {
+      "label": "Liverpool top 4 if win, draw, defeat",
+      "value": "78%; 64%; 59%"
+    },
+    {
+      "label": "Liverpool points per away match",
+      "value": "2.00"
+    },
+    {
+      "label": "League rank: Liverpool points per away match",
+      "value": "1"
+    },
+    {
+      "label": "Liverpool at home: won, drawn, lost",
+      "value": "4; 3; 2"
+    },
+    {
+      "label": "Liverpool in their last five matches",
+      "value": "won 2, drew 2, lost 1, aggregate 8–7"
+    },
+    {
+      "label": "Liverpool's last match",
+      "value": "won 5–2"
+    },
+    {
+      "label": "Coventry City league position",
+      "value": "17"
+    },
+    {
+      "label": "Coventry City points",
+      "value": "16"
+    },
+    {
+      "label": "Coventry City winless run",
+      "value": "5"
+    },
+    {
+      "label": "Coventry City goals conceded per match",
+      "value": "2.22"
+    },
+    {
+      "label": "Coventry City clean-sheet rate (%)",
+      "value": "11%"
+    },
+    {
+      "label": "Coventry City away: won, drawn, lost",
+      "value": "1; 1; 6"
+    },
+    {
+      "label": "Coventry City in their last five matches",
+      "value": "drew 1, lost 4, aggregate 4–16"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What time does Liverpool v Coventry kick off?",
+      "a": "15:00 UTC on 2/1."
+    },
+    {
+      "q": "Who is favoured in Liverpool v Coventry?",
+      "a": "Liverpool, at 79% on Radar AI's numbers. The draw is 14% and Coventry City 7%."
+    },
+    {
+      "q": "How have Liverpool done at home this season?",
+      "a": "Their home league record is 4 wins, 3 draws and 2 defeats."
+    }
+  ],
+  "seo_title": "Liverpool v Coventry preview and score forecast",
+  "seo_description": "Radar AI: Liverpool 79%, draw 14%, Coventry 7%. Coventry have conceded 16 goals in their last five league matches.",
+  "focus": "Liverpool Coventry preview",
+  "sources": "football-data.org | https://www.football-data.org/\nHow Sports Finance Radar calculates | https://lucas-sport.radarss.workers.dev/en/how-it-works"
+}

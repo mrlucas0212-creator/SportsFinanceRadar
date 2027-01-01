@@ -1,0 +1,151 @@
+{
+  "match_id": 186,
+  "lang": "vi",
+  "slug": "nhan-dinh-liverpool-coventry-2-1-2027",
+  "title": "Nhận định Liverpool – Coventry: hàng thủ thủng 2,22 bàn mỗi trận tới sân Liverpool",
+  "summary": "Coventry City thua 4 trong năm trận gần nhất và để lọt lưới 16 bàn. Radar AI cho Liverpool 79% khả năng thắng, dù đội chủ nhà chưa thật chắc trên sân mình.",
+  "answer_box": "Radar AI cho Liverpool thắng 79%, hoà 14%, Coventry City thắng 7%. Tỉ số dễ xảy ra nhất là Liverpool thắng 2–0, ở mức 11%. Trận đá lúc 22:00 ngày 2/1, giờ Việt Nam.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Coventry City: thủng lưới nhiều, phong độ kém",
+      "text": "Coventry City để thua 2,22 bàn mỗi trận, xếp thứ 19 giải. Họ chỉ giữ sạch lưới ở 11% số trận và không ghi bàn ở 39% số trận.\n\nNăm trận gần nhất là hoà 1, thua 4, tổng tỉ số 4–16. Họ đứng thứ 17 với 16 điểm và đã 5 trận chưa thắng. Trên sân khách, thành tích là thắng 1, hoà 1, thua 6."
+    },
+    {
+      "layer": "data",
+      "heading": "Liverpool: giỏi đá xa nhà hơn ở nhà",
+      "text": "Mức 2,00 điểm mỗi trận sân khách của Liverpool cao nhất Ngoại hạng Anh. Trên sân nhà họ khiêm tốn hơn: thắng 4, hoà 3, thua 2.\n\nTrận gần nhất họ thắng 5–2. Tính cả năm trận gần nhất là thắng 2, hoà 2, thua 1, tổng tỉ số 8–7. Liverpool đang có 33 điểm."
+    },
+    {
+      "layer": "model",
+      "heading": "Radar AI đánh giá trận Liverpool – Coventry City",
+      "text": "Radar Index là 1.615 cho Liverpool và 1.337 cho Coventry City. Bàn kỳ vọng là 2,8 cho chủ nhà và 0,8 cho đội khách.\n\nSau tỉ số 2–0 là Liverpool thắng 3–0 ở mức 10% và thắng 2–1 ở mức 9%. Khả năng cả hai đội cùng ghi bàn là 51%. Khả năng Liverpool không thắng là 21%, đủ lớn để không coi trận này đã xong."
+    },
+    {
+      "layer": "model",
+      "heading": "Trận này nặng với Coventry City hơn",
+      "text": "Theo mô phỏng cả mùa của Radar AI, khả năng Coventry City xuống hạng là 54% nếu thắng, 69% nếu hoà và 79% nếu thua.\n\nVới Liverpool, khả năng vào top 4 là 78% nếu thắng, 64% nếu hoà và 59% nếu thua."
+    },
+    {
+      "layer": "data",
+      "heading": "Điều đáng theo dõi",
+      "text": "Liverpool chưa hẳn kín kẽ: 7 bàn thua trong năm trận gần nhất. Coventry City thì chỉ ghi 4 bàn trong năm trận gần nhất. Đội khách có tận dụng được kẽ hở đó hay không là câu hỏi của trận này."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Giờ đá (giờ Việt Nam)",
+      "value": "22:00, 2/1"
+    },
+    {
+      "label": "Xác suất theo Radar AI: Liverpool, hoà, Coventry City",
+      "value": "79%; 14%; 7%"
+    },
+    {
+      "label": "Khả năng Liverpool không thắng",
+      "value": "21%"
+    },
+    {
+      "label": "Tỉ số dễ xảy ra nhất: Liverpool thắng 2–0, Liverpool thắng 3–0, Liverpool thắng 2–1",
+      "value": "11%; 10%; 9%"
+    },
+    {
+      "label": "Cả hai cùng ghi bàn; không có bàn thắng",
+      "value": "51%; 3%"
+    },
+    {
+      "label": "Bàn kỳ vọng: Liverpool, Coventry City",
+      "value": "2,8; 0,8"
+    },
+    {
+      "label": "Radar Index: Liverpool, Coventry City",
+      "value": "1.615; 1.337"
+    },
+    {
+      "label": "Coventry City xuống hạng nếu thắng, hoà, thua",
+      "value": "54%; 69%; 79%"
+    },
+    {
+      "label": "Liverpool vào top 4 nếu thắng, hoà, thua",
+      "value": "78%; 64%; 59%"
+    },
+    {
+      "label": "Điểm của Liverpool",
+      "value": "33"
+    },
+    {
+      "label": "Điểm mỗi trận sân khách của Liverpool",
+      "value": "2,00"
+    },
+    {
+      "label": "Thứ hạng trong giải: điểm mỗi trận sân khách của Liverpool",
+      "value": "1"
+    },
+    {
+      "label": "Liverpool trên sân nhà: thắng, hoà, thua",
+      "value": "4; 3; 2"
+    },
+    {
+      "label": "Liverpool trong năm trận gần nhất",
+      "value": "thắng 2, hoà 2, thua 1, tổng tỉ số 8–7"
+    },
+    {
+      "label": "Trận gần nhất của Liverpool",
+      "value": "thắng 5–2"
+    },
+    {
+      "label": "Hạng của Coventry City",
+      "value": "17"
+    },
+    {
+      "label": "Điểm của Coventry City",
+      "value": "16"
+    },
+    {
+      "label": "Chuỗi chưa thắng của Coventry City",
+      "value": "5"
+    },
+    {
+      "label": "Bàn thua mỗi trận của Coventry City",
+      "value": "2,22"
+    },
+    {
+      "label": "Thứ hạng trong giải: bàn thua mỗi trận của Coventry City",
+      "value": "19"
+    },
+    {
+      "label": "Tỉ lệ trận sạch lưới của Coventry City (%)",
+      "value": "11%"
+    },
+    {
+      "label": "Tỉ lệ trận không ghi bàn của Coventry City (%)",
+      "value": "39%"
+    },
+    {
+      "label": "Coventry City trên sân khách: thắng, hoà, thua",
+      "value": "1; 1; 6"
+    },
+    {
+      "label": "Coventry City trong năm trận gần nhất",
+      "value": "hoà 1, thua 4, tổng tỉ số 4–16"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Liverpool gặp Coventry đá lúc mấy giờ?",
+      "a": "Trận đấu bắt đầu lúc 22:00 ngày 2/1 theo giờ Việt Nam."
+    },
+    {
+      "q": "Radar AI dự đoán trận Liverpool – Coventry thế nào?",
+      "a": "Liverpool thắng 79%, hoà 14%, Coventry City thắng 7%. Tỉ số dễ xảy ra nhất là Liverpool thắng 2–0 với 11%."
+    },
+    {
+      "q": "Coventry đá sân khách mùa này ra sao?",
+      "a": "Trên sân khách ở giải, Coventry City thắng 1, hoà 1, thua 6."
+    }
+  ],
+  "seo_title": "Nhận định Liverpool – Coventry 2/1, dự đoán tỉ số",
+  "seo_description": "Radar AI cho Liverpool 79% thắng, hoà 14%, Coventry 7%. Coventry để lọt lưới 16 bàn trong năm trận gần nhất.",
+  "focus": "nhận định Liverpool Coventry",
+  "sources": "football-data.org | https://www.football-data.org/\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}

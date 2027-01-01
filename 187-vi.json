@@ -1,0 +1,159 @@
+{
+  "match_id": 187,
+  "lang": "vi",
+  "slug": "nhan-dinh-nottingham-fulham-2-1-2027",
+  "title": "Nhận định Nottingham – Fulham: hai đội khó ghi bàn, lịch sử nghiêng về đội khách",
+  "summary": "Fulham thua 4 trận liền nhưng đã thắng 4 trong sáu lần gặp Nottingham gần nhất. Radar AI cho Nottingham 47% khả năng thắng.",
+  "answer_box": "Radar AI cho Nottingham thắng 47%, hoà 25%, Fulham thắng 28%. Tỉ số dễ xảy ra nhất là hoà 1–1, ở mức 12%. Trận đá lúc 22:00 ngày 2/1, giờ Việt Nam.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Fulham đang sa sút",
+      "text": "Fulham đã thua 4 trận liên tiếp và 10 trận chưa thắng. Năm trận gần nhất họ hoà 1, thua 4, tổng tỉ số 3–13.\n\nHọ ghi 0,89 bàn mỗi trận, xếp thứ 19 giải, và đứng thứ 18 với 13 điểm. Số điểm ấy kém 8,9 so với kỳ vọng của Radar AI."
+    },
+    {
+      "layer": "data",
+      "heading": "Nottingham hoà nhiều, ghi bàn thất thường",
+      "text": "Nottingham không ghi bàn ở 44% số trận, tỉ lệ cao thứ nhì giải, và chỉ sạch lưới ở 11% số trận. Họ đang có 19 điểm.\n\nNăm trận gần nhất là thắng 1, hoà 3, thua 1, tổng tỉ số 6–7. Trên sân nhà, thành tích chia đều: thắng 3, hoà 2, thua 3."
+    },
+    {
+      "layer": "model",
+      "heading": "Radar AI đánh giá trận Nottingham – Fulham",
+      "text": "Radar Index của hai đội khá gần nhau: 1.480 và 1.445. Nottingham được đánh giá cao hơn, nhưng khả năng họ không thắng vẫn là 53%.\n\nBàn kỳ vọng là 1,7 cho chủ nhà và 1,3 cho đội khách. Nottingham thắng 2–1 có xác suất 9%, thắng 1–0 là 8%. Khả năng cả hai đội cùng ghi bàn là 60%."
+    },
+    {
+      "layer": "model",
+      "heading": "Suất trụ hạng của Fulham",
+      "text": "Theo mô phỏng cả mùa của Radar AI, khả năng Fulham xuống hạng là 25% nếu thắng, 35% nếu hoà và 46% nếu thua. Với Nottingham, con số lần lượt là 2%, 5% và 7%."
+    },
+    {
+      "layer": "data",
+      "heading": "Đối đầu nói điều ngược lại với phong độ",
+      "text": "Sáu lần gặp nhau gần nhất ở giải, Fulham thắng 4, hai đội hoà 1 và Nottingham thắng 1. Lần gần nhất kết thúc 0–0. Trên sân khách mùa này, Fulham cũng không dễ thua: thắng 1, hoà 5, thua 3."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Giờ đá (giờ Việt Nam)",
+      "value": "22:00, 2/1"
+    },
+    {
+      "label": "Xác suất theo Radar AI: Nottingham, hoà, Fulham",
+      "value": "47%; 25%; 28%"
+    },
+    {
+      "label": "Khả năng Nottingham không thắng",
+      "value": "53%"
+    },
+    {
+      "label": "Tỉ số dễ xảy ra nhất: hoà 1–1, Nottingham thắng 2–1, Nottingham thắng 1–0",
+      "value": "12%; 9%; 8%"
+    },
+    {
+      "label": "Cả hai cùng ghi bàn; không có bàn thắng",
+      "value": "60%; 6%"
+    },
+    {
+      "label": "Bàn kỳ vọng: Nottingham, Fulham",
+      "value": "1,7; 1,3"
+    },
+    {
+      "label": "Radar Index: Nottingham, Fulham",
+      "value": "1.480; 1.445"
+    },
+    {
+      "label": "Fulham xuống hạng nếu thắng, hoà, thua",
+      "value": "25%; 35%; 46%"
+    },
+    {
+      "label": "Nottingham xuống hạng nếu thắng, hoà, thua",
+      "value": "2%; 5%; 7%"
+    },
+    {
+      "label": "Điểm của Nottingham",
+      "value": "19"
+    },
+    {
+      "label": "Tỉ lệ trận không ghi bàn của Nottingham (%)",
+      "value": "44%"
+    },
+    {
+      "label": "Thứ hạng trong giải: tỉ lệ trận không ghi bàn của Nottingham (%)",
+      "value": "19"
+    },
+    {
+      "label": "Tỉ lệ trận sạch lưới của Nottingham (%)",
+      "value": "11%"
+    },
+    {
+      "label": "Nottingham trên sân nhà: thắng, hoà, thua",
+      "value": "3; 2; 3"
+    },
+    {
+      "label": "Nottingham trong năm trận gần nhất",
+      "value": "thắng 1, hoà 3, thua 1, tổng tỉ số 6–7"
+    },
+    {
+      "label": "Hạng của Fulham",
+      "value": "18"
+    },
+    {
+      "label": "Điểm của Fulham",
+      "value": "13"
+    },
+    {
+      "label": "Chuỗi thua liên tiếp của Fulham",
+      "value": "4"
+    },
+    {
+      "label": "Chuỗi chưa thắng của Fulham",
+      "value": "10"
+    },
+    {
+      "label": "Bàn thắng mỗi trận của Fulham",
+      "value": "0,89"
+    },
+    {
+      "label": "Thứ hạng trong giải: bàn thắng mỗi trận của Fulham",
+      "value": "19"
+    },
+    {
+      "label": "Điểm của Fulham so với kỳ vọng của Radar AI",
+      "value": "-8,9"
+    },
+    {
+      "label": "Fulham trên sân khách: thắng, hoà, thua",
+      "value": "1; 5; 3"
+    },
+    {
+      "label": "Fulham trong năm trận gần nhất",
+      "value": "hoà 1, thua 4, tổng tỉ số 3–13"
+    },
+    {
+      "label": "Sáu lần gặp nhau gần nhất",
+      "value": "Nottingham thắng 1, hoà 1, Fulham thắng 4"
+    },
+    {
+      "label": "Lần gặp nhau gần nhất",
+      "value": "hoà 0–0"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Nottingham gặp Fulham đá lúc mấy giờ?",
+      "a": "Trận đấu bắt đầu lúc 22:00 ngày 2/1 theo giờ Việt Nam."
+    },
+    {
+      "q": "Radar AI dự đoán trận Nottingham – Fulham thế nào?",
+      "a": "Nottingham thắng 47%, hoà 25%, Fulham thắng 28%. Tỉ số dễ xảy ra nhất là hoà 1–1 với 12%."
+    },
+    {
+      "q": "Fulham đã bao lâu chưa thắng?",
+      "a": "Fulham đã 10 trận chưa thắng ở giải và đang thua 4 trận liên tiếp."
+    }
+  ],
+  "seo_title": "Nhận định Nottingham – Fulham 2/1, dự đoán tỉ số",
+  "seo_description": "Radar AI cho Nottingham 47% thắng, hoà 25%, Fulham 28%. Fulham thua 4 trận liền nhưng thắng 4 trong sáu lần gặp gần nhất.",
+  "focus": "nhận định Nottingham Fulham",
+  "sources": "football-data.org | https://www.football-data.org/\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}

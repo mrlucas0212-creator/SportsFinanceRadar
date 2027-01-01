@@ -1,0 +1,155 @@
+{
+  "match_id": 183,
+  "lang": "en",
+  "slug": "brentford-crystal-palace-preview-2-1-2027",
+  "title": "Brentford v Crystal Palace preview: an even rivalry with an uneven table",
+  "summary": "The last six league meetings are split down the middle, yet Brentford are 6th and Crystal Palace 19th. Radar AI gives the hosts a 58% chance of winning.",
+  "answer_box": "Brentford are 58% to win according to Radar AI, with the draw at 22% and Crystal Palace at 19%. A 1–1 draw and a 2–1 Brentford win are the most likely scores, each at 10%. Kick-off is 15:00 UTC on 2/1.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Nothing between them in recent meetings",
+      "text": "Brentford won 2 of the last six league meetings, Crystal Palace won 2, and they drew 2. The most recent one finished 2–2."
+    },
+    {
+      "layer": "data",
+      "heading": "Crystal Palace: lively matches, few points",
+      "text": "Their last five produced 1 win, 3 draws and 1 defeat with an aggregate of 8–9. The trouble is the other end: 2.28 goals conceded per match is the worst rate in the league, and they keep a clean sheet in just 6% of games.\n\nThey are 19th on 13 points, 8.1 short of what Radar AI's ratings would have expected. Away from home it is 1 win, 3 draws and 5 defeats."
+    },
+    {
+      "layer": "data",
+      "heading": "Brentford: steady at both ends",
+      "text": "Brentford fail to score in only 11% of matches and keep a clean sheet in 39%. That has them 6th with 29 points.\n\nThe home record shows 4 wins, 3 draws and 2 defeats, and the last five brought 2 wins, 2 draws and 1 defeat."
+    },
+    {
+      "layer": "model",
+      "heading": "How Radar AI sees Brentford v Crystal Palace",
+      "text": "Expected goals are 2.0 and 1.1, from Radar Index ratings of 1,546 and 1,432. A 2–0 Brentford win follows the two leading scores at 9%.\n\nBoth teams scoring is a 58% chance. The hosts fail to win in 42% of cases, so this is an edge and no more than that."
+    },
+    {
+      "layer": "model",
+      "heading": "What is at stake",
+      "text": "Crystal Palace are relegated in 30% of Radar AI's season simulations after a win, 46% after a draw and 54% after a defeat. Brentford reach the top 4 in 22%, 12% and 7%."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Kick-off (UTC)",
+      "value": "15:00, 2/1"
+    },
+    {
+      "label": "Probabilities from Radar AI: Brentford, draw, Crystal Palace",
+      "value": "58%; 22%; 19%"
+    },
+    {
+      "label": "Chance of Brentford not winning",
+      "value": "42%"
+    },
+    {
+      "label": "Most likely scores: draw 1–1, Brentford win 2–1, Brentford win 2–0",
+      "value": "10%; 10%; 9%"
+    },
+    {
+      "label": "Both teams to score; goalless",
+      "value": "58%; 5%"
+    },
+    {
+      "label": "Expected goals: Brentford, Crystal Palace",
+      "value": "2.0; 1.1"
+    },
+    {
+      "label": "Radar Index: Brentford, Crystal Palace",
+      "value": "1,546; 1,432"
+    },
+    {
+      "label": "Crystal Palace relegated if win, draw, defeat",
+      "value": "30%; 46%; 54%"
+    },
+    {
+      "label": "Brentford top 4 if win, draw, defeat",
+      "value": "22%; 12%; 7%"
+    },
+    {
+      "label": "Brentford league position",
+      "value": "6"
+    },
+    {
+      "label": "Brentford points",
+      "value": "29"
+    },
+    {
+      "label": "Brentford share of matches without scoring (%)",
+      "value": "11%"
+    },
+    {
+      "label": "Brentford clean-sheet rate (%)",
+      "value": "39%"
+    },
+    {
+      "label": "Brentford at home: won, drawn, lost",
+      "value": "4; 3; 2"
+    },
+    {
+      "label": "Brentford in their last five matches",
+      "value": "won 2, drew 2, lost 1, aggregate 7–6"
+    },
+    {
+      "label": "Crystal Palace league position",
+      "value": "19"
+    },
+    {
+      "label": "Crystal Palace points",
+      "value": "13"
+    },
+    {
+      "label": "Crystal Palace goals conceded per match",
+      "value": "2.28"
+    },
+    {
+      "label": "League rank: Crystal Palace goals conceded per match",
+      "value": "20"
+    },
+    {
+      "label": "Crystal Palace clean-sheet rate (%)",
+      "value": "6%"
+    },
+    {
+      "label": "Crystal Palace points against Radar AI's expectation",
+      "value": "-8.1"
+    },
+    {
+      "label": "Crystal Palace away: won, drawn, lost",
+      "value": "1; 3; 5"
+    },
+    {
+      "label": "Crystal Palace in their last five matches",
+      "value": "won 1, drew 3, lost 1, aggregate 8–9"
+    },
+    {
+      "label": "Last six meetings",
+      "value": "Brentford won 2, drew 2, Crystal Palace won 2"
+    },
+    {
+      "label": "Most recent meeting",
+      "value": "drew 2–2"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What time does Brentford v Crystal Palace kick off?",
+      "a": "15:00 UTC on 2/1."
+    },
+    {
+      "q": "Who is favoured in Brentford v Crystal Palace?",
+      "a": "Brentford, at 58% on Radar AI's numbers. The draw is 22% and Crystal Palace 19%."
+    },
+    {
+      "q": "What happened the last time they met?",
+      "a": "Brentford and Crystal Palace drew 2–2 in their most recent league meeting."
+    }
+  ],
+  "seo_title": "Brentford v Crystal Palace preview and forecast",
+  "seo_description": "Radar AI: Brentford 58%, draw 22%, Crystal Palace 19%. The visitors concede 2.28 goals per match, the most in the league.",
+  "focus": "Brentford Crystal Palace preview",
+  "sources": "football-data.org | https://www.football-data.org/\nHow Sports Finance Radar calculates | https://lucas-sport.radarss.workers.dev/en/how-it-works"
+}
