@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createHighlightly } from "../ingest/highlightly/client.ts";
 import { runBoard } from "./board.ts";
-import worker, { HALF, HALF_WAIT } from "./index.ts";
+import worker, { HALF_MINUTE } from "./index.ts";
 
 // Trận và con số là giả, theo đúng dạng nguồn trả.
 const team = (id: number) => ({ id, name: `Đội ${id}` });
@@ -23,18 +23,47 @@ test("một giải hỏng thì giải khác vẫn ghi; cơ sở dữ liệu chư
   assert.equal((await runBoard({ next: async () => { throw new Error("404"); }, ask: async () => [], save: async () => 0 })).error, "404");
 });
 
-test("lượt giữa phút chỉ hỏi nguồn nhanh, không tốn hạn của football-data.org; khoá không đi nhầm chỗ", async (t) => {
-  const calls: string[] = [];
+/** Giả lập mạng: `leagues` giải cần hỏi bảng, `jobs` việc chi tiết luôn có sẵn. Trả tên các lời gọi và các lần chờ. */
+function fake(t: { mock: typeof import("node:test").mock }, { due, leagues, jobs }: { due: number; leagues: number; jobs: boolean }) {
+  const calls: string[] = [], waits: number[] = [], real = globalThis.setTimeout;
   t.mock.method(console, "log", () => {});
-  t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit = {}) => {
-    const said = JSON.stringify(init.headers) + String(init.body);
-    assert.deepEqual([said.includes("khoa-nguon"), said.includes("khoa-ti-so")], url.includes("highlightly") ? [true, false] : [false, true]);
-    calls.push(new URL(url).pathname.split("/").pop()!);
-    return Response.json(url.includes("board_next") ? [{ league: "33973", day: "2027-01-02" }] : url.includes("highlightly") ? { data: [match(1, "First half", "1 - 0", 37)] } : url.includes("detail_next") ? null : 1);
-  });
-  const waits: number[] = [], real = globalThis.setTimeout;
   t.mock.method(globalThis, "setTimeout", ((done: () => void, ms: number) => { waits.push(ms); return real(done, 0); }) as never);
-  await worker.scheduled({ cron: HALF }, ENV);
-  assert.equal(waits[0], HALF_WAIT, "đợi từ lúc được gọi, dù Cloudflare gọi trễ");
-  assert.deepEqual(calls, ["board_next", "matches", "board_save", "detail_next"]);
+  t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit = {}) => {
+    const said = JSON.stringify(init.headers) + String(init.body), fast = url.includes("highlightly"), host = new URL(url).host;
+    if (!host.startsWith("api.football")) assert.equal(said.includes("khoa-nguon"), fast, "khoá nguồn đi nhầm chỗ");
+    if (host !== "db.vi-du.test") assert.equal(said.includes("khoa-ti-so"), false, "khoá tỉ số đi nhầm chỗ");
+    const name = host.startsWith("api.football") ? "nguồn chính" : new URL(url).pathname.replace(/^.*\/(rpc\/)?/, "");
+    calls.push(fast ? "nguồn nhanh" : name);
+    if (name === "nguồn chính") return Response.json({ matches: [] });
+    if (fast) return Response.json(url.includes("leagueId") ? { data: [match(1, "First half", "1 - 0", 37)] } : [{ ...match(1, "First half", "1 - 0", 37), events: [] }]);
+    if (name === "matches") return Response.json(Array.from({ length: due }, (_, id) => ({ id })));
+    if (name === "board_next") return Response.json(Array.from({ length: leagues }, (_, i) => ({ league: String(i + 1), day: "2027-01-02" })));
+    return Response.json(name === "detail_next" ? (jobs ? { kind: "detail", match_id: 7, key: "1", league: "1", day: "2027-01-02", used: 1 } : null) : 1);
+  });
+  return { calls, waits };
+}
+
+test("một lần gọi làm hai lượt cách nhau nửa phút; lượt sau không hỏi lại nguồn chính", async (t) => {
+  const { calls, waits } = fake(t, { due: 2, leagues: 1, jobs: false });
+  await worker.scheduled({}, ENV);
+  const pass = ["board_next", "nguồn nhanh", "board_save", "detail_next"];
+  assert.deepEqual(calls, ["matches", "nguồn chính", ...pass, ...pass]);
+  assert.ok(waits.some((ms) => ms > HALF_MINUTE - 2_000 && ms <= HALF_MINUTE), String(waits));
+});
+
+test("không có trận trong giờ thì chỉ một lượt, không chờ", async (t) => {
+  const { calls, waits } = fake(t, { due: 0, leagues: 0, jobs: false });
+  await worker.scheduled({}, ENV);
+  assert.deepEqual([calls, waits.filter((ms) => ms > 1_000)], [["matches", "board_next", "detail_next"], []]);
+});
+
+test("ngày đông nhất vẫn không quá năm mươi lời gọi mỗi lần chạy, và lượt sau luôn còn phần cho bảng tỉ số", async (t) => {
+  for (const leagues of [0, 1, 4, 8]) {
+    t.mock.restoreAll();
+    const { calls } = fake(t, { due: 40, leagues, jobs: true });
+    await worker.scheduled({}, ENV);
+    assert.ok(calls.length <= 50, `${leagues} giải: ${calls.length} lời gọi`);
+    assert.equal(calls.filter((c) => c === "board_next").length, 2);
+    assert.equal(calls.filter((c) => c === "board_save").length, leagues > 0 ? 2 : 0);
+  }
 });
