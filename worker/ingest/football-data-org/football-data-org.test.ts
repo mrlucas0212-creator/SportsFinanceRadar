@@ -23,6 +23,22 @@ test("chuẩn hoá trận: mùa theo năm bắt đầu, tỉ số 90 phút", () 
   assert.deepEqual([later.status, later.score, later.score_90], ["scheduled", null, null]);
 });
 
+test("Championship để nhãn SCHEDULED cả mùa: giờ cụ thể trong hai tuần tới là giờ thật, 00:00 UTC vẫn là giờ tạm", () => {
+  const now = Date.parse("2027-01-01T04:00:00Z"), none = { duration: "REGULAR", fullTime: { home: null, away: null } };
+  const known = (utcDate: string) => mapMatch(match({ status: "SCHEDULED", utcDate, score: none }), now).kickoff_confirmed;
+  assert.equal(known("2027-01-01T12:30:00Z"), true, "đá hôm nay");
+  assert.equal(known("2027-01-14T15:00:00Z"), true);
+  assert.equal(known("2027-01-16T15:00:00Z"), false, "còn hơn hai tuần: có thể dời theo lịch truyền hình");
+  assert.equal(known("2027-01-02T00:00:00Z"), false, "giờ tạm");
+});
+
+test("đường nạp thật dùng giờ hiện tại để xét giờ bóng lăn, không dùng nhầm số thứ tự trong danh sách", async () => {
+  const at = new Date(Math.floor(Date.now() / 86_400_000 + 1) * 86_400_000 + 15 * 3_600_000).toISOString(), x = match({ status: "SCHEDULED", utcDate: at, score: { duration: "REGULAR", fullTime: { home: null, away: null } } });
+  const provider = createFootballDataOrg({ api_key: "khoa-thu", acquire: async () => {}, fetch: (async () => new Response(JSON.stringify({ matches: [x, x] }))) as unknown as typeof fetch });
+  assert.deepEqual((await provider.matchesBySeason("ELC", "2026")).data.map((m) => m.kickoff_confirmed), [true, true]);
+  assert.deepEqual((await provider.matchesBetween(["ELC"], "2027-01-01", "2027-01-02")).data.map((m) => m.kickoff_confirmed), [true, true]);
+});
+
 test("trận luân lưu: tỉ số cuối tính hiệp phụ, không tính luân lưu", () => {
   const m = mapMatch(match({ score: { duration: "PENALTY_SHOOTOUT", fullTime: { home: 6, away: 5 }, regularTime: { home: 1, away: 1 }, extraTime: { home: 1, away: 1 } } }));
   assert.deepEqual([m.score, m.score_90], [{ home: 2, away: 2 }, { home: 1, away: 1 }]);
