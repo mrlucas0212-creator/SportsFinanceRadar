@@ -1,17 +1,17 @@
 import { db } from "@/lib/db";
 import { MOMENT, toMoment, type MomentRow } from "@/lib/football";
-import { LIVE_TTL, liveRange, type LivePayload, type LiveStatus } from "@/lib/live";
+import { LIVE_TTL, liveRange, shownStatus, type LivePayload, type LiveStatus } from "@/lib/live";
 import { keyEvents, parseDetail } from "@/lib/match-detail";
 
 // Trạng thái các trận trong giờ, đọc thẳng cơ sở dữ liệu. Lớp đệm ở máy chủ biên giữ câu trả lời LIVE_TTL giây (lib/edge-cache.ts).
 export const dynamic = "force-dynamic";
 
-type DetailRow = { match_id: number; clock: number | null; clock_at?: string | null; events_at: string; events: unknown };
-/** `clock_at` có từ 0074: bảng tỉ số cả giải cập nhật phút dày hơn sự kiện. Cơ sở dữ liệu chưa có cột thì đọc lại không kèm nó. */
+type DetailRow = { match_id: number; clock: number | null; clock_at?: string | null; ended_at?: string | null; events_at: string; events: unknown };
+/** `ended_at` có từ 0075: nguồn nhanh báo hết trận. Cơ sở dữ liệu chưa có cột thì đọc lại không kèm nó. */
 async function readDetails(from: string) {
   const ask = (columns: string) => db!.from("match_details").select(columns).gte("events_at", from).limit(200).overrideTypes<DetailRow[], { merge: false }>();
-  const got = await ask("match_id,clock,clock_at,events_at,events");
-  return got.error ? ask("match_id,clock,events_at,events") : got;
+  const got = await ask("match_id,clock,clock_at,ended_at,events_at,events");
+  return got.error ? ask("match_id,clock,clock_at,events_at,events") : got;
 }
 
 export async function GET() {
@@ -37,7 +37,8 @@ export async function GET() {
   };
   const matches = source.data ? rows.data.map((m) => {
     const id = Number(m.id), score = m.home_score !== null && m.away_score !== null ? [m.home_score, m.away_score] as [number, number] : null;
-    return { id, status: m.status, score, ...(seen.has(m.id) && { moments: seen.get(m.id)!.map(toMoment) }), ...extra(id, m.status, score) };
+    const status = shownStatus(m.status, more.get(id)?.ended_at, now);
+    return { id, status, score, ...(seen.has(m.id) && { moments: seen.get(m.id)!.map(toMoment) }), ...extra(id, status, score) };
   }) : [];
   return Response.json({ at: new Date(now).toISOString(), matches } satisfies LivePayload, { headers });
 }
