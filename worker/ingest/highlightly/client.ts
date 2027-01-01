@@ -31,6 +31,8 @@ function zone(t: string | null | undefined): [number, number] | null {
   return [{ l: -1, c: 0, r: 1 }[got[2]![0]!.toLowerCase()]!, { l: 0, m: 0.5, h: 1 }[got[1]![0]!.toLowerCase()]!];
 }
 
+/** Nguồn báo đã hết trận sau hai hiệp chính. */
+export const overOf = (state: RawMatch["state"]): boolean => /^finished$/i.test(state?.description ?? "");
 /** Tỉ số lúc đang đá. Hiệp phụ, luân lưu, hoãn hay chữ lạ thì null, để nguồn chính lo. Vừa xong trận thì vẫn tính là đang đá: kết thúc do nguồn chính báo. */
 export function liveOf(state: RawMatch["state"]): { phase: "live" | "halftime"; score: [number, number] } | null {
   const phase = /^half[ -]?time$/i.test(state?.description ?? "") ? "halftime" : /^(first half|second half|finished)$/i.test(state?.description ?? "") ? "live" : null;
@@ -38,7 +40,7 @@ export function liveOf(state: RawMatch["state"]): { phase: "live" | "halftime"; 
   return phase && got ? { phase, score: [Number(got[1]), Number(got[2])] } : null;
 }
 
-export function mapDetail(x: RawMatch): Omit<MatchDetail, "lineups" | "at"> & { phase?: "live" | "halftime"; score?: [number, number] } {
+export function mapDetail(x: RawMatch): Omit<MatchDetail, "lineups" | "at"> & { phase?: "live" | "halftime"; score?: [number, number]; done: boolean } {
   const side = (id: number): Side | null => (id === x.homeTeam.id ? "home" : id === x.awayTeam.id ? "away" : null);
   const events = (x.events ?? []).flatMap((e): DetailEvent[] => {
     const at = minute(e.time), t = TYPE[e.type], s = side(e.team.id);
@@ -61,7 +63,7 @@ export function mapDetail(x: RawMatch): Omit<MatchDetail, "lineups" | "at"> & { 
     accuracy: pair((s) => { const good = of(s, "Successful passes"), n = of(s, "Total passes"); return good === null || !n ? null : Math.round((good / n) * 100); }),
   };
   const stats = Object.fromEntries(Object.entries(all).filter(([, v]) => v !== null)) as MatchDetail["stats"];
-  return { events, shots: shots.length ? shots : null, stats: Object.keys(stats!).length ? stats : null, clock: x.state?.clock ?? null, ...liveOf(x.state) };
+  return { events, shots: shots.length ? shots : null, stats: Object.keys(stats!).length ? stats : null, clock: x.state?.clock ?? null, done: overOf(x.state), ...liveOf(x.state) };
 }
 
 /** null: chưa công bố đủ mười một người cho cả hai đội. */
@@ -96,7 +98,7 @@ export function createHighlightly({ api_key, acquire, fetch: doFetch = fetch }: 
       return got.data.flatMap((m) => {
         if (/^not started$/i.test(m.state?.description ?? "")) return [];
         const now = liveOf(m.state), clock = m.state?.clock;
-        return [{ key: String(m.id), phase: now?.phase ?? null, home: now?.score[0] ?? null, away: now?.score[1] ?? null, clock: Number.isInteger(clock) ? clock! : null }];
+        return [{ key: String(m.id), phase: now?.phase ?? null, home: now?.score[0] ?? null, away: now?.score[1] ?? null, clock: Number.isInteger(clock) ? clock! : null, done: overOf(m.state) }];
       });
     },
     async detail(key: string) {
@@ -107,5 +109,5 @@ export function createHighlightly({ api_key, acquire, fetch: doFetch = fetch }: 
     lineups: async (key: string) => mapLineups((await call(`/lineups/${encodeURIComponent(key)}`)) as Parameters<typeof mapLineups>[0]),
   };
 }
-export type BoardScore = { key: string; phase: "live" | "halftime" | null; home: number | null; away: number | null; clock: number | null };
+export type BoardScore = { key: string; phase: "live" | "halftime" | null; home: number | null; away: number | null; clock: number | null; done: boolean };
 export type Highlightly = ReturnType<typeof createHighlightly>;

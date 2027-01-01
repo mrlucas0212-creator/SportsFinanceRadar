@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { inPlayWindow, liveView, parseLive } from "./live.ts";
+import { inPlayWindow, liveView, parseLive, shownStatus } from "./live.ts";
 
 test("cửa sổ trận: từ hai phút trước giờ bóng lăn tới bốn tiếng sau; chỉ có ngày dự kiến thì không", () => {
   const k = "2026-12-26T12:30:00Z", t = Date.parse(k), m = 60_000;
@@ -36,4 +36,11 @@ test("phút thi đấu và người ghi bàn: sai dạng thì bỏ riêng phần
   const at = "2026-12-29T20:00:00Z", goal = { s: 0, t: "goal", n: "Saka", m: "12’" };
   const got = parseLive({ at: "x", matches: [{ id: 1, status: "live", score: [1, 0], clock: { m: 67, at }, key: [goal, { ...goal, s: 2 }, { ...goal, t: "lạ" }, null] }, { id: 2, status: "live", score: [0, 0], clock: { m: -1, at }, key: "lạ" }, { id: 3, status: "live", score: [0, 0], clock: { m: 5, at: "?" } }] })!.matches;
   assert.deepEqual(got.map((m) => [m.clock, m.key]), [[{ m: 67, at }, [goal]], [undefined, undefined], [undefined, undefined]]);
+});
+
+test("nguồn chính báo hết trận chậm: trang theo nguồn nhanh khi lời báo đã giữ được một lúc", () => {
+  const now = Date.parse("2027-01-01T14:30:00Z"), ago = (s: number) => new Date(now - s * 1000).toISOString();
+  assert.deepEqual([shownStatus("live", ago(60), now), shownStatus("live", ago(10), now), shownStatus("live", null, now), shownStatus("live", undefined, now)], ["finished", "live", "live", "live"]);
+  // Trận hoãn hay chưa đá thì nguồn nhanh không đổi được.
+  assert.deepEqual([shownStatus("postponed", ago(600), now), shownStatus("scheduled", ago(600), now), shownStatus("finished", ago(600), now)], ["postponed", "scheduled", "finished"]);
 });

@@ -27,6 +27,12 @@ const EARLY = 2 * MINUTE;
 export const inPlayWindow = (kickoff: string, now: number, confirmed = true): boolean => (confirmed || !/T00:00(:00)?/.test(kickoff)) && now >= Date.parse(kickoff) - EARLY && now <= Date.parse(kickoff) + LENGTH;
 export const liveRange = (now: number) => ({ from: new Date(now - LENGTH).toISOString(), to: new Date(now + EARLY).toISOString() });
 
+/** Nguồn nhanh báo hết trận phải giữ được chừng này rồi mới tin: nó có lúc trả bản cũ vài giây. */
+const SETTLED = 40_000;
+/** Trạng thái để hiện. Nguồn chính có ngày báo hết trận chậm cả giờ; lúc đó trang theo nguồn nhanh, còn kết quả chính thức và việc chấm vẫn chờ nguồn chính. */
+export const shownStatus = (status: LiveStatus, endedAt: string | null | undefined, now: number): LiveStatus =>
+  (status === "live" || status === "halftime") && endedAt && now - Date.parse(endedAt) >= SETTLED ? "finished" : status;
+
 const KEYS: readonly string[] = ["goal", "penalty", "own", "red"];
 const STATUSES: readonly string[] = ["scheduled", "live", "halftime", "finished", "postponed", "cancelled"];
 /** Đọc câu trả lời; sai dạng thì trả null để trang giữ số đang có. */

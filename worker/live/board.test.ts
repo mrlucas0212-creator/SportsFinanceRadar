@@ -10,13 +10,13 @@ const match = (id: number, description: string, current: string | null, clock: n
 const ENV = { SUPABASE_URL: "https://db.vi-du.test", SUPABASE_ANON_KEY: "doc", LIVE_KEY: "khoa-ti-so", FOOTBALL_DATA_ORG_KEY: "a", HIGHLIGHTLY_KEY: "khoa-nguon" };
 
 test("bảng cả giải: trận chưa đá thì bỏ, trạng thái lạ thì nhả quyền", async () => {
-  const source = createHighlightly({ api_key: "x", acquire: async () => {}, fetch: async () => Response.json({ data: [match(1, "First half", "1 - 0", 37), match(2, "Not started", "0 - 0"), match(3, "Half time", "0 - 2", 45), match(4, "Extra time", "1 - 1", 95)] }) });
+  const source = createHighlightly({ api_key: "x", acquire: async () => {}, fetch: async () => Response.json({ data: [match(1, "First half", "1 - 0", 37), match(2, "Not started", "0 - 0"), match(3, "Half time", "0 - 2", 45), match(4, "Extra time", "1 - 1", 95), match(5, "Finished", "2 - 0", 90)] }) });
   assert.deepEqual(await source.board("33973", "2027-01-02"), [
-    { key: "1", phase: "live", home: 1, away: 0, clock: 37 }, { key: "3", phase: "halftime", home: 0, away: 2, clock: 45 }, { key: "4", phase: null, home: null, away: null, clock: 95 }]);
+    { key: "1", phase: "live", home: 1, away: 0, clock: 37, done: false }, { key: "3", phase: "halftime", home: 0, away: 2, clock: 45, done: false }, { key: "4", phase: null, home: null, away: null, clock: 95, done: false }, { key: "5", phase: "live", home: 2, away: 0, clock: 90, done: true }]);
 });
 
 test("một giải hỏng thì giải khác vẫn ghi; cơ sở dữ liệu chưa có hàm thì không ném lỗi", async () => {
-  const row = { key: "1", phase: "live", home: 1, away: 0, clock: 3 } as const, sent: unknown[] = [];
+  const row = { key: "1", phase: "live", home: 1, away: 0, clock: 3, done: false } as const, sent: unknown[] = [];
   const next = async () => [{ league: "a", day: "d" }, { league: "b", day: "d" }];
   const run = await runBoard({ next, ask: async (l) => { if (l === "a") throw new Error("hỏng"); return [row]; }, save: async (r) => { sent.push(...r); return 1; } });
   assert.deepEqual([run, sent], [{ leagues: 2, rows: 1, changed: 1, error: "hỏng" }, [row]]);

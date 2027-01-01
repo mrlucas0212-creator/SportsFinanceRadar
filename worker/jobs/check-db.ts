@@ -280,5 +280,9 @@ for (const table of PRIVATE) {
   const { error } = await db.from("match_details").select("clock_at").limit(1);
   report(!error, `0074 bảng tỉ số theo giải: ${error ? (error.code === "42703" ? "CHƯA chạy" : error.message) : "đã có"}`);
 }
+{
+  const { error } = await db.from("match_details").select("ended_at").limit(1);
+  report(!error, `0075 hết trận theo nguồn nhanh: ${error ? (error.code === "42703" ? "CHƯA chạy" : error.message) : "đã có"}`);
+}
 console.log(failed === 0 ? "Tất cả đạt" : `${failed} mục lỗi`);
 if (failed > 0) process.exitCode = 1;
