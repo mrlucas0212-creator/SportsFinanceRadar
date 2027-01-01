@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { inPlayWindow, liveView, parseLive, shownStatus } from "./live.ts";
+import { inPlayWindow, lateRange, lateWindow, liveRange, liveView, parseLive, shownStatus } from "./live.ts";
 
 test("cửa sổ trận: từ hai phút trước giờ bóng lăn tới bốn tiếng sau; chỉ có ngày dự kiến thì không", () => {
   const k = "2026-12-26T12:30:00Z", t = Date.parse(k), m = 60_000;
@@ -43,4 +43,10 @@ test("nguồn chính báo hết trận chậm: trang theo nguồn nhanh khi lờ
   assert.deepEqual([shownStatus("live", ago(60), now), shownStatus("live", ago(10), now), shownStatus("live", null, now), shownStatus("live", undefined, now)], ["finished", "live", "live", "live"]);
   // Trận hoãn hay chưa đá thì nguồn nhanh không đổi được.
   assert.deepEqual([shownStatus("postponed", ago(600), now), shownStatus("scheduled", ago(600), now), shownStatus("finished", ago(600), now)], ["postponed", "scheduled", "finished"]);
+});
+
+test("trận quá bốn tiếng được hỏi lại tới hết một ngày, nối liền khung giờ trận và không chồng", () => {
+  const k = "2027-01-01T12:30:00.000Z", t = Date.parse(k), h = 3_600_000;
+  assert.deepEqual([2, 4, 4.1, 24, 24.1].map((x) => [inPlayWindow(k, t + x * h), lateWindow(k, t + x * h)]), [[true, false], [true, false], [false, true], [false, true], [false, false]]);
+  assert.equal(lateRange(t).to, liveRange(t).from);
 });

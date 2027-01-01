@@ -22,9 +22,14 @@ const MINUTE = 60_000;
 /** Trận kéo dài nhất: hai hiệp, hiệp phụ, luân lưu, cộng chờ nguồn báo kết quả. */
 const LENGTH = 240 * MINUTE;
 const EARLY = 2 * MINUTE;
+/** Quá khung giờ trận mà bản dựng sẵn chưa có kết quả thì hỏi lại một lần, trong chừng này: nguồn chính có ngày báo hết trận chậm nhiều giờ (01/01/2027). */
+const LATE = 24 * 60 * MINUTE;
 
 /** Trận này lúc này có thể đang đá không. Nguồn chốt giờ muộn ở vài giải, nên trận chưa chốt vẫn theo dõi nếu đã có giờ cụ thể; 00:00 UTC là giờ tạm, bỏ qua. */
 export const inPlayWindow = (kickoff: string, now: number, confirmed = true): boolean => (confirmed || !/T00:00(:00)?/.test(kickoff)) && now >= Date.parse(kickoff) - EARLY && now <= Date.parse(kickoff) + LENGTH;
+/** Trận đã qua khung giờ nhưng còn đáng hỏi lại một lần. */
+export const lateWindow = (kickoff: string, now: number): boolean => now > Date.parse(kickoff) + LENGTH && now <= Date.parse(kickoff) + LATE;
+export const lateRange = (now: number) => ({ from: new Date(now - LATE).toISOString(), to: new Date(now - LENGTH).toISOString() });
 export const liveRange = (now: number) => ({ from: new Date(now - LENGTH).toISOString(), to: new Date(now + EARLY).toISOString() });
 
 /** Nguồn nhanh báo hết trận phải giữ được chừng này rồi mới tin: nó có lúc trả bản cũ vài giây. */
