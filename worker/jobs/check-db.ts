@@ -276,5 +276,9 @@ for (const table of PRIVATE) {
   report(error?.code === "42501", `0068 sổ sai số: ${error?.code === "42501" ? "đã có, người đọc ẩn danh không đọc được" : error ? "CHƯA chạy" : "LỖI: người đọc ẩn danh đọc được"}`);
 }
 }
+{
+  const { error } = await db.from("match_details").select("clock_at").limit(1);
+  report(!error, `0074 bảng tỉ số theo giải: ${error ? (error.code === "42703" ? "CHƯA chạy" : error.message) : "đã có"}`);
+}
 console.log(failed === 0 ? "Tất cả đạt" : `${failed} mục lỗi`);
 if (failed > 0) process.exitCode = 1;
