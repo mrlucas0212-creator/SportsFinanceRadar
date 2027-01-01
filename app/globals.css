@@ -152,6 +152,12 @@
   @media (prefers-reduced-motion: reduce) { a, button { transition: none; } }
 }
 
+/* Nút "Ẩn tỉ số" ở lịch trang chủ: `score-real` là chỗ lộ kết quả, `score-mask` là chữ thay vào. */
+.score-mask { display: none; }
+[data-an-ti-so] .score-real { display: none; }
+[data-an-ti-so] .score-mask { display: inline; }
+[data-an-ti-so] .told { font-weight: inherit; text-decoration: none; color: inherit; }
+
 /* Biểu trưng giải: nền sáng bo góc để ảnh màu tối không chìm vào nền tối. */
 .crest-plate { background: #fff; border-radius: 6px; padding: 2px; }
 

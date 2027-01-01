@@ -35,6 +35,8 @@ export function staticPaths(manifest: Prerendered, statusOf: (path: string) => n
 
 /** Tệp dữ liệu dựng sẵn cũng phát tĩnh. Trang tìm kiếm tải tệp này mỗi lần mở, nên không để nó tính vào hạn của Worker. */
 export const DATA_FILES = LOCALES.map(searchFile);
+/** Lịch từng tháng của trang chủ (`app/lich-thang`): số tệp theo độ dài của mùa. */
+export const monthFiles = (manifest: Prerendered): string[] => Object.keys(manifest.routes).filter((path) => /^\/lich-thang\/(vi|en)-\d{4}-\d{2}\.json$/.test(path)).sort();
 
 /** Tệp đặt trang lên, theo cách Cloudflare tìm: `/vi/bang-diem` → `vi/bang-diem.html`. */
 export const fileOf = (path: string) => `${path.slice(1)}.html`;

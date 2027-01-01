@@ -122,6 +122,15 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 - Đội yêu thích: thứ duy nhất trang ghi vào bộ nhớ trình duyệt là slug của đội (`lib/favourite.ts`, khoá `lucas-sport:doi-cua-toi`). Không gửi về máy chủ. Thứ hai là lựa chọn "Bạn đoán" (`lib/picks.ts`, khoá `lucas-sport:picks`). Muốn lưu thêm gì trên máy người xem thì phải cập nhật trang quyền riêng tư trong cùng PR.
 - Trước khi dùng mô hình cho giải mới: chạy `fit/kiem-nam-giai.ts` (kho riêng) và chỉ bật khi mô hình thắng mốc tần suất.
 
+## Lịch trang chủ (01/01/2027)
+
+- Trang chủ dựng sẵn tám ngày quanh hôm nay; các ngày khác nằm ở tệp tháng `/lich-thang/{vi|en}-YYYY-MM.json` (`app/lich-thang/`, chép vào tệp tĩnh ở `worker/jobs/static-pages.ts`), trình duyệt chỉ tải khi người xem bấm tới. Lịch hiện được tới trận xa nhất nguồn đã xếp. Đừng nhét cả mùa vào HTML trang chủ: điện thoại phải tải hết
+- Phép tính ở `lib/board.ts` (hàm thuần, chạy được cả ở trình duyệt), đọc dữ liệu ở `lib/board-load.ts`, giao diện ở `components/HomeBoard.tsx`, `BoardRow.tsx`, `SeasonCalendar.tsx`
+- Mục "Trực tiếp" nhìn mọi trận đang đá, không theo ngày đang chọn: trận bắt đầu tối qua mà qua nửa đêm vẫn phải thấy. Trận của 00:00 đến 05:59 hôm sau hiện thêm ở cuối ngày hôm trước ("Rạng sáng"), vì người Việt coi đó là trận của đêm nay
+- Người ghi bàn, thẻ đỏ và phút đá đi cùng `/truc-tiep.json` (từ `match_details`), không thêm vòng hỏi. Không có phút thì không đoán phút
+- Ẩn tỉ số: mọi chỗ in tỉ số trong lịch bọc bằng `score-real` và có `score-mask` đi kèm (`app/globals.css`, `lib/spoiler.ts`). Thêm chi tiết nào làm lộ kết quả (người ghi bàn, băng "VÀO!") thì cũng phải bọc
+- "Đáng xem" và dòng "Đại chiến" chỉ dựa trên số trên trang (bảng điểm, xác suất đã khoá), không có danh sách đội lớn viết tay
+
 ## Giả sử
 
 - `lib/what-if.ts` + `components/WhatIf.tsx` (trang giải): người đọc chọn kết quả vòng tới, bảng xếp lại trên máy họ bằng `standings()`. Không dùng mô hình, không lưu, không gửi đi. Thắng tính 1–0, hoà 0–0 và lời chú thích phải giữ ý đó. Không biến nó thành dự đoán hay xác suất: tham số mô hình không được xuống trình duyệt.

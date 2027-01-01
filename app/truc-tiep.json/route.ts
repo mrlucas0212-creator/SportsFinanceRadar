@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { MOMENT, toMoment, type MomentRow } from "@/lib/football";
 import { LIVE_TTL, liveRange, type LivePayload, type LiveStatus } from "@/lib/live";
+import { keyEvents, parseDetail } from "@/lib/match-detail";
 
 // Trạng thái các trận trong giờ, đọc thẳng cơ sở dữ liệu. Lớp đệm ở máy chủ biên giữ câu trả lời LIVE_TTL giây (lib/edge-cache.ts).
 export const dynamic = "force-dynamic";
@@ -9,15 +10,26 @@ export async function GET() {
   const now = Date.now(), { from, to } = liveRange(now);
   const headers = { "Cache-Control": `public, max-age=${LIVE_TTL}`, "X-Robots-Tag": "noindex" };
   if (!db) return Response.json({ at: new Date(now).toISOString(), matches: [] } satisfies LivePayload, { headers });
-  const [source, rows, moments] = await Promise.all([
+  const [source, rows, moments, details] = await Promise.all([
     db.from("data_sources").select("key").eq("key", "football-data-org").eq("may_display", true).maybeSingle(),
     db.from("matches").select("id,status,home_score,away_score").gte("kickoff_at", from).lte("kickoff_at", to).order("kickoff_at").limit(200)
       .overrideTypes<{ id: number; status: LiveStatus; home_score: number | null; away_score: number | null }[], { merge: false }>(),
     // Chưa có bảng (0067) hay đọc lỗi thì chỉ thiếu dòng thời gian, tỉ số vẫn trả.
     db.from("match_moments").select(MOMENT).gte("at", from).order("id").limit(1000).overrideTypes<MomentRow[], { merge: false }>(),
+    // Phút thi đấu, người ghi bàn, thẻ đỏ từ nguồn nhanh (0069). Thiếu thì hàng của trận chỉ có tỉ số.
+    db.from("match_details").select("match_id,clock,events_at,events").gte("events_at", from).limit(200).overrideTypes<{ match_id: number; clock: number | null; events_at: string; events: unknown }[], { merge: false }>(),
   ]);
   if (source.error || rows.error) return new Response(null, { status: 503 });
   const seen = Map.groupBy(moments.data ?? [], (m) => m.match_id);
-  const matches = source.data ? rows.data.map((m) => ({ id: Number(m.id), status: m.status, score: m.home_score !== null && m.away_score !== null ? [m.home_score, m.away_score] as [number, number] : null, ...(seen.has(m.id) && { moments: seen.get(m.id)!.map(toMoment) }) })) : [];
+  const more = new Map((details.data ?? []).map((d) => [Number(d.match_id), d]));
+  const extra = (id: number, status: LiveStatus, score: [number, number] | null) => {
+    const row = more.get(id), detail = row && parseDetail({ events: row.events, clock: row.clock });
+    if (!row || (status !== "live" && status !== "halftime" && status !== "finished")) return {};
+    return { ...(status === "live" && row.clock !== null && { clock: { m: row.clock, at: row.events_at } }), ...(detail && { key: keyEvents(detail, score, status === "finished") }) };
+  };
+  const matches = source.data ? rows.data.map((m) => {
+    const id = Number(m.id), score = m.home_score !== null && m.away_score !== null ? [m.home_score, m.away_score] as [number, number] : null;
+    return { id, status: m.status, score, ...(seen.has(m.id) && { moments: seen.get(m.id)!.map(toMoment) }), ...extra(id, m.status, score) };
+  }) : [];
   return Response.json({ at: new Date(now).toISOString(), matches } satisfies LivePayload, { headers });
 }

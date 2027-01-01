@@ -5,7 +5,9 @@ import { parseMoment, type Moment } from "./timeline.ts";
  * Ngoài giờ có trận, hoặc khi thẻ trình duyệt bị ẩn, thì không hỏi gì. Hàm thuần, dùng chung cho máy chủ và trình duyệt.
  */
 export type LiveStatus = "scheduled" | "live" | "halftime" | "finished" | "postponed" | "cancelled";
-export type LiveMatch = { id: number; status: LiveStatus; score: [number, number] | null; /** Các lần tỉ số đổi, cũ trước; trận chưa có mốc nào thì bỏ trống. */ moments?: Moment[] };
+export type LiveMatch = { id: number; status: LiveStatus; score: [number, number] | null; /** Các lần tỉ số đổi, cũ trước; trận chưa có mốc nào thì bỏ trống. */ moments?: Moment[]; /** Phút thi đấu theo nguồn nhanh và lúc nghe được. */ clock?: { m: number; at: string }; /** Người ghi bàn và thẻ đỏ, đã khớp với tỉ số. */ key?: KeyEvent[] };
+/** `s`: 0 chủ nhà, 1 khách (bàn phản lưới tính cho đội được hưởng). `n`: tên ngắn; null khi nguồn chưa cho tên. */
+export type KeyEvent = { s: 0 | 1; t: "goal" | "penalty" | "own" | "red"; n: string | null; m: string };
 export type LivePayload = { at: string; matches: LiveMatch[] };
 
 export const LIVE_PATH = "/truc-tiep.json";
@@ -25,15 +27,20 @@ const EARLY = 2 * MINUTE;
 export const inPlayWindow = (kickoff: string, now: number, confirmed = true): boolean => (confirmed || !/T00:00(:00)?/.test(kickoff)) && now >= Date.parse(kickoff) - EARLY && now <= Date.parse(kickoff) + LENGTH;
 export const liveRange = (now: number) => ({ from: new Date(now - LENGTH).toISOString(), to: new Date(now + EARLY).toISOString() });
 
+const KEYS: readonly string[] = ["goal", "penalty", "own", "red"];
 const STATUSES: readonly string[] = ["scheduled", "live", "halftime", "finished", "postponed", "cancelled"];
 /** Đọc câu trả lời; sai dạng thì trả null để trang giữ số đang có. */
 export function parseLive(x: unknown): LivePayload | null {
   const p = x as Partial<LivePayload> | null;
   if (!p || typeof p.at !== "string" || !Array.isArray(p.matches)) return null;
   const goal = (n: unknown) => typeof n === "number" && Number.isInteger(n) && n >= 0;
+  const isKey = (e: KeyEvent | null) => Boolean(e) && (e!.s === 0 || e!.s === 1) && KEYS.includes(e!.t) && typeof e!.m === "string" && (e!.n === null || typeof e!.n === "string");
   const matches = p.matches.filter((m) => m && Number.isInteger(m.id) && STATUSES.includes(m.status) && (m.score === null || (Array.isArray(m.score) && m.score.length === 2 && m.score.every(goal))));
-  // Mốc sai dạng thì bỏ riêng mốc đó, tỉ số vẫn dùng được.
-  return { at: p.at, matches: matches.map((m) => (m.moments === undefined ? m : { ...m, moments: Array.isArray(m.moments) ? m.moments.flatMap((x) => parseMoment(x) ?? []) : [] })) };
+  // Phần thêm sai dạng thì bỏ riêng phần đó, tỉ số vẫn dùng được.
+  return { at: p.at, matches: matches.map(({ clock, key, moments, ...m }) => ({
+    ...m, ...(moments !== undefined && { moments: Array.isArray(moments) ? moments.flatMap((x) => parseMoment(x) ?? []) : [] }),
+    ...(goal(clock?.m) && Number.isFinite(Date.parse(clock!.at)) && { clock: clock! }), ...(Array.isArray(key) && { key: key.filter(isKey) }),
+  })) };
 }
 
 export type LiveView = { kind: "playing" | "break" | "done"; score: [number, number] | null };
