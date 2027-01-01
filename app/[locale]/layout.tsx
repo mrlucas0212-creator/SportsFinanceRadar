@@ -28,6 +28,7 @@ import { remember } from "@/lib/remember";
 import { getArticles } from "@/lib/articles";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { homeScript, PREFETCH_RULES } from "@/lib/static-pages";
+import { SPOILER_SCRIPT } from "@/lib/spoiler";
 import { THEME_KEY } from "@/lib/theme";
 import "../globals.css";
 
@@ -38,7 +39,7 @@ const font = Be_Vietnam_Pro({ subsets: ["vietnamese", "latin"], weight: ["400", 
 const barlow = Barlow({ subsets: ["latin"], weight: ["600"], variable: "--font-barlow" });
 const grotesk = Space_Grotesk({ subsets: ["vietnamese", "latin"], weight: ["600"], variable: "--font-space-grotesk" });
 // Chạy trước khi vẽ trang để không nháy sai chế độ. Chỉ đọc lựa chọn đã lưu; chưa chọn thì trang tối.
-const HEAD_SCRIPT = `${homeScript(SITE_URL)}try{var t=localStorage.getItem(${JSON.stringify(THEME_KEY)});if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}`;
+const HEAD_SCRIPT = `${homeScript(SITE_URL)}try{var t=localStorage.getItem(${JSON.stringify(THEME_KEY)});if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;${SPOILER_SCRIPT}}catch(e){}`;
 
 /** Mã công khai của Cloudflare Web Analytics (nằm trong HTML của mọi trang, không phải bí mật). Chỉ nhận đúng dạng 32 ký tự hex. */
 const BEACON = MEASURING ? process.env.NEXT_PUBLIC_CF_BEACON_TOKEN : null;

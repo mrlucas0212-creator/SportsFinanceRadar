@@ -19,7 +19,7 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 - Độ khớp gần đây của mô hình trận: `modelHealth()` trong `lib/scoreboard-view.ts` (sáu tuần, so với mốc tần suất, chỉ báo khi lệch vượt 1,64 lần sai số chuẩn). `/status.json` có mục `model`; `watch()` trong `lib/status.ts` đổi nó thành cảnh báo, việc kiểm trang thật in ra mà không làm đỏ lượt chạy
 - Khoá dự đoán: một lần cho mỗi giờ bóng lăn. Trận xê dịch dưới 24 giờ thì bản cũ còn hiệu lực và vẫn được chấm; dời từ 24 giờ thì khoá lại, bản cũ ở nguyên trong bảng và sổ cái nhưng không chấm. Luật ở `lock_in_force()` (0048) và `lib/lock-in-force.ts`; chỗ nào đọc `predictions` để hiện dự đoán của trận phải bỏ bản hết hiệu lực
 - Đa môn (0071): `sport_leagues`, `sport_teams`, `sport_games`, `sport_predictions` (chỉ thêm), `sport_power`; nạp bằng `npm run ingest:sports` mỗi nửa giờ (`worker/jobs/ingest-sports.ts`, đọc nguồn ở `worker/ingest/highlightly/sports.ts`). Giải có xác suất Radar AI là giải có trong `packages/engine/match/margin-leagues.ts` (kho riêng tư), đã qua kiểm lại; đừng hiện xác suất cho giải khác. Nạp đủ chín môn; loạt luân lưu và hiệp phụ mà nguồn chỉ cộng vào tỉ số cuối thì thành một cột riêng (`note.so` là luân lưu). Thêm giải: thêm dòng vào `sport_leagues` bằng migration mới. Tổng lượt gọi mỗi ngày dùng chung 7.500 với Worker tỉ số
-- Tỉ số đang đá: trang vẫn dựng sẵn, chỉ ô tỉ số hỏi `/truc-tiep.json` mỗi phút khi có trận trong giờ và thẻ đang mở (`lib/live.ts`, `components/Live.tsx`). Ô tỉ số mới thì bọc bằng `LiveScore`, đừng viết vòng hỏi riêng
+- Tỉ số đang đá: trang vẫn dựng sẵn, chỉ ô tỉ số hỏi `/truc-tiep.json` mỗi 30 giây (`POLL_MS`) khi có trận trong giờ và thẻ đang mở (`lib/live.ts`, `components/Live.tsx`). Ô tỉ số mới thì bọc bằng `LiveScore`, đừng viết vòng hỏi riêng
 - Dòng thời gian của trận (`lib/timeline.ts`, `components/Timeline.tsx`): dựng từ `match_moments` (0067), trigger tự ghi mỗi lần tỉ số hay trạng thái đổi. `at` là lúc trang ghi nhận, nguồn có độ trễ: không viết thành phút thi đấu. Trận không theo dõi được lúc đang đá thì không hiện. Mốc mới đi cùng `/truc-tiep.json`, không thêm vòng hỏi
 - Hỏi tỉ số mỗi phút: `worker/live/` là Worker Cloudflare riêng (`wrangler.live.json`, đặt tay bằng việc "Đặt Worker tỉ số"). Nó không cầm khoá service, chỉ cầm khoá hẹp `LIVE_KEY` gọi `live_update()` (0049): chỉ đổi trạng thái và tỉ số của trận đang trong giờ. Đừng thêm quyền cho khoá này; việc gì cần nhiều hơn thì để cho lượt nạp mỗi giờ. Gói miễn phí cho 10 ms CPU mỗi lượt nên không nhập thư viện nặng
 - Nhận định trước trận (`lib/match-preview.ts`): tự ghép từ số trên trang cho trận còn dưới 72 giờ, không AI, không ý kiến; thiếu dữ kiện thì bỏ câu
@@ -121,6 +121,15 @@ Nền tảng thể thao và tài chính song ngữ VI/EN: tin bài, số liệu 
 - Sân nhà lấy từ Wikidata (CC0), mỗi tuần một lần (`worker/jobs/ingest-venues.ts`). Bảng ghép đội với mã Q ở `worker/ingest/wikidata/teams.ts` đã soát bằng mắt: đội mới lên hạng phải thêm tay, không ghép tự động theo tên. Wikidata không chọn được đúng một sân thì bỏ trống. Trang trận ghi "sân nhà của đội chủ nhà", không khẳng định trận đá ở đó.
 - Đội yêu thích: thứ duy nhất trang ghi vào bộ nhớ trình duyệt là slug của đội (`lib/favourite.ts`, khoá `lucas-sport:doi-cua-toi`). Không gửi về máy chủ. Thứ hai là lựa chọn "Bạn đoán" (`lib/picks.ts`, khoá `lucas-sport:picks`). Muốn lưu thêm gì trên máy người xem thì phải cập nhật trang quyền riêng tư trong cùng PR.
 - Trước khi dùng mô hình cho giải mới: chạy `fit/kiem-nam-giai.ts` (kho riêng) và chỉ bật khi mô hình thắng mốc tần suất.
+
+## Lịch trang chủ (01/01/2027)
+
+- Trang chủ dựng sẵn tám ngày quanh hôm nay; các ngày khác nằm ở tệp tháng `/lich-thang/{vi|en}-YYYY-MM.json` (`app/lich-thang/`, chép vào tệp tĩnh ở `worker/jobs/static-pages.ts`), trình duyệt chỉ tải khi người xem bấm tới. Lịch hiện được tới trận xa nhất nguồn đã xếp. Đừng nhét cả mùa vào HTML trang chủ: điện thoại phải tải hết
+- Phép tính ở `lib/board.ts` (hàm thuần, chạy được cả ở trình duyệt), đọc dữ liệu ở `lib/board-load.ts`, giao diện ở `components/HomeBoard.tsx`, `BoardRow.tsx`, `SeasonCalendar.tsx`
+- Mục "Trực tiếp" nhìn mọi trận đang đá, không theo ngày đang chọn: trận bắt đầu tối qua mà qua nửa đêm vẫn phải thấy. Trận của 00:00 đến 05:59 hôm sau hiện thêm ở cuối ngày hôm trước ("Rạng sáng"), vì người Việt coi đó là trận của đêm nay
+- Người ghi bàn, thẻ đỏ và phút đá đi cùng `/truc-tiep.json` (từ `match_details`), không thêm vòng hỏi. Không có phút thì không đoán phút
+- Ẩn tỉ số: mọi chỗ in tỉ số trong lịch bọc bằng `score-real` và có `score-mask` đi kèm (`app/globals.css`, `lib/spoiler.ts`). Thêm chi tiết nào làm lộ kết quả (người ghi bàn, băng "VÀO!") thì cũng phải bọc
+- "Đáng xem" và dòng "Đại chiến" chỉ dựa trên số trên trang (bảng điểm, xác suất đã khoá), không có danh sách đội lớn viết tay
 
 ## Giả sử
 

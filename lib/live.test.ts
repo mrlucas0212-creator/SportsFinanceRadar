@@ -31,3 +31,9 @@ test("mốc tỉ số đi kèm trận: mốc sai dạng thì bỏ riêng mốc �
   const got = parseLive({ at: "x", matches: [{ id: 1, status: "live", score: [1, 0], moments: [good, { ...good, at: "?" }] }, { id: 2, status: "live", score: [0, 0], moments: "lạ" }, { id: 3, status: "live", score: null }] })!.matches;
   assert.deepEqual(got.map((m) => m.moments), [[good], [], undefined]);
 });
+
+test("phút thi đấu và người ghi bàn: sai dạng thì bỏ riêng phần đó", () => {
+  const at = "2026-12-29T20:00:00Z", goal = { s: 0, t: "goal", n: "Saka", m: "12’" };
+  const got = parseLive({ at: "x", matches: [{ id: 1, status: "live", score: [1, 0], clock: { m: 67, at }, key: [goal, { ...goal, s: 2 }, { ...goal, t: "lạ" }, null] }, { id: 2, status: "live", score: [0, 0], clock: { m: -1, at }, key: "lạ" }, { id: 3, status: "live", score: [0, 0], clock: { m: 5, at: "?" } }] })!.matches;
+  assert.deepEqual(got.map((m) => [m.clock, m.key]), [[{ m: 67, at }, [goal]], [undefined, undefined], [undefined, undefined]]);
+});

@@ -4,12 +4,11 @@ import { crest } from "@/components/Crest";
 import { HomeBoard } from "@/components/HomeBoard";
 import { Spotlight } from "@/components/Spotlight";
 import { CUP_NAME, CUP_PATH } from "@/lib/cup-view";
-import { getChampionsLeague, getLeagues, getPredictions, getSeasonForecast } from "@/lib/football";
-import { standings, type Match, type Team } from "@/lib/football-view";
-import { dayStrip, HOME_TEXT, PEEK_SLOT, type BoardGroup, type SpotMatch } from "@/lib/home-text";
+import { boardDays, boardGroups, boardSource } from "@/lib/board-load";
+import { getSeasonForecast } from "@/lib/football";
+import { dayStrip, HOME_TEXT, PEEK_SLOT, type SpotMatch } from "@/lib/home-text";
 import type { Locale } from "@/lib/i18n";
 import { CUP_EMBLEM, isFeatured, leagueInfo, leaguePath } from "@/lib/leagues";
-import { matchPath } from "@/lib/match-view";
 import { shownPoints, daysBetween, percent, QUESTION_TEXT, questionPath } from "@/lib/question-view";
 import { HomeMovers, titleQuestions } from "@/components/Questions";
 import { vietnamToday } from "@/packages/mystic/sports/day-reading";
@@ -18,38 +17,13 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 const builtAt = () => Date.now();
 
-/** Dữ liệu trang chủ: mọi giải có số liệu, trận trong khoảng dải ngày (nới một ngày mỗi đầu cho múi giờ người xem), dự đoán đã khoá. */
+/** Dữ liệu trang chủ: mọi giải có số liệu, trận trong khoảng dải ngày (nới một ngày mỗi đầu cho múi giờ người xem), dự đoán đã khoá, số trận từng ngày của cả mùa. */
 async function load(locale: Locale, articles: ReadonlyMap<number, string>) {
-  const [leagues, cup] = await Promise.all([getLeagues(), getChampionsLeague()]);
   const now = vietnamToday();
   const today = `${now.year}-${pad(now.month)}-${pad(now.day)}`;
-  const strip = dayStrip(today, 4, 5);
-  const [from, to] = [strip[0]!, strip.at(-1)!];
-  const inRange = (m: Match) => m.kickoff_at.slice(0, 10) >= from && m.kickoff_at.slice(0, 10) <= to;
-  const picked = leagues.map((l) => l.matches.filter(inRange));
-  const cupMatches = cup?.matches.filter(inRange) ?? [];
-  const domestic = new Set(leagues.flatMap((l) => l.teams.map((t) => t.slug)));
-  const predictions = await getPredictions([...picked.flat(), ...cupMatches].map((m) => m.id).sort((a, b) => a - b));
-  const LETTER = { win: "W", draw: "D", loss: "L" } as const;
-  const slim = (teams: Team[], m: Match, table?: ReadonlyMap<number, { rank: number; form: string }>) => {
-    const side = (id: number) => { const t = teams.find((x) => x.id === id)!; return { name: t.short_name, slug: domestic.has(t.slug) ? t.slug : null, code: t.code ?? null, crest: t.crest ?? null, ...table?.get(id) }; };
-    const p = predictions.get(m.id)?.model;
-    const top = p?.scoreline?.reduce((a, b) => (b.p > a.p ? b : a));
-    return {
-      id: m.id, iso: m.kickoff_at, confirmed: m.kickoff_confirmed, done: m.status === "finished", home: side(m.home_team_id), away: side(m.away_team_id),
-      score: m.home_score !== null && m.away_score !== null ? [m.home_score, m.away_score] as [number, number] : null,
-      href: matchPath(locale, m), p: p ? [p.p_home, p.p_draw, p.p_away] as [number, number, number] : null,
-      ...(top && { likely: [top.home, top.away, top.p] as [number, number, number] }), ...(articles.has(m.id) && { article: articles.get(m.id)! }),
-    };
-  };
-  const groups: BoardGroup[] = [
-    ...(cup ? [{ key: "champions-league", name: CUP_NAME, href: CUP_PATH(locale), emblem: CUP_EMBLEM, matches: cupMatches.map((m) => slim(cup.teams, m)) }] : []),
-    ...leagues.map((l, i) => {
-      const table = new Map(standings(l.teams, l.matches, l.tiebreakers).filter((r) => r.played > 0).map((r) => [r.team_id, { rank: r.rank, form: r.form.map((f) => LETTER[f]).join("") }]));
-      return { key: l.key, name: leagueInfo(l.key).name[locale], href: leaguePath(locale, l.key), emblem: leagueInfo(l.key).emblem, matches: picked[i]!.map((m) => slim(l.teams, m, table)) };
-    }),
-  ];
-  return { leagues, cup, today, groups };
+  const strip = dayStrip(today, 4, 5), from = strip[0]!, to = strip.at(-1)!;
+  const [source, groups, days] = await Promise.all([boardSource(), boardGroups(locale, (m) => m.kickoff_at.slice(0, 10) >= from && m.kickoff_at.slice(0, 10) <= to, articles), boardDays()]);
+  return { ...source, today, groups, days };
 }
 
 /**
@@ -58,10 +32,10 @@ async function load(locale: Locale, articles: ReadonlyMap<number, string>) {
  */
 export async function Home({ locale, team, news, articles }: { locale: Locale; team: ReactNode; news: ReactNode; articles: ReadonlyMap<number, string> }) {
   const text = HOME_TEXT[locale];
-  const { leagues, cup, today, groups } = await load(locale, articles);
+  const { leagues, cup, today, groups, days } = await load(locale, articles);
   if (leagues.length === 0) return news;
   const [forecasts, questions] = await Promise.all([Promise.all(leagues.map((l) => getSeasonForecast(l.season_id))), titleQuestions()]);
-  const candidates: SpotMatch[] = groups.flatMap((g) => g.matches.filter((m) => m.p && m.href && m.confirmed && !m.done).map((m) => ({ ...m, league: g.name, article: articles.get(m.id) ?? null })))
+  const candidates: SpotMatch[] = groups.flatMap((g) => g.matches.filter((m) => m.p && m.href && m.confirmed && !m.done && !m.off).map((m) => ({ ...m, league: g.name, article: articles.get(m.id) ?? null })))
     .sort((a, b) => a.iso.localeCompare(b.iso) || a.id - b.id);
   const strip = [
     ...leagues.filter((l) => isFeatured(l.key)).map((l) => ({ href: leaguePath(locale, l.key), emblem: leagueInfo(l.key).emblem as string, name: leagueInfo(l.key).name[locale] as string })),
@@ -93,7 +67,7 @@ export async function Home({ locale, team, news, articles }: { locale: Locale; t
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_18.5rem] xl:gap-6">
         <div className="min-w-0">
           <Spotlight candidates={candidates} builtAt={builtAt()} locale={locale} />
-          <HomeBoard groups={groups} today={today} locale={locale} />
+          <HomeBoard groups={groups} days={days} today={today} locale={locale} />
           <p className="mt-3 text-xs text-neutral-600">{[...new Set(leagues.map((l) => l.attribution))].join(" ")}</p>
         </div>
         <aside className="grid content-start gap-5 md:grid-cols-2 xl:flex xl:flex-col" aria-label={text.questions}>

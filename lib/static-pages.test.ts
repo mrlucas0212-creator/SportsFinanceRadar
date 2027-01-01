@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { monthPath } from "./board.ts";
 import { SECURITY, ttlOf } from "./edge-cache.ts";
-import { DATA_FILES, fileOf, homeScript, planFiles, PREFETCH_RULES, staticPaths } from "./static-pages.ts";
+import { DATA_FILES, fileOf, homeScript, monthFiles, planFiles, PREFETCH_RULES, staticPaths } from "./static-pages.ts";
 
 test("chỉ phát tĩnh trang VI và EN đã dựng xong, không phải trang ban biên tập hay quản trị", () => {
   const routes = Object.fromEntries(["/vi", "/en/scoreboard", "/vi/tran-dau/a-b-1", "/vi/tin-tuc", "/en/knowledge/x", "/vi/quan-tri", "/sitemap.xml", "/_not-found", "/vi/../x"].map((p) => [p, {}]));
@@ -13,6 +14,12 @@ test("chỉ phát tĩnh trang VI và EN đã dựng xong, không phải trang ba
 test("danh sách tìm kiếm có tệp dựng sẵn cho từng ngôn ngữ", () => {
   assert.deepEqual(DATA_FILES, ["/tim-kiem.vi.json", "/tim-kiem.en.json"]);
   for (const f of DATA_FILES) assert.match(readFileSync(`app${f}/route.ts`, "utf8"), /force-static/);
+});
+
+test("lịch từng tháng được chép ra tệp tĩnh, đúng đường dẫn trình duyệt hỏi", () => {
+  const routes = Object.fromEntries([monthPath("vi", "2027-01"), monthPath("en", "2026-08"), "/lich-thang/[file]", "/vi", "/tim-kiem.vi.json"].map((p) => [p, {}]));
+  assert.deepEqual(monthFiles({ routes }), ["/lich-thang/en-2026-08.json", "/lich-thang/vi-2027-01.json"]);
+  assert.match(readFileSync("app/lich-thang/[file]/route.ts", "utf8"), /force-static/);
 });
 
 test("tệp tĩnh mang đủ tiêu đề bảo mật như trang qua Worker", () => {

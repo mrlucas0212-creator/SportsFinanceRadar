@@ -2,6 +2,7 @@
  * Chi tiết trận từ nguồn phụ (bảng `match_details`, 0069): sự kiện, cú sút, thống kê, đội hình. Hàm thuần, dùng chung cho Worker, máy chủ và trình duyệt.
  * Tỉ số của trang luôn lấy từ nguồn chính; chi tiết đến trước hay sau tỉ số đều có thể xảy ra, nên `matchBoard` khớp lại trước khi hiện.
  */
+import type { KeyEvent } from "./live.ts";
 export type Side = "home" | "away";
 export type EventType = "goal" | "penalty" | "own" | "missed" | "yellow" | "red" | "sub" | "var";
 /** `p`: cầu thủ (thay người: người rời sân). `q`: người kiến tạo, hay người vào sân. `pi`, `qi`: mã của nguồn, để lấy đúng một cách viết tên từ đội hình. */
@@ -95,6 +96,10 @@ export function shirtName(n: string): string {
   const words = n.replace(/^(\p{Lu}\.\s*)+/u, "").split(/\s+/);
   return words.length === 1 || words.join(" ").length <= 9 ? words.join(" ") : words.at(-1)!.length <= 2 ? words.slice(-2).join(" ") : words.at(-1)!;
 }
+
+/** Người ghi bàn và thẻ đỏ cho hàng của trận ở trang chủ: cùng cách khớp với tỉ số như trang trận. */
+export const keyEvents = (d: MatchDetail, score: readonly [number, number] | null, over: boolean): KeyEvent[] =>
+  matchBoard(d, score, over).events.flatMap((e) => (isGoal(e.t) || e.t === "red" ? [{ s: e.s === "home" ? 0 : 1, t: e.t as KeyEvent["t"], n: e.p && shirtName(e.p), m: minuteText(e) }] : []));
 
 const same = (p: Player, name: string | null, id: number | null) => (p.i !== null && id !== null ? p.i === id : name !== null && p.n === name);
 /** Vị trí đá chính theo sơ đồ, kèm bàn, thẻ, thay người tới thời điểm `upTo`. Đây là chỗ đứng trên sơ đồ, không phải vị trí thật trên sân. */
