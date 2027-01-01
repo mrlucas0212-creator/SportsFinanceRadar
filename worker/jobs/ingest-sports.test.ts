@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { MarginLeague } from "../../packages/engine/match/margin-leagues.ts";
 import type { SportGame, SportsApi } from "../ingest/highlightly/sports.ts";
-import { currentPart, ingestSports, radar, record, type DbGame, type League, type SportsStore, withoutPreseason, sameRecord } from "./ingest-sports.ts";
+import { currentPart, ingestSports, radar, record, type DbGame, type League, type SportsStore, withoutPreseason, rowTeams, sameRecord } from "./ingest-sports.ts";
 
 const NOW = Date.parse("2026-12-28T12:00:00Z"), H = 3_600_000;
 const MODEL: MarginLeague = { version: 1, draws: false, params: { home: 2, noise: 12, start_sd: 6, carry: 0.6, drift: 0.01, cap: 40 }, test: { games: 1, hit: 1, base_hit: 1, brier: 0, base: 0 } };
@@ -76,5 +76,9 @@ test("đội mang mã khác ở bảng: chỉ nhận khi thành tích khớp h�
   const games = [g(1, 1, 2, 30, 20), g(2, 2, 3, 25, 25), g(3, 3, 1, 28, 29)], row = (p: number, w: number, l: number, f: number, a: number) => ({ key: "z", pos: 1, p, w, d: 0, l, f, a, pts: null });
   assert.equal(sameRecord(row(2, 2, 0, 59, 48), games), 1);
   assert.equal(sameRecord(row(2, 2, 0, 59, 47), games), null);
+  const table = (key: string) => [{ name: "", rows: [{ ...row(2, 2, 0, 59, 48), key }] }];
+  assert.equal(rowTeams(table("cũ"), new Map([["cũ", 9]]), games).get("cũ"), 1); // mã của mùa trước, đội 9 chưa đá trận nào
+  assert.equal(rowTeams(table("b"), new Map([["b", 2]]), games).get("b"), 2); // đội đang đá thì giữ nguyên
+  assert.equal(rowTeams([...table("cũ"), { name: "", rows: [{ ...row(0, 0, 0, 0, 0), key: "a" }] }], new Map([["cũ", 9], ["a", 1]]), games).get("cũ"), 9); // đội khớp đã có dòng
   assert.equal(sameRecord(row(1, 1, 0, 3, 1), [g(1, 1, 2, 3, 1), g(2, 3, 4, 3, 1)]), null); // hai đội giống hệt nhau
 });

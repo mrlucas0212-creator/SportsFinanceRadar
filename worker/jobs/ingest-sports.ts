@@ -61,6 +61,13 @@ export function sameRecord(row: TableRow, games: readonly DbGame[]): number | nu
   return found.length === 1 ? found[0]![0] : null;
 }
 
+/** Mã của bảng → đội. Mã lạ, hoặc mã cũ của đội chưa đá trận nào mùa này, thì nhận đội có đúng thành tích đó, miễn là đội ấy chưa có dòng trong bảng. */
+export function rowTeams(table: SportTable, known: ReadonlyMap<string, number>, games: readonly DbGame[]): Map<string, number> {
+  const out = new Map(known), playing = new Set(games.flatMap((g) => [g.home_team_id, g.away_team_id])), rows = table.flatMap((g) => g.rows), taken = new Set(rows.map((r) => known.get(r.key)));
+  for (const r of rows) if (!playing.has(known.get(r.key) ?? -1)) { const t = sameRecord(r, games); if (t !== null && !taken.has(t)) out.set(r.key, t); }
+  return out;
+}
+
 /** Bảng công khai: chấm mọi dự đoán đã khoá của mùa. */
 export function record(rows: readonly Scored[]): { n: number; hit: number; brier: number } | null {
   if (rows.length === 0) return null;
@@ -137,10 +144,9 @@ export async function ingestSports({ store, api, models, now = Date.now, log = c
         // Chỉ bốn giải Mỹ (nguồn không có bảng dùng được). Cúp loại trực tiếp mà xếp theo tỉ lệ thắng thì vô nghĩa.
         if (!table && kind === "full" && l.api_query.startsWith("league=")) { table = tableFrom(games); own = true; }
         if (table) {
-          const missing = table.flatMap((g) => g.rows.map((r) => r.key)).filter((k) => !ids.has(k)), more = missing.length ? await store.teamIds(l.api, missing) : new Map<string, number>();
-          const odd = table.flatMap((g) => g.rows).filter((r) => !ids.has(r.key) && !more.has(r.key));
-          if (odd.length) { const played = await store.games(l.id, [l.season]); for (const r of odd) { const t = sameRecord(r, played); if (t !== null) more.set(r.key, t); } }
-          const standings = table.map((g) => ({ name: g.name, own, rows: g.rows.flatMap(({ key, ...r }) => { const t = ids.get(key) ?? more.get(key); return t ? [{ t, ...r }] : []; }) })).filter((g) => g.rows.length > 0);
+          const missing = table.flatMap((g) => g.rows.map((r) => r.key)).filter((k) => !ids.has(k));
+          const team = missing.length ? rowTeams(table, new Map([...await store.teamIds(l.api, missing), ...ids]), await store.games(l.id, [l.season])) : ids;
+          const standings = table.map((g) => ({ name: g.name, own, rows: g.rows.flatMap(({ key, ...r }) => { const t = team.get(key); return t ? [{ t, ...r }] : []; }) })).filter((g) => g.rows.length > 0);
           if (standings.length) await store.update(l.id, { standings });
         } else if (own) await store.update(l.id, { standings: [] });
       }
