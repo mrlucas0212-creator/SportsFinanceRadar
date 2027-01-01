@@ -98,9 +98,9 @@ test("mã ba chữ của đội được ghi cùng đội hình; chưa có migra
 });
 
 test("giải chỉ gom dữ liệu không nằm trong danh sách đi qua mô hình", () => {
-  assert.deepEqual(COMPETITIONS.filter((c) => c.ingest_only).map((c) => c.code), ["CL", "ELC", "DED", "PPL", "BSA"]);
+  assert.deepEqual(COMPETITIONS.filter((c) => c.ingest_only).map((c) => c.code), ["CL", "DED", "PPL", "BSA"]);
   assert.equal(MODELLED.some((c) => c.ingest_only), false);
-  assert.deepEqual(MODELLED.map((c) => c.code), ["PL", "PD", "SA", "BL1", "FL1"]);
+  assert.deepEqual(MODELLED.map((c) => c.code), ["PL", "PD", "SA", "BL1", "FL1", "ELC"]);
   // Giải chỉ số liệu không phải cúp liên giải: không được lọt vào việc khoá dự đoán qua nhánh cúp.
   assert.deepEqual(COMPETITIONS.filter((c) => c.shared_with).map((c) => c.code), ["CL"]);
 });

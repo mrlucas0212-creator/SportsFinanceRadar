@@ -9,6 +9,7 @@ import { notFound } from "next/navigation";
 import { Notes } from "@/components/Football";
 import { ByKickoff, LocalTime } from "@/components/LocalTime";
 import { MatchStakes } from "@/components/Stakes";
+import { leagueTrust } from "@/lib/league-backtest";
 import { leagueInfo, isFeatured } from "@/lib/leagues";
 import { getChampionsLeague, getCupOfMatch, getLeagueOfMatch, getLeagues, getMatchModel, getMatchStakes, getPastMeetings, getExpectations, getMatchDetail, getMoments, getPredictions, getRatings, getFavourites } from "@/lib/football";
 import { footballText } from "@/lib/football-text";
@@ -245,7 +246,7 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
       <Layer id="mo-hinh" title={text.layers.model}>
         {replaced_at && <p className="mt-4 max-w-3xl border-l-4 border-neutral-300 pl-3 text-sm">{text.replaced(<LocalTime iso={replaced_at} confirmed locale={locale} />)}</p>}
         {forecast ? (
-          <Model forecast={forecast} names={names} locale={locale} trust={model?.backtest ? text.trust(model.backtest) : null} track={trackRecord(await getFavourites(), Math.max(forecast.p_home, forecast.p_draw, forecast.p_away))} />
+          <Model forecast={forecast} names={names} locale={locale} trust={leagueTrust(league.key, leagueInfo(league.key).name[locale], locale) ?? (model?.backtest ? text.trust(model.backtest) : null)} track={trackRecord(await getFavourites(), Math.max(forecast.p_home, forecast.p_draw, forecast.p_away))} />
         ) : (
           <p className="mt-4">{!isFeatured(league.key) ? text.dataOnly : match.status === "scheduled" ? <ByKickoff iso={match.kickoff_at} confirmed={match.kickoff_confirmed} before={text.modelPending} after={text.modelMissed} /> : text.modelMissed}</p>
         )}

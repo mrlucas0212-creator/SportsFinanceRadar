@@ -12,8 +12,9 @@ export const COMPETITIONS: readonly Competition[] = [
   { code: "BL1", season: "2026", key: "2002:2026", history: HISTORY, zone: "Europe/Berlin" },
   { code: "FL1", season: "2026", key: "2015:2026", history: HISTORY, zone: "Europe/Paris" },
   { code: "CL", season: "2026", key: "2001:2026", history: HISTORY, zone: "Europe/Paris", ingest_only: true, shared_with: ["PL", "PD", "SA", "BL1", "FL1"] },
-  // Bốn giải chỉ số liệu (migration 0035): trang hiện bảng, lịch, kết quả; mô hình chưa được kiểm cho các giải này nên không khoá dự đoán, không mô phỏng.
-  { code: "ELC", season: "2026", key: "2016:2026", history: [], zone: "Europe/London", ingest_only: true },
+  // Championship (0035): mô hình đã kiểm riêng trên mùa 2025/26 (`lib/league-backtest.ts`) nên khoá dự đoán. Chưa khai báo điều lệ nên chưa mô phỏng cả mùa.
+  { code: "ELC", season: "2026", key: "2016:2026", history: HISTORY, zone: "Europe/London" },
+  // Ba giải chỉ số liệu (migration 0035): trang hiện bảng, lịch, kết quả; mô hình chưa được kiểm cho các giải này nên không khoá dự đoán, không mô phỏng.
   { code: "DED", season: "2026", key: "2003:2026", history: [], zone: "Europe/Amsterdam", ingest_only: true },
   { code: "PPL", season: "2026", key: "2017:2026", history: [], zone: "Europe/Lisbon", ingest_only: true },
   { code: "BSA", season: "2026", key: "2013:2026", history: [], zone: "America/Sao_Paulo", ingest_only: true },
