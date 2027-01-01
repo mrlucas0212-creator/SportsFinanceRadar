@@ -54,12 +54,16 @@ async function fast(env: Env): Promise<void> {
   if (run.done.length > 0) console.log(JSON.stringify(run));
 }
 
-/** Lịch thứ hai trong `wrangler.live.json`: Cloudflare không hẹn được dưới một phút, nên lượt này đợi tới giữa phút rồi mới hỏi. Chờ không tốn CPU. */
+/** Lịch thứ hai trong `wrangler.live.json`: Cloudflare không hẹn được dưới một phút, nên lượt này đợi rồi mới hỏi. Chờ không tốn CPU.
+ * Đợi tính từ lúc được gọi, không tính từ `scheduledTime`: Cloudflare gọi trễ hơn đầu phút 34 tới 38 giây (đo 30/12 và 01/01), canh theo đầu phút thì hai lượt dồn vào nhau.
+ * Lượt kia hỏi nguồn nhanh khoảng tám giây sau khi được gọi (chờ nhịp của football-data.org), nên đợi 38 giây để hai lượt cách nhau nửa phút.
+ */
 export const HALF = "0-59 * * * *";
+export const HALF_WAIT = 38_000;
 const worker = {
-  async scheduled(event: { cron?: string; scheduledTime?: number }, env: Env): Promise<void> {
+  async scheduled(event: { cron?: string }, env: Env): Promise<void> {
     if (event.cron === HALF) {
-      await new Promise((done) => setTimeout(done, Math.min(30_000, Math.max(0, (event.scheduledTime ?? 0) + 30_000 - Date.now()))));
+      await new Promise((done) => setTimeout(done, HALF_WAIT));
       return fast(env);
     }
     try {

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createHighlightly } from "../ingest/highlightly/client.ts";
 import { runBoard } from "./board.ts";
-import worker, { HALF } from "./index.ts";
+import worker, { HALF, HALF_WAIT } from "./index.ts";
 
 // Trận và con số là giả, theo đúng dạng nguồn trả.
 const team = (id: number) => ({ id, name: `Đội ${id}` });
@@ -32,6 +32,9 @@ test("lượt giữa phút chỉ hỏi nguồn nhanh, không tốn hạn của f
     calls.push(new URL(url).pathname.split("/").pop()!);
     return Response.json(url.includes("board_next") ? [{ league: "33973", day: "2027-01-02" }] : url.includes("highlightly") ? { data: [match(1, "First half", "1 - 0", 37)] } : url.includes("detail_next") ? null : 1);
   });
-  await worker.scheduled({ cron: HALF, scheduledTime: Date.now() - 30_000 }, ENV);
+  const waits: number[] = [], real = globalThis.setTimeout;
+  t.mock.method(globalThis, "setTimeout", ((done: () => void, ms: number) => { waits.push(ms); return real(done, 0); }) as never);
+  await worker.scheduled({ cron: HALF }, ENV);
+  assert.equal(waits[0], HALF_WAIT, "đợi từ lúc được gọi, dù Cloudflare gọi trễ");
   assert.deepEqual(calls, ["board_next", "matches", "board_save", "detail_next"]);
 });
