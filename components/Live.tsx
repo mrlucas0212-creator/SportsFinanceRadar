@@ -2,7 +2,7 @@
 
 import { useCallback, useSyncExternalStore, type ReactNode } from "react";
 import type { Locale } from "@/lib/i18n";
-import { inPlayWindow, LIVE_PATH, LIVE_TEXT, liveView, parseLive, POLL_MS, type LiveMatch, type LiveView } from "@/lib/live";
+import { inPlayWindow, lateWindow, LIVE_PATH, LIVE_TEXT, liveView, parseLive, POLL_MS, type LiveMatch, type LiveView } from "@/lib/live";
 
 /** Một kho cho cả trang: bao nhiêu ô tỉ số cũng chỉ một lượt hỏi. */
 type Watch = { id: number; iso: string; confirmed: boolean; changed: () => void };
@@ -10,16 +10,21 @@ const watching = new Set<Watch>();
 let latest = new Map<number, LiveMatch>();
 let timer: ReturnType<typeof setInterval> | null = null;
 let asking = false;
+/** Trận đã qua khung giờ thì chỉ hỏi một lần: trận bỏ dở hay hoãn mà nguồn không báo sẽ không bao giờ có kết quả. */
+const asked = new Set<number>();
 
 /** Trận đã xong thì thôi hỏi: khung giờ theo dõi dài bốn tiếng, trận chỉ khoảng hai tiếng, mỗi lượt hỏi đều tính vào hạn của Worker. */
 async function ask() {
   const now = Date.now();
-  if (asking || document.hidden || ![...watching].some((w) => latest.get(w.id)?.status !== "finished" && inPlayWindow(w.iso, now, w.confirmed))) return;
+  if (asking || document.hidden) return;
+  const open = [...watching].filter((w) => latest.get(w.id)?.status !== "finished"), late = open.filter((w) => !asked.has(w.id) && lateWindow(w.iso, now));
+  if (late.length === 0 && !open.some((w) => inPlayWindow(w.iso, now, w.confirmed))) return;
   asking = true;
   try {
     const res = await fetch(LIVE_PATH);
     const got = res.ok ? parseLive(await res.json()) : null;
     if (got) {
+      for (const w of late) asked.add(w.id);
       const before = latest;
       // Ghép vào kho cũ chứ không thay: trận vừa xong ra khỏi khung giờ vẫn giữ kết quả cho tới khi người xem tải lại trang.
       latest = new Map([...latest, ...got.matches.map((m): [number, LiveMatch] => {
