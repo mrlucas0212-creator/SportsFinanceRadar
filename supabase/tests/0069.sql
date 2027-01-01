@@ -35,20 +35,20 @@ begin
   update public.matches set status = 'live', home_score = 0, away_score = 0 where id = m1;
   update public.match_moments set at = t0 + interval '2 minutes' where match_id = m1;
   j := public.detail_plan(t0 + interval '10 minutes'); assert j ->> 'kind' = 'detail', 'còn dư thì hỏi đều';
-  assert public.detail_plan(t0 + interval '10 minutes 40 seconds') is null, 'vừa hỏi xong';
+  assert public.detail_plan(t0 + interval '10 minutes 20 seconds') is null, 'vừa hỏi xong';
   update public.matches set home_score = 1 where id = m1;
   update public.match_moments set at = t0 + interval '13 minutes' where match_id = m1 and home_score = 1;
   j := public.detail_plan(t0 + interval '13 minutes'); assert j ->> 'kind' = 'detail', 'có bàn thì hỏi ngay';
-  assert public.detail_plan(t0 + interval '13 minutes 40 seconds') is null, 'mỗi bàn một lượt';
+  assert public.detail_plan(t0 + interval '13 minutes 20 seconds') is null, 'mỗi bàn một lượt';
 
   -- Sát hạn: việc thêm dừng, việc chính vẫn chạy, hết hạn thì thôi.
-  insert into public.detail_calls (at, kind, league_key, day) select t0, 'find', '0', t0::date from generate_series(1, 3499 - (select count(*)::int from public.detail_calls));
+  insert into public.detail_calls (at, kind, league_key, day) select t0, 'find', '0', t0::date from generate_series(1, public.detail_cap() - 1 - (select count(*)::int from public.detail_calls));
   update public.matches set home_score = 2 where id = m1;
   update public.match_moments set at = t0 + interval '50 minutes' where match_id = m1 and home_score = 2;
   assert public.detail_plan(t0 + interval '51 minutes') is null, 'giữ lượt cuối cho sau trận';
   update public.matches set status = 'finished' where id = m1;
   update public.match_moments set at = t0 + interval '115 minutes' where match_id = m1 and status = 'finished';
-  j := public.detail_plan(t0 + interval '116 minutes'); assert j ->> 'kind' = 'detail' and (j ->> 'used')::int = 3500, coalesce(j::text, 'null');
+  j := public.detail_plan(t0 + interval '116 minutes'); assert j ->> 'kind' = 'detail' and (j ->> 'used')::int = public.detail_cap(), coalesce(j::text, 'null');
   assert public.detail_plan(t0 + interval '160 minutes') is null, 'hết hạn ngày';
   delete from public.detail_calls where league_key = '0';
   j := public.detail_plan(t0 + interval '160 minutes'); assert j ->> 'kind' = 'detail', 'xem lại một lần';

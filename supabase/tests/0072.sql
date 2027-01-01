@@ -23,7 +23,10 @@ begin
   select status || home_score || away_score into s from public.matches where id = m1; assert s = 'live10', 'nguồn chậm chưa thấy bóng lăn: ' || s;
   assert (select count(*) from public.match_moments where match_id = m1) = 1, 'chỉ một mốc';
 
-  -- Bàn bị huỷ: nguồn nhanh tự lùi được.
+  -- Bàn bị huỷ: nguồn nhanh tự lùi được, nhưng phải nói hai lần (0074): lần đầu có thể chỉ là bản cũ.
+  perform public.detail_save('khoa-tn', 'detail', m1, '{"events": [], "phase": "live", "score": [0, 0]}');
+  select status || home_score || away_score into s from public.matches where id = m1; assert s = 'live10', 'tin ngay bản cũ: ' || s;
+  update public.live_fast set drop_at = now() - interval '30 seconds' where match_id = m1;
   perform public.detail_save('khoa-tn', 'detail', m1, '{"events": [], "phase": "halftime", "score": [0, 0]}');
   select status || home_score || away_score into s from public.matches where id = m1; assert s = 'halftime00', s;
 

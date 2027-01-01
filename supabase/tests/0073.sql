@@ -5,7 +5,7 @@ do $$
 declare
   everyone text[] := array['article_ready', 'current_user_id', 'has_second_factor', 'is_displayable_indicator', 'is_public_model', 'kb_fold', 'kb_tsv', 'lock_in_force',
     'machine_writer', 'may_read_engine', 'search_kb', 'season_trend', 'staff_role', 'suggest_kb'];
-  with_key text[] := array['detail_next', 'detail_save', 'live_update']; -- khách gọi được nhưng phải có khoá tỉ số
+  with_key text[] := array['board_next', 'board_save', 'detail_next', 'detail_save', 'live_update']; -- khách gọi được nhưng phải có khoá tỉ số
   staff_only text[] := array['article_edit_apply', 'article_edit_discard', 'article_edit_save', 'article_save', 'article_transition', 'author_save', 'kb_review', 'staff_set'];
   f record;
 begin

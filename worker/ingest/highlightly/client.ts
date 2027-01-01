@@ -89,6 +89,16 @@ export function createHighlightly({ api_key, acquire, fetch: doFetch = fetch }: 
       if (!Array.isArray(got.data)) throw new Error("Highlightly trả về dữ liệu không đúng dạng");
       return got.data.map((m) => ({ key: String(m.id), home: String(m.homeTeam.id), away: String(m.awayTeam.id), at: m.date }));
     },
+    /** Tỉ số, trạng thái và phút của mọi trận trong giải, một lời gọi. Trận chưa đá thì bỏ; trận ở trạng thái lạ thì gửi `phase` null để nhả quyền cho nguồn chính. */
+    async board(league: string, day: string): Promise<BoardScore[]> {
+      const got = (await call(`/matches?${new URLSearchParams({ leagueId: league, date: day, limit: "100" })}`)) as { data?: RawMatch[] };
+      if (!Array.isArray(got.data)) throw new Error("Highlightly trả về dữ liệu không đúng dạng");
+      return got.data.flatMap((m) => {
+        if (/^not started$/i.test(m.state?.description ?? "")) return [];
+        const now = liveOf(m.state), clock = m.state?.clock;
+        return [{ key: String(m.id), phase: now?.phase ?? null, home: now?.score[0] ?? null, away: now?.score[1] ?? null, clock: Number.isInteger(clock) ? clock! : null }];
+      });
+    },
     async detail(key: string) {
       const got = await call(`/matches/${encodeURIComponent(key)}`), one = (Array.isArray(got) ? got[0] : got) as RawMatch | undefined;
       if (!one?.homeTeam || !one.awayTeam) throw new Error("Highlightly không trả trận");
@@ -97,4 +107,5 @@ export function createHighlightly({ api_key, acquire, fetch: doFetch = fetch }: 
     lineups: async (key: string) => mapLineups((await call(`/lineups/${encodeURIComponent(key)}`)) as Parameters<typeof mapLineups>[0]),
   };
 }
+export type BoardScore = { key: string; phase: "live" | "halftime" | null; home: number | null; away: number | null; clock: number | null };
 export type Highlightly = ReturnType<typeof createHighlightly>;

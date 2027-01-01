@@ -5,7 +5,7 @@ export type Job = { kind: "find" | "lineups" | "detail"; match_id: number | null
 export type DetailDeps = { next(): Promise<Job | null>; save(kind: Job["kind"], matchId: number | null, p: unknown): Promise<number>; source: Highlightly };
 export type DetailRun = { used: number; done: string[] };
 
-/** Mỗi phút tối đa tám việc: đủ cho một loạt trận cùng giờ, dưới 50 lời gọi mỗi lượt của gói Workers miễn phí. */
+/** Mỗi lượt tối đa tám việc; tỉ số của loạt trận cùng giờ do bảng cả giải lo (`board.ts`). Cộng cả hai vẫn dưới 50 lời gọi mỗi lượt của gói Workers miễn phí. */
 const PER_RUN = 8;
 
 /** Nguồn hỏng thì dừng lượt này; cơ sở dữ liệu tự giao lại sau. Không bao giờ ném lỗi: chi tiết là phần thêm, không được làm hỏng việc cập nhật tỉ số. */

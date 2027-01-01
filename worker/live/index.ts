@@ -2,6 +2,7 @@ import { createFootballDataOrg } from "../ingest/football-data-org/client.ts";
 import { createHighlightly, HIGHLIGHTLY_LIMITS } from "../ingest/highlightly/client.ts";
 import { createRateLimiter } from "../ingest/rate-limiter.ts";
 import { COMPETITIONS } from "../jobs/competitions.ts";
+import { runBoard, type BoardDeps, type BoardJob } from "./board.ts";
 import { runDetails, type DetailDeps, type Job } from "./details.ts";
 import { runLive, type LiveRow } from "./live.ts";
 
@@ -30,25 +31,44 @@ export function deps(env: Env) {
   };
 }
 
+const sourceOf = (env: { HIGHLIGHTLY_KEY: string }) => createHighlightly({ api_key: env.HIGHLIGHTLY_KEY, acquire: createRateLimiter(HIGHLIGHTLY_LIMITS), fetch: (...a) => fetch(...a) });
+const rpcOf = (env: Env) => { const rest = restOf(env); return (name: string, body: object) => rest(`rpc/${name}`, { method: "POST", body: JSON.stringify({ p_key: env.LIVE_KEY, ...body }) }); };
+
 export function detailDeps(env: Env & { HIGHLIGHTLY_KEY: string }): DetailDeps {
-  const rest = restOf(env), rpc = (name: string, body: object) => rest(`rpc/${name}`, { method: "POST", body: JSON.stringify({ p_key: env.LIVE_KEY, ...body }) });
+  const rpc = rpcOf(env);
   // Hàng chờ của bộ giới hạn chỉ cách nhau một phần tư giây: một lượt có tám việc, hạn thật nằm ở cơ sở dữ liệu.
-  const source = createHighlightly({ api_key: env.HIGHLIGHTLY_KEY, acquire: createRateLimiter(HIGHLIGHTLY_LIMITS), fetch: (...a) => fetch(...a) });
-  return { source, next: async () => (await rpc("detail_next", {})) as Job | null, save: async (p_kind, p_match_id, p) => Number(await rpc("detail_save", { p_kind, p_match_id, p })) };
+  return { source: sourceOf(env), next: async () => (await rpc("detail_next", {})) as Job | null, save: async (p_kind, p_match_id, p) => Number(await rpc("detail_save", { p_kind, p_match_id, p })) };
+}
+export function boardDeps(env: Env & { HIGHLIGHTLY_KEY: string }): BoardDeps {
+  const rpc = rpcOf(env), source = sourceOf(env);
+  return { next: async () => (await rpc("board_next", {})) as BoardJob[], ask: source.board, save: async (p) => Number(await rpc("board_save", { p })) };
 }
 
+/** Nguồn nhanh: bảng cả giải trước, để bàn vừa vào được hỏi người ghi ngay trong lượt này. Mỗi lượt tối đa 9 + 25 lời gọi, dưới hạn 50 của gói. */
+async function fast(env: Env): Promise<void> {
+  if (!env.HIGHLIGHTLY_KEY) return;
+  const keyed = { ...env, HIGHLIGHTLY_KEY: env.HIGHLIGHTLY_KEY };
+  const board = await runBoard(boardDeps(keyed));
+  if (board.leagues > 0 || board.error) console.log(JSON.stringify({ board }));
+  const run = await runDetails(detailDeps(keyed));
+  if (run.done.length > 0) console.log(JSON.stringify(run));
+}
+
+/** Lịch thứ hai trong `wrangler.live.json`: Cloudflare không hẹn được dưới một phút, nên lượt này đợi tới giữa phút rồi mới hỏi. Chờ không tốn CPU. */
+export const HALF = "0-59 * * * *";
 const worker = {
-  async scheduled(_: unknown, env: Env): Promise<void> {
+  async scheduled(event: { cron?: string; scheduledTime?: number }, env: Env): Promise<void> {
+    if (event.cron === HALF) {
+      await new Promise((done) => setTimeout(done, Math.min(30_000, Math.max(0, (event.scheduledTime ?? 0) + 30_000 - Date.now()))));
+      return fast(env);
+    }
     try {
       const run = await runLive(deps(env));
       // Nhật ký chỉ ghi khi có trận, để đọc được độ trễ của nguồn: giờ có thay đổi so với giờ trên sân.
       if (run.asked) console.log(JSON.stringify(run));
     } finally {
-      // Sau tỉ số, để bàn vừa ghi nhận được hỏi người ghi ngay trong lượt này. Tỉ số hỏng thì phần này vẫn chạy.
-      if (env.HIGHLIGHTLY_KEY) {
-        const run = await runDetails(detailDeps({ ...env, HIGHLIGHTLY_KEY: env.HIGHLIGHTLY_KEY }));
-        if (run.done.length > 0) console.log(JSON.stringify(run));
-      }
+      // Nguồn chính hỏng thì phần này vẫn chạy.
+      await fast(env);
     }
   },
 };
