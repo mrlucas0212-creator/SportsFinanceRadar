@@ -401,6 +401,13 @@ export const getMoments = cache(async (match: { id: number; kickoff_at: string }
   return (data ?? []).map(toMoment);
 });
 
+/** Kết quả đang là bản chốt tạm theo nguồn nhanh, nguồn chính chưa xác nhận (0076). Đọc hỏng hay chưa có bảng thì coi như không: đây chỉ là lời ghi chú. */
+export const isProvisional = cache(async (match: { id: number; kickoff_at: string; status: string }): Promise<boolean> => {
+  if (!db || match.status !== "finished" || Date.parse(match.kickoff_at) < Date.now() - 14 * 86_400_000) return false;
+  const { data } = await db.from("fast_results").select("match_id").eq("match_id", match.id).is("official_at", null).limit(1);
+  return (data ?? []).length > 0;
+});
+
 export const DETAIL = "events,stats,shots,clock,lineups,events_at";
 export type DetailRow = { events: unknown; stats: unknown; shots: unknown; clock: number | null; lineups: unknown; events_at: string | null };
 export const toDetail = (r: DetailRow): MatchDetail | null => parseDetail({ ...r, at: r.events_at });

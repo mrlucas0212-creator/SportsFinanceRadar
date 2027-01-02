@@ -132,7 +132,11 @@ if (command === "queue") {
   // Cùng cách chọn với bàn làm việc của trang quản trị, thêm một điều: trận của đội đông người theo dõi luôn có mặt và đứng trước.
   const now = Date.now();
   type Row = MatchRow & { home_team_id: number; away_team_id: number; home_score: number | null; away_score: number | null; ninety: Score | null };
-  const rows = (await read("trận vừa xong", db.from("matches").select(`${MATCH},home_team_id,away_team_id,home_score,away_score,ninety:extra->score_90`).eq("status", "finished").gte("kickoff_at", new Date(now - (RECAP_DAYS - 1) * 86_400_000).toISOString()).in("season.competition.slug_en", LEAGUES.filter((l) => isFeatured(l.key)).map((l) => l.key)).order("kickoff_at").limit(300).overrideTypes<Row[], { merge: false }>())).filter((m) => m.home_score !== null && m.away_score !== null);
+  const finished = (await read("trận vừa xong", db.from("matches").select(`${MATCH},home_team_id,away_team_id,home_score,away_score,ninety:extra->score_90`).eq("status", "finished").gte("kickoff_at", new Date(now - (RECAP_DAYS - 1) * 86_400_000).toISOString()).in("season.competition.slug_en", LEAGUES.filter((l) => isFeatured(l.key)).map((l) => l.key)).order("kickoff_at").limit(300).overrideTypes<Row[], { merge: false }>())).filter((m) => m.home_score !== null && m.away_score !== null);
+  // Kết quả mới chốt tạm theo nguồn nhanh (0076) thì chờ nguồn chính xác nhận rồi mới viết. Chưa có bảng thì không có trận nào như vậy.
+  const wait = await db.from("fast_results").select("match_id").is("official_at", null).limit(1000);
+  if (wait.error && wait.error.code !== "PGRST205") throw new Error(`Đọc kết quả chốt tạm: ${wait.error.message}`);
+  const unsure = new Set((wait.data ?? []).map((r) => Number(r.match_id))), rows = finished.filter((m) => !unsure.has(m.id));
   const ids = rows.map((m) => m.id), have = new Set((await articlesOf(ids)).keys());
   for (const f of args[0] ? filesIn(args[0]) : []) { const p = load(f); if ("article" in p) have.add(keyOf(p.article)); }
   const missing = (id: number) => LANGS.filter((lang) => !have.has(keyOf({ kind: "recap", match_id: id, lang })));

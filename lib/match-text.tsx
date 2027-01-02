@@ -8,7 +8,7 @@ type Names = { home: string; away: string };
 type MatchText = {
   title: (n: Names) => string;
   description: (n: Names, date: string) => string;
-  status: { finished: string; live: string; postponed: string; cancelled: string; awaiting: string };
+  status: { finished: string; live: string; postponed: string; cancelled: string; awaiting: string; provisional: string };
   draw: string;
   layers: { data: string; model: string; mystic: string; scoring: string };
   jump: { label: string; summary: string; compare: string; past: string; scoring: string };
@@ -79,7 +79,7 @@ const TEXT: Record<Locale, MatchText> = {
   vi: {
     title: (n) => `${n.home} – ${n.away}`,
     description: (n, date) => `${n.home} gặp ${n.away} ngày ${date}: số liệu trước trận, xác suất của Radar AI kèm lý do, và bài đọc ngày cho vui.`,
-    status: { finished: "Kết thúc", live: "Đang đá", postponed: "Hoãn", cancelled: "Huỷ", awaiting: "Chờ kết quả" },
+    status: { finished: "Kết thúc", live: "Đang đá", postponed: "Hoãn", cancelled: "Huỷ", awaiting: "Chờ kết quả", provisional: "Kết quả tạm ghi theo nguồn tỉ số trực tiếp, đang chờ nguồn chính xác nhận. Nếu khác, trang sẽ sửa và chấm lại dự đoán." },
     draw: "Hoà",
     layers: { data: "Số liệu", model: "Radar AI", mystic: "Huyền học", scoring: "Chấm điểm sau trận" },
     jump: { label: "Các phần của trang", summary: "Tóm tắt", compare: "So sánh", past: "Đối đầu", scoring: "Chấm điểm" },
@@ -166,7 +166,7 @@ const TEXT: Record<Locale, MatchText> = {
   en: {
     title: (n) => `${n.home} v ${n.away}`,
     description: (n, date) => `${n.home} v ${n.away} on ${date}: pre-match numbers, Radar AI probabilities with the reasons behind them, and a just-for-fun day reading.`,
-    status: { finished: "Full time", live: "In play", postponed: "Postponed", cancelled: "Cancelled", awaiting: "Awaiting result" },
+    status: { finished: "Full time", live: "In play", postponed: "Postponed", cancelled: "Cancelled", awaiting: "Awaiting result", provisional: "Provisional result from our live score source, awaiting confirmation from the main one. If they differ, we correct it and rescore the forecast." },
     draw: "Draw",
     layers: { data: "Data", model: "Radar AI", mystic: "Mystic layer", scoring: "Scored after the match" },
     jump: { label: "Sections of this page", summary: "Summary", compare: "Comparison", past: "Head to head", scoring: "Scoring" },

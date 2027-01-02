@@ -11,6 +11,7 @@ import { LOCK_HOURS, predictMatches } from "./predict-matches.ts";
 import { recordSharedIndex } from "./shared-index.ts";
 import { ingestFounded, ingestVenues } from "./ingest-venues.ts";
 import { ingestScorers } from "./ingest-scorers.ts";
+import { settleFast } from "./settle-fast.ts";
 import { ingestPast } from "./ingest-past.ts";
 import { describeStorage } from "./storage.ts";
 import { createFootballStore, createPredictStore } from "./store.ts";
@@ -43,6 +44,8 @@ if (before.length > 0) {
     warnings.push(`live-watch: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
+// Nguồn chính im quá sáu giờ sau trận thì chốt tạm theo nguồn nhanh; nguồn chính về thì đối chiếu. Chạy trước mô hình và việc chấm.
+warnings.push(...(await settleFast({ settle: () => store.settleFast() })).warnings);
 // Kiểm dữ liệu vừa nạp trước khi mô hình dùng: điều sai thành cảnh báo cho người xem, không chặn lượt chạy.
 warnings.push(...(await checkData({ store, source: provider.name, competitions: all })).warnings);
 // Khoá dự đoán sau khi nạp, để mô hình thấy kết quả mới nhất.

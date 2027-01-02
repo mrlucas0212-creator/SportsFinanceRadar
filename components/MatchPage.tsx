@@ -11,7 +11,7 @@ import { ByKickoff, LocalTime } from "@/components/LocalTime";
 import { MatchStakes } from "@/components/Stakes";
 import { leagueTrust } from "@/lib/league-backtest";
 import { leagueInfo, isFeatured } from "@/lib/leagues";
-import { getChampionsLeague, getCupOfMatch, getLeagueOfMatch, getLeagues, getMatchModel, getMatchStakes, getPastMeetings, getExpectations, getMatchDetail, getMoments, getPredictions, getRatings, getFavourites } from "@/lib/football";
+import { getChampionsLeague, getCupOfMatch, getLeagueOfMatch, getLeagues, getMatchModel, getMatchStakes, getPastMeetings, getExpectations, getMatchDetail, isProvisional, getMoments, getPredictions, getRatings, getFavourites } from "@/lib/football";
 import { footballText } from "@/lib/football-text";
 import { alternatesOf, leaguePath, schedule, teamPath } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
@@ -84,10 +84,10 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
   // Các trận khác cùng vòng: người đọc xong trận này có chỗ đi tiếp, kèm lựa chọn hàng đầu của mô hình.
   const sameRound = match.round === null ? [] : league.matches.filter((m) => m.round === match.round && m.id !== match.id).toSorted((a, b) => a.kickoff_at.localeCompare(b.kickoff_at));
   const seasonStart = league.matches.map((m) => m.kickoff_at).sort()[0];
-  const [predictions, model, worth, pastRows, ratingRows, expectations, moments, detail] = await Promise.all([
+  const [predictions, model, worth, pastRows, ratingRows, expectations, moments, detail, provisional] = await Promise.all([
     getPredictions([match.id, ...sameRound.map((m) => m.id)]), getMatchModel(), getMatchStakes([match.id]), getPastMeetings(home.id, away.id),
     getRatings([home.id, away.id], seasonStart && new Date(Date.parse(seasonStart) - 14 * 86_400_000).toISOString()),
-    getExpectations(league.season_id), getMoments(match), getMatchDetail(match),
+    getExpectations(league.season_id), getMoments(match), getMatchDetail(match), isProvisional(match),
   ]);
   const trend = { home: trendSeries(ratingRows, home.id), away: trendSeries(ratingRows, away.id) };
   const trendText = TREND_TEXT[locale];
@@ -164,6 +164,7 @@ export async function MatchView({ locale, slug }: { locale: Locale; slug: string
         <LiveAnnounce {...live} locale={locale} />
         <LocalTime iso={match.kickoff_at} confirmed={match.kickoff_confirmed} locale={locale} />
       </p>
+      {provisional && <p className="mx-auto mt-2 max-w-md text-center text-sm text-neutral-600">{text.status.provisional}</p>}
       {home.venue && <p className="mt-1 text-center text-sm text-neutral-600">{footballText(locale).homeGround(home.short_name, home.venue.name)}</p>}
       {/* Xác suất của mô hình ngay đầu trang: đây là thứ người đọc tìm trước tiên. Trận đã đá vẫn hiện con số đã khoá trước trận, không tính lại. */}
       {forecast && (
