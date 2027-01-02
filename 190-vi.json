@@ -1,0 +1,151 @@
+{
+  "match_id": 190,
+  "lang": "vi",
+  "slug": "nhan-dinh-man-city-tottenham-3-1-2027",
+  "title": "Nhận định Man City – Tottenham: cửa trên rõ ràng, lịch sử đối đầu thì không",
+  "summary": "Radar AI cho Man City 73% khả năng thắng. Nhưng sáu lần gặp nhau gần nhất, mỗi đội thắng 2 và hai đội hoà 2.",
+  "answer_box": "Radar AI cho Man City thắng 73%, hoà 17%, Tottenham thắng 11%. Tỉ số dễ xảy ra nhất là Man City thắng 2–0, ở mức 11%. Trận đá lúc 23:30 ngày 3/1, giờ Việt Nam.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Tottenham là đối thủ khó chịu của Man City",
+      "text": "Trong sáu lần gặp nhau gần nhất ở giải, Man City thắng 2, hoà 2, Tottenham thắng 2. Lần gần nhất hai đội hoà 2–2."
+    },
+    {
+      "layer": "data",
+      "heading": "Man City bất bại 8 trận, nhưng hoà nhiều",
+      "text": "Man City đã bất bại 8 trận và có 35 điểm. Năm trận gần nhất, họ thắng 2, hoà 3, tổng tỉ số 8–6. Trận gần nhất họ hoà 0–0.\n\nTrên sân nhà, họ thắng 6, hoà 2, thua 1. Họ ghi 1,89 bàn mỗi trận và chỉ không ghi bàn ở 11% số trận."
+    },
+    {
+      "layer": "data",
+      "heading": "Tottenham: thủ chắc, công yếu",
+      "text": "Tottenham giữ sạch lưới ở 39% số trận và chỉ thua 18 bàn sau 18 trận. Vấn đề nằm ở phía trên: họ cũng chỉ ghi 19 bàn.\n\nTrên sân khách, họ thắng 2, hoà 2, thua 4. Năm trận gần nhất là thắng 1, hoà 2, thua 2, tổng tỉ số 4–6."
+    },
+    {
+      "layer": "model",
+      "heading": "Radar AI đánh giá trận Man City – Tottenham",
+      "text": "Radar Index là 1.691 cho Man City và 1.468 cho Tottenham. Bàn kỳ vọng là 2,5 và 0,9.\n\nMan City thắng 2–1 và thắng 3–0 cùng ở mức 9%. Khả năng cả hai đội cùng ghi bàn là 54%. Khả năng Man City không thắng là 27%."
+    },
+    {
+      "layer": "model",
+      "heading": "Điểm số này quan trọng với cuộc đua vô địch",
+      "text": "Theo mô phỏng cả mùa của Radar AI, khả năng Man City vô địch là 18% nếu thắng, 10% nếu hoà và 8% nếu thua. Khả năng vào top 4 của họ vẫn từ 88% trở lên trong cả ba trường hợp."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Giờ đá (giờ Việt Nam)",
+      "value": "23:30, 3/1"
+    },
+    {
+      "label": "Xác suất theo Radar AI: Man City, hoà, Tottenham",
+      "value": "73%; 17%; 11%"
+    },
+    {
+      "label": "Khả năng Man City không thắng",
+      "value": "27%"
+    },
+    {
+      "label": "Tỉ số dễ xảy ra nhất: Man City thắng 2–0, Man City thắng 2–1, Man City thắng 3–0",
+      "value": "11%; 9%; 9%"
+    },
+    {
+      "label": "Cả hai cùng ghi bàn; không có bàn thắng",
+      "value": "54%; 4%"
+    },
+    {
+      "label": "Bàn kỳ vọng: Man City, Tottenham",
+      "value": "2,5; 0,9"
+    },
+    {
+      "label": "Radar Index: Man City, Tottenham",
+      "value": "1.691; 1.468"
+    },
+    {
+      "label": "Man City vô địch nếu thắng, hoà, thua",
+      "value": "18%; 10%; 8%"
+    },
+    {
+      "label": "Man City vào top 4 nếu thắng, hoà, thua",
+      "value": "96%; 91%; 88%"
+    },
+    {
+      "label": "Điểm của Man City",
+      "value": "35"
+    },
+    {
+      "label": "Chuỗi bất bại của Man City",
+      "value": "8"
+    },
+    {
+      "label": "Bàn thắng mỗi trận của Man City",
+      "value": "1,89"
+    },
+    {
+      "label": "Tỉ lệ trận không ghi bàn của Man City (%)",
+      "value": "11%"
+    },
+    {
+      "label": "Man City trên sân nhà: thắng, hoà, thua",
+      "value": "6; 2; 1"
+    },
+    {
+      "label": "Man City trong năm trận gần nhất",
+      "value": "thắng 2, hoà 3, tổng tỉ số 8–6"
+    },
+    {
+      "label": "Trận gần nhất của Man City",
+      "value": "hoà 0–0"
+    },
+    {
+      "label": "Số trận đã đá của Tottenham",
+      "value": "18"
+    },
+    {
+      "label": "Bàn thắng của Tottenham",
+      "value": "19"
+    },
+    {
+      "label": "Bàn thua của Tottenham",
+      "value": "18"
+    },
+    {
+      "label": "Tỉ lệ trận sạch lưới của Tottenham (%)",
+      "value": "39%"
+    },
+    {
+      "label": "Tottenham trên sân khách: thắng, hoà, thua",
+      "value": "2; 2; 4"
+    },
+    {
+      "label": "Tottenham trong năm trận gần nhất",
+      "value": "thắng 1, hoà 2, thua 2, tổng tỉ số 4–6"
+    },
+    {
+      "label": "Sáu lần gặp nhau gần nhất",
+      "value": "Man City thắng 2, hoà 2, Tottenham thắng 2"
+    },
+    {
+      "label": "Lần gặp nhau gần nhất",
+      "value": "hoà 2–2"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Man City gặp Tottenham đá lúc mấy giờ?",
+      "a": "Trận đấu bắt đầu lúc 23:30 ngày 3/1 theo giờ Việt Nam."
+    },
+    {
+      "q": "Radar AI dự đoán trận Man City – Tottenham thế nào?",
+      "a": "Man City thắng 73%, hoà 17%, Tottenham thắng 11%. Tỉ số dễ xảy ra nhất là Man City thắng 2–0 với 11%."
+    },
+    {
+      "q": "Man City và Tottenham đối đầu gần đây ra sao?",
+      "a": "Sáu lần gặp nhau gần nhất ở giải, mỗi đội thắng 2 và hai đội hoà 2. Lần gần nhất kết thúc 2–2."
+    }
+  ],
+  "seo_title": "Nhận định Man City – Tottenham 3/1, dự đoán tỉ số",
+  "seo_description": "Radar AI cho Man City 73% thắng, hoà 17%, Tottenham 11%. Sáu lần gặp gần nhất, mỗi đội thắng 2 và hoà 2.",
+  "focus": "nhận định Man City Tottenham",
+  "sources": "football-data.org | https://www.football-data.org/\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}

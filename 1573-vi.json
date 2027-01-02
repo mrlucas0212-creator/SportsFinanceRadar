@@ -1,0 +1,155 @@
+{
+  "match_id": 1573,
+  "lang": "vi",
+  "slug": "nhan-dinh-brest-marseille-2-1-2027",
+  "title": "Nhận định Brest – Marseille: đội khách mùa này chưa hoà trận nào",
+  "summary": "Nhận định Brest – Marseille: đội khách đang thắng 3 trận liền, Radar AI cho họ 44% khả năng thắng. Lần gặp gần nhất, Brest thắng 2–0.",
+  "answer_box": "Radar AI cho Marseille thắng 44%, hoà 26%, Brest thắng 30%. Tỉ số dễ xảy ra nhất là hoà 1–1, ở mức 12%. Trận đá lúc 23:00 ngày 2/1, giờ Việt Nam.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Marseille: thắng hoặc thua, không có ở giữa",
+      "text": "Trên sân khách, Marseille thắng 5, hoà 0, thua 2. Trên sân nhà là thắng 4, hoà 0, thua 3.\n\nHọ đang thắng 3 trận liên tiếp và có 27 điểm. Năm trận gần nhất là thắng 4, thua 1, tổng tỉ số 9–5. Mỗi trận họ ghi trung bình 2,07 bàn."
+    },
+    {
+      "layer": "data",
+      "heading": "Brest thắng thua ngang nhau trên sân nhà",
+      "text": "Brest thắng 3, hoà 1, thua 3 trên sân nhà. Trận gần nhất họ thua 0–1 ngay tại đây.\n\nNăm trận gần nhất, họ thắng 3, thua 2, tổng tỉ số 7–5. Brest đang có 21 điểm.\n\nỞ hàng công, Brest ghi 23 bàn sau 14 trận; Marseille ghi 29 bàn với cùng số trận."
+    },
+    {
+      "layer": "model",
+      "heading": "Radar AI đánh giá trận Brest – Marseille",
+      "text": "Radar Index là 1.494 cho Brest và 1.597 cho Marseille. Lợi thế của đội khách có thật nhưng mỏng: khả năng Marseille không thắng là 56%.\n\nBàn kỳ vọng là 1,3 và 1,6. Marseille thắng 2–1 và Marseille thắng 1–0 cùng ở mức 9%. Khả năng cả hai đội cùng ghi bàn là 58%."
+    },
+    {
+      "layer": "model",
+      "heading": "Trận này nặng với Marseille",
+      "text": "Theo mô phỏng cả mùa của Radar AI, khả năng Marseille vào top 4 là 80% nếu thắng, 70% nếu hoà và 62% nếu thua. Với Brest, con số là 12% nếu thắng, 6% nếu hoà và 3% nếu thua."
+    },
+    {
+      "layer": "data",
+      "heading": "Đối đầu nghiêng về Marseille",
+      "text": "Sáu lần gặp nhau gần nhất ở giải, Marseille thắng 4, Brest thắng 2. Nhưng lần gần nhất, Brest thắng 2–0 trên sân nhà."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Giờ đá (giờ Việt Nam)",
+      "value": "23:00, 2/1"
+    },
+    {
+      "label": "Xác suất theo Radar AI: Brest, hoà, Marseille",
+      "value": "30%; 26%; 44%"
+    },
+    {
+      "label": "Khả năng Marseille không thắng",
+      "value": "56%"
+    },
+    {
+      "label": "Tỉ số dễ xảy ra nhất: hoà 1–1, Marseille thắng 2–1, Marseille thắng 1–0",
+      "value": "12%; 9%; 9%"
+    },
+    {
+      "label": "Cả hai cùng ghi bàn; không có bàn thắng",
+      "value": "58%; 6%"
+    },
+    {
+      "label": "Bàn kỳ vọng: Brest, Marseille",
+      "value": "1,3; 1,6"
+    },
+    {
+      "label": "Radar Index: Brest, Marseille",
+      "value": "1.494; 1.597"
+    },
+    {
+      "label": "Marseille vào top 4 nếu thắng, hoà, thua",
+      "value": "80%; 70%; 62%"
+    },
+    {
+      "label": "Brest vào top 4 nếu thắng, hoà, thua",
+      "value": "12%; 6%; 3%"
+    },
+    {
+      "label": "Điểm của Brest",
+      "value": "21"
+    },
+    {
+      "label": "Số trận đã đá của Brest",
+      "value": "14"
+    },
+    {
+      "label": "Bàn thắng của Brest",
+      "value": "23"
+    },
+    {
+      "label": "Số trận đã đá của Marseille",
+      "value": "14"
+    },
+    {
+      "label": "Bàn thắng của Marseille",
+      "value": "29"
+    },
+    {
+      "label": "Brest trên sân nhà: thắng, hoà, thua",
+      "value": "3; 1; 3"
+    },
+    {
+      "label": "Brest trong năm trận gần nhất",
+      "value": "thắng 3, thua 2, tổng tỉ số 7–5"
+    },
+    {
+      "label": "Trận gần nhất của Brest",
+      "value": "thua 0–1"
+    },
+    {
+      "label": "Điểm của Marseille",
+      "value": "27"
+    },
+    {
+      "label": "Chuỗi thắng liên tiếp của Marseille",
+      "value": "3"
+    },
+    {
+      "label": "Bàn thắng mỗi trận của Marseille",
+      "value": "2,07"
+    },
+    {
+      "label": "Marseille trên sân khách: thắng, hoà, thua",
+      "value": "5; 0; 2"
+    },
+    {
+      "label": "Marseille trên sân nhà: thắng, hoà, thua",
+      "value": "4; 0; 3"
+    },
+    {
+      "label": "Marseille trong năm trận gần nhất",
+      "value": "thắng 4, thua 1, tổng tỉ số 9–5"
+    },
+    {
+      "label": "Sáu lần gặp nhau gần nhất",
+      "value": "Brest thắng 2, Marseille thắng 4"
+    },
+    {
+      "label": "Lần gặp nhau gần nhất",
+      "value": "Brest thắng 2–0"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Brest gặp Marseille đá lúc mấy giờ?",
+      "a": "Trận đấu bắt đầu lúc 23:00 ngày 2/1 theo giờ Việt Nam."
+    },
+    {
+      "q": "Radar AI dự đoán trận Brest – Marseille thế nào?",
+      "a": "Marseille thắng 44%, hoà 26%, Brest thắng 30%. Tỉ số dễ xảy ra nhất là hoà 1–1 với 12%."
+    },
+    {
+      "q": "Brest và Marseille đối đầu gần đây ra sao?",
+      "a": "Sáu lần gặp nhau gần nhất ở giải, Marseille thắng 4 và Brest thắng 2. Lần gần nhất Brest thắng 2–0."
+    }
+  ],
+  "seo_title": "Nhận định Brest – Marseille 2/1, dự đoán tỉ số",
+  "seo_description": "Radar AI cho Marseille 44% thắng, hoà 26%, Brest 30%. Marseille thắng 3 trận liền và chưa hoà trận nào mùa này.",
+  "focus": "nhận định Brest Marseille",
+  "sources": "football-data.org | https://www.football-data.org/\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}

@@ -1,0 +1,126 @@
+{
+  "match_id": 1573,
+  "lang": "en",
+  "slug": "brest-marseille-preview-2-1-2027",
+  "title": "Brest v Marseille preview: in-form visitors with a slim edge",
+  "summary": "Marseille have won 3 in a row and 5 of their 7 away matches. Brest won the last meeting 2–0. Radar AI gives the visitors a 44% chance.",
+  "answer_box": "Marseille are 44% to win according to Radar AI, with Brest at 30% and the draw at 26%. The most likely single score is 1–1, at 12%. Kick-off is 16:00 UTC on 2/1.",
+  "sections": [
+    {
+      "layer": "model",
+      "heading": "How Radar AI sees Brest v Marseille",
+      "text": "Marseille have the better Radar Index, 1,597 to 1,494, but have to travel. Expected goals are 1.3 for Brest and 1.6 for Marseille.\n\nThe chance of Marseille not winning is 56%. Marseille winning 2–1 and Marseille winning 1–0 are both at 9%, while both teams scoring is 58%."
+    },
+    {
+      "layer": "data",
+      "heading": "Marseille do not do draws",
+      "text": "Away from home Marseille have 5 wins, 0 draws and 2 defeats. At home it is 4 wins, 0 draws and 3 defeats.\n\nThey arrive on a winning run of 3, with 27 points and 2.07 goals per match."
+    },
+    {
+      "layer": "data",
+      "heading": "Brest have won this one before",
+      "text": "The most recent league meeting was a 2–0 Brest win. Marseille won 4 of the last six and Brest the other 2.\n\nBrest have 3 wins, 1 draw and 3 defeats at home this season. They lost 0–1 last time out and have 21 points."
+    },
+    {
+      "layer": "model",
+      "heading": "Top 4 stakes",
+      "text": "Marseille make the top 4 in 80% of Radar AI's season simulations if they win, 70% if they draw and 62% if they lose. For Brest it is 12%, 6% and 3%."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Kick-off (UTC)",
+      "value": "16:00, 2/1"
+    },
+    {
+      "label": "Probabilities from Radar AI: Brest, draw, Marseille",
+      "value": "30%; 26%; 44%"
+    },
+    {
+      "label": "Chance of Marseille not winning",
+      "value": "56%"
+    },
+    {
+      "label": "Most likely scores: draw 1–1, Marseille win 2–1, Marseille win 1–0",
+      "value": "12%; 9%; 9%"
+    },
+    {
+      "label": "Both teams to score; goalless",
+      "value": "58%; 6%"
+    },
+    {
+      "label": "Expected goals: Brest, Marseille",
+      "value": "1.3; 1.6"
+    },
+    {
+      "label": "Radar Index: Brest, Marseille",
+      "value": "1,494; 1,597"
+    },
+    {
+      "label": "Marseille top 4 if win, draw, defeat",
+      "value": "80%; 70%; 62%"
+    },
+    {
+      "label": "Brest top 4 if win, draw, defeat",
+      "value": "12%; 6%; 3%"
+    },
+    {
+      "label": "Brest points",
+      "value": "21"
+    },
+    {
+      "label": "Brest at home: won, drawn, lost",
+      "value": "3; 1; 3"
+    },
+    {
+      "label": "Brest's last match",
+      "value": "lost 0–1"
+    },
+    {
+      "label": "Marseille points",
+      "value": "27"
+    },
+    {
+      "label": "Marseille winning run",
+      "value": "3"
+    },
+    {
+      "label": "Marseille goals scored per match",
+      "value": "2.07"
+    },
+    {
+      "label": "Marseille away: won, drawn, lost",
+      "value": "5; 0; 2"
+    },
+    {
+      "label": "Marseille at home: won, drawn, lost",
+      "value": "4; 0; 3"
+    },
+    {
+      "label": "Last six meetings",
+      "value": "Brest won 2, Marseille won 4"
+    },
+    {
+      "label": "Most recent meeting",
+      "value": "Brest won 2–0"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What time does Brest v Marseille kick off?",
+      "a": "16:00 UTC on 2/1."
+    },
+    {
+      "q": "Who is favoured in Brest v Marseille?",
+      "a": "Marseille, at 44% on Radar AI's numbers. Brest are 30% and the draw 26%."
+    },
+    {
+      "q": "Who won the last Brest v Marseille match?",
+      "a": "Brest won the most recent league meeting 2–0."
+    }
+  ],
+  "seo_title": "Brest v Marseille preview and score forecast",
+  "seo_description": "Radar AI: Marseille 44%, draw 26%, Brest 30%. Marseille have won 3 in a row; Brest won the last meeting 2–0.",
+  "focus": "Brest Marseille preview",
+  "sources": "football-data.org | https://www.football-data.org/\nHow Sports Finance Radar calculates | https://lucas-sport.radarss.workers.dev/en/how-it-works"
+}

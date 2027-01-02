@@ -1,0 +1,139 @@
+{
+  "match_id": 925,
+  "lang": "vi",
+  "slug": "nhan-dinh-monza-milan-3-1-2027",
+  "title": "Nhận định Monza – Milan: chuỗi 3 trận thắng gặp đội chưa thua sân khách",
+  "summary": "Monza vừa thắng 3 trận liền. Milan thì chưa thua trận sân khách nào và trận nào cũng ghi bàn. Radar AI cho Milan 60% khả năng thắng.",
+  "answer_box": "Radar AI cho Milan thắng 60%, hoà 23%, Monza thắng 17%. Ba tỉ số dễ xảy ra nhất ngang nhau ở mức 11%: Milan thắng 1–0, hoà 1–1 và Milan thắng 2–0. Trận đá lúc 02:45 ngày 3/1, giờ Việt Nam.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Monza đang có phong độ tốt",
+      "text": "Monza thắng 3 trận liên tiếp. Tính cả năm trận gần nhất, họ thắng 4, thua 1, tổng tỉ số 9–6.\n\nTrên sân nhà mùa này, Monza thắng 4, hoà 0, thua 3. Họ đang có 19 điểm."
+    },
+    {
+      "layer": "data",
+      "heading": "Milan ổn định ở cả hai đầu sân",
+      "text": "Sau 16 trận, Milan chưa lần nào không ghi bàn. Họ để thua 1,00 bàn mỗi trận và đang bất bại 7 trận.\n\nTrên sân khách, Milan thắng 4, hoà 4, thua 0. Họ có 35 điểm, hơn 6,9 điểm so với kỳ vọng của Radar AI."
+    },
+    {
+      "layer": "model",
+      "heading": "Radar AI đánh giá trận Monza – Milan",
+      "text": "Radar Index là 1.422 cho Monza và 1.640 cho Milan. Bàn kỳ vọng là 0,9 cho chủ nhà và 1,9 cho đội khách.\n\nKhả năng Milan không thắng là 40%. Khả năng cả hai đội cùng ghi bàn là 51%."
+    },
+    {
+      "layer": "model",
+      "heading": "Top 4 của Milan chưa chắc",
+      "text": "Theo mô phỏng cả mùa của Radar AI, khả năng Milan vào top 4 là 75% nếu thắng, 65% nếu hoà và 57% nếu thua.\n\nMonza thì đỡ lo hơn: khả năng xuống hạng là 2% nếu thắng, 5% nếu hoà và 11% nếu thua."
+    },
+    {
+      "layer": "data",
+      "heading": "Điều đáng theo dõi",
+      "text": "Trận gần nhất của Milan kết thúc 1–1. Monza thì trên sân nhà mùa này chưa hoà trận nào."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Giờ đá (giờ Việt Nam)",
+      "value": "02:45, 3/1"
+    },
+    {
+      "label": "Xác suất theo Radar AI: Monza, hoà, Milan",
+      "value": "17%; 23%; 60%"
+    },
+    {
+      "label": "Khả năng Milan không thắng",
+      "value": "40%"
+    },
+    {
+      "label": "Tỉ số dễ xảy ra nhất: Milan thắng 1–0, hoà 1–1, Milan thắng 2–0",
+      "value": "11%; 11%; 11%"
+    },
+    {
+      "label": "Cả hai cùng ghi bàn; không có bàn thắng",
+      "value": "51%; 7%"
+    },
+    {
+      "label": "Bàn kỳ vọng: Monza, Milan",
+      "value": "0,9; 1,9"
+    },
+    {
+      "label": "Radar Index: Monza, Milan",
+      "value": "1.422; 1.640"
+    },
+    {
+      "label": "Milan vào top 4 nếu thắng, hoà, thua",
+      "value": "75%; 65%; 57%"
+    },
+    {
+      "label": "Monza xuống hạng nếu thắng, hoà, thua",
+      "value": "2%; 5%; 11%"
+    },
+    {
+      "label": "Điểm của Monza",
+      "value": "19"
+    },
+    {
+      "label": "Chuỗi thắng liên tiếp của Monza",
+      "value": "3"
+    },
+    {
+      "label": "Monza trên sân nhà: thắng, hoà, thua",
+      "value": "4; 0; 3"
+    },
+    {
+      "label": "Monza trong năm trận gần nhất",
+      "value": "thắng 4, thua 1, tổng tỉ số 9–6"
+    },
+    {
+      "label": "Điểm của Milan",
+      "value": "35"
+    },
+    {
+      "label": "Số trận đã đá của Milan",
+      "value": "16"
+    },
+    {
+      "label": "Chuỗi bất bại của Milan",
+      "value": "7"
+    },
+    {
+      "label": "Tỉ lệ trận không ghi bàn của Milan (%)",
+      "value": "0%"
+    },
+    {
+      "label": "Bàn thua mỗi trận của Milan",
+      "value": "1,00"
+    },
+    {
+      "label": "Điểm của Milan so với kỳ vọng của Radar AI",
+      "value": "6,9"
+    },
+    {
+      "label": "Milan trên sân khách: thắng, hoà, thua",
+      "value": "4; 4; 0"
+    },
+    {
+      "label": "Trận gần nhất của Milan",
+      "value": "hoà 1–1"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Monza gặp Milan đá lúc mấy giờ?",
+      "a": "Trận đấu bắt đầu lúc 02:45 ngày 3/1 theo giờ Việt Nam."
+    },
+    {
+      "q": "Radar AI dự đoán trận Monza – Milan thế nào?",
+      "a": "Milan thắng 60%, hoà 23%, Monza thắng 17%."
+    },
+    {
+      "q": "Milan đá sân khách mùa này ra sao?",
+      "a": "Trên sân khách ở giải, Milan thắng 4, hoà 4, thua 0."
+    }
+  ],
+  "seo_title": "Nhận định Monza – Milan 3/1, dự đoán tỉ số",
+  "seo_description": "Radar AI cho Milan 60% thắng, hoà 23%, Monza 17%. Monza thắng 3 trận liền, Milan chưa thua trên sân khách.",
+  "focus": "nhận định Monza Milan",
+  "sources": "football-data.org | https://www.football-data.org/\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}

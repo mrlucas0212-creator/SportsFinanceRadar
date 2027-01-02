@@ -1,0 +1,130 @@
+{
+  "match_id": 189,
+  "lang": "en",
+  "slug": "chelsea-newcastle-preview-3-1-2027",
+  "title": "Chelsea v Newcastle preview: two closely rated sides, one free-scoring host",
+  "summary": "Chelsea come in off a 4–0 win and average 2.06 goals per match. Newcastle take twice as many points per match away as at home. Radar AI has Chelsea at 43%.",
+  "answer_box": "Radar AI has Chelsea at 43%, the draw at 25% and Newcastle at 31%. The most likely single score is 1–1, at 12%. Kick-off is 14:00 UTC on 3/1.",
+  "sections": [
+    {
+      "layer": "model",
+      "heading": "How Radar AI sees Chelsea v Newcastle",
+      "text": "The Radar Index can barely separate them, with 1,531 for Chelsea and 1,525 for Newcastle. Expected goals are 1.6 and 1.3.\n\nA 2–1 Chelsea win is next on the score list at 9%, then a 1–0 Chelsea win at 8%. Chelsea fail to win in 57% of cases, and both teams score in 60%."
+    },
+    {
+      "layer": "data",
+      "heading": "Chelsea's goals",
+      "text": "Chelsea average 2.06 goals per match. Their last five brought 3 wins, 1 draw and 1 defeat, 13–6 on aggregate, ending with a 4–0 win.\n\nAt home they have 5 wins, 1 draw and 3 defeats. They hold 29 points."
+    },
+    {
+      "layer": "data",
+      "heading": "Newcastle's odd split",
+      "text": "Newcastle earn 2.00 points per away match and 1.00 per home match. The away record is 5 wins, 1 draw and 2 defeats.\n\nThey won the most recent league meeting 1–0 and have taken 3 of the last six, against 2 for Chelsea and 1 draw."
+    },
+    {
+      "layer": "model",
+      "heading": "What it means for the top 4",
+      "text": "Chelsea reach the top 4 in 17% of Radar AI's season simulations after a win, 9% after a draw and 7% after a defeat. Newcastle's figures are 7%, 3% and 2%."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Kick-off (UTC)",
+      "value": "14:00, 3/1"
+    },
+    {
+      "label": "Probabilities from Radar AI: Chelsea, draw, Newcastle",
+      "value": "43%; 25%; 31%"
+    },
+    {
+      "label": "Chance of Chelsea not winning",
+      "value": "57%"
+    },
+    {
+      "label": "Most likely scores: draw 1–1, Chelsea win 2–1, Chelsea win 1–0",
+      "value": "12%; 9%; 8%"
+    },
+    {
+      "label": "Both teams to score; goalless",
+      "value": "60%; 6%"
+    },
+    {
+      "label": "Expected goals: Chelsea, Newcastle",
+      "value": "1.6; 1.3"
+    },
+    {
+      "label": "Radar Index: Chelsea, Newcastle",
+      "value": "1,531; 1,525"
+    },
+    {
+      "label": "Chelsea top 4 if win, draw, defeat",
+      "value": "17%; 9%; 7%"
+    },
+    {
+      "label": "Newcastle top 4 if win, draw, defeat",
+      "value": "7%; 3%; 2%"
+    },
+    {
+      "label": "Chelsea points",
+      "value": "29"
+    },
+    {
+      "label": "Chelsea goals scored per match",
+      "value": "2.06"
+    },
+    {
+      "label": "Chelsea at home: won, drawn, lost",
+      "value": "5; 1; 3"
+    },
+    {
+      "label": "Chelsea in their last five matches",
+      "value": "won 3, drew 1, lost 1, aggregate 13–6"
+    },
+    {
+      "label": "Chelsea's last match",
+      "value": "won 4–0"
+    },
+    {
+      "label": "Newcastle points",
+      "value": "26"
+    },
+    {
+      "label": "Newcastle points per away match",
+      "value": "2.00"
+    },
+    {
+      "label": "Newcastle points per home match",
+      "value": "1.00"
+    },
+    {
+      "label": "Newcastle away: won, drawn, lost",
+      "value": "5; 1; 2"
+    },
+    {
+      "label": "Last six meetings",
+      "value": "Chelsea won 2, drew 1, Newcastle won 3"
+    },
+    {
+      "label": "Most recent meeting",
+      "value": "Newcastle won 1–0"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What time does Chelsea v Newcastle kick off?",
+      "a": "14:00 UTC on 3/1."
+    },
+    {
+      "q": "Who is favoured in Chelsea v Newcastle?",
+      "a": "Chelsea, narrowly, at 43% on Radar AI's numbers. The draw is 25% and Newcastle 31%."
+    },
+    {
+      "q": "Who won the last meeting of Chelsea and Newcastle?",
+      "a": "Newcastle won the most recent league meeting 1–0."
+    }
+  ],
+  "seo_title": "Chelsea v Newcastle preview and score forecast",
+  "seo_description": "Radar AI: Chelsea 43%, draw 25%, Newcastle 31%. Newcastle average 2.00 points per away match and 1.00 at home.",
+  "focus": "Chelsea Newcastle preview",
+  "sources": "football-data.org | https://www.football-data.org/\nHow Sports Finance Radar calculates | https://lucas-sport.radarss.workers.dev/en/how-it-works"
+}

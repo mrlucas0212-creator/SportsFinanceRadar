@@ -1,0 +1,143 @@
+{
+  "match_id": 190,
+  "lang": "en",
+  "slug": "man-city-tottenham-preview-3-1-2027",
+  "title": "Man City v Tottenham preview: an unbeaten run against a stubborn defence",
+  "summary": "Man City are unbeaten in 8 but have drawn 3 of their last five. Tottenham keep a clean sheet in 39% of matches. Radar AI makes the hosts 73% to win.",
+  "answer_box": "Man City are 73% to win on Radar AI's numbers, with the draw at 17% and Tottenham at 11%. The most likely single score is a 2–0 Man City win, at 11%. Kick-off is 16:30 UTC on 3/1.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Man City: hard to beat, not always winning",
+      "text": "Man City have gone 8 league matches without defeat. The last five were 2 wins and 3 draws, and the latest finished 0–0.\n\nTheir home record is 6 wins, 2 draws and 1 defeat. They score 1.89 goals per match and have 35 points."
+    },
+    {
+      "layer": "data",
+      "heading": "Tottenham: low scores at both ends",
+      "text": "After 18 matches Tottenham have scored 19 and conceded 18. A clean-sheet rate of 39% keeps them in games.\n\nOn the road it is 2 wins, 2 draws and 4 defeats. They have 24 points."
+    },
+    {
+      "layer": "model",
+      "heading": "How Radar AI sees Man City v Tottenham",
+      "text": "The Radar Index gap is wide: 1,691 to 1,468. Expected goals are 2.5 and 0.9.\n\nMan City winning 2–1 and Man City winning 3–0 are both at 9%. There is a 27% chance the hosts do not win and a 54% chance both teams score."
+    },
+    {
+      "layer": "data",
+      "heading": "The fixture has been even",
+      "text": "Each side won 2 of the last six league meetings and they drew 2. The most recent was a 2–2 draw."
+    },
+    {
+      "layer": "model",
+      "heading": "The title picture",
+      "text": "Man City win the league in 18% of Radar AI's season simulations after a win here, 10% after a draw and 8% after a defeat."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Kick-off (UTC)",
+      "value": "16:30, 3/1"
+    },
+    {
+      "label": "Probabilities from Radar AI: Man City, draw, Tottenham",
+      "value": "73%; 17%; 11%"
+    },
+    {
+      "label": "Chance of Man City not winning",
+      "value": "27%"
+    },
+    {
+      "label": "Most likely scores: Man City win 2–0, Man City win 2–1, Man City win 3–0",
+      "value": "11%; 9%; 9%"
+    },
+    {
+      "label": "Both teams to score; goalless",
+      "value": "54%; 4%"
+    },
+    {
+      "label": "Expected goals: Man City, Tottenham",
+      "value": "2.5; 0.9"
+    },
+    {
+      "label": "Radar Index: Man City, Tottenham",
+      "value": "1,691; 1,468"
+    },
+    {
+      "label": "Man City title if win, draw, defeat",
+      "value": "18%; 10%; 8%"
+    },
+    {
+      "label": "Man City points",
+      "value": "35"
+    },
+    {
+      "label": "Man City unbeaten run",
+      "value": "8"
+    },
+    {
+      "label": "Man City goals scored per match",
+      "value": "1.89"
+    },
+    {
+      "label": "Man City at home: won, drawn, lost",
+      "value": "6; 2; 1"
+    },
+    {
+      "label": "Man City in their last five matches",
+      "value": "won 2, drew 3, aggregate 8–6"
+    },
+    {
+      "label": "Man City's last match",
+      "value": "drew 0–0"
+    },
+    {
+      "label": "Tottenham points",
+      "value": "24"
+    },
+    {
+      "label": "Tottenham matches played",
+      "value": "18"
+    },
+    {
+      "label": "Tottenham goals scored",
+      "value": "19"
+    },
+    {
+      "label": "Tottenham goals conceded",
+      "value": "18"
+    },
+    {
+      "label": "Tottenham clean-sheet rate (%)",
+      "value": "39%"
+    },
+    {
+      "label": "Tottenham away: won, drawn, lost",
+      "value": "2; 2; 4"
+    },
+    {
+      "label": "Last six meetings",
+      "value": "Man City won 2, drew 2, Tottenham won 2"
+    },
+    {
+      "label": "Most recent meeting",
+      "value": "drew 2–2"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What time does Man City v Tottenham kick off?",
+      "a": "16:30 UTC on 3/1."
+    },
+    {
+      "q": "Who is favoured in Man City v Tottenham?",
+      "a": "Man City, at 73% on Radar AI's numbers. The draw is 17% and Tottenham 11%."
+    },
+    {
+      "q": "How long have Man City been unbeaten?",
+      "a": "Man City are unbeaten in 8 league matches."
+    }
+  ],
+  "seo_title": "Man City v Tottenham preview and score forecast",
+  "seo_description": "Radar AI: Man City 73%, draw 17%, Tottenham 11%. Man City are unbeaten in 8; the last six meetings are level.",
+  "focus": "Man City Tottenham preview",
+  "sources": "football-data.org | https://www.football-data.org/\nHow Sports Finance Radar calculates | https://lucas-sport.radarss.workers.dev/en/how-it-works"
+}

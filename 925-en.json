@@ -1,0 +1,122 @@
+{
+  "match_id": 925,
+  "lang": "en",
+  "slug": "monza-milan-preview-2-1-2027",
+  "title": "Monza v Milan preview: the visitors have scored in every league match",
+  "summary": "Milan have not lost away and have not been shut out all season. Monza have won 3 in a row. Radar AI makes Milan 60% to win.",
+  "answer_box": "Milan are 60% to win on Radar AI's numbers, the draw is 23% and Monza are 17%. A 1–0 Milan win, a 1–1 draw and a 2–0 Milan win all sit at 11%. Kick-off is 19:45 UTC on 2/1.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Milan's away form",
+      "text": "Milan have 4 wins, 4 draws and 0 defeats on the road. They are unbeaten in 7 overall, and their share of matches without scoring is 0%.\n\nThey have 35 points, 6.9 more than Radar AI's ratings would have expected."
+    },
+    {
+      "layer": "data",
+      "heading": "Monza's winning streak",
+      "text": "Three straight wins have lifted Monza to 19 points. The last five read 4 wins and 1 defeat, 9–6 on aggregate.\n\nAt home there has been no middle ground, with 4 wins, 0 draws and 3 defeats."
+    },
+    {
+      "layer": "model",
+      "heading": "How Radar AI sees Monza v Milan",
+      "text": "Form is one thing and the Radar Index another: 1,422 for Monza, 1,640 for Milan. Expected goals are 0.9 and 1.9.\n\nMilan do not win in 40% of cases. Both teams score in 51%."
+    },
+    {
+      "layer": "model",
+      "heading": "What is riding on it",
+      "text": "Milan finish in the top 4 in 75% of Radar AI's season simulations after a win, 65% after a draw and 57% after a defeat. Monza are relegated in 2%, 5% and 11% on the same basis."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Kick-off (UTC)",
+      "value": "19:45, 2/1"
+    },
+    {
+      "label": "Probabilities from Radar AI: Monza, draw, Milan",
+      "value": "17%; 23%; 60%"
+    },
+    {
+      "label": "Chance of Milan not winning",
+      "value": "40%"
+    },
+    {
+      "label": "Most likely scores: Milan win 1–0, draw 1–1, Milan win 2–0",
+      "value": "11%; 11%; 11%"
+    },
+    {
+      "label": "Both teams to score; goalless",
+      "value": "51%; 7%"
+    },
+    {
+      "label": "Expected goals: Monza, Milan",
+      "value": "0.9; 1.9"
+    },
+    {
+      "label": "Radar Index: Monza, Milan",
+      "value": "1,422; 1,640"
+    },
+    {
+      "label": "Milan top 4 if win, draw, defeat",
+      "value": "75%; 65%; 57%"
+    },
+    {
+      "label": "Monza relegated if win, draw, defeat",
+      "value": "2%; 5%; 11%"
+    },
+    {
+      "label": "Monza points",
+      "value": "19"
+    },
+    {
+      "label": "Monza winning run",
+      "value": "3"
+    },
+    {
+      "label": "Monza at home: won, drawn, lost",
+      "value": "4; 0; 3"
+    },
+    {
+      "label": "Monza in their last five matches",
+      "value": "won 4, lost 1, aggregate 9–6"
+    },
+    {
+      "label": "Milan points",
+      "value": "35"
+    },
+    {
+      "label": "Milan unbeaten run",
+      "value": "7"
+    },
+    {
+      "label": "Milan share of matches without scoring (%)",
+      "value": "0%"
+    },
+    {
+      "label": "Milan points against Radar AI's expectation",
+      "value": "6.9"
+    },
+    {
+      "label": "Milan away: won, drawn, lost",
+      "value": "4; 4; 0"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What time does Monza v Milan kick off?",
+      "a": "19:45 UTC on 2/1."
+    },
+    {
+      "q": "Who is favoured in Monza v Milan?",
+      "a": "Milan, at 60% on Radar AI's numbers. The draw is 23% and Monza 17%."
+    },
+    {
+      "q": "Have Milan lost away from home this season?",
+      "a": "No. Their away league record is 4 wins, 4 draws and 0 defeats."
+    }
+  ],
+  "seo_title": "Monza v Milan preview and score forecast",
+  "seo_description": "Radar AI: Milan 60%, draw 23%, Monza 17%. Milan are unbeaten away in the league; Monza have won 3 in a row.",
+  "focus": "Monza Milan preview",
+  "sources": "football-data.org | https://www.football-data.org/\nHow Sports Finance Radar calculates | https://lucas-sport.radarss.workers.dev/en/how-it-works"
+}

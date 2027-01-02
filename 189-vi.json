@@ -1,0 +1,139 @@
+{
+  "match_id": 189,
+  "lang": "vi",
+  "slug": "nhan-dinh-chelsea-newcastle-3-1-2027",
+  "title": "Nhận định Chelsea – Newcastle: đội khách đá xa nhà hay hơn ở nhà",
+  "summary": "Newcastle thắng 5 trong 8 trận sân khách nhưng chỉ thắng 2 trận trên sân mình. Radar AI cho Chelsea 43% khả năng thắng, một trận khá cân.",
+  "answer_box": "Radar AI cho Chelsea thắng 43%, hoà 25%, Newcastle thắng 31%. Tỉ số dễ xảy ra nhất là hoà 1–1, ở mức 12%. Trận đá lúc 21:00 ngày 3/1, giờ Việt Nam.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Newcastle: hai bộ mặt khác nhau",
+      "text": "Trên sân khách, Newcastle thắng 5, hoà 1, thua 2, tức 2,00 điểm mỗi trận. Về sân nhà, họ chỉ thắng 2, hoà 4, thua 4, tức 1,00 điểm mỗi trận.\n\nNewcastle đang có 26 điểm."
+    },
+    {
+      "layer": "data",
+      "heading": "Chelsea đang ghi nhiều bàn",
+      "text": "Chelsea ghi 2,06 bàn mỗi trận. Trận gần nhất họ thắng 4–0, và năm trận gần nhất là thắng 3, hoà 1, thua 1, tổng tỉ số 13–6.\n\nTrên sân nhà, họ thắng 5, hoà 1, thua 3. Đội chủ nhà có 29 điểm, hơn Newcastle 3 điểm."
+    },
+    {
+      "layer": "model",
+      "heading": "Radar AI đánh giá trận Chelsea – Newcastle",
+      "text": "Radar Index của hai đội gần như ngang nhau: 1.531 cho Chelsea và 1.525 cho Newcastle. Khả năng Chelsea không thắng là 57%.\n\nBàn kỳ vọng là 1,6 và 1,3. Sau tỉ số 1–1 là Chelsea thắng 2–1 ở mức 9% và thắng 1–0 ở mức 8%. Khả năng cả hai đội cùng ghi bàn là 60%."
+    },
+    {
+      "layer": "model",
+      "heading": "Cửa vào top 4 còn hẹp",
+      "text": "Theo mô phỏng cả mùa của Radar AI, khả năng Chelsea vào top 4 là 17% nếu thắng, 9% nếu hoà và 7% nếu thua. Với Newcastle là 7% nếu thắng, 3% nếu hoà và 2% nếu thua."
+    },
+    {
+      "layer": "data",
+      "heading": "Đối đầu nghiêng nhẹ về Newcastle",
+      "text": "Sáu lần gặp nhau gần nhất ở giải, Newcastle thắng 3, hai đội hoà 1, Chelsea thắng 2. Riêng lần gần nhất, Newcastle thắng 1–0 ngay trên sân Chelsea."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Giờ đá (giờ Việt Nam)",
+      "value": "21:00, 3/1"
+    },
+    {
+      "label": "Xác suất theo Radar AI: Chelsea, hoà, Newcastle",
+      "value": "43%; 25%; 31%"
+    },
+    {
+      "label": "Khả năng Chelsea không thắng",
+      "value": "57%"
+    },
+    {
+      "label": "Tỉ số dễ xảy ra nhất: hoà 1–1, Chelsea thắng 2–1, Chelsea thắng 1–0",
+      "value": "12%; 9%; 8%"
+    },
+    {
+      "label": "Cả hai cùng ghi bàn; không có bàn thắng",
+      "value": "60%; 6%"
+    },
+    {
+      "label": "Bàn kỳ vọng: Chelsea, Newcastle",
+      "value": "1,6; 1,3"
+    },
+    {
+      "label": "Radar Index: Chelsea, Newcastle",
+      "value": "1.531; 1.525"
+    },
+    {
+      "label": "Chelsea vào top 4 nếu thắng, hoà, thua",
+      "value": "17%; 9%; 7%"
+    },
+    {
+      "label": "Newcastle vào top 4 nếu thắng, hoà, thua",
+      "value": "7%; 3%; 2%"
+    },
+    {
+      "label": "Điểm của Chelsea",
+      "value": "29"
+    },
+    {
+      "label": "Bàn thắng mỗi trận của Chelsea",
+      "value": "2,06"
+    },
+    {
+      "label": "Chelsea trên sân nhà: thắng, hoà, thua",
+      "value": "5; 1; 3"
+    },
+    {
+      "label": "Chelsea trong năm trận gần nhất",
+      "value": "thắng 3, hoà 1, thua 1, tổng tỉ số 13–6"
+    },
+    {
+      "label": "Trận gần nhất của Chelsea",
+      "value": "thắng 4–0"
+    },
+    {
+      "label": "Điểm của Newcastle",
+      "value": "26"
+    },
+    {
+      "label": "Điểm mỗi trận sân khách của Newcastle",
+      "value": "2,00"
+    },
+    {
+      "label": "Điểm mỗi trận sân nhà của Newcastle",
+      "value": "1,00"
+    },
+    {
+      "label": "Newcastle trên sân khách: thắng, hoà, thua",
+      "value": "5; 1; 2"
+    },
+    {
+      "label": "Newcastle trên sân nhà: thắng, hoà, thua",
+      "value": "2; 4; 4"
+    },
+    {
+      "label": "Sáu lần gặp nhau gần nhất",
+      "value": "Chelsea thắng 2, hoà 1, Newcastle thắng 3"
+    },
+    {
+      "label": "Lần gặp nhau gần nhất",
+      "value": "Newcastle thắng 1–0"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Chelsea gặp Newcastle đá lúc mấy giờ?",
+      "a": "Trận đấu bắt đầu lúc 21:00 ngày 3/1 theo giờ Việt Nam."
+    },
+    {
+      "q": "Radar AI dự đoán trận Chelsea – Newcastle thế nào?",
+      "a": "Chelsea thắng 43%, hoà 25%, Newcastle thắng 31%. Tỉ số dễ xảy ra nhất là hoà 1–1 với 12%."
+    },
+    {
+      "q": "Newcastle đá sân khách mùa này ra sao?",
+      "a": "Trên sân khách ở giải, Newcastle thắng 5, hoà 1, thua 2."
+    }
+  ],
+  "seo_title": "Nhận định Chelsea – Newcastle 3/1, dự đoán tỉ số",
+  "seo_description": "Radar AI cho Chelsea 43% thắng, hoà 25%, Newcastle 31%. Newcastle thắng 5 trận sân khách nhưng chỉ 2 trận sân nhà.",
+  "focus": "nhận định Chelsea Newcastle",
+  "sources": "football-data.org | https://www.football-data.org/\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}
