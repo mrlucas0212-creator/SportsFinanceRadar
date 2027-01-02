@@ -1,0 +1,163 @@
+{
+  "match_id": 558,
+  "lang": "en",
+  "slug": "real-madrid-getafe-preview-3-1-2027",
+  "title": "Real Madrid v Getafe preview: the side that won here last time",
+  "summary": "Getafe won the most recent meeting 1–0. Radar AI gives them 5% to do it again, with Real Madrid at 84%.",
+  "answer_box": "Real Madrid are 84% to win on Radar AI's numbers, with the draw at 11% and Getafe at 5%. Real Madrid winning 2–0 and winning 3–0 are level as the likeliest scores, at 12% each. Getafe did win the most recent meeting, 1–0.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "One result Real Madrid will recognise",
+      "text": "Getafe won the most recent meeting 1–0, and they did it at Real Madrid's ground. It is the exception in the series: across the last six meetings Real Madrid won 5 and Getafe won 1.\n\nSo the visitors arrive holding the latest result, and very little of the history behind it."
+    },
+    {
+      "layer": "model",
+      "heading": "Real Madrid v Getafe in Radar AI's numbers",
+      "text": "Expected goals are 3.0 for Real Madrid and 0.6 for Getafe. Behind the two scores at 12% comes a 4–0 home win, at 9%. Both teams score in 43% of cases and the match ends goalless in 3%.\n\nFor all that, there is a 16% chance Real Madrid do not win. Most of it is the draw rather than a Getafe victory."
+    },
+    {
+      "layer": "data",
+      "heading": "Real Madrid have slipped at home only once",
+      "text": "Real Madrid's home record is 7 wins, 0 draws and 1 defeat, worth 2.63 points per home match. Their last five matches, home and away, brought 3 wins, 1 draw and 1 defeat with an aggregate of 14–3.\n\nThey score 2.61 goals per match and fail to score in only 6% of matches. At the other end they concede 0.78 per match, among the lowest figures in the league. That adds up to 43 points and 2nd place."
+    },
+    {
+      "layer": "data",
+      "heading": "Getafe's trouble is scoring, above all on the road",
+      "text": "Getafe sit 16th with 16 points, and have 9 goals from 17 matches. They have gone without a goal in 59% of their matches, which ranks 20th.\n\nAway from home the record is 0 wins, 1 draw and 7 defeats, and every one of those matches ended without a Getafe goal. The single point came from a 0–0 draw.\n\nThey did win their last match 1–0. They did not score in the other four of their last five, and the aggregate reads 1–8."
+    },
+    {
+      "layer": "model",
+      "heading": "Why a defeat costs Getafe more than it looks",
+      "text": "In Radar AI's season simulations Getafe go down 16% of the time after a win here, 23% after a draw and 32% after a defeat. The most likely result, a defeat, is also the one that doubles their risk compared with a win.\n\nReal Madrid's title chance moves on a smaller scale: 8% with a win, 5% with a draw, 2% with a defeat."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Probabilities from Radar AI: Real Madrid, draw, Getafe",
+      "value": "84%; 11%; 5%"
+    },
+    {
+      "label": "Chance of Real Madrid not winning",
+      "value": "16%"
+    },
+    {
+      "label": "Most likely scores: Real Madrid win 2–0, Real Madrid win 3–0, Real Madrid win 4–0",
+      "value": "12%; 12%; 9%"
+    },
+    {
+      "label": "Both teams to score; goalless",
+      "value": "43%; 3%"
+    },
+    {
+      "label": "Expected goals: Real Madrid, Getafe",
+      "value": "3.0; 0.6"
+    },
+    {
+      "label": "Real Madrid title if win, draw, defeat",
+      "value": "8%; 5%; 2%"
+    },
+    {
+      "label": "Getafe relegation if win, draw, defeat",
+      "value": "16%; 23%; 32%"
+    },
+    {
+      "label": "Real Madrid league position",
+      "value": "2"
+    },
+    {
+      "label": "Real Madrid points",
+      "value": "43"
+    },
+    {
+      "label": "Real Madrid goals scored per match",
+      "value": "2.61"
+    },
+    {
+      "label": "Real Madrid goals conceded per match",
+      "value": "0.78"
+    },
+    {
+      "label": "League rank: Real Madrid goals conceded per match",
+      "value": "1"
+    },
+    {
+      "label": "Real Madrid share of matches without scoring (%)",
+      "value": "6%"
+    },
+    {
+      "label": "Real Madrid points per home match",
+      "value": "2.63"
+    },
+    {
+      "label": "Real Madrid at home: won, drawn, lost",
+      "value": "7; 0; 1"
+    },
+    {
+      "label": "Real Madrid in their last five matches",
+      "value": "won 3, drew 1, lost 1, aggregate 14–3"
+    },
+    {
+      "label": "Getafe league position",
+      "value": "16"
+    },
+    {
+      "label": "Getafe points",
+      "value": "16"
+    },
+    {
+      "label": "Getafe matches played",
+      "value": "17"
+    },
+    {
+      "label": "Getafe goals scored",
+      "value": "9"
+    },
+    {
+      "label": "Getafe share of matches without scoring (%)",
+      "value": "59%"
+    },
+    {
+      "label": "League rank: Getafe share of matches without scoring (%)",
+      "value": "20"
+    },
+    {
+      "label": "Getafe away: won, drawn, lost",
+      "value": "0; 1; 7 (lost 0–2, drew 0–0, lost 0–2, lost 0–4, lost 0–3, lost 0–1, lost 0–1, lost 0–3)"
+    },
+    {
+      "label": "Getafe in their last five matches",
+      "value": "won 1, drew 1, lost 3, aggregate 1–8"
+    },
+    {
+      "label": "Getafe's last match",
+      "value": "won 1–0"
+    },
+    {
+      "label": "Last six meetings",
+      "value": "Real Madrid won 5, Getafe won 1"
+    },
+    {
+      "label": "Most recent meeting",
+      "value": "Getafe won 1–0"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Who is favoured in Real Madrid v Getafe?",
+      "a": "Real Madrid, at 84% on Radar AI's numbers. The draw is 11% and Getafe 5%."
+    },
+    {
+      "q": "When did Getafe last beat Real Madrid?",
+      "a": "In the most recent meeting, which Getafe won 1–0. Real Madrid won 5 of the last six meetings."
+    },
+    {
+      "q": "Have Getafe scored away from home this season?",
+      "a": "No. Their away record is 0 wins, 1 draw and 7 defeats, without a goal."
+    }
+  ],
+  "seo_title": "Real Madrid v Getafe preview and score forecast",
+  "seo_description": "Radar AI: Real Madrid 84%, draw 11%, Getafe 5%. Getafe won the most recent meeting 1–0 but have not scored away this season.",
+  "focus": "Real Madrid v Getafe preview",
+  "sources": "football-data.org | https://www.football-data.org/\nHow Sports Finance Radar calculates | https://lucas-sport.radarss.workers.dev/en/how-it-works"
+}

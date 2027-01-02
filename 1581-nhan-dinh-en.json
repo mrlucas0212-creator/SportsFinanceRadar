@@ -1,0 +1,180 @@
+{
+  "match_id": 1581,
+  "lang": "en",
+  "slug": "rc-lens-psg-preview-3-1-2027",
+  "title": "RC Lens v PSG preview: narrow losers meet an 11-match winning run",
+  "summary": "PSG have won 11 in a row in Ligue 1. RC Lens have lost 6 times, each by a single goal. Radar AI makes the visitors 57% to win.",
+  "answer_box": "Radar AI puts PSG at 57%, the draw at 23% and RC Lens at 20%. The most likely single score is 1–1, at 11%. Kick-off is 19:45 UTC on 3/1.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "RC Lens rarely lose by much",
+      "text": "RC Lens have won 6, drawn 2 and lost 6 of their 14 league matches. Every one of those defeats finished 0–1 or 1–2, so nobody has beaten them by more than a goal.\n\nThey are 10th with 20 points. At home they have 3 wins, 1 draw and 3 defeats, and last time out they won 2–1."
+    },
+    {
+      "layer": "data",
+      "heading": "PSG have won 11 in a row",
+      "text": "The leaders have 35 points and 11 straight wins. The last five of those came with an aggregate of 10–2, and the last 3 without conceding.\n\nAway from home PSG have 6 wins, 2 draws and no defeats. They collect 2.50 points per away match, the same as at home."
+    },
+    {
+      "layer": "model",
+      "heading": "What Radar AI makes of RC Lens v PSG",
+      "text": "PSG lead the Radar Index by 1,777 to 1,583, and expected goals are 1.9 to 1.1 in their favour. A PSG win by 2–1 is a 10% chance and a PSG win by 2–0 is 9%.\n\nThat still leaves 43% for PSG not winning. Both teams scoring is put at 56%, and a goalless match at 6%."
+    },
+    {
+      "layer": "model",
+      "heading": "A better side than 10th suggests?",
+      "text": "RC Lens rank 3rd in the league on Radar Index, well above their place in the table. They are 5.2 points short of what Radar AI expected by now.\n\nTheir top-four chance in the season simulations is 35% with a win here, 24% with a draw and 17% with a defeat."
+    },
+    {
+      "layer": "data",
+      "heading": "One side always concedes, the other always scores",
+      "text": "RC Lens have a clean-sheet rate of 0% this season. PSG have scored in every match: their share without a goal is 0%. PSG also keep a clean sheet in 43% of theirs, which ranks 2nd in Ligue 1."
+    },
+    {
+      "layer": "data",
+      "heading": "Six meetings, six PSG wins",
+      "text": "PSG won each of the last six league meetings. The most recent, at RC Lens, finished 2–0 to PSG."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Kick-off (UTC)",
+      "value": "19:45, 3/1"
+    },
+    {
+      "label": "Probabilities from Radar AI: RC Lens, draw, PSG",
+      "value": "20%; 23%; 57%"
+    },
+    {
+      "label": "Chance of PSG not winning",
+      "value": "43%"
+    },
+    {
+      "label": "Most likely scores: draw 1–1, PSG win 2–1, PSG win 2–0",
+      "value": "11%; 10%; 9%"
+    },
+    {
+      "label": "Both teams to score; goalless",
+      "value": "56%; 6%"
+    },
+    {
+      "label": "Expected goals: RC Lens, PSG",
+      "value": "1.1; 1.9"
+    },
+    {
+      "label": "Radar Index: RC Lens, PSG",
+      "value": "1,583; 1,777"
+    },
+    {
+      "label": "League rank: RC Lens Radar Index before the match",
+      "value": "3"
+    },
+    {
+      "label": "RC Lens points against Radar AI's expectation",
+      "value": "-5.2"
+    },
+    {
+      "label": "RC Lens top four if win, draw, defeat",
+      "value": "35%; 24%; 17%"
+    },
+    {
+      "label": "RC Lens league position",
+      "value": "10"
+    },
+    {
+      "label": "RC Lens points",
+      "value": "20"
+    },
+    {
+      "label": "RC Lens matches played",
+      "value": "14"
+    },
+    {
+      "label": "RC Lens clean-sheet rate (%)",
+      "value": "0%"
+    },
+    {
+      "label": "RC Lens at home: won, drawn, lost",
+      "value": "3; 1; 3"
+    },
+    {
+      "label": "RC Lens in their last 14 matches",
+      "value": "won 6, drew 2, lost 6: 0–1, 1–2, 0–1, 1–2, 0–1, 1–2"
+    },
+    {
+      "label": "RC Lens's last match",
+      "value": "won 2–1"
+    },
+    {
+      "label": "PSG league position",
+      "value": "1"
+    },
+    {
+      "label": "PSG points",
+      "value": "35"
+    },
+    {
+      "label": "PSG winning run",
+      "value": "11"
+    },
+    {
+      "label": "PSG clean-sheet run",
+      "value": "3"
+    },
+    {
+      "label": "PSG points per home match",
+      "value": "2.50"
+    },
+    {
+      "label": "PSG points per away match",
+      "value": "2.50"
+    },
+    {
+      "label": "PSG share of matches without scoring (%)",
+      "value": "0%"
+    },
+    {
+      "label": "PSG clean-sheet rate (%)",
+      "value": "43%"
+    },
+    {
+      "label": "League rank: PSG clean-sheet rate (%)",
+      "value": "2"
+    },
+    {
+      "label": "PSG away: won, drawn, lost",
+      "value": "6; 2; 0"
+    },
+    {
+      "label": "PSG in their last five matches",
+      "value": "won 5, aggregate 10–2"
+    },
+    {
+      "label": "Last six meetings",
+      "value": "PSG won 6"
+    },
+    {
+      "label": "Most recent meeting",
+      "value": "PSG won 2–0"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What time does RC Lens v PSG kick off?",
+      "a": "19:45 UTC on 3/1."
+    },
+    {
+      "q": "Who is favoured in RC Lens v PSG?",
+      "a": "PSG, at 57% on Radar AI's numbers. The draw is 23% and RC Lens 20%."
+    },
+    {
+      "q": "When did RC Lens last beat PSG?",
+      "a": "Not in any of the last six league meetings: PSG won all 6."
+    }
+  ],
+  "seo_title": "RC Lens v PSG preview and score forecast",
+  "seo_description": "Radar AI: PSG 57%, draw 23%, RC Lens 20%. PSG have won 11 in a row; all 6 RC Lens defeats were by one goal.",
+  "focus": "RC Lens PSG preview",
+  "sources": "football-data.org | https://www.football-data.org/\nHow Sports Finance Radar calculates | https://lucas-sport.radarss.workers.dev/en/how-it-works"
+}

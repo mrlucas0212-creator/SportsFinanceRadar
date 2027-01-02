@@ -1,0 +1,171 @@
+{
+  "match_id": 929,
+  "lang": "en",
+  "slug": "parma-napoli-preview-3-1-2027",
+  "title": "Parma v Napoli preview: a fixture that keeps ending level",
+  "summary": "Parma and Napoli have drawn 3 of their last four league meetings. Radar AI still makes Napoli 61% to win, with relegation odds riding on it for Parma.",
+  "answer_box": "Napoli are 61% to win on Radar AI's numbers, with the draw at 23% and Parma at 16%. The most likely single score is a 1–0 Napoli win, at 11%. Kick-off is 17:00 UTC on 3/1.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Parma and Napoli are hard to separate",
+      "text": "The last four league meetings brought 3 draws and 1 Napoli win. The most recent finished 1–1.\n\nNapoli have been drawing with others too: 3 of their last five were drawn, with 1 win and 1 defeat, on a 4–4 aggregate."
+    },
+    {
+      "layer": "model",
+      "heading": "Parma's survival odds hang on this one",
+      "text": "Parma go down in 35% of Radar AI's season simulations if they beat Napoli. A draw makes it 51% and a defeat 59%.\n\nFor Napoli the top four is a distant target: 5% with a win, 2% with a draw and 2% with a defeat."
+    },
+    {
+      "layer": "data",
+      "heading": "Parma are short of goals",
+      "text": "Parma are 20th with 11 points. They have scored 12 times in 16 matches, or 0.75 per match, and drew a blank in 44% of them.\n\nThe last five were 1 win and 4 defeats on a 3–13 aggregate. At home Parma have 2 wins, 2 draws and 4 defeats."
+    },
+    {
+      "layer": "data",
+      "heading": "Napoli: sound at the back, short of wins",
+      "text": "Napoli have gone 4 matches without a win and sit 10th on 21 points. Their last outing was a 2–2 draw.\n\nThe defence has held up. They have conceded 18, and a clean-sheet rate of 31% ranks third in Serie A. Away from home they have 2 wins, 3 draws and 3 defeats."
+    },
+    {
+      "layer": "model",
+      "heading": "Three scores Radar AI can hardly split",
+      "text": "Napoli winning 1–0, Napoli winning 2–0 and a 1–1 draw all sit at 11%. Expected goals are 0.9 for Parma and 1.9 for Napoli, and both teams score in 50% of outcomes.\n\nNapoli are also 7.4 points short of Radar AI's expectation this season, which ranks 19th. Here it leaves a 39% chance that they do not win."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Kick-off (UTC)",
+      "value": "17:00, 3/1"
+    },
+    {
+      "label": "Probabilities from Radar AI: Parma, draw, Napoli",
+      "value": "16%; 23%; 61%"
+    },
+    {
+      "label": "Chance of Napoli not winning",
+      "value": "39%"
+    },
+    {
+      "label": "Most likely scores: Napoli win 1–0, Napoli win 2–0, 1–1 draw",
+      "value": "11%; 11%; 11%"
+    },
+    {
+      "label": "Both teams to score; goalless",
+      "value": "50%; 7%"
+    },
+    {
+      "label": "Expected goals: Parma, Napoli",
+      "value": "0.9; 1.9"
+    },
+    {
+      "label": "Napoli points against Radar AI's expectation",
+      "value": "-7.4"
+    },
+    {
+      "label": "League rank: Napoli points against Radar AI's expectation",
+      "value": "19"
+    },
+    {
+      "label": "Parma relegation if win, draw, defeat",
+      "value": "35%; 51%; 59%"
+    },
+    {
+      "label": "Napoli top 4 if win, draw, defeat",
+      "value": "5%; 2%; 2%"
+    },
+    {
+      "label": "Parma league position",
+      "value": "20"
+    },
+    {
+      "label": "Parma points",
+      "value": "11"
+    },
+    {
+      "label": "Parma matches played",
+      "value": "16"
+    },
+    {
+      "label": "Parma goals scored",
+      "value": "12"
+    },
+    {
+      "label": "Parma goals scored per match",
+      "value": "0.75"
+    },
+    {
+      "label": "Parma share of matches without scoring (%)",
+      "value": "44%"
+    },
+    {
+      "label": "Parma at home: won, drawn, lost",
+      "value": "2; 2; 4"
+    },
+    {
+      "label": "Parma in their last five matches",
+      "value": "won 1, lost 4, aggregate 3–13"
+    },
+    {
+      "label": "Napoli league position",
+      "value": "10"
+    },
+    {
+      "label": "Napoli points",
+      "value": "21"
+    },
+    {
+      "label": "Napoli winless run",
+      "value": "4"
+    },
+    {
+      "label": "Napoli goals conceded",
+      "value": "18"
+    },
+    {
+      "label": "Napoli clean-sheet rate (%)",
+      "value": "31%"
+    },
+    {
+      "label": "League rank: Napoli clean-sheet rate (%)",
+      "value": "3"
+    },
+    {
+      "label": "Napoli away: won, drawn, lost",
+      "value": "2; 3; 3"
+    },
+    {
+      "label": "Napoli in their last five matches",
+      "value": "won 1, drew 3, lost 1, aggregate 4–4"
+    },
+    {
+      "label": "Napoli's last match",
+      "value": "drew 2–2"
+    },
+    {
+      "label": "Last four meetings",
+      "value": "drew 3, Napoli won 1"
+    },
+    {
+      "label": "Most recent meeting",
+      "value": "drew 1–1"
+    }
+  ],
+  "faq": [
+    {
+      "q": "When is Parma v Napoli?",
+      "a": "Parma v Napoli kicks off at 17:00 UTC on 3/1."
+    },
+    {
+      "q": "What happened the last time Parma played Napoli?",
+      "a": "They drew 1–1. Across the last four league meetings there were 3 draws and 1 Napoli win."
+    },
+    {
+      "q": "How likely are Parma to be relegated if they lose to Napoli?",
+      "a": "Radar AI's simulations put it at 59% after a defeat, compared with 35% after a win."
+    }
+  ],
+  "seo_title": "Parma v Napoli preview and score forecast",
+  "seo_description": "Radar AI: Napoli 61%, draw 23%, Parma 16%. The sides drew 3 of their last four league meetings.",
+  "focus": "Parma Napoli preview",
+  "sources": "football-data.org | https://www.football-data.org/\nHow Sports Finance Radar calculates | https://lucas-sport.radarss.workers.dev/en/how-it-works"
+}

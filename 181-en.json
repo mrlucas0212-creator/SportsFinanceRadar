@@ -1,0 +1,144 @@
+{
+  "kind": "recap",
+  "match_id": 181,
+  "lang": "en",
+  "slug": "leeds-united-everton-result-1-1-2027",
+  "title": "Leeds United 3–1 Everton: a 49% forecast comes in",
+  "summary": "Radar AI made Leeds United favourites without giving them an even chance. They won, and Everton are now winless in 9.",
+  "answer_box": "Leeds United 3–1 Everton. Radar AI had the home win at 49%, the draw at 24% and Everton at 26%. Leeds United climb from 5th to 4th with 33 points, while Everton stay 14th with 19.",
+  "sections": [
+    {
+      "layer": "model",
+      "heading": "Leeds United v Everton: favourites, but only just under half",
+      "text": "The forecast locked before the match put Leeds United on 49%, Everton on 26% and the draw on 24%. The largest of the three came in.\n\nIt was still a shade likelier that Leeds United would fail to win than that they would. A result like this fits the forecast, and so would many of the results that did not happen."
+    },
+    {
+      "layer": "model",
+      "heading": "The likeliest score had Everton right",
+      "text": "Radar AI rated 1–1 the single most likely score, at 11%. Everton did get their one goal, close to the 1.2 expected of them. Leeds United were the side that broke from the script, scoring 3 against an expected 1.8.\n\nAt 11%, even the top scoreline was always more likely to miss than to land."
+    },
+    {
+      "layer": "data",
+      "heading": "Everton stand still while the run grows",
+      "text": "Everton began the match 14th and finished it 14th, which hides how long they have gone without winning: 9 matches now.\n\nTheir record after 19 matches is 19 points and 19 goals, one of each per match on average. They have conceded 28, well clear of what they have scored. This match added 1 to Everton's goals scored and 3 to their goals conceded."
+    },
+    {
+      "layer": "data",
+      "heading": "Leeds United move into the top four",
+      "text": "The win lifted Leeds United from 5th to 4th on 33 points. They have scored 30 and conceded 15 in 19 matches, exactly two goals for every one let in. Of those 30, 3 came against Everton.\n\nThe defensive half of that is the striking part. Everton have played the same number of matches and conceded 28."
+    },
+    {
+      "layer": "model",
+      "heading": "How the Leeds United forecast was graded",
+      "text": "The locked forecast scored 0.38 on the Brier measure, where lower is better. With just under half the weight on Leeds United, the grade could only be so good even though the favourite won; a bolder forecast would have graded better here, and worse had Leeds United not won.\n\nOne match settles nothing about Radar AI. The 49% given to Leeds United has to be judged alongside other forecasts of the same size."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Score, Leeds United v Everton",
+      "value": "3–1"
+    },
+    {
+      "label": "Probability Radar AI gave the actual result",
+      "value": "49%"
+    },
+    {
+      "label": "Probability of a Leeds United win (Radar AI)",
+      "value": "49%"
+    },
+    {
+      "label": "Probability of a draw (Radar AI)",
+      "value": "24%"
+    },
+    {
+      "label": "Probability of a Everton win (Radar AI)",
+      "value": "26%"
+    },
+    {
+      "label": "Leeds United expected goals (Radar AI)",
+      "value": "1.8"
+    },
+    {
+      "label": "Everton expected goals (Radar AI)",
+      "value": "1.2"
+    },
+    {
+      "label": "Score Radar AI rated most likely",
+      "value": "1–1 (11%)"
+    },
+    {
+      "label": "Brier score of the locked forecast",
+      "value": "0.38"
+    },
+    {
+      "label": "Leeds United league position before the match",
+      "value": "5"
+    },
+    {
+      "label": "Leeds United league position after the match",
+      "value": "4"
+    },
+    {
+      "label": "Leeds United points after the match",
+      "value": "33"
+    },
+    {
+      "label": "Leeds United matches played after the match",
+      "value": "19"
+    },
+    {
+      "label": "Leeds United goals scored after the match",
+      "value": "30"
+    },
+    {
+      "label": "Leeds United goals conceded after the match",
+      "value": "15"
+    },
+    {
+      "label": "Everton league position before the match",
+      "value": "14"
+    },
+    {
+      "label": "Everton league position after the match",
+      "value": "14"
+    },
+    {
+      "label": "Everton points after the match",
+      "value": "19"
+    },
+    {
+      "label": "Everton matches played after the match",
+      "value": "19"
+    },
+    {
+      "label": "Everton goals scored after the match",
+      "value": "19"
+    },
+    {
+      "label": "Everton goals conceded after the match",
+      "value": "28"
+    },
+    {
+      "label": "Everton winless run after the match",
+      "value": "9"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What was the score in Leeds United v Everton?",
+      "a": "Leeds United won 3–1 at home."
+    },
+    {
+      "q": "Where are Leeds United in the table after beating Everton?",
+      "a": "4th, with 33 points from 19 matches."
+    },
+    {
+      "q": "How long have Everton gone without a win?",
+      "a": "Everton are winless in 9 matches, including this one."
+    }
+  ],
+  "seo_title": "Leeds United 3–1 Everton: result and forecast",
+  "seo_description": "Leeds United 3–1 Everton. Radar AI had the home win at 49%. Leeds United go 4th, Everton are winless in 9, and the forecast is graded.",
+  "focus": "Leeds United Everton result",
+  "sources": "football-data.org | https://www.football-data.org/\nHow Sports Finance Radar calculates | https://lucas-sport.radarss.workers.dev/en/how-it-works\nLeeds United v Everton preview | https://lucas-sport.radarss.workers.dev/en/news/leeds-united-everton-preview-1-1-2027"
+}

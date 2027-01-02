@@ -1,0 +1,174 @@
+{
+  "match_id": 560,
+  "lang": "en",
+  "slug": "malaga-elche-preview-3-1-2027",
+  "title": "Málaga v Elche preview: 20th hosts 19th with survival fading",
+  "summary": "Málaga go down in 95% of simulations even if they win this. For Elche the result swings the odds far more.",
+  "answer_box": "Elche are narrow favourites at 42% on Radar AI's numbers, with Málaga at 32% and the draw at 27%. A 1–1 draw is the likeliest score, at 13%. Málaga are 20th with 5 points and Elche 19th with 12.",
+  "sections": [
+    {
+      "layer": "model",
+      "heading": "What Málaga v Elche is worth in the relegation race",
+      "text": "Radar AI's season simulations treat the two clubs very differently. Elche go down 37% of the time after a win here, 51% after a draw and 59% after a defeat. A win leaves Elche likelier to stay up than go down; a draw or a defeat tips it the other way.\n\nMálaga are at 95% with a win, 98% with a draw and 99% with a defeat. A first victory would end a wait, but on these numbers it would barely touch the larger problem."
+    },
+    {
+      "layer": "data",
+      "heading": "Málaga are still waiting for win number one",
+      "text": "After 17 matches Málaga have no wins, and the current losing run is 7. They have conceded 43 goals, 2.53 per match, which ranks 20th.\n\nThe last five were all defeats, with an aggregate of 6–20. They did score in three of them, including a 3–4 loss, so the attack has not vanished in the way the points column suggests.\n\nAt home it is 0 wins, 3 draws and 5 defeats."
+    },
+    {
+      "layer": "data",
+      "heading": "Elche: 3 matches without a goal",
+      "text": "Elche have not scored in 3 matches, and they have gone 7 without a win. Over the season they have drawn a blank in 47% of matches, which ranks 18th.\n\nTheir last five brought 2 draws and 3 defeats, 3–8 on aggregate. The total for the season is 17 goals scored and 28 conceded.\n\nTravelling suits them better: 2 wins, 4 draws and 3 defeats away, against 0 wins, 2 draws and 6 defeats at home."
+    },
+    {
+      "layer": "model",
+      "heading": "A favourite more likely not to win",
+      "text": "Elche lead the forecast, yet there is a 58% chance they do not win. That is what 42% means when Málaga and the draw share the rest.\n\nExpected goals are 1.2 for Málaga and 1.5 for Elche. After the 1–1 draw come Elche winning 1–0 and Elche winning 2–1, both at 9%. Both teams score in 55% of cases, and 7% of the time nobody does.\n\nOn the Radar Index it is 1,302 against 1,404, the two lowest ratings in the league, with Elche the higher of the pair."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Probabilities from Radar AI: Málaga, draw, Elche",
+      "value": "32%; 27%; 42%"
+    },
+    {
+      "label": "Chance of Elche not winning",
+      "value": "58%"
+    },
+    {
+      "label": "Most likely scores: draw 1–1, Elche win 1–0, Elche win 2–1",
+      "value": "13%; 9%; 9%"
+    },
+    {
+      "label": "Both teams to score; goalless",
+      "value": "55%; 7%"
+    },
+    {
+      "label": "Expected goals: Málaga, Elche",
+      "value": "1.2; 1.5"
+    },
+    {
+      "label": "Radar Index: Málaga, Elche",
+      "value": "1,302; 1,404"
+    },
+    {
+      "label": "League rank: Málaga Radar Index before the match",
+      "value": "20"
+    },
+    {
+      "label": "League rank: Elche Radar Index before the match",
+      "value": "19"
+    },
+    {
+      "label": "Elche relegation if win, draw, defeat",
+      "value": "37%; 51%; 59%"
+    },
+    {
+      "label": "Málaga relegation if win, draw, defeat",
+      "value": "95%; 98%; 99%"
+    },
+    {
+      "label": "Málaga league position",
+      "value": "20"
+    },
+    {
+      "label": "Málaga points",
+      "value": "5"
+    },
+    {
+      "label": "Málaga matches played",
+      "value": "17"
+    },
+    {
+      "label": "Málaga goals conceded",
+      "value": "43"
+    },
+    {
+      "label": "Málaga goals conceded per match",
+      "value": "2.53"
+    },
+    {
+      "label": "League rank: Málaga goals conceded per match",
+      "value": "20"
+    },
+    {
+      "label": "Málaga losing run",
+      "value": "7"
+    },
+    {
+      "label": "Málaga winless run",
+      "value": "17"
+    },
+    {
+      "label": "Málaga at home: won, drawn, lost",
+      "value": "0; 3; 5"
+    },
+    {
+      "label": "Málaga in their last five matches",
+      "value": "lost 2–3, lost 0–6, lost 1–6, lost 3–4, lost 0–1, aggregate 6–20"
+    },
+    {
+      "label": "Elche league position",
+      "value": "19"
+    },
+    {
+      "label": "Elche points",
+      "value": "12"
+    },
+    {
+      "label": "Elche goals scored",
+      "value": "17"
+    },
+    {
+      "label": "Elche goals conceded",
+      "value": "28"
+    },
+    {
+      "label": "Elche winless run",
+      "value": "7"
+    },
+    {
+      "label": "Elche run without scoring",
+      "value": "3"
+    },
+    {
+      "label": "Elche share of matches without scoring (%)",
+      "value": "47%"
+    },
+    {
+      "label": "League rank: Elche share of matches without scoring (%)",
+      "value": "18"
+    },
+    {
+      "label": "Elche away: won, drawn, lost",
+      "value": "2; 4; 3"
+    },
+    {
+      "label": "Elche at home: won, drawn, lost",
+      "value": "0; 2; 6"
+    },
+    {
+      "label": "Elche in their last five matches",
+      "value": "drew 2, lost 3, aggregate 3–8"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Who is favoured in Málaga v Elche?",
+      "a": "Elche, narrowly, at 42% on Radar AI's numbers. Málaga are 32% and the draw 27%."
+    },
+    {
+      "q": "Have Málaga won a league match this season?",
+      "a": "No. Málaga are winless in 17 and have lost the last 7."
+    },
+    {
+      "q": "What would a win do for Elche's survival chances?",
+      "a": "Radar AI's simulations have Elche going down 37% of the time after a win here, compared with 59% after a defeat."
+    }
+  ],
+  "seo_title": "Málaga v Elche preview and score forecast",
+  "seo_description": "Radar AI: Elche 42%, Málaga 32%, draw 27%. The bottom two meet, with Málaga winless in 17 and Elche without a goal in 3.",
+  "focus": "Málaga v Elche preview",
+  "sources": "football-data.org | https://www.football-data.org/\nHow Sports Finance Radar calculates | https://lucas-sport.radarss.workers.dev/en/how-it-works"
+}

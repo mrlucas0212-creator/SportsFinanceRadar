@@ -1,0 +1,160 @@
+{
+  "kind": "recap",
+  "match_id": 2185,
+  "lang": "vi",
+  "slug": "ket-qua-millwall-wolverhampton-1-1-2027",
+  "title": "Millwall 2–0 Wolverhampton: thắng 3 trận liền, bất bại 7 trận",
+  "summary": "Millwall thắng đội hạng 3 và nối dài chuỗi bất bại. Radar AI chia đều hai đội trước trận, mỗi bên 36%.",
+  "answer_box": "Millwall thắng Wolverhampton 2–0. Radar AI cho Millwall thắng 36%, hoà 28%, Wolverhampton thắng 36%. Sau trận, Millwall có 33 điểm, còn Wolverhampton vẫn 44 điểm và đã 5 trận chưa thắng.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Chuỗi trận của Millwall dài thêm",
+      "text": "Đây là trận thắng thứ 3 liên tiếp của Millwall, và là trận thứ 7 liền họ không thua. Năm trận gần nhất họ thắng 3, hoà 2, tổng tỉ số 9–4.\n\nTrước trận, Millwall đứng thứ 16. Giờ họ có 33 điểm sau 25 trận."
+    },
+    {
+      "layer": "model",
+      "heading": "Khi dự báo không chọn bên nào",
+      "text": "Radar AI khoá dự đoán với hai cửa thắng bằng nhau: 36% cho Millwall, 36% cho Wolverhampton. Hoà được 28%.\n\nVì thế không đội nào được đánh giá cao hơn để mà gọi là bất ngờ. Kết quả 36% xảy ra hơn một lần trong ba, và lần này nó nghiêng về phía Millwall."
+    },
+    {
+      "layer": "data",
+      "heading": "Wolverhampton: 5 trận chưa thắng",
+      "text": "Wolverhampton vào trận ở hạng 3 và ra về với 44 điểm như cũ. Trong năm trận gần nhất họ hoà 3, thua 2, tổng tỉ số 4–8.\n\nTính cả mùa, hàng thủ của họ vẫn vững hơn đối thủ vừa thắng mình: 28 bàn thua, trong khi Millwall thua 38 bàn."
+    },
+    {
+      "layer": "model",
+      "heading": "Bàn kỳ vọng bằng nhau, bàn thật thì không",
+      "text": "Mỗi đội được chờ đợi 1,3 bàn. Millwall ghi 2, Wolverhampton không ghi bàn nào.\n\nTỉ số được xếp cao nhất là 1–1, với 13%. Điểm Brier của dự đoán là 0,61, thấp hơn thì tốt hơn. Khi xác suất chia gần đều cho ba cửa, kết quả nào xảy ra cũng khó cho điểm đẹp."
+    },
+    {
+      "layer": "data",
+      "heading": "Khoảng cách với Wolverhampton còn 11 điểm",
+      "text": "Ở hai lần gặp nhau gần nhất, Millwall hoà 1–1 rồi thắng 2–0. Hai đội hiện cách nhau 11 điểm, sau khi mỗi bên đã đá 25 trận.\n\nMillwall đã ghi 37 bàn, gần bằng số bàn thua. Wolverhampton ghi 40 bàn, nhiều hơn hẳn số bàn họ để lọt lưới."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Tỉ số Millwall – Wolverhampton",
+      "value": "2–0"
+    },
+    {
+      "label": "Xác suất Radar AI dành cho kết quả đã xảy ra",
+      "value": "36%"
+    },
+    {
+      "label": "Xác suất Millwall thắng (Radar AI)",
+      "value": "36%"
+    },
+    {
+      "label": "Xác suất hoà (Radar AI)",
+      "value": "28%"
+    },
+    {
+      "label": "Xác suất Wolverhampton thắng (Radar AI)",
+      "value": "36%"
+    },
+    {
+      "label": "Bàn kỳ vọng của Millwall (Radar AI)",
+      "value": "1,3"
+    },
+    {
+      "label": "Bàn kỳ vọng của Wolverhampton (Radar AI)",
+      "value": "1,3"
+    },
+    {
+      "label": "Tỉ số Radar AI cho là dễ xảy ra nhất",
+      "value": "1–1 (13%)"
+    },
+    {
+      "label": "Điểm Brier của dự đoán đã khoá",
+      "value": "0,61"
+    },
+    {
+      "label": "Hạng của Millwall trước trận",
+      "value": "16"
+    },
+    {
+      "label": "Điểm của Millwall sau trận",
+      "value": "33"
+    },
+    {
+      "label": "Số trận đã đá của Millwall sau trận",
+      "value": "25"
+    },
+    {
+      "label": "Bàn thắng của Millwall sau trận",
+      "value": "37"
+    },
+    {
+      "label": "Bàn thua của Millwall sau trận",
+      "value": "38"
+    },
+    {
+      "label": "Chuỗi thắng liên tiếp của Millwall sau trận",
+      "value": "3"
+    },
+    {
+      "label": "Chuỗi bất bại của Millwall sau trận",
+      "value": "7"
+    },
+    {
+      "label": "Hạng của Wolverhampton trước trận",
+      "value": "3"
+    },
+    {
+      "label": "Điểm của Wolverhampton sau trận",
+      "value": "44"
+    },
+    {
+      "label": "Số trận đã đá của Wolverhampton sau trận",
+      "value": "25"
+    },
+    {
+      "label": "Bàn thắng của Wolverhampton sau trận",
+      "value": "40"
+    },
+    {
+      "label": "Bàn thua của Wolverhampton sau trận",
+      "value": "28"
+    },
+    {
+      "label": "Chuỗi chưa thắng của Wolverhampton sau trận",
+      "value": "5"
+    },
+    {
+      "label": "Millwall trong năm trận gần nhất",
+      "value": "thắng 3, hoà 2, tổng tỉ số 9–4"
+    },
+    {
+      "label": "Wolverhampton trong năm trận gần nhất",
+      "value": "hoà 3, thua 2, tổng tỉ số 4–8"
+    },
+    {
+      "label": "Khoảng cách điểm giữa hai đội",
+      "value": "11"
+    },
+    {
+      "label": "Hai lần gặp nhau gần nhất",
+      "value": "Millwall thắng 2–0, hoà 1–1"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Millwall – Wolverhampton tỉ số bao nhiêu?",
+      "a": "Millwall thắng 2–0 trên sân nhà."
+    },
+    {
+      "q": "Millwall đã bất bại bao nhiêu trận?",
+      "a": "7 trận, trong đó 3 trận gần nhất đều thắng."
+    },
+    {
+      "q": "Trước trận, Radar AI nghiêng về Millwall hay Wolverhampton?",
+      "a": "Không nghiêng về đội nào: mỗi bên 36%, hoà 28%."
+    }
+  ],
+  "seo_title": "Kết quả Millwall – Wolverhampton 2–0: bất bại 7 trận",
+  "seo_description": "Millwall thắng Wolverhampton 2–0. Radar AI chia đều mỗi đội 36%. Chuỗi trận, điểm số, bàn thắng bàn thua và điểm chấm dự đoán.",
+  "focus": "kết quả Millwall Wolverhampton",
+  "sources": "football-data.org | https://www.football-data.org/\nBài nhận định trước trận | https://lucas-sport.radarss.workers.dev/vi/tin-tuc/nhan-dinh-millwall-wolverhampton-1-1-2027\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}

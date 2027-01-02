@@ -1,0 +1,204 @@
+{
+  "match_id": 558,
+  "lang": "vi",
+  "slug": "nhan-dinh-real-madrid-getafe-3-1-2027",
+  "title": "Nhận định Real Madrid – Getafe: khách chưa ghi bàn nào xa nhà",
+  "summary": "Getafe có 9 bàn sau 17 trận và không bàn nào đến từ sân khách. Radar AI cho Real Madrid 84% khả năng thắng.",
+  "answer_box": "Radar AI cho Real Madrid thắng 84%, hoà 11%, Getafe thắng 5%. Hai tỉ số dễ xảy ra nhất là Real Madrid thắng 2–0 và thắng 3–0, cùng ở mức 12%. Getafe mới có một điểm trên sân khách từ đầu mùa.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Getafe xa nhà: một trận hoà, còn lại đều thua",
+      "text": "Thành tích sân khách của Getafe là thắng 0, hoà 1, thua 7. Điểm duy nhất đến từ trận hoà 0–0, và trong tất cả các chuyến đi ấy họ không ghi được bàn nào. Trận thua đậm nhất là 0–4.\n\nTính ra, Getafe kiếm 0,13 điểm mỗi trận sân khách, xếp thứ 20 của giải."
+    },
+    {
+      "layer": "data",
+      "heading": "Toàn bộ 9 bàn của Getafe đều ghi ở sân nhà",
+      "text": "Getafe ghi 9 bàn sau 17 trận, trung bình 0,53 bàn mỗi trận. Họ không ghi bàn ở 59% số trận. Cả hai chỉ số này đều xếp thứ 20.\n\nỞ đầu sân bên kia, họ đã thua 26 bàn. Getafe vẫn đứng thứ 16 với 16 điểm, và trận gần nhất họ thắng 1–0. Trong năm trận gần nhất, đó là lần duy nhất họ ghi bàn: thắng 1, hoà 1, thua 3, tổng tỉ số 1–8."
+    },
+    {
+      "layer": "data",
+      "heading": "Real Madrid mạnh ở cả hai đầu sân",
+      "text": "Real Madrid đứng thứ 2 với 43 điểm, ghi 47 bàn và thua 14 bàn sau 18 trận. Mức 0,78 bàn thua mỗi trận thuộc nhóm thấp nhất giải, còn 2,61 bàn thắng mỗi trận xếp thứ 2. Họ giữ sạch lưới ở 39% số trận.\n\nTrên sân nhà, họ thắng 7, hoà 0, thua 1. Năm trận gần nhất là thắng 3, hoà 1, thua 1, tổng tỉ số 14–3; trận mới nhất họ thắng 3–0."
+    },
+    {
+      "layer": "data",
+      "heading": "Lần gặp gần nhất, Getafe lại là đội thắng",
+      "text": "Trong sáu lần gặp nhau gần nhất ở giải, Real Madrid thắng 5, Getafe thắng 1. Lần duy nhất ấy cũng chính là lần mới nhất: Getafe thắng 1–0, ngay trên sân Real Madrid.\n\nBảng đối đầu nghiêng hẳn về đội chủ nhà, nhưng dòng trên cùng của nó thì không."
+    },
+    {
+      "layer": "model",
+      "heading": "Radar AI nhìn trận Real Madrid – Getafe ra sao",
+      "text": "Bàn kỳ vọng là 3,0 cho Real Madrid và 0,6 cho Getafe. Sau hai tỉ số 2–0 và 3–0 là Real Madrid thắng 4–0, ở mức 9%. Khả năng cả hai đội cùng ghi bàn là 43%, khả năng trận đấu không có bàn thắng là 3%.\n\nCon số 84% vẫn để lại 16% khả năng Real Madrid không thắng, phần lớn nằm ở cửa hoà 11%."
+    },
+    {
+      "layer": "model",
+      "heading": "Ba điểm đổi được gì cho mỗi bên",
+      "text": "Theo mô phỏng cả mùa của Radar AI, khả năng Getafe xuống hạng là 16% nếu thắng, 23% nếu hoà và 32% nếu thua.\n\nVới Real Madrid, khả năng vô địch là 8% nếu thắng, 5% nếu hoà và 2% nếu thua. Mô phỏng chỉ dành cho họ một cửa vô địch hẹp, kể cả khi thắng trận này."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Xác suất theo Radar AI: Real Madrid, hoà, Getafe",
+      "value": "84%; 11%; 5%"
+    },
+    {
+      "label": "Khả năng Real Madrid không thắng",
+      "value": "16%"
+    },
+    {
+      "label": "Tỉ số dễ xảy ra nhất: Real Madrid thắng 2–0, Real Madrid thắng 3–0, Real Madrid thắng 4–0",
+      "value": "12%; 12%; 9%"
+    },
+    {
+      "label": "Cả hai cùng ghi bàn; không có bàn thắng",
+      "value": "43%; 3%"
+    },
+    {
+      "label": "Bàn kỳ vọng: Real Madrid, Getafe",
+      "value": "3,0; 0,6"
+    },
+    {
+      "label": "Real Madrid vô địch nếu thắng, hoà, thua",
+      "value": "8%; 5%; 2%"
+    },
+    {
+      "label": "Getafe xuống hạng nếu thắng, hoà, thua",
+      "value": "16%; 23%; 32%"
+    },
+    {
+      "label": "Hạng của Real Madrid",
+      "value": "2"
+    },
+    {
+      "label": "Điểm của Real Madrid",
+      "value": "43"
+    },
+    {
+      "label": "Số trận đã đá của Real Madrid",
+      "value": "18"
+    },
+    {
+      "label": "Bàn thắng của Real Madrid",
+      "value": "47"
+    },
+    {
+      "label": "Bàn thua của Real Madrid",
+      "value": "14"
+    },
+    {
+      "label": "Bàn thua mỗi trận của Real Madrid",
+      "value": "0,78"
+    },
+    {
+      "label": "Thứ hạng trong giải: bàn thua mỗi trận của Real Madrid",
+      "value": "1"
+    },
+    {
+      "label": "Bàn thắng mỗi trận của Real Madrid",
+      "value": "2,61"
+    },
+    {
+      "label": "Thứ hạng trong giải: bàn thắng mỗi trận của Real Madrid",
+      "value": "2"
+    },
+    {
+      "label": "Tỉ lệ trận sạch lưới của Real Madrid (%)",
+      "value": "39%"
+    },
+    {
+      "label": "Real Madrid trên sân nhà: thắng, hoà, thua",
+      "value": "7; 0; 1"
+    },
+    {
+      "label": "Real Madrid trong năm trận gần nhất",
+      "value": "thắng 3, hoà 1, thua 1, tổng tỉ số 14–3"
+    },
+    {
+      "label": "Trận gần nhất của Real Madrid",
+      "value": "thắng 3–0"
+    },
+    {
+      "label": "Hạng của Getafe",
+      "value": "16"
+    },
+    {
+      "label": "Điểm của Getafe",
+      "value": "16"
+    },
+    {
+      "label": "Số trận đã đá của Getafe",
+      "value": "17"
+    },
+    {
+      "label": "Bàn thắng của Getafe",
+      "value": "9"
+    },
+    {
+      "label": "Bàn thua của Getafe",
+      "value": "26"
+    },
+    {
+      "label": "Bàn thắng mỗi trận của Getafe",
+      "value": "0,53"
+    },
+    {
+      "label": "Thứ hạng trong giải: bàn thắng mỗi trận của Getafe",
+      "value": "20"
+    },
+    {
+      "label": "Tỉ lệ trận không ghi bàn của Getafe (%)",
+      "value": "59%"
+    },
+    {
+      "label": "Thứ hạng trong giải: tỉ lệ trận không ghi bàn của Getafe (%)",
+      "value": "20"
+    },
+    {
+      "label": "Điểm mỗi trận sân khách của Getafe",
+      "value": "0,13"
+    },
+    {
+      "label": "Thứ hạng trong giải: điểm mỗi trận sân khách của Getafe",
+      "value": "20"
+    },
+    {
+      "label": "Getafe trên sân khách: thắng, hoà, thua",
+      "value": "0; 1; 7 (thua 0–2, hoà 0–0, thua 0–2, thua 0–4, thua 0–3, thua 0–1, thua 0–1, thua 0–3)"
+    },
+    {
+      "label": "Getafe trong năm trận gần nhất",
+      "value": "thắng 1, hoà 1, thua 3, tổng tỉ số 1–8"
+    },
+    {
+      "label": "Trận gần nhất của Getafe",
+      "value": "thắng 1–0"
+    },
+    {
+      "label": "Sáu lần gặp nhau gần nhất",
+      "value": "Real Madrid thắng 5, Getafe thắng 1"
+    },
+    {
+      "label": "Lần gặp nhau gần nhất",
+      "value": "Getafe thắng 1–0"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Radar AI dự đoán trận Real Madrid – Getafe thế nào?",
+      "a": "Real Madrid thắng 84%, hoà 11%, Getafe thắng 5%. Real Madrid thắng 2–0 và thắng 3–0 cùng ở mức 12%."
+    },
+    {
+      "q": "Getafe đá sân khách mùa này ra sao?",
+      "a": "Thắng 0, hoà 1, thua 7, và chưa ghi được bàn nào xa nhà."
+    },
+    {
+      "q": "Real Madrid và Getafe gặp nhau lần gần nhất kết quả thế nào?",
+      "a": "Getafe thắng 1–0. Trong sáu lần gặp nhau gần nhất, Real Madrid thắng 5 và Getafe thắng 1."
+    }
+  ],
+  "seo_title": "Nhận định Real Madrid – Getafe 3/1, dự đoán tỉ số",
+  "seo_description": "Radar AI cho Real Madrid thắng 84%, hoà 11%, Getafe thắng 5%. Getafe chưa ghi bàn nào trên sân khách nhưng thắng lần gặp gần nhất.",
+  "focus": "nhận định Real Madrid Getafe",
+  "sources": "football-data.org | https://www.football-data.org/\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}

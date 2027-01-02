@@ -1,0 +1,188 @@
+{
+  "match_id": 1581,
+  "lang": "vi",
+  "slug": "nhan-dinh-rc-lens-psg-4-1-2027",
+  "title": "Nhận định RC Lens – PSG: chưa sạch lưới gặp chưa tịt ngòi",
+  "summary": "PSG thắng 11 trận liền và trận nào ở Ligue 1 mùa này cũng ghi bàn. RC Lens chưa giữ sạch lưới lần nào. Radar AI cho PSG thắng 57%.",
+  "answer_box": "Radar AI cho RC Lens thắng 20%, hoà 23%, PSG thắng 57%. Tỉ số dễ xảy ra nhất là hoà 1–1, ở mức 11%. Trận đá lúc 02:45 ngày 4/1, giờ Việt Nam.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Hai con số 0% đặt cạnh nhau",
+      "text": "Sau 14 trận, tỉ lệ sạch lưới của RC Lens là 0%: trận nào họ cũng để thủng lưới. Tỉ lệ trận không ghi bàn của PSG cũng là 0%: trận nào họ cũng có bàn.\n\nPSG ghi 2,21 bàn mỗi trận, đứng thứ 2 giải ở mục này. Họ thua 0,86 bàn mỗi trận, cũng đứng thứ 2."
+    },
+    {
+      "layer": "data",
+      "heading": "PSG thắng 11 trận liền",
+      "text": "PSG dẫn đầu Ligue 1 với 35 điểm. Năm trận gần nhất họ thắng cả 5, tổng tỉ số 10–2, và đang giữ sạch lưới 3 trận liên tiếp.\n\nTrên sân khách, họ thắng 6, hoà 2 và chưa thua. Trận thua duy nhất của PSG ở giải mùa này là trên sân nhà."
+    },
+    {
+      "layer": "data",
+      "heading": "RC Lens thua trận nào cũng chỉ cách một bàn",
+      "text": "RC Lens đứng thứ 10 với 20 điểm: thắng 6, hoà 2, thua 6. Cả 6 trận thua đều kết thúc 0–1 hoặc 1–2.\n\nThành tích sân nhà của họ là thắng 3, hoà 1, thua 3. Năm trận gần nhất, RC Lens thắng 2, hoà 1, thua 2, tổng tỉ số 9–7. Họ vừa thắng 2–1 ở trận gần nhất."
+    },
+    {
+      "layer": "model",
+      "heading": "Radar AI xếp RC Lens cao hơn vị trí trên bảng",
+      "text": "Radar Index của RC Lens là 1.583, hạng 3 của giải, dù họ chỉ đứng thứ 10 về điểm số. Họ đang kém 5,2 điểm so với mức Radar AI chờ đợi.\n\nPSG vẫn ở trên với 1.777. Bàn kỳ vọng là 1,1 cho RC Lens và 1,9 cho PSG."
+    },
+    {
+      "layer": "model",
+      "heading": "Cửa nào còn mở cho RC Lens?",
+      "text": "PSG được đánh giá cao nhất, nhưng khả năng họ không thắng vẫn là 43%. Sau tỉ số 1–1 là PSG thắng 2–1 với 10% và PSG thắng 2–0 với 9%. Khả năng cả hai đội cùng ghi bàn là 56%, còn trận không có bàn thắng là 6%.\n\nTrong mô phỏng cả mùa của Radar AI, RC Lens vào top 4 với khả năng 35% nếu thắng trận này, 24% nếu hoà và 17% nếu thua."
+    },
+    {
+      "layer": "data",
+      "heading": "PSG thắng cả sáu lần gặp gần nhất",
+      "text": "Sáu lần gặp nhau gần nhất ở giải, PSG thắng cả 6. Lần gần nhất, trên sân RC Lens, họ thắng 2–0."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Giờ đá (giờ Việt Nam)",
+      "value": "02:45, 4/1"
+    },
+    {
+      "label": "Xác suất theo Radar AI: RC Lens, hoà, PSG",
+      "value": "20%; 23%; 57%"
+    },
+    {
+      "label": "Khả năng PSG không thắng",
+      "value": "43%"
+    },
+    {
+      "label": "Tỉ số dễ xảy ra nhất: hoà 1–1, PSG thắng 2–1, PSG thắng 2–0",
+      "value": "11%; 10%; 9%"
+    },
+    {
+      "label": "Cả hai cùng ghi bàn; không có bàn thắng",
+      "value": "56%; 6%"
+    },
+    {
+      "label": "Bàn kỳ vọng: RC Lens, PSG",
+      "value": "1,1; 1,9"
+    },
+    {
+      "label": "Radar Index: RC Lens, PSG",
+      "value": "1.583; 1.777"
+    },
+    {
+      "label": "Thứ hạng trong giải: Radar Index của RC Lens trước trận",
+      "value": "3"
+    },
+    {
+      "label": "Điểm của RC Lens so với kỳ vọng của Radar AI",
+      "value": "-5,2"
+    },
+    {
+      "label": "RC Lens vào top 4 nếu thắng, hoà, thua",
+      "value": "35%; 24%; 17%"
+    },
+    {
+      "label": "Hạng của RC Lens",
+      "value": "10"
+    },
+    {
+      "label": "Điểm của RC Lens",
+      "value": "20"
+    },
+    {
+      "label": "Số trận đã đá của RC Lens",
+      "value": "14"
+    },
+    {
+      "label": "Tỉ lệ trận sạch lưới của RC Lens (%)",
+      "value": "0%"
+    },
+    {
+      "label": "RC Lens trên sân nhà: thắng, hoà, thua",
+      "value": "3; 1; 3"
+    },
+    {
+      "label": "RC Lens trong 14 trận gần nhất",
+      "value": "thắng 6, hoà 2, thua 6: 0–1, 1–2, 0–1, 1–2, 0–1, 1–2"
+    },
+    {
+      "label": "RC Lens trong năm trận gần nhất",
+      "value": "thắng 2, hoà 1, thua 2, tổng tỉ số 9–7"
+    },
+    {
+      "label": "Trận gần nhất của RC Lens",
+      "value": "thắng 2–1"
+    },
+    {
+      "label": "Hạng của PSG",
+      "value": "1"
+    },
+    {
+      "label": "Điểm của PSG",
+      "value": "35"
+    },
+    {
+      "label": "Chuỗi thắng liên tiếp của PSG",
+      "value": "11"
+    },
+    {
+      "label": "Chuỗi sạch lưới của PSG",
+      "value": "3"
+    },
+    {
+      "label": "Tỉ lệ trận không ghi bàn của PSG (%)",
+      "value": "0%"
+    },
+    {
+      "label": "Bàn thắng mỗi trận của PSG",
+      "value": "2,21"
+    },
+    {
+      "label": "Thứ hạng trong giải: bàn thắng mỗi trận của PSG",
+      "value": "2"
+    },
+    {
+      "label": "Bàn thua mỗi trận của PSG",
+      "value": "0,86"
+    },
+    {
+      "label": "Thứ hạng trong giải: bàn thua mỗi trận của PSG",
+      "value": "2"
+    },
+    {
+      "label": "PSG trên sân nhà: thắng, hoà, thua",
+      "value": "5; 0; 1"
+    },
+    {
+      "label": "PSG trên sân khách: thắng, hoà, thua",
+      "value": "6; 2; 0"
+    },
+    {
+      "label": "PSG trong năm trận gần nhất",
+      "value": "thắng 5, tổng tỉ số 10–2"
+    },
+    {
+      "label": "Sáu lần gặp nhau gần nhất",
+      "value": "PSG thắng 6"
+    },
+    {
+      "label": "Lần gặp nhau gần nhất",
+      "value": "PSG thắng 2–0"
+    }
+  ],
+  "faq": [
+    {
+      "q": "RC Lens gặp PSG đá lúc mấy giờ?",
+      "a": "Trận đấu bắt đầu lúc 02:45 ngày 4/1 theo giờ Việt Nam."
+    },
+    {
+      "q": "Radar AI dự đoán trận RC Lens – PSG thế nào?",
+      "a": "RC Lens thắng 20%, hoà 23%, PSG thắng 57%. Tỉ số dễ xảy ra nhất là hoà 1–1 với 11%."
+    },
+    {
+      "q": "PSG đang thắng bao nhiêu trận liên tiếp?",
+      "a": "PSG đã thắng 11 trận liên tiếp ở Ligue 1."
+    }
+  ],
+  "seo_title": "Nhận định RC Lens – PSG 4/1, dự đoán tỉ số",
+  "seo_description": "Radar AI cho PSG 57% thắng, hoà 23%, RC Lens 20%. PSG thắng 11 trận liền, RC Lens chưa giữ sạch lưới trận nào.",
+  "focus": "nhận định RC Lens PSG",
+  "sources": "football-data.org | https://www.football-data.org/\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}

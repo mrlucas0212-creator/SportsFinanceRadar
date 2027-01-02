@@ -1,0 +1,167 @@
+{
+  "match_id": 930,
+  "lang": "en",
+  "slug": "bologna-juventus-preview-3-1-2027",
+  "title": "Bologna v Juventus preview: away-day winners host a shutout side",
+  "summary": "Bologna have won 5 away but only 2 at home. Juventus keep a clean sheet in 50% of matches, yet Radar AI gives them just a 40% chance of winning.",
+  "answer_box": "Juventus are 40% to win on Radar AI's numbers, with Bologna at 33% and the draw at 28%. The most likely single score is a 1–1 draw, at 13%. Kick-off is 19:45 UTC on 3/1.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Bologna's odd home record",
+      "text": "Bologna have 2 wins, 3 draws and 2 defeats at home. On their travels it is 5 wins, 1 draw and 3 defeats, so most of their victories have come elsewhere.\n\nThey are eighth on 25 points, with 22 goals scored and 18 conceded in 16 matches. Recent form is steady: 2 wins, 2 draws and 1 defeat in the last five, the latest a 3–1 win."
+    },
+    {
+      "layer": "data",
+      "heading": "Juventus shut teams out, or come unstuck",
+      "text": "A clean-sheet rate of 50% is among the best in Serie A. Juventus have conceded 17 and scored 27.\n\nTheir last five had no middle ground: 3 wins, 2 defeats and a 12–5 aggregate, ending with a 3–0 win. Away from home they are 3 wins, 2 draws and 3 defeats. They are sixth on 27 points."
+    },
+    {
+      "layer": "model",
+      "heading": "Radar AI sees little between Bologna and Juventus",
+      "text": "The Radar Index reads 1,555 for Bologna and 1,616 for Juventus. Expected goals are 1.2 and 1.4.\n\nBehind the 1–1 draw come Juventus winning 1–0 at 10% and Juventus winning 2–1 at 9%. Both teams score in 53% of outcomes, and a goalless game is at 8%.\n\nJuventus are favourites only in the narrow sense: there is a 60% chance they do not win."
+    },
+    {
+      "layer": "data",
+      "heading": "No Bologna win in the last six meetings with Juventus",
+      "text": "None of the last six league meetings went Bologna's way. They drew 4 and Juventus won 2, including a 2–0 win in the most recent."
+    },
+    {
+      "layer": "model",
+      "heading": "A top-four chance worth protecting for Juventus",
+      "text": "Juventus finish in the top four in 19% of Radar AI's season simulations if they win at Bologna. That falls to 11% with a draw and 7% with a defeat.\n\nBologna's own chance is slimmer: 6% with a win, 2% with a draw and 1% with a defeat."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Kick-off (UTC)",
+      "value": "19:45, 3/1"
+    },
+    {
+      "label": "Probabilities from Radar AI: Bologna, draw, Juventus",
+      "value": "33%; 28%; 40%"
+    },
+    {
+      "label": "Chance of Juventus not winning",
+      "value": "60%"
+    },
+    {
+      "label": "Most likely scores: 1–1 draw, Juventus win 1–0, Juventus win 2–1",
+      "value": "13%; 10%; 9%"
+    },
+    {
+      "label": "Both teams to score; goalless",
+      "value": "53%; 8%"
+    },
+    {
+      "label": "Expected goals: Bologna, Juventus",
+      "value": "1.2; 1.4"
+    },
+    {
+      "label": "Radar Index: Bologna, Juventus",
+      "value": "1,555; 1,616"
+    },
+    {
+      "label": "Juventus top 4 if win, draw, defeat",
+      "value": "19%; 11%; 7%"
+    },
+    {
+      "label": "Bologna top 4 if win, draw, defeat",
+      "value": "6%; 2%; 1%"
+    },
+    {
+      "label": "Bologna league position",
+      "value": "8"
+    },
+    {
+      "label": "Bologna points",
+      "value": "25"
+    },
+    {
+      "label": "Bologna matches played",
+      "value": "16"
+    },
+    {
+      "label": "Bologna goals scored",
+      "value": "22"
+    },
+    {
+      "label": "Bologna goals conceded",
+      "value": "18"
+    },
+    {
+      "label": "Bologna at home: won, drawn, lost",
+      "value": "2; 3; 2"
+    },
+    {
+      "label": "Bologna away: won, drawn, lost",
+      "value": "5; 1; 3"
+    },
+    {
+      "label": "Bologna in their last five matches",
+      "value": "won 2, drew 2, lost 1, aggregate 6–4"
+    },
+    {
+      "label": "Bologna's last match",
+      "value": "won 3–1"
+    },
+    {
+      "label": "Juventus league position",
+      "value": "6"
+    },
+    {
+      "label": "Juventus points",
+      "value": "27"
+    },
+    {
+      "label": "Juventus goals scored",
+      "value": "27"
+    },
+    {
+      "label": "Juventus goals conceded",
+      "value": "17"
+    },
+    {
+      "label": "Juventus clean-sheet rate (%)",
+      "value": "50%"
+    },
+    {
+      "label": "Juventus away: won, drawn, lost",
+      "value": "3; 2; 3"
+    },
+    {
+      "label": "Juventus in their last five matches",
+      "value": "won 3, lost 2, aggregate 12–5"
+    },
+    {
+      "label": "Juventus's last match",
+      "value": "won 3–0"
+    },
+    {
+      "label": "Last six meetings",
+      "value": "drew 4, Juventus won 2"
+    },
+    {
+      "label": "Most recent meeting",
+      "value": "Juventus won 2–0"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What time does Bologna v Juventus start?",
+      "a": "Bologna v Juventus kicks off at 19:45 UTC on 3/1."
+    },
+    {
+      "q": "Are Juventus favourites away to Bologna?",
+      "a": "Yes, narrowly. Radar AI has Juventus at 40%, Bologna at 33% and the draw at 28%."
+    },
+    {
+      "q": "How often do Juventus keep a clean sheet?",
+      "a": "Juventus have kept one in 50% of their league matches this season."
+    }
+  ],
+  "seo_title": "Bologna v Juventus preview and score forecast",
+  "seo_description": "Radar AI: Juventus 40%, draw 28%, Bologna 33%. Juventus keep a clean sheet in 50% of matches.",
+  "focus": "Bologna Juventus preview",
+  "sources": "football-data.org | https://www.football-data.org/\nHow Sports Finance Radar calculates | https://lucas-sport.radarss.workers.dev/en/how-it-works"
+}

@@ -1,0 +1,165 @@
+{
+  "kind": "recap",
+  "match_id": 2191,
+  "lang": "en",
+  "slug": "west-brom-stoke-result-1-1-2027",
+  "title": "West Brom 1–0 Stoke: one goal puts the hosts above them",
+  "summary": "West Brom climb from 4th to 2nd and Stoke slip to 3rd. Radar AI had the home win at 47%, the likeliest of the three results.",
+  "answer_box": "West Brom 1–0 Stoke. Radar AI had West Brom at 47%, with the draw and a Stoke win at 27% each. West Brom are 2nd with 46 points and Stoke 3rd with 45.",
+  "sections": [
+    {
+      "layer": "model",
+      "heading": "The likeliest result, by less than half",
+      "text": "West Brom were Radar AI's pick at 47%. The draw and a Stoke win stood at 27% apiece, with rounding.\n\nPut together, those two were the bigger share. West Brom winning is what the forecast leaned towards, not something it promised."
+    },
+    {
+      "layer": "model",
+      "heading": "Close on the score as well",
+      "text": "A 1–0 score was rated at 10%, a step behind 1–1 at 13%. Expected goals were 1.5 for West Brom and 1.1 for Stoke, so both attacks came in under their number.\n\nThe Brier score was 0.43. Low is good on that measure, and this one reflects a correct lean held without much conviction."
+    },
+    {
+      "layer": "data",
+      "heading": "West Brom go above Stoke",
+      "text": "West Brom started the match 4th and finished it 2nd, on 46 points. Stoke dropped from 2nd to 3rd and stay on 45.\n\nBoth have played 25 matches, so the single point between them is a fair comparison."
+    },
+    {
+      "layer": "data",
+      "heading": "A quick repair job at the back",
+      "text": "West Brom lost their previous match 0–6. They followed it by shutting out Stoke, who had won 3–0 in theirs.\n\nWest Brom have conceded 26 all season, which puts that one heavy defeat in proportion. At home they now have 7 wins, 4 draws and 2 defeats."
+    },
+    {
+      "layer": "data",
+      "heading": "Little between West Brom and Stoke on goals",
+      "text": "Stoke have scored 36 and conceded 28. West Brom have scored 35 and conceded 26. The table has them side by side, and so do the goal columns.\n\nStoke have scored one more, West Brom have conceded two fewer, and the two goal records are otherwise alike after 25 matches."
+    },
+    {
+      "layer": "data",
+      "heading": "Home sides take both 1–0s",
+      "text": "The last two meetings of West Brom and Stoke ended 1–0, one win each, and the hosts won both times."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Score, West Brom v Stoke",
+      "value": "1–0"
+    },
+    {
+      "label": "Probability Radar AI gave the actual result",
+      "value": "47%"
+    },
+    {
+      "label": "Probability of a West Brom win (Radar AI)",
+      "value": "47%"
+    },
+    {
+      "label": "Probability of a draw (Radar AI)",
+      "value": "27%"
+    },
+    {
+      "label": "Probability of a Stoke win (Radar AI)",
+      "value": "27%"
+    },
+    {
+      "label": "West Brom expected goals (Radar AI)",
+      "value": "1.5"
+    },
+    {
+      "label": "Stoke expected goals (Radar AI)",
+      "value": "1.1"
+    },
+    {
+      "label": "Score Radar AI rated most likely",
+      "value": "1–1 (13%)"
+    },
+    {
+      "label": "Probability of a 1–0 score (Radar AI)",
+      "value": "10%"
+    },
+    {
+      "label": "Brier score of the locked forecast",
+      "value": "0.43"
+    },
+    {
+      "label": "West Brom league position before the match",
+      "value": "4"
+    },
+    {
+      "label": "West Brom league position after the match",
+      "value": "2"
+    },
+    {
+      "label": "West Brom points after the match",
+      "value": "46"
+    },
+    {
+      "label": "West Brom matches played after the match",
+      "value": "25"
+    },
+    {
+      "label": "West Brom goals scored after the match",
+      "value": "35"
+    },
+    {
+      "label": "West Brom goals conceded after the match",
+      "value": "26"
+    },
+    {
+      "label": "Stoke league position before the match",
+      "value": "2"
+    },
+    {
+      "label": "Stoke league position after the match",
+      "value": "3"
+    },
+    {
+      "label": "Stoke points after the match",
+      "value": "45"
+    },
+    {
+      "label": "Stoke matches played after the match",
+      "value": "25"
+    },
+    {
+      "label": "Stoke goals scored after the match",
+      "value": "36"
+    },
+    {
+      "label": "Stoke goals conceded after the match",
+      "value": "28"
+    },
+    {
+      "label": "West Brom in their last two matches",
+      "value": "won 1–0, lost 0–6"
+    },
+    {
+      "label": "Stoke in their last two matches",
+      "value": "lost 0–1, won 3–0"
+    },
+    {
+      "label": "West Brom at home: won, drawn, lost",
+      "value": "7; 4; 2"
+    },
+    {
+      "label": "Last two meetings",
+      "value": "West Brom won 1–0, Stoke won 1–0"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What was the score in West Brom v Stoke?",
+      "a": "West Brom won 1–0 at home."
+    },
+    {
+      "q": "Where do Stoke stand after losing to West Brom?",
+      "a": "3rd, with 45 points from 25 matches."
+    },
+    {
+      "q": "What chance did Radar AI give West Brom against Stoke?",
+      "a": "47%, ahead of the draw and a Stoke win at 27% each."
+    }
+  ],
+  "seo_title": "West Brom 1–0 Stoke: result and forecast",
+  "seo_description": "West Brom 1–0 Stoke. Radar AI had the hosts at 47%. West Brom go 2nd, Stoke 3rd, plus goals and how the forecast was marked.",
+  "focus": "West Brom Stoke result",
+  "sources": "football-data.org | https://www.football-data.org/\nMatch preview | https://lucas-sport.radarss.workers.dev/en/news/west-brom-stoke-preview-1-1-2027\nHow Sports Finance Radar calculates | https://lucas-sport.radarss.workers.dev/en/how-it-works"
+}

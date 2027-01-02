@@ -1,0 +1,196 @@
+{
+  "match_id": 929,
+  "lang": "vi",
+  "slug": "nhan-dinh-parma-napoli-4-1-2027",
+  "title": "Nhận định Parma – Napoli: đội cuối bảng tiếp đội 4 trận chưa thắng",
+  "summary": "Parma đứng hạng 20 và mới ghi 12 bàn. Napoli chưa thắng trong 4 trận, nhưng Radar AI vẫn cho họ 61% khả năng thắng.",
+  "answer_box": "Radar AI cho Napoli thắng 61%, hoà 23%, Parma thắng 16%. Tỉ số dễ xảy ra nhất là Napoli thắng 1–0, ở mức 11%. Napoli đang có chuỗi 4 trận chưa thắng. Trận đá lúc 00:00 ngày 4/1, giờ Việt Nam.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Napoli: bốn trận liền không thắng",
+      "text": "Napoli có 21 điểm sau 16 trận và đứng hạng 10. Chuỗi chưa thắng của họ đã kéo dài 4 trận. Tính cả năm trận gần nhất, họ thắng 1, hoà 3, thua 1, tổng tỉ số 4–4. Trận gần nhất Napoli hoà 2–2.\n\nTrên sân khách, họ thắng 2, hoà 3, thua 3."
+    },
+    {
+      "layer": "data",
+      "heading": "Napoli thủ tốt hơn vị trí hạng 10",
+      "text": "Napoli thua 18 bàn và giữ sạch lưới ở 31% số trận, xếp thứ 3 ở Serie A. Phía trên, họ ghi 22 bàn."
+    },
+    {
+      "layer": "data",
+      "heading": "Parma thiếu bàn thắng trầm trọng",
+      "text": "Parma ghi 12 bàn sau 16 trận, trung bình 0,75 bàn mỗi trận, xếp thứ 18. Có tới 44% số trận họ không ghi được bàn nào.\n\nĐầu kia sân, họ thua 30 bàn. Năm trận gần nhất Parma thắng 1, thua 4, tổng tỉ số 3–13, trong đó trận gần nhất thua 1–4."
+    },
+    {
+      "layer": "data",
+      "heading": "Sân nhà là nơi Parma còn bấu víu",
+      "text": "Trên sân nhà, Parma thắng 2, hoà 2, thua 4. Con số ấy vẫn khá hơn sân khách, nơi họ thắng 1, hoà 0, thua 7.\n\nBốn lần gặp nhau gần nhất ở giải, hai đội hoà 3 và Napoli thắng 1. Lần gần nhất Parma và Napoli hoà 1–1."
+    },
+    {
+      "layer": "model",
+      "heading": "Radar AI: Napoli cửa trên, tỉ số thì sát",
+      "text": "Bàn kỳ vọng là 0,9 cho Parma và 1,9 cho Napoli. Tuy vậy, Napoli thắng 1–0, Napoli thắng 2–0 và hoà 1–1 cùng ở mức 11%.\n\nKhả năng cả hai đội cùng ghi bàn là 50%. Khả năng Napoli không thắng là 39%, không hề nhỏ với đội cửa trên.\n\nNapoli cũng đang kém kỳ vọng của Radar AI: điểm của họ so với kỳ vọng là -7,4, xếp thứ 19."
+    },
+    {
+      "layer": "model",
+      "heading": "Trận này nặng với Parma hơn Napoli",
+      "text": "Theo mô phỏng cả mùa của Radar AI, khả năng Parma xuống hạng là 35% nếu thắng, 51% nếu hoà và 59% nếu thua.\n\nNapoli vào top 4 ở 5% số lần nếu thắng, 2% nếu hoà và 2% nếu thua."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Giờ đá (giờ Việt Nam)",
+      "value": "00:00, 4/1"
+    },
+    {
+      "label": "Xác suất theo Radar AI: Parma, hoà, Napoli",
+      "value": "16%; 23%; 61%"
+    },
+    {
+      "label": "Khả năng Napoli không thắng",
+      "value": "39%"
+    },
+    {
+      "label": "Tỉ số dễ xảy ra nhất: Napoli thắng 1–0, Napoli thắng 2–0, hoà 1–1",
+      "value": "11%; 11%; 11%"
+    },
+    {
+      "label": "Cả hai cùng ghi bàn; không có bàn thắng",
+      "value": "50%; 7%"
+    },
+    {
+      "label": "Bàn kỳ vọng: Parma, Napoli",
+      "value": "0,9; 1,9"
+    },
+    {
+      "label": "Điểm của Napoli so với kỳ vọng của Radar AI",
+      "value": "-7,4"
+    },
+    {
+      "label": "Thứ hạng trong giải: điểm của Napoli so với kỳ vọng của Radar AI",
+      "value": "19"
+    },
+    {
+      "label": "Parma xuống hạng nếu thắng, hoà, thua",
+      "value": "35%; 51%; 59%"
+    },
+    {
+      "label": "Napoli vào top 4 nếu thắng, hoà, thua",
+      "value": "5%; 2%; 2%"
+    },
+    {
+      "label": "Hạng của Parma",
+      "value": "20"
+    },
+    {
+      "label": "Số trận đã đá của Parma",
+      "value": "16"
+    },
+    {
+      "label": "Bàn thắng của Parma",
+      "value": "12"
+    },
+    {
+      "label": "Bàn thua của Parma",
+      "value": "30"
+    },
+    {
+      "label": "Bàn thắng mỗi trận của Parma",
+      "value": "0,75"
+    },
+    {
+      "label": "Thứ hạng trong giải: bàn thắng mỗi trận của Parma",
+      "value": "18"
+    },
+    {
+      "label": "Tỉ lệ trận không ghi bàn của Parma (%)",
+      "value": "44%"
+    },
+    {
+      "label": "Parma trên sân nhà: thắng, hoà, thua",
+      "value": "2; 2; 4"
+    },
+    {
+      "label": "Parma trên sân khách: thắng, hoà, thua",
+      "value": "1; 0; 7"
+    },
+    {
+      "label": "Parma trong năm trận gần nhất",
+      "value": "thắng 1, thua 4, tổng tỉ số 3–13"
+    },
+    {
+      "label": "Trận gần nhất của Parma",
+      "value": "thua 1–4"
+    },
+    {
+      "label": "Hạng của Napoli",
+      "value": "10"
+    },
+    {
+      "label": "Điểm của Napoli",
+      "value": "21"
+    },
+    {
+      "label": "Số trận đã đá của Napoli",
+      "value": "16"
+    },
+    {
+      "label": "Bàn thắng của Napoli",
+      "value": "22"
+    },
+    {
+      "label": "Bàn thua của Napoli",
+      "value": "18"
+    },
+    {
+      "label": "Chuỗi chưa thắng của Napoli",
+      "value": "4"
+    },
+    {
+      "label": "Tỉ lệ trận sạch lưới của Napoli (%)",
+      "value": "31%"
+    },
+    {
+      "label": "Thứ hạng trong giải: tỉ lệ trận sạch lưới của Napoli (%)",
+      "value": "3"
+    },
+    {
+      "label": "Napoli trên sân khách: thắng, hoà, thua",
+      "value": "2; 3; 3"
+    },
+    {
+      "label": "Napoli trong năm trận gần nhất",
+      "value": "thắng 1, hoà 3, thua 1, tổng tỉ số 4–4"
+    },
+    {
+      "label": "Trận gần nhất của Napoli",
+      "value": "hoà 2–2"
+    },
+    {
+      "label": "Bốn lần gặp nhau gần nhất",
+      "value": "hoà 3, Napoli thắng 1"
+    },
+    {
+      "label": "Lần gặp nhau gần nhất",
+      "value": "hoà 1–1"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Parma gặp Napoli đá lúc mấy giờ?",
+      "a": "Trận Parma – Napoli bắt đầu lúc 00:00 ngày 4/1 theo giờ Việt Nam."
+    },
+    {
+      "q": "Napoli đã bao nhiêu trận chưa thắng?",
+      "a": "Chuỗi chưa thắng của Napoli ở giải là 4 trận."
+    },
+    {
+      "q": "Radar AI nghiêng về Parma hay Napoli?",
+      "a": "Napoli, với 61% khả năng thắng. Hoà là 23% và Parma thắng là 16%."
+    }
+  ],
+  "seo_title": "Nhận định Parma – Napoli 4/1, dự đoán tỉ số",
+  "seo_description": "Radar AI cho Napoli 61% thắng, hoà 23%, Parma 16%. Napoli chưa thắng 4 trận, Parma đứng hạng 20.",
+  "focus": "nhận định Parma Napoli",
+  "sources": "football-data.org | https://www.football-data.org/\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}

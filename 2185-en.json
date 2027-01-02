@@ -1,0 +1,165 @@
+{
+  "kind": "recap",
+  "match_id": 2185,
+  "lang": "en",
+  "slug": "millwall-wolverhampton-result-1-1-2027",
+  "title": "Millwall 2–0 Wolverhampton: no favourite, one clear winner",
+  "summary": "Radar AI could not split them at 36% each. Millwall took the points, and Wolverhampton have now gone 5 without a win.",
+  "answer_box": "Millwall 2–0 Wolverhampton. Radar AI had both sides at 36% and the draw at 28%. Millwall move to 33 points from 25 matches, while Wolverhampton stay on 44 and are winless in 5.",
+  "sections": [
+    {
+      "layer": "model",
+      "heading": "A forecast with nobody in front",
+      "text": "The locked numbers for Millwall v Wolverhampton read 36%, 28%, 36%. There was no favourite to beat and no outsider to cheer.\n\nA 36% outcome lands a little more than one time in three, so a Millwall win sat comfortably inside what Radar AI allowed for."
+    },
+    {
+      "layer": "data",
+      "heading": "Wolverhampton: a good season, a poor last five",
+      "text": "Wolverhampton went into the match 3rd and still have 44 points. They have scored 40 and conceded 28 over 25 matches.\n\nThe last five matches look nothing like that: 3 draws, 2 defeats and an aggregate of 4–8."
+    },
+    {
+      "layer": "data",
+      "heading": "Millwall: three wins on the spin",
+      "text": "Millwall have won 3 in a row and are unbeaten in 7. Their last five brought 3 wins and 2 draws, with an aggregate of 9–4.\n\nThey started this match 16th. Across the season they have scored 37 and conceded 38, so the two columns are now a single goal apart."
+    },
+    {
+      "layer": "model",
+      "heading": "The goals did not split evenly",
+      "text": "Radar AI expected 1.3 goals from each team. Millwall got 2 and Wolverhampton none.\n\nA 1–1 draw was the top-rated score at 13%."
+    },
+    {
+      "layer": "model",
+      "heading": "How the Millwall forecast was marked",
+      "text": "The Brier score is 0.61, where smaller means closer. A forecast that spreads its weight this evenly cannot earn a sharp mark whichever side wins, and one match says little about the method."
+    },
+    {
+      "layer": "data",
+      "heading": "The gap after the final whistle",
+      "text": "Wolverhampton are 11 points ahead of Millwall. From the last two meetings Millwall have a 1–1 draw and this 2–0 win.\n\nThe difference shows mostly in goals conceded: 28 for Wolverhampton, 38 for Millwall. At the other end the totals are close, 40 and 37."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Score, Millwall v Wolverhampton",
+      "value": "2–0"
+    },
+    {
+      "label": "Probability Radar AI gave the actual result",
+      "value": "36%"
+    },
+    {
+      "label": "Probability of a Millwall win (Radar AI)",
+      "value": "36%"
+    },
+    {
+      "label": "Probability of a draw (Radar AI)",
+      "value": "28%"
+    },
+    {
+      "label": "Probability of a Wolverhampton win (Radar AI)",
+      "value": "36%"
+    },
+    {
+      "label": "Millwall expected goals (Radar AI)",
+      "value": "1.3"
+    },
+    {
+      "label": "Wolverhampton expected goals (Radar AI)",
+      "value": "1.3"
+    },
+    {
+      "label": "Score Radar AI rated most likely",
+      "value": "1–1 (13%)"
+    },
+    {
+      "label": "Brier score of the locked forecast",
+      "value": "0.61"
+    },
+    {
+      "label": "Millwall league position before the match",
+      "value": "16"
+    },
+    {
+      "label": "Millwall points after the match",
+      "value": "33"
+    },
+    {
+      "label": "Millwall matches played after the match",
+      "value": "25"
+    },
+    {
+      "label": "Millwall goals scored after the match",
+      "value": "37"
+    },
+    {
+      "label": "Millwall goals conceded after the match",
+      "value": "38"
+    },
+    {
+      "label": "Millwall winning run after the match",
+      "value": "3"
+    },
+    {
+      "label": "Millwall unbeaten run after the match",
+      "value": "7"
+    },
+    {
+      "label": "Wolverhampton league position before the match",
+      "value": "3"
+    },
+    {
+      "label": "Wolverhampton points after the match",
+      "value": "44"
+    },
+    {
+      "label": "Wolverhampton matches played after the match",
+      "value": "25"
+    },
+    {
+      "label": "Wolverhampton goals scored after the match",
+      "value": "40"
+    },
+    {
+      "label": "Wolverhampton goals conceded after the match",
+      "value": "28"
+    },
+    {
+      "label": "Wolverhampton winless run after the match",
+      "value": "5"
+    },
+    {
+      "label": "Millwall in their last five matches",
+      "value": "won 3, drew 2, aggregate 9–4"
+    },
+    {
+      "label": "Wolverhampton in their last five matches",
+      "value": "drew 3, lost 2, aggregate 4–8"
+    },
+    {
+      "label": "Points gap between the two sides",
+      "value": "11"
+    },
+    {
+      "label": "Last two meetings",
+      "value": "Millwall won 2–0, drew 1–1"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What was the score in Millwall v Wolverhampton?",
+      "a": "Millwall won 2–0 at home."
+    },
+    {
+      "q": "How long is the Wolverhampton winless run?",
+      "a": "5 league matches, including this one."
+    },
+    {
+      "q": "Did Radar AI pick Millwall or Wolverhampton?",
+      "a": "Neither. It gave each side 36% and the draw 28%."
+    }
+  ],
+  "seo_title": "Millwall 2–0 Wolverhampton: result and forecast",
+  "seo_description": "Millwall 2–0 Wolverhampton. Radar AI had the sides level at 36%. Form, points, goals and how the locked forecast was marked.",
+  "focus": "Millwall Wolverhampton result",
+  "sources": "football-data.org | https://www.football-data.org/\nMatch preview | https://lucas-sport.radarss.workers.dev/en/news/millwall-wolverhampton-preview-1-1-2027\nHow Sports Finance Radar calculates | https://lucas-sport.radarss.workers.dev/en/how-it-works"
+}

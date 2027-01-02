@@ -1,0 +1,187 @@
+{
+  "match_id": 560,
+  "lang": "vi",
+  "slug": "nhan-dinh-malaga-elche-4-1-2027",
+  "title": "Nhận định Málaga – Elche: đội cuối bảng tiếp đội chỉ thắng xa nhà",
+  "summary": "Málaga đã 17 trận chưa thắng. Elche đá sân khách khá hơn hẳn sân nhà, và Radar AI cho họ nhỉnh hơn ở mức 42%.",
+  "answer_box": "Radar AI cho Elche thắng 42%, Málaga thắng 32%, hoà 27%. Tỉ số dễ xảy ra nhất là hoà 1–1, ở mức 13%. Đây là trận giữa hai đội cuối bảng: Málaga đứng thứ 20 với 5 điểm, Elche đứng thứ 19 với 12 điểm.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Elche: cả hai trận thắng đều ở sân khách",
+      "text": "Trên sân khách, Elche thắng 2, hoà 4, thua 3. Trên sân nhà, họ thắng 0, hoà 2, thua 6, tức 0,25 điểm mỗi trận và xếp thứ 20 của giải.\n\nVới một đội như vậy, chuyến đi tới sân Málaga không hẳn là bất lợi: phần lớn trong 12 điểm của họ được kiếm ở xa nhà."
+    },
+    {
+      "layer": "data",
+      "heading": "Málaga: 5 điểm, đều từ những trận hoà",
+      "text": "Málaga đã đá 17 trận và chưa thắng trận nào, nên cả 5 điểm đều đến từ các trận hoà. Trên sân nhà, họ thắng 0, hoà 3, thua 5.\n\nChuỗi thua hiện tại là 7 trận liên tiếp. Trận gần nhất họ thua 2–3."
+    },
+    {
+      "layer": "data",
+      "heading": "Hàng thủ Málaga gặp hàng công Elche đang im tiếng",
+      "text": "Málaga thua 43 bàn, trung bình 2,53 bàn mỗi trận, xếp thứ 20. Năm trận gần nhất họ thua cả 5, tổng tỉ số 6–20, trong đó có một trận thua 0–6 và một trận thua 1–6.\n\nElche lại đang bí bàn thắng. Họ đã 3 trận liền không ghi bàn, và không ghi bàn ở 47% số trận từ đầu mùa. Năm trận gần nhất, Elche hoà 2, thua 3, tổng tỉ số 3–8. Chuỗi chưa thắng của họ là 7 trận."
+    },
+    {
+      "layer": "model",
+      "heading": "Radar AI nghiêng về Elche, nhưng không nhiều",
+      "text": "Radar Index của Málaga là 1.302, của Elche là 1.404, xếp thứ 20 và thứ 19 trong giải. Bàn kỳ vọng là 1,2 cho Málaga và 1,5 cho Elche.\n\nSau tỉ số hoà 1–1 là Elche thắng 1–0 và Elche thắng 2–1, cùng ở mức 9%. Khả năng cả hai đội cùng ghi bàn là 55%.\n\nElche là cửa cao nhất, song vẫn có 58% khả năng Elche không thắng. Nói cách khác, đội được đánh giá cao nhất ở đây vẫn hụt ba điểm nhiều hơn là giành được."
+    },
+    {
+      "layer": "model",
+      "heading": "Khả năng xuống hạng: Elche còn nhiều thứ để giữ",
+      "text": "Theo mô phỏng cả mùa của Radar AI, khả năng Elche xuống hạng là 37% nếu thắng, 51% nếu hoà và 59% nếu thua.\n\nMálaga thì gần như không đổi: 95% nếu thắng, 98% nếu hoà, 99% nếu thua. Họ cũng đang kém 10,1 điểm so với mức Radar AI chờ đợi từ các trận đã đá, khoản hụt lớn nhất nhì giải."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Xác suất theo Radar AI: Málaga, hoà, Elche",
+      "value": "32%; 27%; 42%"
+    },
+    {
+      "label": "Khả năng Elche không thắng",
+      "value": "58%"
+    },
+    {
+      "label": "Tỉ số dễ xảy ra nhất: hoà 1–1, Elche thắng 1–0, Elche thắng 2–1",
+      "value": "13%; 9%; 9%"
+    },
+    {
+      "label": "Cả hai cùng ghi bàn; không có bàn thắng",
+      "value": "55%; 7%"
+    },
+    {
+      "label": "Bàn kỳ vọng: Málaga, Elche",
+      "value": "1,2; 1,5"
+    },
+    {
+      "label": "Radar Index: Málaga, Elche",
+      "value": "1.302; 1.404"
+    },
+    {
+      "label": "Thứ hạng trong giải: Radar Index của Málaga trước trận",
+      "value": "20"
+    },
+    {
+      "label": "Thứ hạng trong giải: Radar Index của Elche trước trận",
+      "value": "19"
+    },
+    {
+      "label": "Elche xuống hạng nếu thắng, hoà, thua",
+      "value": "37%; 51%; 59%"
+    },
+    {
+      "label": "Málaga xuống hạng nếu thắng, hoà, thua",
+      "value": "95%; 98%; 99%"
+    },
+    {
+      "label": "Điểm của Málaga so với kỳ vọng của Radar AI",
+      "value": "-10,1"
+    },
+    {
+      "label": "Thứ hạng trong giải: điểm của Málaga so với kỳ vọng của Radar AI",
+      "value": "20"
+    },
+    {
+      "label": "Hạng của Málaga",
+      "value": "20"
+    },
+    {
+      "label": "Điểm của Málaga",
+      "value": "5"
+    },
+    {
+      "label": "Số trận đã đá của Málaga",
+      "value": "17"
+    },
+    {
+      "label": "Bàn thua của Málaga",
+      "value": "43"
+    },
+    {
+      "label": "Bàn thua mỗi trận của Málaga",
+      "value": "2,53"
+    },
+    {
+      "label": "Thứ hạng trong giải: bàn thua mỗi trận của Málaga",
+      "value": "20"
+    },
+    {
+      "label": "Chuỗi thua liên tiếp của Málaga",
+      "value": "7"
+    },
+    {
+      "label": "Chuỗi chưa thắng của Málaga",
+      "value": "17"
+    },
+    {
+      "label": "Málaga trên sân nhà: thắng, hoà, thua",
+      "value": "0; 3; 5"
+    },
+    {
+      "label": "Málaga trong năm trận gần nhất",
+      "value": "thua 5 (có trận 0–6, 1–6), tổng tỉ số 6–20"
+    },
+    {
+      "label": "Trận gần nhất của Málaga",
+      "value": "thua 2–3"
+    },
+    {
+      "label": "Hạng của Elche",
+      "value": "19"
+    },
+    {
+      "label": "Điểm của Elche",
+      "value": "12"
+    },
+    {
+      "label": "Chuỗi chưa thắng của Elche",
+      "value": "7"
+    },
+    {
+      "label": "Chuỗi không ghi bàn của Elche",
+      "value": "3"
+    },
+    {
+      "label": "Tỉ lệ trận không ghi bàn của Elche (%)",
+      "value": "47%"
+    },
+    {
+      "label": "Điểm mỗi trận sân nhà của Elche",
+      "value": "0,25"
+    },
+    {
+      "label": "Thứ hạng trong giải: điểm mỗi trận sân nhà của Elche",
+      "value": "20"
+    },
+    {
+      "label": "Elche trên sân khách: thắng, hoà, thua",
+      "value": "2; 4; 3"
+    },
+    {
+      "label": "Elche trên sân nhà: thắng, hoà, thua",
+      "value": "0; 2; 6"
+    },
+    {
+      "label": "Elche trong năm trận gần nhất",
+      "value": "hoà 2, thua 3, tổng tỉ số 3–8"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Radar AI dự đoán trận Málaga – Elche thế nào?",
+      "a": "Elche thắng 42%, Málaga thắng 32%, hoà 27%. Tỉ số dễ xảy ra nhất là hoà 1–1, ở mức 13%."
+    },
+    {
+      "q": "Málaga đã bao nhiêu trận chưa thắng?",
+      "a": "17 trận, tức là từ đầu mùa. Họ cũng đang thua 7 trận liên tiếp."
+    },
+    {
+      "q": "Elche đá sân khách mùa này ra sao?",
+      "a": "Thắng 2, hoà 4, thua 3, tốt hơn thành tích sân nhà là thắng 0, hoà 2, thua 6."
+    }
+  ],
+  "seo_title": "Nhận định Málaga – Elche 4/1, dự đoán tỉ số",
+  "seo_description": "Radar AI cho Elche thắng 42%, Málaga thắng 32%, hoà 27%. Málaga 17 trận chưa thắng, Elche 3 trận liền không ghi bàn.",
+  "focus": "nhận định Málaga Elche",
+  "sources": "football-data.org | https://www.football-data.org/\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}

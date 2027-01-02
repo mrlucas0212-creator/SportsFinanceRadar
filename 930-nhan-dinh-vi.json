@@ -1,0 +1,172 @@
+{
+  "match_id": 930,
+  "lang": "vi",
+  "slug": "nhan-dinh-bologna-juventus-4-1-2027",
+  "title": "Nhận định Bologna – Juventus: cặp đấu hoà 4 trong sáu lần gần nhất",
+  "summary": "Sáu lần gặp nhau gần nhất, Bologna và Juventus hoà 4. Radar AI cũng thấy thế trận sát: Juventus 40%, Bologna 33%, và 1–1 là tỉ số dễ xảy ra nhất.",
+  "answer_box": "Radar AI cho Bologna thắng 33%, hoà 28%, Juventus thắng 40%. Tỉ số dễ xảy ra nhất là hoà 1–1, ở mức 13%. Juventus giữ sạch lưới ở 50% số trận. Trận đá lúc 02:45 ngày 4/1, giờ Việt Nam.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Bologna chưa thắng Juventus trong sáu lần gặp gần nhất",
+      "text": "Sáu lần gặp nhau gần nhất ở giải, hai đội hoà 4 và Juventus thắng 2. Lần gần nhất Juventus thắng 2–0."
+    },
+    {
+      "layer": "data",
+      "heading": "Juventus: một nửa số trận không thủng lưới",
+      "text": "Juventus giữ sạch lưới ở 50% số trận, thuộc mức cao nhất Serie A. Họ thua 17 bàn, ghi 27 bàn và có 27 điểm, đứng hạng 6.\n\nNăm trận gần nhất, Juventus thắng 3, thua 2, không hoà trận nào, tổng tỉ số 12–5. Trận gần nhất họ thắng 3–0. Trên sân khách, họ thắng 3, hoà 2, thua 3."
+    },
+    {
+      "layer": "data",
+      "heading": "Bologna kém Juventus ở cột bàn thắng",
+      "text": "Bologna đứng hạng 8 với 25 điểm sau 16 trận, ghi 22 bàn và thua 18 bàn. Số bàn thua của họ xấp xỉ Juventus; khoảng cách nằm ở hàng công.\n\nNăm trận gần nhất Bologna thắng 2, hoà 2, thua 1, tổng tỉ số 6–4. Trận gần nhất họ thắng 3–1."
+    },
+    {
+      "layer": "data",
+      "heading": "Sân nhà chưa giúp Bologna nhiều",
+      "text": "Trên sân nhà, Bologna thắng 2, hoà 3, thua 2. Trên sân khách, họ thắng tới 5, hoà 1, thua 3. Nghĩa là phần lớn chiến thắng của Bologna mùa này đến từ những chuyến đi."
+    },
+    {
+      "layer": "model",
+      "heading": "Radar AI chỉ cho Juventus nhỉnh hơn một chút",
+      "text": "Radar Index là 1.555 cho Bologna và 1.616 cho Juventus. Bàn kỳ vọng cũng sát: 1,2 và 1,4.\n\nSau tỉ số hoà 1–1 là Juventus thắng 1–0 với 10% và Juventus thắng 2–1 với 9%. Khả năng cả hai đội cùng ghi bàn là 53%. Juventus là cửa trên, nhưng khả năng họ không thắng lên tới 60%."
+    },
+    {
+      "layer": "model",
+      "heading": "Cửa vào top 4 của Juventus và Bologna",
+      "text": "Theo mô phỏng cả mùa của Radar AI, Juventus vào top 4 ở 19% số lần nếu thắng, 11% nếu hoà và 7% nếu thua.\n\nVới Bologna, con số là 6% nếu thắng, 2% nếu hoà và 1% nếu thua."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Giờ đá (giờ Việt Nam)",
+      "value": "02:45, 4/1"
+    },
+    {
+      "label": "Xác suất theo Radar AI: Bologna, hoà, Juventus",
+      "value": "33%; 28%; 40%"
+    },
+    {
+      "label": "Khả năng Juventus không thắng",
+      "value": "60%"
+    },
+    {
+      "label": "Tỉ số dễ xảy ra nhất: hoà 1–1, Juventus thắng 1–0, Juventus thắng 2–1",
+      "value": "13%; 10%; 9%"
+    },
+    {
+      "label": "Cả hai cùng ghi bàn; không có bàn thắng",
+      "value": "53%; 8%"
+    },
+    {
+      "label": "Bàn kỳ vọng: Bologna, Juventus",
+      "value": "1,2; 1,4"
+    },
+    {
+      "label": "Radar Index: Bologna, Juventus",
+      "value": "1.555; 1.616"
+    },
+    {
+      "label": "Juventus vào top 4 nếu thắng, hoà, thua",
+      "value": "19%; 11%; 7%"
+    },
+    {
+      "label": "Bologna vào top 4 nếu thắng, hoà, thua",
+      "value": "6%; 2%; 1%"
+    },
+    {
+      "label": "Hạng của Bologna",
+      "value": "8"
+    },
+    {
+      "label": "Điểm của Bologna",
+      "value": "25"
+    },
+    {
+      "label": "Số trận đã đá của Bologna",
+      "value": "16"
+    },
+    {
+      "label": "Bàn thắng của Bologna",
+      "value": "22"
+    },
+    {
+      "label": "Bàn thua của Bologna",
+      "value": "18"
+    },
+    {
+      "label": "Bologna trên sân nhà: thắng, hoà, thua",
+      "value": "2; 3; 2"
+    },
+    {
+      "label": "Bologna trên sân khách: thắng, hoà, thua",
+      "value": "5; 1; 3"
+    },
+    {
+      "label": "Bologna trong năm trận gần nhất",
+      "value": "thắng 2, hoà 2, thua 1, tổng tỉ số 6–4"
+    },
+    {
+      "label": "Trận gần nhất của Bologna",
+      "value": "thắng 3–1"
+    },
+    {
+      "label": "Hạng của Juventus",
+      "value": "6"
+    },
+    {
+      "label": "Điểm của Juventus",
+      "value": "27"
+    },
+    {
+      "label": "Bàn thắng của Juventus",
+      "value": "27"
+    },
+    {
+      "label": "Bàn thua của Juventus",
+      "value": "17"
+    },
+    {
+      "label": "Tỉ lệ trận sạch lưới của Juventus (%)",
+      "value": "50%"
+    },
+    {
+      "label": "Juventus trên sân khách: thắng, hoà, thua",
+      "value": "3; 2; 3"
+    },
+    {
+      "label": "Juventus trong năm trận gần nhất",
+      "value": "thắng 3, thua 2, tổng tỉ số 12–5"
+    },
+    {
+      "label": "Trận gần nhất của Juventus",
+      "value": "thắng 3–0"
+    },
+    {
+      "label": "Sáu lần gặp nhau gần nhất",
+      "value": "hoà 4, Juventus thắng 2"
+    },
+    {
+      "label": "Lần gặp nhau gần nhất",
+      "value": "Juventus thắng 2–0"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bologna gặp Juventus đá lúc mấy giờ?",
+      "a": "Trận Bologna – Juventus bắt đầu lúc 02:45 ngày 4/1 theo giờ Việt Nam."
+    },
+    {
+      "q": "Đối đầu Bologna – Juventus gần đây thế nào?",
+      "a": "Sáu lần gặp nhau gần nhất ở giải, hai đội hoà 4 và Juventus thắng 2."
+    },
+    {
+      "q": "Tỉ số nào dễ xảy ra nhất ở trận Bologna – Juventus?",
+      "a": "Theo Radar AI là hoà 1–1, với 13%. Kế đó là Juventus thắng 1–0 với 10%."
+    }
+  ],
+  "seo_title": "Nhận định Bologna – Juventus 4/1, dự đoán tỉ số",
+  "seo_description": "Radar AI: Juventus 40%, hoà 28%, Bologna 33%. Sáu lần gặp gần nhất hai đội hoà 4, Juventus thắng 2.",
+  "focus": "nhận định Bologna Juventus",
+  "sources": "football-data.org | https://www.football-data.org/\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}

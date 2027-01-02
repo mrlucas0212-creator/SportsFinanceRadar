@@ -1,0 +1,204 @@
+{
+  "match_id": 926,
+  "lang": "vi",
+  "slug": "nhan-dinh-inter-sassuolo-3-1-2027",
+  "title": "Nhận định Inter – Sassuolo: hàng công 48 bàn, 3 trận hoà gần đây",
+  "summary": "Inter ghi 3,00 bàn mỗi trận và chưa thua trên sân nhà. Radar AI cho họ 82% khả năng thắng Sassuolo, đội mới có 1 chiến thắng trên sân khách.",
+  "answer_box": "Radar AI cho Inter thắng 82%, hoà 13%, Sassuolo thắng 5%. Tỉ số dễ xảy ra nhất là Inter thắng 2–0, ở mức 13%. Inter đang bất bại 6 trận, còn Sassuolo thua 6 trận trên sân khách. Trận đá lúc 18:30 ngày 3/1, giờ Việt Nam.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Inter trận nào cũng ghi bàn",
+      "text": "Sau 16 trận, Inter có 48 bàn, tức 3,00 bàn mỗi trận, thuộc mức cao nhất giải. Tỉ lệ trận không ghi bàn của họ là 0%.\n\nTrên sân nhà, Inter thắng 7, hoà 1, thua 0. Trung bình mỗi trận sân nhà họ lấy 2,75 điểm, cũng thuộc mức cao nhất Serie A. Đội đang đứng hạng 2 với 37 điểm."
+    },
+    {
+      "layer": "data",
+      "heading": "Inter: 20 bàn thắng, 12 bàn thua trong năm trận",
+      "text": "Inter bất bại 6 trận, song không phải trận nào cũng trọn điểm. Năm trận gần nhất họ thắng 2, hoà 3, tổng tỉ số 20–12. Trận gần nhất họ thắng 5–1.\n\nCả mùa Inter thua 25 bàn, nhưng tỉ lệ trận sạch lưới 31% vẫn xếp thứ 3 ở Serie A."
+    },
+    {
+      "layer": "data",
+      "heading": "Sassuolo khổ vì những chuyến đi xa",
+      "text": "Sassuolo đứng hạng 15 với 15 điểm. Trên sân khách, họ thắng 1, hoà 1, thua 6, trung bình 0,50 điểm mỗi trận và xếp thứ 18.\n\nHàng thủ là chỗ đáng lo khi gặp Inter: 34 bàn thua, trung bình 2,13 bàn mỗi trận, xếp thứ 19. Tỉ lệ trận sạch lưới chỉ là 13%. Điểm sáng là trận gần nhất, Sassuolo thắng 4–1. Năm trận gần nhất họ thắng 2, hoà 1, thua 2, tổng tỉ số 6–5."
+    },
+    {
+      "layer": "data",
+      "heading": "Lịch sử Inter – Sassuolo không lệch như bảng xếp hạng",
+      "text": "Bốn lần gặp nhau gần nhất ở giải, Inter thắng 2 và Sassuolo thắng 2. Riêng lần gần nhất thì một chiều: Inter thắng 5–0."
+    },
+    {
+      "layer": "model",
+      "heading": "Radar AI nghiêng hẳn về Inter",
+      "text": "Radar Index là 1.767 cho Inter và 1.419 cho Sassuolo. Bàn kỳ vọng là 2,8 và 0,6.\n\nSau tỉ số 2–0, hai kết quả kế tiếp là Inter thắng 3–0 với 12% và Inter thắng 1–0 với 9%. Khả năng cả hai đội cùng ghi bàn là 43%. Dù vậy, vẫn còn 18% khả năng Inter không thắng."
+    },
+    {
+      "layer": "model",
+      "heading": "Ba điểm nặng ký với ngôi vô địch của Inter",
+      "text": "Theo mô phỏng cả mùa của Radar AI, Inter vô địch ở 66% số lần nếu thắng trận này, 51% nếu hoà và 41% nếu thua.\n\nVới Sassuolo, khả năng xuống hạng là 10% nếu thắng, 14% nếu hoà và 22% nếu thua."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Giờ đá (giờ Việt Nam)",
+      "value": "18:30, 3/1"
+    },
+    {
+      "label": "Xác suất theo Radar AI: Inter, hoà, Sassuolo",
+      "value": "82%; 13%; 5%"
+    },
+    {
+      "label": "Khả năng Inter không thắng",
+      "value": "18%"
+    },
+    {
+      "label": "Tỉ số dễ xảy ra nhất: Inter thắng 2–0, Inter thắng 3–0, Inter thắng 1–0",
+      "value": "13%; 12%; 9%"
+    },
+    {
+      "label": "Cả hai cùng ghi bàn; không có bàn thắng",
+      "value": "43%; 4%"
+    },
+    {
+      "label": "Bàn kỳ vọng: Inter, Sassuolo",
+      "value": "2,8; 0,6"
+    },
+    {
+      "label": "Radar Index: Inter, Sassuolo",
+      "value": "1.767; 1.419"
+    },
+    {
+      "label": "Inter vô địch nếu thắng, hoà, thua",
+      "value": "66%; 51%; 41%"
+    },
+    {
+      "label": "Sassuolo xuống hạng nếu thắng, hoà, thua",
+      "value": "10%; 14%; 22%"
+    },
+    {
+      "label": "Hạng của Inter",
+      "value": "2"
+    },
+    {
+      "label": "Điểm của Inter",
+      "value": "37"
+    },
+    {
+      "label": "Số trận đã đá của Inter",
+      "value": "16"
+    },
+    {
+      "label": "Bàn thắng của Inter",
+      "value": "48"
+    },
+    {
+      "label": "Bàn thua của Inter",
+      "value": "25"
+    },
+    {
+      "label": "Chuỗi bất bại của Inter",
+      "value": "6"
+    },
+    {
+      "label": "Bàn thắng mỗi trận của Inter",
+      "value": "3,00"
+    },
+    {
+      "label": "Tỉ lệ trận không ghi bàn của Inter (%)",
+      "value": "0%"
+    },
+    {
+      "label": "Điểm mỗi trận sân nhà của Inter",
+      "value": "2,75"
+    },
+    {
+      "label": "Tỉ lệ trận sạch lưới của Inter (%)",
+      "value": "31%"
+    },
+    {
+      "label": "Thứ hạng trong giải: tỉ lệ trận sạch lưới của Inter (%)",
+      "value": "3"
+    },
+    {
+      "label": "Inter trên sân nhà: thắng, hoà, thua",
+      "value": "7; 1; 0"
+    },
+    {
+      "label": "Inter trong năm trận gần nhất",
+      "value": "thắng 2, hoà 3, tổng tỉ số 20–12"
+    },
+    {
+      "label": "Trận gần nhất của Inter",
+      "value": "thắng 5–1"
+    },
+    {
+      "label": "Hạng của Sassuolo",
+      "value": "15"
+    },
+    {
+      "label": "Điểm của Sassuolo",
+      "value": "15"
+    },
+    {
+      "label": "Bàn thua của Sassuolo",
+      "value": "34"
+    },
+    {
+      "label": "Bàn thua mỗi trận của Sassuolo",
+      "value": "2,13"
+    },
+    {
+      "label": "Thứ hạng trong giải: bàn thua mỗi trận của Sassuolo",
+      "value": "19"
+    },
+    {
+      "label": "Tỉ lệ trận sạch lưới của Sassuolo (%)",
+      "value": "13%"
+    },
+    {
+      "label": "Điểm mỗi trận sân khách của Sassuolo",
+      "value": "0,50"
+    },
+    {
+      "label": "Thứ hạng trong giải: điểm mỗi trận sân khách của Sassuolo",
+      "value": "18"
+    },
+    {
+      "label": "Sassuolo trên sân khách: thắng, hoà, thua",
+      "value": "1; 1; 6"
+    },
+    {
+      "label": "Sassuolo trong năm trận gần nhất",
+      "value": "thắng 2, hoà 1, thua 2, tổng tỉ số 6–5"
+    },
+    {
+      "label": "Trận gần nhất của Sassuolo",
+      "value": "thắng 4–1"
+    },
+    {
+      "label": "Bốn lần gặp nhau gần nhất",
+      "value": "Inter thắng 2, Sassuolo thắng 2"
+    },
+    {
+      "label": "Lần gặp nhau gần nhất",
+      "value": "Inter thắng 5–0"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Inter gặp Sassuolo đá lúc mấy giờ?",
+      "a": "Trận Inter – Sassuolo bắt đầu lúc 18:30 ngày 3/1 theo giờ Việt Nam."
+    },
+    {
+      "q": "Radar AI dự đoán tỉ số Inter – Sassuolo ra sao?",
+      "a": "Tỉ số dễ xảy ra nhất là Inter thắng 2–0 với 13%. Xác suất chung: Inter thắng 82%, hoà 13%, Sassuolo thắng 5%."
+    },
+    {
+      "q": "Thành tích sân khách của Sassuolo thế nào?",
+      "a": "Sassuolo thắng 1, hoà 1, thua 6 trên sân khách, trung bình 0,50 điểm mỗi trận."
+    }
+  ],
+  "seo_title": "Nhận định Inter – Sassuolo 3/1, dự đoán tỉ số",
+  "seo_description": "Radar AI cho Inter 82% thắng, hoà 13%, Sassuolo 5%. Inter ghi 3,00 bàn mỗi trận, Sassuolo thua 6 trận sân khách.",
+  "focus": "nhận định Inter Sassuolo",
+  "sources": "football-data.org | https://www.football-data.org/\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh"
+}

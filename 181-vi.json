@@ -1,0 +1,144 @@
+{
+  "kind": "recap",
+  "match_id": 181,
+  "lang": "vi",
+  "slug": "ket-qua-leeds-united-everton-2-1-2027",
+  "title": "Leeds United 3–1 Everton: vào top 4, mới thua 15 bàn",
+  "summary": "Leeds United lên hạng 4 với 33 điểm. Everton giữ nguyên hạng 14, nhưng chuỗi chưa thắng đã thành 9 trận.",
+  "answer_box": "Leeds United thắng Everton 3–1, kết quả được Radar AI cho 49% trước trận; cửa hoà là 24%, Everton thắng là 26%. Sau trận, Leeds United lên hạng 4 với 33 điểm, còn Everton đứng thứ 14 với 19 điểm.",
+  "sections": [
+    {
+      "layer": "data",
+      "heading": "Leeds United ghi gấp đôi số bàn phải nhận",
+      "text": "Sau 19 trận, Leeds United có 30 bàn thắng và 15 bàn thua, tức là ghi đúng gấp đôi số bàn để lọt lưới. Trung bình họ thua chưa tới một bàn mỗi trận.\n\nTrận gặp Everton thêm 3 vào cột bàn thắng và 1 vào cột bàn thua."
+    },
+    {
+      "layer": "data",
+      "heading": "Từ hạng 5 lên hạng 4",
+      "text": "Leeds United bước vào trận ở hạng 5 và rời trận ở hạng 4, với 33 điểm. Một bậc nghe không nhiều, nhưng đó là bậc đưa họ vào nhóm bốn đội dẫn đầu khi mỗi đội trong cặp đấu này đã đá 19 trận."
+    },
+    {
+      "layer": "data",
+      "heading": "Everton: 19 trận, 19 điểm, 19 bàn thắng",
+      "text": "Ba cột của Everton đang trùng nhau: 19 trận, 19 điểm, 19 bàn thắng. Nói cách khác, mỗi trận họ được trung bình một điểm và ghi một bàn. Cột bàn thua thì cao hơn hẳn, ở mức 28.\n\nChuỗi chưa thắng của họ nay là 9 trận. Dù vậy Everton không tụt bậc nào: trước trận hạng 14, sau trận vẫn hạng 14."
+    },
+    {
+      "layer": "model",
+      "heading": "49% là cửa cao nhất, chưa phải quá nửa",
+      "text": "Dự đoán Radar AI khoá trước trận là Leeds United thắng 49%, hoà 24%, Everton thắng 26%. Cửa cao nhất đã xảy ra, nhưng mức 49% có nghĩa là cứ hai trận như thế thì chừng một trận Leeds United không thắng.\n\nVì vậy kết quả này hợp với dự báo mà không chứng minh được dự báo. Muốn biết con số 49% có đáng tin không thì phải nhìn nhiều trận cùng mức, không phải riêng buổi gặp Everton."
+    },
+    {
+      "layer": "model",
+      "heading": "Leeds United ghi nhiều hơn mức chờ đợi",
+      "text": "Bàn kỳ vọng của Leeds United là 1,8, thực tế họ ghi 3. Với Everton, con số là 1,2 và họ ghi 1, khá sát.\n\nTỉ số được cho là dễ xảy ra nhất là 1–1, ở mức 11%; đội khách đạt đúng nửa của mình trong tỉ số ấy, đội chủ nhà thì vượt qua. Điểm Brier của dự đoán là 0,38. Điểm này càng thấp càng tốt, và nó không thấp hơn được nhiều khi cửa thắng chỉ được cho gần một nửa."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Tỉ số Leeds United – Everton",
+      "value": "3–1"
+    },
+    {
+      "label": "Xác suất Radar AI dành cho kết quả đã xảy ra",
+      "value": "49%"
+    },
+    {
+      "label": "Xác suất Leeds United thắng (Radar AI)",
+      "value": "49%"
+    },
+    {
+      "label": "Xác suất hoà (Radar AI)",
+      "value": "24%"
+    },
+    {
+      "label": "Xác suất Everton thắng (Radar AI)",
+      "value": "26%"
+    },
+    {
+      "label": "Bàn kỳ vọng của Leeds United (Radar AI)",
+      "value": "1,8"
+    },
+    {
+      "label": "Bàn kỳ vọng của Everton (Radar AI)",
+      "value": "1,2"
+    },
+    {
+      "label": "Tỉ số Radar AI cho là dễ xảy ra nhất",
+      "value": "1–1 (11%)"
+    },
+    {
+      "label": "Điểm Brier của dự đoán đã khoá",
+      "value": "0,38"
+    },
+    {
+      "label": "Hạng của Leeds United trước trận",
+      "value": "5"
+    },
+    {
+      "label": "Hạng của Leeds United sau trận",
+      "value": "4"
+    },
+    {
+      "label": "Điểm của Leeds United sau trận",
+      "value": "33"
+    },
+    {
+      "label": "Số trận đã đá của Leeds United sau trận",
+      "value": "19"
+    },
+    {
+      "label": "Bàn thắng của Leeds United sau trận",
+      "value": "30"
+    },
+    {
+      "label": "Bàn thua của Leeds United sau trận",
+      "value": "15"
+    },
+    {
+      "label": "Hạng của Everton trước trận",
+      "value": "14"
+    },
+    {
+      "label": "Hạng của Everton sau trận",
+      "value": "14"
+    },
+    {
+      "label": "Điểm của Everton sau trận",
+      "value": "19"
+    },
+    {
+      "label": "Số trận đã đá của Everton sau trận",
+      "value": "19"
+    },
+    {
+      "label": "Bàn thắng của Everton sau trận",
+      "value": "19"
+    },
+    {
+      "label": "Bàn thua của Everton sau trận",
+      "value": "28"
+    },
+    {
+      "label": "Chuỗi chưa thắng của Everton sau trận",
+      "value": "9"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Leeds United – Everton tỉ số bao nhiêu?",
+      "a": "Leeds United thắng 3–1 trên sân nhà."
+    },
+    {
+      "q": "Leeds United đứng thứ mấy sau trận gặp Everton?",
+      "a": "Thứ 4, với 33 điểm sau 19 trận."
+    },
+    {
+      "q": "Everton đã bao nhiêu trận chưa thắng?",
+      "a": "9 trận, tính cả trận thua Leeds United 1–3."
+    }
+  ],
+  "seo_title": "Kết quả Leeds United – Everton 3–1: Leeds vào top 4",
+  "seo_description": "Leeds United thắng Everton 3–1 và lên hạng 4 với 33 điểm. Radar AI cho kết quả này 49%. Everton đã 9 trận chưa thắng.",
+  "focus": "kết quả Leeds United Everton",
+  "sources": "football-data.org | https://www.football-data.org/\nCách tính của Sports Finance Radar | https://lucas-sport.radarss.workers.dev/vi/cach-tinh\nNhận định trước trận Leeds United – Everton | https://lucas-sport.radarss.workers.dev/vi/tin-tuc/nhan-dinh-leeds-united-everton-2-1-2027"
+}
