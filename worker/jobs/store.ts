@@ -1,3 +1,4 @@
+import type { Settled } from "./settle-fast.ts";
 import type { FedStore } from "./fed-questions.ts";
 import type { InflationStore } from "./inflation-questions.ts";
 import type { Finding, ScoredAt } from "../../lib/data-checks.ts";
@@ -190,7 +191,7 @@ export function createFootballStore(url: string, serviceKey: string): FootballSt
   };
 }
 
-export function createPredictStore(url: string, serviceKey: string): PredictStore & ForecastStore & ResolveStore & ExpectStore & SharedStore & VenueStore & ScorerStore & PastStore & { scorePredictions(): Promise<number>; maintainStorage(): Promise<StorageReport | null>; surprises(): Promise<SurpriseRow[] | null>; shadowReport(): Promise<{ shadow_version: string; matches: number; brier_primary: number; brier_shadow: number; shadow_better_by: number; standard_error: number | null }[] | null>; scoredAt(seasonId: number): Promise<ScoredAt[]>; recordIssues(seasonId: number, findings: Finding[]): Promise<{ opened: number; closed: number } | null> } {
+export function createPredictStore(url: string, serviceKey: string): PredictStore & ForecastStore & ResolveStore & ExpectStore & SharedStore & VenueStore & ScorerStore & PastStore & { settleFast(): Promise<Settled | null>; scorePredictions(): Promise<number>; maintainStorage(): Promise<StorageReport | null>; surprises(): Promise<SurpriseRow[] | null>; shadowReport(): Promise<{ shadow_version: string; matches: number; brier_primary: number; brier_shadow: number; shadow_better_by: number; standard_error: number | null }[] | null>; scoredAt(seasonId: number): Promise<ScoredAt[]>; recordIssues(seasonId: number, findings: Finding[]): Promise<{ opened: number; closed: number } | null> } {
   const db = connect(url, serviceKey);
   return {
     ...jobStore(db),
@@ -316,6 +317,13 @@ export function createPredictStore(url: string, serviceKey: string): PredictStor
       if (error?.code === "PGRST202") return null;
       check("dọn dữ liệu thô", error);
       return data as StorageReport;
+    },
+    async settleFast() {
+      const { data, error } = await db.rpc("settle_fast");
+      // Trước migration 0076 chưa có hàm này.
+      if (error?.code === "PGRST202") return null;
+      check("chốt tạm theo nguồn nhanh", error);
+      return data as Settled;
     },
     async scorePredictions() {
       const { data, error } = await db.rpc("score_predictions");

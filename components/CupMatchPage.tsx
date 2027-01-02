@@ -12,7 +12,7 @@ import { ShareButton } from "@/components/ShareButton";
 import { Timeline } from "@/components/Timeline";
 import { chanceRows, cupMatchText, lastOuting } from "@/lib/cup-match";
 import { chance, CUP_NAME, CUP_PATH, cupRound, isLeaguePhase } from "@/lib/cup-view";
-import { getHomeLeagues, getMatchDetail, getMatchModel, getMoments, getPredictions, getSeasonForecast, type CupLeague } from "@/lib/football";
+import { getHomeLeagues, getMatchDetail, getMatchModel, getMoments, getPredictions, getSeasonForecast, isProvisional, type CupLeague } from "@/lib/football";
 import { footballText } from "@/lib/football-text";
 import { alternatesOf, teamPath, type Team } from "@/lib/football-view";
 import type { Locale } from "@/lib/i18n";
@@ -46,8 +46,8 @@ export async function CupMatchView({ locale, cup, slug }: { locale: Locale; cup:
   const others = cup.matches.filter((m) => m.round === match.round && m.id !== match.id).toSorted((a, b) => a.kickoff_at.localeCompare(b.kickoff_at) || a.id - b.id);
   const model = await getMatchModel();
   const tested = model?.backtest?.cup ?? null;
-  const [predictions, leagues, moments, detail, season] = await Promise.all([
-    getPredictions([match.id, ...others.map((m) => m.id)]), getHomeLeagues(home.id, away.id), getMoments(match), getMatchDetail(match), tested && open ? getSeasonForecast(cup.season_id) : null,
+  const [predictions, leagues, moments, detail, season, provisional] = await Promise.all([
+    getPredictions([match.id, ...others.map((m) => m.id)]), getHomeLeagues(home.id, away.id), getMoments(match), getMatchDetail(match), tested && open ? getSeasonForecast(cup.season_id) : null, isProvisional(match),
   ]);
   const { model: forecast = null, replaced_at = null } = predictions.get(match.id) ?? {};
   const names = { home: home.short_name, away: away.short_name };
@@ -103,6 +103,7 @@ export async function CupMatchView({ locale, cup, slug }: { locale: Locale; cup:
         <LiveAnnounce {...live} locale={locale} />
         <LocalTime iso={match.kickoff_at} confirmed={match.kickoff_confirmed} locale={locale} />
       </p>
+      {provisional && <p className="mx-auto mt-2 max-w-md text-center text-sm text-neutral-600">{text.status.provisional}</p>}
       {venue && <p className="mt-1 text-center text-sm text-neutral-600">{football.homeGround(home.short_name, venue.name)}</p>}
       {forecast && (
         <a href="#mo-hinh" className="mx-auto mt-5 block max-w-md rounded-xl border border-neutral-200 p-3 hover:border-accent">

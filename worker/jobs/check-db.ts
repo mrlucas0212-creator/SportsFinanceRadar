@@ -284,5 +284,13 @@ for (const table of PRIVATE) {
   const { error } = await db.from("match_details").select("ended_at").limit(1);
   report(!error, `0075 hết trận theo nguồn nhanh: ${error ? (error.code === "42703" ? "CHƯA chạy" : error.message) : "đã có"}`);
 }
+{
+  const { error } = await db.from("fast_results").select("match_id").limit(1);
+  report(!error, `0076 chốt tạm theo nguồn nhanh: ${error ? (error.code === "PGRST205" ? "CHƯA chạy" : error.message) : "đã có"}`);
+}
+{
+  const { error } = await db.rpc("settle_fast");
+  report(error?.code === DENIED, `0076 kín settle_fast(): ${error?.code === DENIED ? "người ngoài bị từ chối" : (error?.message ?? "NGƯỜI NGOÀI GỌI ĐƯỢC")}`);
+}
 console.log(failed === 0 ? "Tất cả đạt" : `${failed} mục lỗi`);
 if (failed > 0) process.exitCode = 1;
